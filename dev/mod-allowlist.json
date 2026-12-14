@@ -1,0 +1,13 @@
+{
+  "$comment": "Lista permitida do mod (docs/06, seção 6). Durante a construção, o que a validação encontra tem de estar contido aqui; a partir do Marco 12, tem de ser igual. Mudar esta lista exige justificativa em PROGRESSO.md.",
+  "hooks": ["session.start", "command.run{command=claudin}", "ui.render{component=Pane}"],
+  "calls": [
+    "$.command.register", "$.fs.exists", "$.fs.stat", "$.fs.list", "$.fs.read", "$.fs.write",
+    "$.process.run", "$.clock.now", "$.clock.after", "$.env.get", "$.http.fetch", "$.model.complete",
+    "$.session.usage", "$.settings.read", "$.ui.status", "$.ui.toast", "$.ui.log", "$.ui.open",
+    "$.ui.close", "$.ui.resolve", "$.ui.invalidate"
+  ],
+  "envReads": ["HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDIN_HOME", "OS"],
+  "envWrites": [],
+  "exact": false
+}

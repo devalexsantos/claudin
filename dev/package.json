@@ -1,0 +1,22 @@
+{
+  "name": "claudin-dev",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas de desenvolvimento do ClaudIn. Não vai para o usuário.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ../plugins/claudin/tsconfig.json",
+    "test": "vitest run",
+    "test:mod": "cd ../plugins/claudin && claude plugin test",
+    "validate": "tsx scripts/check-mod.ts",
+    "probe": "tsx node-host/main.ts probe",
+    "check": "npm run typecheck && npm test && npm run test:mod && npm run validate"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "playwright-core": "1.66.0",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "claudin",
+  "displayName": "ClaudIn",
+  "version": "0.1.0",
+  "description": "Relatório em português do seu trabalho com o Claude Code: quanto custa, como rende e que risco corre. Feito na sua máquina.",
+  "author": { "name": "A DEFINIR" },
+  "keywords": ["custo", "relatorio", "seguranca", "vibe-coding"]
+}

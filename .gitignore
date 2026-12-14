@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dev/test/fixtures/generated/
+plugins/claudin/.claude-plugin/types/
+dev/spike/.claude-plugin/types/
+*.local.*
+aceite-*-resultado*
+.DS_Store
+._*
+/app/

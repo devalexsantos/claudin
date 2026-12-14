@@ -1,0 +1,12 @@
+{
+  "name": "claudin",
+  "description": "ClaudIn: relatório do seu trabalho com o Claude Code",
+  "owner": { "name": "A DEFINIR" },
+  "plugins": [
+    {
+      "name": "claudin",
+      "source": "./plugins/claudin",
+      "description": "Relatório em português do seu trabalho com o Claude Code: gasto, ritmo e segurança."
+    }
+  ]
+}
