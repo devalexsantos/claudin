@@ -34,7 +34,7 @@ describe('catálogos (docs/14, seção 3.2)', () => {
   });
 
   test('todo comando citado nos textos é em inglês', () => {
-    const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done']);
+    const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done', 'ai', 'hide']);
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       for (const m of v.matchAll(/\/claudin(?: ([a-z]+))?/g)) {
         if (m[1] !== undefined && !allowed.has(m[1])) {
@@ -43,7 +43,7 @@ describe('catálogos (docs/14, seção 3.2)', () => {
         }
       }
     }
-    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | config | help');
+    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | ai on|off|delete | hide <code> | config | help');
   });
 });
 
@@ -64,8 +64,12 @@ describe('idioma sugerido e ajustes', () => {
     expect(parseSettings(null)).toEqual(defaultSettings());
     expect(parseSettings('lixo')).toEqual(defaultSettings());
     expect(parseSettings({ language: 'fr', openReport: 'sim', defaultScope: 'tudo', defaultPeriod: '90d' })).toEqual(defaultSettings());
-    expect(parseSettings({ language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', extra: 1 })).toEqual({ schemaVersion: 1, language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d' });
-    expect(defaultSettings()).toEqual({ schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d' });
+    // Marco 8: o bloco `ai` (docs/12, seção 9), com os padrões da decisão D18.
+    const ai = { consent: null, decidedAt: null, askedTimes: 0, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+    expect(parseSettings({ language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', extra: 1 })).toEqual({ schemaVersion: 1, language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', ai });
+    expect(defaultSettings()).toEqual({ schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d', ai });
+    expect(parseSettings({ ai: { consent: 'sim', tier: 'opus', disabled: ['i1', 'i99', 'i1'], askedTimes: 9, maxCallsPerRun: -1, decidedAt: 'ontem' } }).ai).toEqual({ ...ai, disabled: ['i1'], askedTimes: 3 });
+    expect(parseSettings({ ai: { consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' } }).ai).toEqual({ ...ai, consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' });
   });
 
   test('idioma que vale: o escolhido; antes da escolha, a sugestão', () => {

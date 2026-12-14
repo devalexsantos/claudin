@@ -65,6 +65,14 @@ import { listHistory } from '../io/history-files';
 import { appendErrorLog, readJson, writeAtomic, writeJsonAtomic } from '../io/data-dir';
 import { openReport } from '../io/open-report';
 import { VERSION } from '../version';
+import { emptyAiBundle } from '../ai/types';
+import { sessionFacts } from '../ai/facts';
+import type { AnalysisInput } from './analyze';
+import { isAnalysisRunning, prepareAnalyses, runAnalysesInline, startAnalysesInSteps } from './analyze';
+import { aiCommand, hideCommand } from './ai-commands';
+import { openConsent } from './panel';
+import { MAX_CONSENT_ASKS } from '../model/settings';
+import { saveSettings } from '../io/settings-file';
 
 /** Opções do substituto em Node e dos testes. O mod de verdade não passa nenhuma. */
 export interface DevOptions {
@@ -113,6 +121,10 @@ interface RunState {
   settings: Settings;
   /** `/claudin anon`: grava só a versão para compartilhar. */
   anon: boolean;
+  /** Conversa interativa (painel e passos agendados) ou `claude -p` (tudo dentro do comando). */
+  interactive: boolean;
+  /** As análises com IA rodam dentro do comando: `claude -p` e o substituto em Node. */
+  inlineAi: boolean;
 }
 
 /** Leitura em andamento neste carregamento do mod. Volta a null quando o mod recarrega. */
@@ -143,6 +155,9 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
       return { text: `${M['config.paneFailed']}\n${line}`, bundle: null };
     }
     if (cmd.kind === 'done') return { text: await markActionDone($, paths, cmd.target, dev, M, locale), bundle: null };
+    if (cmd.kind === 'ai') return { text: await aiCommand($, paths, settings, cmd.action, cmd.analysis, M, dev.now ?? (await $.clock.now())), bundle: null };
+    if (cmd.kind === 'hide') return { text: await hideCommand($, paths, await lastCandidates($, paths, dev), cmd.code, M, dev.now ?? (await $.clock.now())), bundle: null };
+    if (isAnalysisRunning()) return { text: M['summary.aiRunning'], bundle: null };
     if (running) return { text: fill(M['summary.reading'], { pct: progressPct(running.job) }), bundle: null };
 
     // Primeira execução interativa: o idioma vem antes de qualquer leitura (docs/14, seção 3.3).
@@ -180,7 +195,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (files.length === 0) return { text: prefix + M['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true, interactive: input.isInteractive, inlineAi: !input.isInteractive || dev.runAll === true };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
@@ -409,6 +424,7 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     claudeOwn,
     days: [],
     actionsLog: [],
+    ai: emptyAiBundle('not-asked', 'fast'),
     diagnostics,
   };
 }
@@ -469,21 +485,87 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     const openedAnon = (state.dev.open ?? state.settings.openReport) ? await openReport($, state.platform, anonPath) : false;
     return { text: reportSummary(anon, openedAnon, displayPath(anonPath, job.paths.home)), bundle: anon };
   }
-  checkOutput(bundle);
+  // Análises com IA (Marco 8): o relatório com os números é gravado e aberto primeiro.
+  const M = messagesFor(state.locale);
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
+  const lastPath = reportFile(job.paths, state.scope, 'last.json');
+  const aiInput = analysisInputOf(state, records, bundle, projectsRead, reportPath, lastPath);
+  const settings = state.settings;
+  const askedOut = settings.ai.consent === null && settings.ai.askedTimes >= MAX_CONSENT_ASKS;
+  const prepared = await prepareAnalyses($, aiInput);
+  bundle.ai = askedOut ? emptyAiBundle('declined', settings.ai.tier) : prepared.ai;
+  checkOutput(bundle);
   await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));
-  await writeJsonAtomic($, job.paths.dataDir, reportFile(job.paths, state.scope, 'last.json'), bundle);
+  await writeJsonAtomic($, job.paths.dataDir, lastPath, bundle);
   const shouldOpen = state.dev.open ?? state.settings.openReport;
   const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;
-  return { text: reportSummary(bundle, opened, displayPath(reportPath, job.paths.home)), bundle };
+  const extra: string[] = [];
+  let final = bundle;
+  if (prepared.job) {
+    if (state.inlineAi) {
+      const ai = await runAnalysesInline($, prepared.job);
+      final = { ...bundle, ai };
+      extra.push(fill(M['summary.aiDone'], { state: M[`ai.state.${ai.state}`] }));
+    } else {
+      startAnalysesInSteps($, prepared.job);
+      await $.ui.status(M['ai.running']);
+      extra.push(M['summary.aiRunning']);
+    }
+  } else if (bundle.ai.state === 'limit') {
+    extra.push(fill(M['summary.aiDone'], { state: M['ai.state.limit'] }));
+  } else if (settings.ai.consent === null && !askedOut) {
+    // Primeira vez: a pergunta vem depois do relatório, num painel; sem painel, a linha de como ligar.
+    let asked = false;
+    if (!state.inlineAi && state.interactive) {
+      await saveSettings($, job.paths, { ...settings, ai: { ...settings.ai, askedTimes: settings.ai.askedTimes + 1 } });
+      asked = await openConsent($, job.paths, state.locale, aiInput);
+    }
+    extra.push(asked ? M['summary.aiQuestion'] : M['summary.aiHowTo']);
+  }
+  return { text: reportSummary(final, opened, displayPath(reportPath, job.paths.home), extra), bundle: final };
+}
+
+/** O que as análises usam do que o relatório já leu: conversas do escopo, arquivos e períodos. */
+function analysisInputOf(state: RunState, records: FileRecords[], bundle: ReportBundle, read: ProjectsRead, reportPath: string, lastPath: string): AnalysisInput {
+  const dayOf = (at: number) => localDayOf(at, state.offsetAt);
+  const widest = { from: Math.min(...state.periods.map((p) => p.window.from)), to: Math.max(...state.periods.map((p) => p.window.to)) };
+  const sessions = sessionsIn(assemble(records), widest, state.dev.excludeSession ?? null, dayOf).filter((s) => inScope(s.projectPath, state.scope));
+  const groupOf = new Map<string, string>();
+  for (const g of read.groups) for (const d of g.dirs) groupOf.set(d, g.id);
+  const scopeId = state.scope.kind === 'project' ? state.scope.id : null;
+  const facts = sessionFacts(sessions, (p) => scopeId ?? groupOf.get(p) ?? null, state.periods, dayOf);
+  const files = new Map<string, { path: string; size: number }>();
+  for (const f of state.job.plan.inScope) if (!f.isSubagentFile) files.set(f.sessionId, { path: f.path, size: f.size });
+  return {
+    paths: state.job.paths,
+    scope: state.scope,
+    locale: state.locale,
+    settings: state.settings,
+    now: state.now,
+    dayOf,
+    facts,
+    files,
+    periods: state.periods.map((p) => ({ id: p.id, from: p.window.from, to: p.window.to, calls: bundle.periods.find((b) => b.id === p.id)?.calls ?? 0 })),
+    firstHistoryDay: dayOf(widest.from),
+    insightsSessions: scopeId === null ? null : new Set(facts.map((f) => f.sessionId)),
+    bundle,
+    reportPath,
+    lastPath,
+  };
 }
 
 /** `/claudin done <n>`: marca a ação n do último relatório (o mais recente entre o de tudo e o do projeto). */
-async function markActionDone($: Host, paths: ProductPaths, target: string, dev: DevOptions, M: Messages, locale: Locale): Promise<string> {
-  if (target === '') return M['done.usage'];
+/** O last.json global e o do projeto da pasta da sessão (o mais recente vale para `done` e `hide`). */
+async function lastCandidates($: Host, paths: ProductPaths, dev: DevOptions): Promise<string[]> {
   const candidates = [dataFile(paths, 'last.json')];
   const found = dev.projectRoots && dev.projectRoots.length > 0 ? projectScope(dev.projectRoots[0] as string, dev.projectRoots.slice(1)) : await resolveProject($, paths.home);
   if (found) candidates.push(reportFile(paths, found, 'last.json'));
+  return candidates;
+}
+
+async function markActionDone($: Host, paths: ProductPaths, target: string, dev: DevOptions, M: Messages, locale: Locale): Promise<string> {
+  if (target === '') return M['done.usage'];
+  const candidates = await lastCandidates($, paths, dev);
   type LastShape = { generatedAt: string; defaultPeriod: string; periods: { id: string; actions: { n: number; id: string; following: boolean }[] }[] };
   let latest: LastShape | null = null;
   for (const f of candidates) {

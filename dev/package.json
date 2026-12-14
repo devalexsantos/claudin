@@ -14,6 +14,7 @@
     "build": "tsx scripts/gen-prices.ts && tsx scripts/sync-version.ts && tsx scripts/gen-fixtures.ts",
     "fixtures": "tsx scripts/gen-fixtures.ts",
     "acceptance": "tsx scripts/acceptance.ts",
+    "eval:ai": "tsx scripts/eval-ai.ts",
     "stopwatch": "tsx scripts/stopwatch.ts"
   },
   "devDependencies": {

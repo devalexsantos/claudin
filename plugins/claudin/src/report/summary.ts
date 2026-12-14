@@ -11,7 +11,7 @@ export function localDayOfIso(iso: string, offsetMinutes: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function reportSummary(b: ReportBundle, opened: boolean, reportPath: string): string {
+export function reportSummary(b: ReportBundle, opened: boolean, reportPath: string, extra: readonly string[] = []): string {
   const M = messagesFor(b.locale);
   const L = b.locale;
   const lines: string[] = [];
@@ -40,6 +40,7 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     const first = main.actions.find((a) => !a.following);
     if (first) lines.splice(2, 0, fill(M['summary.firstAction'], { title: actionTitle(M, first.id) }));
   }
+  lines.push(...extra);
   if (opened) {
     lines.push(M['summary.opened']);
     lines.push(fill(M['summary.ifNotOpened'], { path: reportPath }));

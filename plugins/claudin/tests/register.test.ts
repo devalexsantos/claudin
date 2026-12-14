@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing';
-import { FIXTURE_NOW, SINGLE } from './fixtures/single';
+import { AI_SMALL, FIXTURE_NOW, SINGLE } from './fixtures/single';
 import { SINGLE_PARITY } from './fixtures/single-parity';
 import { HOME, fakeDisk } from './helpers';
 
@@ -229,4 +229,104 @@ test('/claudin config interativo: troca o idioma pelo painel e o próximo resumo
   expect(next.text).toContain('Last 7 days: 5 requests to the AI');
   expect(next.text).toContain('Report: ~/.claudin/report.html');
   expect(disk.calls.some((c) => c.startsWith('xdg-open'))).toBe(false);
+});
+
+// Marco 8: análises com IA. O modelo é o de mentira do próprio teste (on('model.complete')).
+const aiSettings = (consent: string | null, askedTimes = 0) => JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: false, defaultScope: 'project', defaultPeriod: '7d', ai: { consent, askedTimes } });
+const LABEL_ANSWER = JSON.stringify([{ n: 1, assunto: 'tela inicial', tipo: 'novo', repetidos: [], correcoes: 0, vagos: 0, regras: [], pendente: null, arriscados: [], exemplo: null }]);
+
+test('sem consentimento, em claude -p: nenhuma chamada ao modelo e o resumo diz como ligar', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
+  let calls = 0;
+  on('model.complete', () => { calls += 1; return { value: { isAnswered: false, reason: 'api-error', usage: {} } } as never; });
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(false));
+  const r = await $.command.run(run());
+  for (const args of ['', 'config', 'help', 'anon', 'hide H1', 'ai off I4']) await $.command.run(run(args));
+  expect(calls).toBe(0);
+  expect(r.text).toContain('Para ligar as análises com IA: /claudin ai on');
+});
+
+test('interativo, sem consentimento: o relatório sai e o painel pergunta; "sim" grava e roda as análises em passos', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
+  const opened: string[] = [];
+  const toasts: string[] = [];
+  const requests: { model: string; system: string }[] = [];
+  on('model.complete', ($2, e) => {
+    const req = e as { model: string; system?: string };
+    requests.push({ model: req.model, system: req.system ?? '' });
+    const text = (req.system ?? '').startsWith('Você classifica') ? LABEL_ANSWER : '{"grupos":[]}';
+    return { value: { isAnswered: true, text, usage: { input_tokens: 1000, output_tokens: 100 }, model: 'claude-haiku-5-5' } } as never;
+  });
+  on('ui.open', ($2, e) => { opened.push((e as { id: string }).id); return { value: { isPlaced: true } } as never; });
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('ui.status', () => ({ value: undefined }) as never);
+  on('ui.log', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  const r = await $.command.run(run());
+  expect(r.text).toContain('Últimos 7 dias: 8 pedidos à IA');
+  expect(r.text).toContain('Tenho uma pergunta para você no painel que abriu.');
+  expect(opened).toEqual(['claudin-panel']);
+  expect(requests).toEqual([]);
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ ai: { consent: null, askedTimes: 1 } });
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'consent', value: 'yes' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ ai: { consent: 'granted' } });
+  expect(toasts).toContain('ClaudIn: análises com IA ligadas. Começando agora.');
+  await clock.advance(10);
+  await clock.advance(10);
+  await clock.advance(10);
+  await clock.advance(10);
+  expect(requests.length).toBeGreaterThan(0);
+  expect(new Set(requests.map((q) => q.model))).toEqual(new Set(['haiku']));
+  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { consent: string; state: string } };
+  expect(last.ai).toMatchObject({ consent: 'granted', state: 'ready' });
+  expect(toasts).toContain('ClaudIn: as análises com IA terminaram. A página já mostra.');
+});
+
+test('com consentimento, em claude -p: as análises rodam no próprio comando, na faixa rápida', async ($, on) => {
+  on('clock.now', () => ({ value: FIXTURE_NOW }) as never);
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted') });
+  let afters = 0;
+  const models: string[] = [];
+  on('model.complete', ($2, e) => {
+    const req = e as { model: string; system?: string };
+    models.push(req.model);
+    const text = (req.system ?? '').startsWith('Você classifica') ? LABEL_ANSWER : '{"grupos":[]}';
+    return { value: { isAnswered: true, text, usage: { input_tokens: 1000, output_tokens: 100 }, model: 'claude-haiku-5-5' } } as never;
+  });
+  on('clock.after', () => { afters += 1; return { value: undefined } as never; });
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(false));
+  const r = await $.command.run(run());
+  expect(afters).toBe(0);
+  expect(models.length).toBeGreaterThan(0);
+  expect(new Set(models)).toEqual(new Set(['haiku']));
+  expect(r.text).toContain('Análises com IA: prontas.');
+  expect(r.text).not.toContain('tela inicial');
+  expect(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '').toContain('tela inicial');
+});
+
+test('modelo bloqueado pela organização: uma tentativa, relatório normal e o resumo avisa', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted') });
+  let calls = 0;
+  on('model.complete', () => { calls += 1; return { deny: 'modelo bloqueado' } as never; });
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(false));
+  const r = await $.command.run(run());
+  expect(calls).toBe(1);
+  expect(r.text).toContain('Últimos 7 dias: 8 pedidos à IA');
 });

@@ -1,4 +1,5 @@
 // Roda o núcleo pelo substituto em Node. Usado por main.ts, pelo aceite e pelos testes com arquivos de verdade.
+import type { FakeModel } from './fake-model';
 import { generateFull } from '../../plugins/claudin/src/app/generate';
 import type { DevOptions, GenerateResult } from '../../plugins/claudin/src/app/generate';
 import { createHost } from './shim';
@@ -16,6 +17,8 @@ export interface NodeRunOptions extends DevOptions {
   rateLimits?: { kind: string; percentUsed: number; resetsAt?: string }[];
   /** Configuração da organização (Marco 6). */
   policy?: unknown;
+  /** Modelo de mentira (Marco 8). */
+  model?: FakeModel;
 }
 
 export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { writes: string[] }> {
@@ -29,8 +32,9 @@ export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { wri
     ...(o.cwd ? { cwd: o.cwd } : {}),
     ...(o.rateLimits ? { rateLimits: o.rateLimits } : {}),
     ...(o.policy !== undefined ? { policy: o.policy } : {}),
+    ...(o.model ? { model: (req: Parameters<FakeModel['complete']>[0]) => (o.model as FakeModel).complete(req) } : {}),
   });
-  const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, rateLimits: _r, policy: _p, ...dev } = o;
+  const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, rateLimits: _r, policy: _p, model: _m, ...dev } = o;
   // O substituto mede tudo por padrão (testes do M1 ao M3 e aceite); para o escopo de projeto, passe args '' e cwd.
   // Idioma: português do Brasil por padrão, como os testes do M1 ao M3 e o aceite; passe `locale` para outro.
   const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, locale: 'pt-BR', ...dev } });

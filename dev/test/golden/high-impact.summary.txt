@@ -3,4 +3,5 @@ Gasto VERDE · Ritmo VERDE · Segurança VERMELHO
 Faça primeiro: Confirmar antes de mexer em servidor
 Últimos 7 dias: 80 pedidos à IA · custo equivalente US$ 1,44
 Últimos 30 dias: 80 pedidos à IA · custo equivalente US$ 1,44
+Para ligar as análises com IA: /claudin ai on
 Relatório: ~/.claudin/report.html

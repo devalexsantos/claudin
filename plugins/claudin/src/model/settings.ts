@@ -1,7 +1,42 @@
 // Ajustes da pessoa, em ~/.claudin/settings.json (docs/14, seção 3.4). Leitura tolerante:
-// valor desconhecido ou arquivo ilegível vira o padrão, sem erro. As linhas de IA entram no Marco 8.
+// valor desconhecido ou arquivo ilegível vira o padrão, sem erro. O bloco `ai` é do Marco 8 (docs/12, seção 9).
 import type { Locale } from './locale';
 import { isLocale } from './locale';
+import type { AiAnalysisId, AiTier } from '../ai/types';
+import { isAiAnalysisId } from '../ai/types';
+
+export interface AiSettings {
+  consent: 'granted' | 'declined' | null;
+  decidedAt: string | null;
+  /** Vezes que o painel de consentimento abriu sem resposta (no máximo 3; depois vale "agora não"). */
+  askedTimes: number;
+  tier: AiTier;
+  disabled: AiAnalysisId[];
+  maxCallsPerRun: number;
+  skipAbovePlanUsagePct: number;
+  monthlyWarnUsd: number;
+}
+
+export const MAX_CONSENT_ASKS = 3;
+
+export function defaultAiSettings(): AiSettings {
+  return { consent: null, decidedAt: null, askedTimes: 0, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+}
+
+function parseAi(raw: unknown): AiSettings {
+  const out = defaultAiSettings();
+  if (!raw || typeof raw !== 'object') return out;
+  const r = raw as Record<string, unknown>;
+  if (r['consent'] === 'granted' || r['consent'] === 'declined') out.consent = r['consent'];
+  if (typeof r['decidedAt'] === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z(?![\s\S])/.test(r['decidedAt'])) out.decidedAt = r['decidedAt'];
+  if (typeof r['askedTimes'] === 'number' && Number.isInteger(r['askedTimes']) && r['askedTimes'] >= 0) out.askedTimes = Math.min(r['askedTimes'], MAX_CONSENT_ASKS);
+  if (r['tier'] === 'fast' || r['tier'] === 'balanced') out.tier = r['tier'];
+  if (Array.isArray(r['disabled'])) out.disabled = [...new Set(r['disabled'].filter(isAiAnalysisId))];
+  if (typeof r['maxCallsPerRun'] === 'number' && Number.isInteger(r['maxCallsPerRun']) && r['maxCallsPerRun'] >= 0 && r['maxCallsPerRun'] <= 100) out.maxCallsPerRun = r['maxCallsPerRun'];
+  if (typeof r['skipAbovePlanUsagePct'] === 'number' && r['skipAbovePlanUsagePct'] > 0 && r['skipAbovePlanUsagePct'] <= 100) out.skipAbovePlanUsagePct = r['skipAbovePlanUsagePct'];
+  if (typeof r['monthlyWarnUsd'] === 'number' && r['monthlyWarnUsd'] >= 0 && r['monthlyWarnUsd'] <= 1000) out.monthlyWarnUsd = r['monthlyWarnUsd'];
+  return out;
+}
 
 export type DefaultScope = 'project' | 'global';
 export type DefaultPeriod = '7d' | '30d';
@@ -13,10 +48,11 @@ export interface Settings {
   openReport: boolean;
   defaultScope: DefaultScope;
   defaultPeriod: DefaultPeriod;
+  ai: AiSettings;
 }
 
 export function defaultSettings(): Settings {
-  return { schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d' };
+  return { schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d', ai: defaultAiSettings() };
 }
 
 export function parseSettings(raw: unknown): Settings {
@@ -27,6 +63,7 @@ export function parseSettings(raw: unknown): Settings {
   if (typeof r['openReport'] === 'boolean') out.openReport = r['openReport'];
   if (r['defaultScope'] === 'project' || r['defaultScope'] === 'global') out.defaultScope = r['defaultScope'];
   if (r['defaultPeriod'] === '7d' || r['defaultPeriod'] === '30d') out.defaultPeriod = r['defaultPeriod'];
+  out.ai = parseAi(r['ai']);
   return out;
 }
 

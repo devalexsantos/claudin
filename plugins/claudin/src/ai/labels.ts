@@ -1,0 +1,89 @@
+// Etapa 1: quais conversas rotular e em que ordem (docs/12, seção 5.1), e onde cada rótulo mora.
+import type { ConversationLabel, RiskyAsk, WorkType } from './types';
+import { RISKY_ASKS, WORK_TYPES } from './types';
+import { LABEL_VERSION } from './prompts/version';
+
+/** O que o programa sabe de cada conversa principal, sem conteúdo. */
+export interface SessionFacts {
+  sessionId: string;
+  projectId: string;
+  startedAt: number;
+  lastAt: number;
+  /** Pedidos digitados (pela linha do tempo do leitor). */
+  prompts: number;
+  /** Custo equivalente por período e por dia local, para somar por assunto. */
+  costByPeriod: Record<string, number>;
+  costByDay: Record<string, number>;
+}
+
+export const RELABEL_MIN_NEW_PROMPTS = 5;
+export const RELABEL_MIN_AGE_MS = 24 * 3_600_000;
+export const LABEL_TTL_DAYS = 90;
+
+export function needsLabel(s: SessionFacts, label: ConversationLabel | undefined, now: number): boolean {
+  if (s.prompts < 2) return false;
+  if (!label || label.labelVersion !== LABEL_VERSION) return true;
+  return s.prompts - label.promptsSeen >= RELABEL_MIN_NEW_PROMPTS && now - label.labeledAt >= RELABEL_MIN_AGE_MS;
+}
+
+/**
+ * Fila de rótulo: primeiro as conversas dos últimos 7 dias, da mais cara para a mais barata; depois o resto
+ * do mês. Empate: a mais recente primeiro, depois o id (ordem igual em toda execução).
+ */
+export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number): { first: SessionFacts[]; rest: SessionFacts[] } {
+  const week = now - 7 * 86_400_000;
+  const month = now - 30 * 86_400_000;
+  const todo = sessions.filter((s) => s.lastAt >= month && needsLabel(s, labels.get(s.sessionId), now));
+  const cost = (s: SessionFacts) => s.costByPeriod['30d'] ?? 0;
+  const order = (a: SessionFacts, b: SessionFacts) => cost(b) - cost(a) || b.lastAt - a.lastAt || a.sessionId.localeCompare(b.sessionId);
+  return {
+    first: todo.filter((s) => s.lastAt >= week).sort(order),
+    rest: todo.filter((s) => s.lastAt < week).sort(order),
+  };
+}
+
+/** Mês (AAAA-MM, UTC) do arquivo em que o rótulo de uma conversa mora. */
+export function labelMonth(startedAt: number): string {
+  return new Date(startedAt).toISOString().slice(0, 7);
+}
+
+export interface LabelsFile { schemaVersion: 1; labels: ConversationLabel[] }
+
+const SAFE_ID = /^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
+const str = (v: unknown, max: number): string | null => (typeof v === 'string' && v.length <= max && !/[\u0000-\u001F\u2028\u2029]/.test(v) ? v : null);
+const int = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+
+/** Leitura tolerante: entrada estranha é descartada (e será rotulada de novo). */
+export function parseLabelsFile(raw: unknown): ConversationLabel[] {
+  if (typeof raw !== 'object' || raw === null) return [];
+  const list = (raw as Record<string, unknown>)['labels'];
+  if (!Array.isArray(list)) return [];
+  const out: ConversationLabel[] = [];
+  for (const x of list) {
+    if (typeof x !== 'object' || x === null) continue;
+    const o = x as Record<string, unknown>;
+    const sessionId = typeof o['sessionId'] === 'string' && SAFE_ID.test(o['sessionId']) ? o['sessionId'] : null;
+    const projectId = typeof o['projectId'] === 'string' && SAFE_ID.test(o['projectId']) ? o['projectId'] : null;
+    const topic = str(o['topic'], 40);
+    const workType = WORK_TYPES.includes(o['workType'] as WorkType) ? (o['workType'] as WorkType) : null;
+    const nums = ['startedAt', 'labelVersion', 'labeledAt', 'promptsSeen', 'corrections', 'vague'].map((k) => int(o[k]));
+    if (!sessionId || !projectId || !topic || !workType || nums.some((n) => n === null)) continue;
+    const [startedAt, labelVersion, labeledAt, promptsSeen, corrections, vague] = nums as number[];
+    const repeated = Array.isArray(o['repeated']) ? o['repeated'].flatMap((r) => {
+      const g = str((r as Record<string, unknown>)?.['gist'], 90); const t = int((r as Record<string, unknown>)?.['times']);
+      return g && t ? [{ gist: g, times: t }] : [];
+    }).slice(0, 3) : [];
+    const rules = Array.isArray(o['standingRules']) ? o['standingRules'].flatMap((r) => { const t = str(r, 90); return t ? [t] : []; }).slice(0, 3) : [];
+    const risky = Array.isArray(o['riskyAsks']) ? o['riskyAsks'].filter((r): r is RiskyAsk => RISKY_ASKS.includes(r as RiskyAsk)) : [];
+    const ex = o['example'] as Record<string, unknown> | null | undefined;
+    const example = ex && typeof ex === 'object' && str(ex['original'], 500) && str(ex['better'], 300) && str(ex['why'], 160)
+      ? { original: ex['original'] as string, better: ex['better'] as string, why: ex['why'] as string } : null;
+    out.push({
+      sessionId, projectId, startedAt: startedAt as number, labelVersion: labelVersion as number,
+      modelId: str(o['modelId'], 80) ?? 'unknown', labeledAt: labeledAt as number, promptsSeen: promptsSeen as number,
+      topic, workType, repeated, corrections: corrections as number, vague: vague as number, standingRules: rules,
+      unfinished: str(o['unfinished'], 120), riskyAsks: risky, example,
+    });
+  }
+  return out;
+}

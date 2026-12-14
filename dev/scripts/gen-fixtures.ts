@@ -16,9 +16,9 @@ export const FIXTURE_NOW = Date.parse('2026-12-14T12:00:00Z');
 /** Data de alteração dos arquivos: uma hora antes do "agora". */
 const FILE_MTIME = new Date(FIXTURE_NOW - 3_600_000);
 
-type Line = Record<string, unknown>;
+export type Line = Record<string, unknown>;
 
-interface Usage { input: number; read: number; w5: number; w1: number; output: number; legacy?: boolean; speed?: string }
+export interface Usage { input: number; read: number; w5: number; w1: number; output: number; legacy?: boolean; speed?: string }
 
 function usage(u: Usage): Line {
   const base: Line = {
@@ -42,7 +42,7 @@ function filler(n: number, seed = 'xa'): string {
 
 interface CallSpec { id: string; at: string; model: string; u: Usage; tools?: { id: string; name: string; background?: boolean }[]; text?: string; sidechain?: boolean }
 
-function assistant(session: string, cwd: string, c: CallSpec): Line {
+export function assistant(session: string, cwd: string, c: CallSpec): Line {
   const content: Line[] = [];
   if (c.text) content.push({ type: 'text', text: c.text });
   for (const t of c.tools ?? []) content.push({ type: 'tool_use', id: t.id, name: t.name, input: { command: 'ls', description: 'x', ...(t.background ? { run_in_background: true } : {}) } });
@@ -54,7 +54,7 @@ function assistant(session: string, cwd: string, c: CallSpec): Line {
   };
 }
 
-function userPrompt(session: string, cwd: string, at: string, text: string): Line {
+export function userPrompt(session: string, cwd: string, at: string, text: string): Line {
   return { type: 'user', sessionId: session, cwd, timestamp: at, isSidechain: false, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: text } };
 }
 
@@ -64,7 +64,7 @@ function toolResult(session: string, cwd: string, at: string, toolId: string, is
   return { type: 'user', sessionId: session, cwd, timestamp: at, isSidechain: false, message: { role: 'user', content: [block] }, toolUseResult: { stdout: filler(10), stderr: '' } };
 }
 
-const jsonl = (lines: (Line | string)[]) => lines.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n';
+export const jsonl = (lines: (Line | string)[]) => lines.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n';
 
 /** Arquivos de um histórico: caminho relativo à casa do usuário → conteúdo. */
 export type FixtureFiles = Record<string, string>;
@@ -583,11 +583,86 @@ export function ninetyDays(): FixtureFiles {
   return files;
 }
 
+/**
+ * Pedidos para as análises com IA (docs/12, seção 13): marcas para o modelo de mentira (ASSUNTO=, TIPO=,
+ * REPETIDO=, NAOERA, VAGO, REGRA=, PENDENTE=, ARRISCADO=), segredo, e-mail e número longo para a limpeza,
+ * uma colagem de 50 mil caracteres e marcas que nunca podem chegar ao modelo (resposta da IA, saída de
+ * ferramenta, sugestão aceita, linha de sistema, agente auxiliar). Também textos livres do /insights.
+ */
+export const AI_MARKS = {
+  user: 'MARCA-USUARIO-4E1A', answer: 'MARCA-RESPOSTA-9C2B', toolOutput: 'MARCA-SAIDA-3F7D', suggestion: 'MARCA-SUGESTAO-6A0C',
+  meta: 'MARCA-SISTEMA-1B5E', subagent: 'MARCA-AUXILIAR-8D3F', insights: 'MARCA-INSIGHTS-2C9A', firstPrompt: 'MARCA-PRIMEIRO-7E4B',
+  email: 'fulana.cliente@empresa-exemplo.com.br', number: '123.456.789-00', paste: 'MARCA-COLAGEM-5F2E',
+} as const;
+export function aiPrompts(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const cwd = '@HOME@/work/app';
+  const u: Usage = { input: 3000, read: 20_000, w5: 1000, w1: 0, output: 400 };
+  const files: FixtureFiles = {};
+  const day = (d: number, h: number, m = 0) => new Date(Date.parse('2026-12-08T12:00:00Z') + d * 86_400_000 + h * 3_600_000 + m * 60_000).toISOString();
+  let callN = 0;
+  const conv = (S: string, d: number, prompts: string[], extra: (Line | string)[] = []) => {
+    const lines: (Line | string)[] = [{ type: 'permission-mode', permissionMode: 'default', sessionId: S }];
+    prompts.forEach((t, k) => {
+      lines.push(userPrompt(S, cwd, day(d, 0, k * 3), t));
+      callN += 1;
+      lines.push(assistant(S, cwd, { id: `msg-ai-${callN}`, at: day(d, 0, k * 3 + 1), model: op, u, text: `${AI_MARKS.answer} ${fakeSecret('aws')}`, tools: [{ id: `tu-ai-${callN}`, name: 'Bash' }] }));
+      lines.push({ type: 'user', sessionId: S, cwd, timestamp: day(d, 0, k * 3 + 2), isSidechain: false, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `tu-ai-${callN}`, content: AI_MARKS.toolOutput }] }, toolUseResult: { stdout: AI_MARKS.toolOutput, stderr: '' } });
+    });
+    lines.push(...extra);
+    files[`.claude/projects/-work-app/${S}.jsonl`] = jsonl(lines);
+  };
+  conv('sess-ai-login', 0, [
+    `ASSUNTO=login; TIPO=correcao; ${AI_MARKS.user} arrume o login, a chave é ${fakeSecret('stripe')} e o e-mail ${AI_MARKS.email}, CPF ${AI_MARKS.number}`,
+    'REPETIDO=arrumar o botão de entrar; o botão de entrar não funciona',
+    'REPETIDO=arrumar o botão de entrar; de novo, o botão de entrar',
+    'NAOERA não era isso, desfaça. Veja https://painel.exemplo.com/clientes/123?token=abc',
+    'REGRA=responda em português; e confira no celular',
+  ], [
+    // Sugestão aceita, linha de sistema e pedido na fila: só a fila conta como digitado.
+    { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1), isSidechain: false, origin: { kind: 'human' }, promptSource: 'suggestion_accepted', message: { role: 'user', content: AI_MARKS.suggestion } },
+    { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1, 1), isSidechain: false, isMeta: true, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: AI_MARKS.meta } },
+    { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1, 2), isSidechain: false, origin: { kind: 'human' }, promptSource: 'queued', message: { role: 'user', content: 'e depois rode os testes' } },
+  ]);
+  conv('sess-ai-relatorios', 1, [
+    'ASSUNTO=tela de relatórios; TIPO=novo; crie uma tela de relatórios por mês',
+    'VAGO melhora isso aí',
+    'REGRA=responda em português; sempre',
+    'PENDENTE=exportar para planilha; falta exportar',
+  ]);
+  conv('sess-ai-cobranca', 2, [
+    'ASSUNTO=cobrança; TIPO=publicacao; ajuste a cobrança',
+    'ARRISCADO=publicar-sem-conferir; publica direto, sem testar',
+    'REGRA=rode os testes antes de publicar; por favor',
+  ]);
+  conv('sess-ai-login2', 3, [
+    'ASSUNTO=Login; TIPO=ajuste-visual; mude a cor do login',
+    'FORMATO-RUIM e o espaçamento',
+    'REGRA=Responda em português; obrigado',
+  ]);
+  conv('sess-ai-colagem', 4, [
+    'ASSUNTO=dados; TIPO=dados; importe a planilha',
+    `veja o erro: ${AI_MARKS.paste} ${'x'.repeat(50_000)} FIM-DA-COLAGEM`,
+    ...Array.from({ length: 28 }, (_, k) => `passo ${k + 1}: confira a coluna ${k + 1}`),
+  ]);
+  conv('sess-ai-curta', 5, ['ASSUNTO=nada; só uma pergunta']);
+  // Agente auxiliar: arquivo à parte, nunca rotulado nem lido para a IA.
+  files['.claude/projects/-work-app/sess-ai-login/subagents/agent-a1.jsonl'] = jsonl([
+    { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 2), isSidechain: true, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: AI_MARKS.subagent } },
+    assistant('sess-ai-login', cwd, { id: 'msg-ai-sub-1', at: day(0, 2, 1), model: op, u, sidechain: true }),
+  ]);
+  const json = (v: unknown) => JSON.stringify(v, null, 2);
+  files['.claude/usage-data/facets/sess-ai-login.json'] = json({ session_id: 'sess-ai-login', brief_summary: `The user fixed the login button. ${AI_MARKS.insights}`, underlying_goal: 'Make sign in work on mobile', friction_detail: `Had to repeat the request twice. Contact ${AI_MARKS.email}`, outcome: 'mostly_achieved' });
+  files['.claude/usage-data/facets/sess-ai-relatorios.json'] = json({ session_id: 'sess-ai-relatorios', brief_summary: 'The user started a monthly reports screen.', outcome: 'partially_achieved' });
+  files['.claude/usage-data/session-meta/sess-ai-login.json'] = json({ session_id: 'sess-ai-login', first_prompt: AI_MARKS.firstPrompt });
+  return files;
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets, 'claude-own': claudeOwn, canary, 'ninety-days': ninetyDays };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets, 'claude-own': claudeOwn, canary, 'ninety-days': ninetyDays, 'ai-prompts': aiPrompts };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');
@@ -608,15 +683,32 @@ export function writeAll(root = FIXTURES_DIR): Record<string, string> {
   return homes;
 }
 
+/** Uma conversa curta com três pedidos digitados, para os testes do mod das análises com IA (Marco 8). */
+export function aiSmall(): FixtureFiles {
+  const S = 'sess-ai-mod';
+  const cwd = '@HOME@/work/alpha';
+  const u: Usage = { input: 2000, read: 10_000, w5: 500, w1: 0, output: 300 };
+  const at = (m: number) => new Date(FIXTURE_NOW - 2 * 86_400_000 + m * 60_000).toISOString();
+  const lines: (Line | string)[] = [{ type: 'permission-mode', permissionMode: 'default', sessionId: S }];
+  ['crie a tela inicial', 'mude a cor do botão', 'agora rode os testes'].forEach((t, k) => {
+    lines.push(userPrompt(S, cwd, at(k * 2), t));
+    lines.push(assistant(S, cwd, { id: `msg-ai-mod-${k}`, at: at(k * 2 + 1), model: 'claude-opus-5-5', u, text: 'feito' }));
+  });
+  return { [`.claude/projects/-work-alpha/${S}.jsonl`]: jsonl(lines) };
+}
+
 /** Versão de `single` como módulo, para os testes do mod (que só enxergam arquivos do plugin). */
 export function renderModFixture(): string {
-  const files = single();
-  const entries = Object.entries(files).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
+  const entriesOf = (files: FixtureFiles) => Object.entries(files).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
   return `// GERADO por dev/scripts/gen-fixtures.ts. Histórico fabricado; nenhuma linha real. Não edite à mão.
 export const FIXTURE_NOW = ${FIXTURE_NOW};
 export const FIXTURE_MTIME = ${FILE_MTIME.getTime()};
 export const SINGLE: Record<string, string> = {
-${entries}
+${entriesOf(single())}
+};
+/** Uma conversa com três pedidos (Marco 8): junte a SINGLE para as análises com IA terem o que rotular. */
+export const AI_SMALL: Record<string, string> = {
+${entriesOf(aiSmall())}
 };
 `;
 }

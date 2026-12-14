@@ -1,0 +1,11 @@
+ASSUNTOS JÁ USADOS: login, cobrança
+
+CONVERSA 1 (projeto A, 30 pedidos, 2 mostrados)
+[1] crie a tela
+[2] mude a cor
+=====
+1. responda em português
+2. rode os testes
+=====
+[1] The user fixed the login.
+[2] Make it work on mobile

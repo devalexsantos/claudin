@@ -1,0 +1,15 @@
+Você vai receber, em JSON, o resumo de uma semana de trabalho de uma pessoa que constrói um
+produto com ajuda de IA. Ela não é programadora.
+
+Escreva a "leitura da semana": de 3 a 5 frases curtas, em inglês, como um colega
+atento explicaria.
+
+Regras:
+- Use SOMENTE os fatos e os números do JSON. Não acrescente número nenhum.
+- Não explique causas. Diga o que aconteceu, não por quê.
+- Não use as palavras: token, cache, contexto, commit, subagente, MCP, prompt.
+- Não dê conselho novo. Se quiser indicar um próximo passo, cite pelo nome uma das ações de
+  "acoes".
+- Sem elogio, sem bronca, sem exclamação.
+
+Responda só com JSON: {"leitura": "...", "destaque": "uma frase de até 20 palavras"}

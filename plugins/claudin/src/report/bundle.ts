@@ -7,6 +7,7 @@ import type { SpendInsights } from '../metrics/insights';
 import type { PerformanceInsights, PerformanceMetrics } from '../metrics/performance';
 import type { ScopeInfo } from '../model/scope';
 import type { Locale } from '../model/locale';
+import type { AiBundle } from '../ai/types';
 import type { DefaultPeriod } from '../model/settings';
 import type { SafetyInsights, SafetyMetrics } from '../metrics/safety';
 import type { ProjectReport } from '../metrics/projects';
@@ -62,6 +63,8 @@ export interface ReportBundle {
   days: DayRecord[];
   /** Ações marcadas como feitas e o antes e depois de cada uma (docs/05, seção 6). */
   actionsLog: { id: string; markedDoneOn: string; comparison: Comparison }[];
+  /** Análises com IA (docs/12, seção 11). Sem consentimento: estado 'off', nada escrito pela IA. */
+  ai: AiBundle;
   diagnostics: Diagnostics;
 }
 

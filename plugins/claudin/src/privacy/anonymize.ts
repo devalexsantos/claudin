@@ -2,6 +2,7 @@
 import type { ReportBundle } from '../report/bundle';
 import type { Messages } from '../report/messages/index';
 import { fill } from '../util/format';
+import { emptyAiBundle } from '../ai/types';
 
 export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
   // Projetos: "projeto 1", "projeto 2", por ordem de custo no período mais longo; o mesmo número em todos os períodos.
@@ -39,6 +40,8 @@ export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
   return {
     ...b,
     anonymous: true,
+    // Nada escrito pela IA vai para a versão de compartilhar (docs/12, seção 9).
+    ai: emptyAiBundle(b.ai.consent, b.ai.tier),
     scope: b.scope.kind === 'project' ? { ...b.scope, name: projectName(b.scope.id) } : b.scope,
     periods,
     claudeOwn: b.claudeOwn ? { ...b.claudeOwn, insights: b.claudeOwn.insights ? { ...b.claudeOwn.insights, reportPath: null } : null } : null,

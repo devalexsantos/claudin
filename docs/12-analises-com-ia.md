@@ -345,6 +345,8 @@ Cada chamada devolve a contagem de tokens. O programa converte em custo equivale
 
 Se a sondagem mostrar que esses pedidos também ficam gravados no histórico da conversa (Q33), o leitor os reconhece: entram no gasto total do período, aparecem separados no medidor ("das quais, análises do ClaudIn"), não contam como pedido do usuário e nunca são rotulados. Se não ficam gravados, o medidor é a única conta deles, e o relatório diz que esse valor não está somado ao gasto do período. O relatório mostra, na seção Sobre e em uma linha no fim da Leitura da semana: "As análises desta vez usaram o seu Claude: cerca de US$ 0,01. No mês: US$ 0,07."
 
+**Feito no Marco 8:** o medidor (`ai/usage.json`) é a conta das análises, e o relatório diz que esse valor não está somado ao gasto do período. Ler `model-calls/*.jsonl.record` e somar ao gasto, com as partes do custo e a contagem de pedidos, fica para o Marco 9, junto com a seção de gasto do relatório de verdade. A forma foi conferida no perfil de teste: duas linhas `attachment` por chamada, a de envio (`attachment.sent.model`, `attachment.plugin`) e a de resposta (`attachment.came.usage`, `isAnswered`, `requestId`), ligadas por `parentUuid`.
+
 Estimativa, a conferir no Marco 0: 40 conversas em uma semana são 5 chamadas de rótulo, mais 3 de montagem. Com cada chamada de rótulo no tamanho máximo (cerca de 10 mil tokens de entrada e até 2,8 mil de saída), a tabela de preços anotada em 13/12/2026 dá perto de um centavo e meio de dólar na faixa `fast` e de quinze a trinta centavos na `balanced`. Na prática as conversas são menores que o teto, então o valor tende a ficar abaixo disso. Duas ressalvas: a linha de preço do modelo rápido veio de uma leitura só da página de preços (`dev/data/prices.json`) e precisa ser conferida; e quanto isso pesa no limite de uma assinatura **não se sabe**: medir lendo o limite antes e depois (Q32).
 
 ## 8. "Não gerar de novo"
@@ -377,7 +379,7 @@ Quando um achado volta depois de escondido, o bloco diz "voltou a acontecer".
 
 O relatório é um arquivo e não grava nada. Dois caminhos, os dois presentes:
 
-1. **Botão que copia um comando.** Cada achado tem um código curto (`H3`: a letra H e um número, para não confundir com os insights A1 a A6), válido para o último relatório, guardado em `last.json`. O botão "não mostrar mais" copia `/claudin hide H3`. Cada bloco tem também "desligar este tipo", que copia `/claudin desligar I4`.
+1. **Botão que copia um comando.** Cada achado tem um código curto (`H3`: a letra H e um número, para não confundir com os insights A1 a A6), válido para o último relatório, guardado em `last.json`. O botão "não mostrar mais" copia `/claudin hide H3`. Cada bloco tem também "desligar este tipo", que copia `/claudin ai off I4`.
 2. **Painel de ajustes.** `/claudin config` abre um painel dentro do Claude:
 
 ```text
@@ -397,15 +399,17 @@ Neste mês                 US$ 0,07 · 31 chamadas
 [ Mostrar de novo o que escondi (4) ]   [ Apagar o que a IA escreveu ]   [ Fechar ]
 ```
 
-Cada linha é um `Button` que inverte o valor, grava `settings.json` e redesenha (`$.ui.invalidate('ui.render')`). Sem campo de texto.
+Cada linha inverte o valor, grava `settings.json` e redesenha (`$.ui.invalidate('ui.render')`). Sem campo de texto.
+
+**Feito no Marco 8:** a pedido do dono (conferência do M0), os painéis de consentimento e de ajustes são listas percorridas com as setas e Enter (`Select` com `autoFocus`), não botões; o desenho acima é o conteúdo, não a forma.
 
 Comandos, todos com botão de copiar no relatório:
 
 | Comando | Faz |
 | :- | :- |
 | `/claudin hide <código>` | esconde um achado |
-| `/claudin desligar <I1…I10>` (`off`) | desliga um tipo de análise |
-| `/claudin ligar <I1…I10>` (`on`) | liga de novo |
+| `/claudin ai off <I1…I10>` | desliga um tipo de análise |
+| `/claudin ai on <I1…I10>` | liga de novo |
 | `/claudin config` | abre o painel |
 | `/claudin ai on`, `ai off`, `ai delete` | liga; desliga; apaga tudo que a IA escreveu e desliga |
 
@@ -503,6 +507,8 @@ export interface AiItem {
   returned: boolean;                           // voltou a acontecer depois de escondido
 }
 ```
+
+**Feito no Marco 8:** `AiAnalysis` ganhou também `values: Record<string, number | string>`, números do programa no nível do bloco (por exemplo, a parcela de pedidos vagos em I7 e o total de conversas em I2), para o relatório escrever as frases em volta sem depender da IA.
 
 `ReportBundle` ganha o campo `ai: AiBundle`. Os títulos dos blocos e as frases em volta dos números vêm do catálogo de mensagens; da IA vêm só `label`, `detail`, e o `body` de I1 e I10.
 

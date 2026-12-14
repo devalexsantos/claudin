@@ -190,7 +190,7 @@ Todo conteúdo que vem de `12-analises-com-ia.md` aparece dentro de um component
 - **Marca.** Um selo "escrito por IA" no canto do bloco, com a explicação ao passar o cursor e ao focar (`ai.badge-tip`). Moldura levemente diferente da dos blocos de número.
 - **Número é do programa.** Dentro do bloco, valor em dinheiro, percentual e contagem têm o mesmo estilo dos outros blocos; o que a IA escreveu (assunto, resumo, regra) aparece em texto comum.
 - **Nunca em cartão de nota.** Nenhum bloco de IA mostra VERDE, AMARELO ou VERMELHO.
-- **Menu do achado.** Cada item que pode ser escondido tem "não mostrar mais", que copia `/claudin hide <código>`. Cada bloco tem "desligar este tipo de análise", que copia `/claudin desligar <I…>`. Depois de copiar: "copiado; cole no Claude".
+- **Menu do achado.** Cada item que pode ser escondido tem "não mostrar mais", que copia `/claudin hide <código>`. Cada bloco tem "desligar este tipo de análise", que copia `/claudin ai off <I…>`. Depois de copiar: "copiado; cole no Claude".
 - **Voltou.** Achado que tinha sido escondido e reapareceu traz a etiqueta "voltou a acontecer".
 - **Analisando.** Quando o relatório foi gerado antes de as análises terminarem (`ai.state` igual a `running`), cada bloco de IA aparece como um esqueleto com "Analisando com o seu Claude…", e a página se recarrega sozinha a cada 5 segundos, por até 3 minutos. Depois disso, mostra "As análises ainda não terminaram. Recarregue a página daqui a pouco."
 - **Sem achado, sem bloco.** Análise com estado `no-finding`, `off` ou `not-enough-data` não ocupa espaço.
@@ -201,6 +201,8 @@ Todo conteúdo que vem de `12-analises-com-ia.md` aparece dentro de um component
 A recarga usa `location.reload()`, que relê o arquivo do disco e não faz pedido de rede. Como a gravação do arquivo não é atômica, o modelo termina com o marcador `<!--CLAUDIN_END-->`: um script curto no `<head>` confere, depois do carregamento, se o marcador existe; se não existir, o arquivo foi lido pela metade e a página se recarrega em 1 segundo.
 
 **Visto no Marco 0** (Q35, `formato-observado/mod.md`, seção 7). O jeito que funcionou: o script de guarda no `<head>` agenda `location.reload()` para 1 s; o script principal roda em `DOMContentLoaded` (não antes: um script no fim do corpo roda antes de o leitor chegar ao marcador), confere que `document.lastChild` é o comentário `CLAUDIN_END` e só então cancela a guarda. Recuperou cortes em 50%, 85% e 99,9%, com 0 pedidos de rede e 0 violações da política. **Um corte antes do script de guarda (15%) fica parado.** Por isso o script de guarda vem o mais cedo possível no `<head>`, e a troca atômica por `$.fs.rename` (decisão do dono, `06`, seção 6) elimina o caso. Sem ela, o botão "atualizar" fica nos blocos de IA.
+
+**Página provisória do Marco 8.** Até o relatório de verdade (M9), a página provisória lista o campo `ai` como texto, com o selo "escrito por IA", e se recarrega com `<meta http-equiv="refresh" content="5">` enquanto `ai.state` é `running`, sem script (a política da página provisória não tem script). A guarda do marcador de fim descrita acima entra no M9; até lá, `report.html` e `last.json` são trocados de uma vez por `$.fs.rename`, o que já elimina a leitura pela metade.
 
 ### 4.12 Seus pedidos
 

@@ -21,7 +21,17 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('help')).toEqual({ kind: 'help' });
     expect(parseArgs('HELP')).toEqual({ kind: 'help' });
     expect(parseArgs('config')).toEqual({ kind: 'config' });
-    for (const later of ['activate', 'deactivate', 'license', 'hide', 'ai']) expect(parseArgs(later)).toEqual({ kind: 'not-yet', name: later });
+    for (const later of ['activate', 'deactivate', 'license']) expect(parseArgs(later)).toEqual({ kind: 'not-yet', name: later });
+    // Marco 8: ai e hide.
+    expect(parseArgs('ai on')).toEqual({ kind: 'ai', action: 'on', analysis: null });
+    expect(parseArgs('ai off')).toEqual({ kind: 'ai', action: 'off', analysis: null });
+    expect(parseArgs('ai delete')).toEqual({ kind: 'ai', action: 'delete', analysis: null });
+    expect(parseArgs('ai off I4')).toEqual({ kind: 'ai', action: 'off', analysis: 'i4' });
+    expect(parseArgs('ai on i10')).toEqual({ kind: 'ai', action: 'on', analysis: 'i10' });
+    for (const bad of ['ai', 'ai delete I4', 'ai off I11', 'ai ligar', 'ai on I1 I2']) expect(parseArgs(bad)).toEqual({ kind: 'ai', action: 'bad', analysis: null });
+    expect(parseArgs('hide H3')).toEqual({ kind: 'hide', code: 'H3' });
+    expect(parseArgs('hide h12')).toEqual({ kind: 'hide', code: 'H12' });
+    for (const bad of ['hide', 'hide X3', 'hide H0', 'hide H3 H4']) expect(parseArgs(bad)).toEqual({ kind: 'hide', code: '' });
     // Marco 7: anon e done.
     expect(parseArgs('anon')).toEqual({ kind: 'report', scope: 'default', anon: true });
     expect(parseArgs('anon extra')).toEqual({ kind: 'help' });

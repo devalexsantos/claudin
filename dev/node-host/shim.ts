@@ -3,9 +3,11 @@
 import { mkdirSync, openSync, readSync, closeSync, readdirSync, readFileSync, statSync, lstatSync, writeFileSync, existsSync, renameSync, unlinkSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import type { Host } from '../../plugins/claudin/src/host/types';
+import type { Host, HostModelRequest, HostModelResult } from '../../plugins/claudin/src/host/types';
 
 export interface ShimOptions {
+  /** Modelo de mentira (dev/node-host/fake-model.ts). Sem ele, qualquer chamada falha. */
+  model?: (req: HostModelRequest) => Promise<HostModelResult>;
   env: Record<string, string | undefined>;
   /** Única pasta em que fs.write pode gravar. Qualquer outra gravação é recusada. */
   writableRoot: string;
@@ -105,7 +107,7 @@ export function createHost(o: ShimOptions): Host & { writes: string[] } {
       async cwd() { return o.cwd ?? process.cwd(); },
     },
     settings: { async read(args?: { source?: string }) { return args?.source === 'policy' ? (o.policy === undefined ? {} : o.policy) : null; } },
-    model: { async complete() { throw new Error('shim: modelo de verdade nunca; use o modelo de mentira'); } },
+    model: { async complete(req) { if (!o.model) throw new Error('shim: modelo de verdade nunca; use o modelo de mentira'); return o.model(req); } },
     ui: {
       status(t) { if (t) log(`[status] ${t}`); },
       toast(t) { log(`[aviso] ${t}`); },

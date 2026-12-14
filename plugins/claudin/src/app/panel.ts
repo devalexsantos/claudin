@@ -1,4 +1,5 @@
-// Painéis do ClaudIn (docs/14, seções 3.3 e 3.4): o idioma na primeira vez e o /claudin config.
+// Painéis do ClaudIn (docs/14, seções 3.3 e 3.4; docs/12, seções 3 e 8.2): o idioma na primeira vez, a pergunta
+// sobre as análises com IA e o /claudin config. Nenhum texto escrito pela IA aparece aqui.
 // Lista com setas e Enter (`Select` com `autoFocus`), o desenho conferido pelo dono no Marco 0.
 // Nada do que se escolhe aqui vai para a conversa.
 import type { EngineInterface, RenderElement } from 'claude-code';
@@ -13,19 +14,30 @@ import { messagesFor } from '../report/messages/index';
 import { fill } from '../util/format';
 import { afterSetup } from './generate';
 import type { GenerateInput } from './generate';
+import type { AnalysisInput } from './analyze';
+import { setAwaitingConsent, startAfterConsent } from './analyze';
+import { deleteAi, showHiddenAgain } from './ai-commands';
+import { loadHidden, loadUsage } from '../io/ai-files';
+import { monthUsage } from '../ai/usage';
+import type { AiAnalysisId } from '../ai/types';
+import { AI_ANALYSES, isAiAnalysisId } from '../ai/types';
+import { formatInt, formatUsd } from '../util/format';
 
 export const PANEL_ID = 'claudin-panel';
 
-type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod';
+type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
 
 interface PanelState {
-  mode: 'setup' | 'config';
+  mode: 'setup' | 'config' | 'consent';
   view: ConfigView;
   paths: ProductPaths;
   settings: Settings;
   suggested: Locale;
   /** Setup: o comando que a pessoa pediu, para gerar o relatório depois da escolha. */
   pending: GenerateInput | null;
+  /** Config: achados escondidos e o gasto do mês, lidos ao abrir. */
+  hiddenCount: number;
+  month: { usd: number | null; calls: number };
 }
 
 let panel: PanelState | null = null;
@@ -45,17 +57,41 @@ async function openPanel($: Host, title: string, rows: number): Promise<boolean>
 
 /** Primeira execução interativa: pergunta o idioma, com a sugestão marcada. */
 export async function openSetup($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput): Promise<boolean> {
-  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending };
+  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, calls: 0 } };
   const ok = await openPanel($, messagesFor(suggested)['setup.title'], 8);
   if (!ok) panel = null;
   return ok;
 }
 
 export async function openConfig($: Host, paths: ProductPaths, settings: Settings, suggested: Locale): Promise<boolean> {
-  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null };
-  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 10);
+  const hiddenCount = (await loadHidden($, paths)).hidden.length;
+  const now = await $.clock.now();
+  const usage = monthUsage(await loadUsage($, paths), new Date(now).toISOString().slice(0, 7));
+  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, calls: usage.calls } };
+  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
   if (!ok) panel = null;
   return ok;
+}
+
+/** Depois do relatório, na primeira vez: posso usar o seu Claude? (docs/12, seção 3). */
+export async function openConsent($: Host, paths: ProductPaths, locale: Locale, input: AnalysisInput): Promise<boolean> {
+  panel = { mode: 'consent', view: 'list', paths, settings: input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, calls: 0 } };
+  setAwaitingConsent(input);
+  const ok = await openPanel($, messagesFor(locale)['consent.title'], 12);
+  if (!ok) { panel = null; setAwaitingConsent(null); }
+  return ok;
+}
+
+/** Resposta do painel de consentimento. "Sim" começa as análises; "Agora não" não pergunta mais. */
+async function answerConsent($: Host, p: PanelState, yes: boolean): Promise<void> {
+  const now = await $.clock.now();
+  const next: Settings = { ...p.settings, ai: { ...p.settings.ai, consent: yes ? 'granted' : 'declined', decidedAt: new Date(now).toISOString() } };
+  await store($, p, next);
+  const M = messagesFor(p.suggested);
+  await close($);
+  await $.ui.toast(yes ? M['consent.saidYes'] : M['consent.saidNo']);
+  if (yes) $.clock.after(0, () => startAfterConsent($, next));
+  else setAwaitingConsent(null);
 }
 
 /** Os valores atuais, em uma linha, no idioma da pessoa (resposta de /claudin config sem painel). */
@@ -107,6 +143,19 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
   const pick = (key: string, options: { value: string; label: string }[], value: string, onSelect: (v: string) => void) =>
     h(Select, { key, options, value, autoFocus: true, onSelect });
 
+  if (p.mode === 'consent') {
+    return (h(Box, { flexDirection: 'column' },
+      h(Text, null, M['consent.question']),
+      h(Text, null, M['consent.point1']),
+      h(Text, null, M['consent.point2']),
+      h(Text, null, M['consent.point3']),
+      pick('consent', [{ value: 'yes', label: M['consent.yes'] }, { value: 'no', label: M['consent.no'] }], 'yes', (v: string) => {
+        void answerConsent($, p, v === 'yes');
+      }),
+      h(Text, { dimColor: true }, M['consent.hint']),
+    )) as RenderElement;
+  }
+
   if (p.mode === 'setup') {
     const langs = LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }));
     return (h(Box, { flexDirection: 'column' },
@@ -130,12 +179,48 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       { value: 'openReport', label: fill(M['config.openReport'], { value: s.openReport ? M['config.yes'] : M['config.no'] }) },
       { value: 'defaultScope', label: fill(M['config.defaultScope'], { value: s.defaultScope === 'project' ? M['config.scopeProject'] : M['config.scopeGlobal'] }) },
       { value: 'defaultPeriod', label: fill(M['config.defaultPeriod'], { value: s.defaultPeriod === '7d' ? M['config.period7'] : M['config.period30'] }) },
+      { value: 'ai', label: fill(M['config.ai'], { value: s.ai.consent === 'granted' ? M['config.aiOn'] : M['config.aiOff'] }) },
+      { value: 'aiTier', label: fill(M['config.aiTier'], { value: s.ai.tier === 'balanced' ? M['config.tierBalanced'] : M['config.tierFast'] }) },
+      { value: 'aiTypes', label: M['config.aiTypes'] },
+      { value: 'aiShowHidden', label: fill(M['config.aiShowHidden'], { count: p.hiddenCount }) },
+      { value: 'aiDelete', label: M['config.aiDelete'] },
       { value: 'close', label: M['config.close'] },
     ];
     body = pick('setting', items, 'language', (v: string) => {
       if (v === 'close') { void close($); return; }
-      if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod') { p.view = v; $.ui.invalidate('ui.render'); }
+      if (v === 'aiShowHidden') { void showHiddenAgain($, p.paths).then(() => { p.hiddenCount = 0; void $.ui.toast(M['config.saved']); $.ui.invalidate('ui.render'); }); return; }
+      if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
     });
+    const month = fill(M['config.aiMonth'], { usd: p.month.usd === null ? '-' : formatUsd(p.month.usd, locale), calls: formatInt(p.month.calls, locale) });
+    body = h(Box, { flexDirection: 'column' }, body, h(Text, { dimColor: true }, month));
+  } else if (p.view === 'ai') {
+    body = pick('ai', [{ value: 'on', label: M['config.aiOn'] }, { value: 'off', label: M['config.aiOff'] }, back], s.ai.consent === 'granted' ? 'on' : 'off', (v: string) => {
+      if (v === 'on' || v === 'off') save({ ...s, ai: { ...s.ai, consent: v === 'on' ? 'granted' : 'declined', decidedAt: new Date().toISOString() } }); else goBack();
+    });
+  } else if (p.view === 'aiTier') {
+    body = pick('aiTier', [{ value: 'fast', label: M['config.tierFast'] }, { value: 'balanced', label: M['config.tierBalanced'] }, back], s.ai.tier, (v: string) => {
+      if (v === 'fast' || v === 'balanced') save({ ...s, ai: { ...s.ai, tier: v } }); else goBack();
+    });
+  } else if (p.view === 'aiTypes') {
+    const off = new Set<AiAnalysisId>(s.ai.disabled);
+    const items = [...AI_ANALYSES.map((id) => ({ value: id, label: fill(M['config.aiType'], { name: `${id.toUpperCase()} · ${M[`ai.name.${id}`]}`, value: off.has(id) ? M['config.typeOff'] : M['config.typeOn'] }) })), back];
+    body = pick('aiTypes', items, 'i1', (v: string) => {
+      if (!isAiAnalysisId(v)) { goBack(); return; }
+      if (off.has(v)) off.delete(v); else off.add(v);
+      void store($, p, { ...s, ai: { ...s.ai, disabled: [...off].sort() } }).then(() => $.ui.invalidate('ui.render'));
+    });
+  } else if (p.view === 'aiDelete') {
+    body = h(Box, { flexDirection: 'column' },
+      h(Text, null, M['config.aiDeleteConfirm']),
+      pick('aiDelete', [{ value: 'yes', label: M['config.aiDeleteYes'] }, back], 'back', (v: string) => {
+        if (v !== 'yes') { goBack(); return; }
+        void $.clock.now().then((now) => deleteAi($, p.paths, s, M, now)).then(async (text) => {
+          p.settings = { ...s, ai: { ...s.ai, consent: 'declined' } };
+          p.view = 'list';
+          await $.ui.toast(text);
+          $.ui.invalidate('ui.render');
+        });
+      }));
   } else if (p.view === 'language') {
     body = pick('language', [...LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] })), back], locale, (v: string) => {
       if (isLocale(v)) save({ ...s, language: v }); else goBack();

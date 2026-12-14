@@ -1,5 +1,31 @@
 {
   "actionsLog": [],
+  "ai": {
+    "analyses": [],
+    "codes": {},
+    "consent": "not-asked",
+    "coverage": {
+      "labeled": 0,
+      "pending": 0
+    },
+    "state": "off",
+    "tier": "fast",
+    "topicTrend": [],
+    "usage": {
+      "thisMonth": {
+        "calls": 0,
+        "costUsd": 0,
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "thisRun": {
+        "calls": 0,
+        "costUsd": 0,
+        "inputTokens": 0,
+        "outputTokens": 0
+      }
+    }
+  },
   "anonymous": false,
   "claudeOwn": {
     "allTime": null,
