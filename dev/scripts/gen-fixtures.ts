@@ -378,11 +378,72 @@ export function unsafe(): FixtureFiles {
   };
 }
 
+/**
+ * Segredos falsos, montados em partes para nunca aparecerem inteiros no código (docs/07). Não valem
+ * em provedor nenhum. Usados pelo histórico `secrets` e pelos repositórios criados nos testes.
+ */
+export function fakeSecret(kind: 'stripe' | 'aws' | 'github' | 'google' | 'jwt-anon' | 'jwt-service' | 'stripe-placeholder'): string {
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const jwt = (role: string) => ['ey' + 'J' + b64({ alg: 'HS256', typ: 'JWT' }).slice(3), b64({ iss: 'supabase', ref: 'fakeref0000', role }), 'c2lnbmF0dXJhLWZhbHNhLWRlLXRlc3Rl'].join('.');
+  switch (kind) {
+    case 'stripe': return ['sk', 'live', 'Fk9dQ2mZr7Lp3Vx8Tb1Wn6Hc'].join('_');
+    case 'stripe-placeholder': return ['sk', 'live', 'x'.repeat(24)].join('_');
+    case 'aws': return 'AK' + 'IA' + 'Q7FAKE2EXAMPL3Z9';
+    case 'github': return 'gh' + 'p_' + 'R4nd0mFakeT0kenAbCdEfGhIjKlMnOpQrStUv';
+    case 'google': return 'AI' + 'za' + 'SyFakeKey0123456789abcdefghijklmnop';
+    case 'jwt-anon': return jwt('anon');
+    case 'jwt-service': return jwt('service_role');
+  }
+}
+
+/**
+ * Projeto (Marco 5): conversas em `@HOME@/work/app`, numa cópia de trabalho `@HOME@/work/app-wt` e numa
+ * pasta que não existe mais. Segredos no histórico: 3 prováveis (Stripe, JWT de serviço, AWS) e 2
+ * descartados (JWT público, marcador), o Stripe repetido conta uma vez, um token GitHub fora do período.
+ * Os repositórios git são criados pelo teste. Esperado à mão em expected/secrets.json.
+ */
+export function secrets(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const app = '@HOME@/work/app';
+  const wt = '@HOME@/work/app-wt';
+  const gone = '@HOME@/gone';
+  const u: Usage = { input: 0, read: 0, w5: 100_000, w1: 0, output: 10_000 };
+  const env = ['STRIPE_KEY=' + fakeSecret('stripe'), 'SUPABASE_ANON=' + fakeSecret('jwt-anon'), 'SUPABASE_SERVICE=' + fakeSecret('jwt-service'), 'OLD_KEY=' + fakeSecret('stripe-placeholder')].join('\n');
+  const result = (session: string, cwd: string, at: string, id: string, text: string): Line => ({ type: 'user', sessionId: session, cwd, timestamp: at, isSidechain: false, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: text }] } });
+  const read = (session: string, cwd: string, id: string, at: string): Line => {
+    const line = assistant(session, cwd, { id: `msg-${id}`, at, model: op, u });
+    (line['message'] as { content: Line[] }).content = [{ type: 'tool_use', id, name: 'Read', input: { file_path: `${cwd}/.env` } }];
+    return line;
+  };
+  return {
+    '.claude/projects/-work-app/sess-app.jsonl': jsonl([
+      userPrompt('sess-app', app, '2026-12-12T12:00:00Z', 'use a chave ' + fakeSecret('stripe') + ' no checkout'),
+      read('sess-app', app, 'tu-env', '2026-12-12T12:00:10Z'),
+      result('sess-app', app, '2026-12-12T12:00:20Z', 'tu-env', env),
+      assistant('sess-app', app, { id: 'msg-a2', at: '2026-12-12T12:00:30Z', model: op, u, text: 'Achei a chave ' + fakeSecret('aws') + ' no arquivo.' }),
+      userPrompt('sess-app', app, '2026-12-12T12:05:00Z', filler(20)),
+      assistant('sess-app', app, { id: 'msg-a3', at: '2026-12-12T12:05:10Z', model: op, u }),
+    ]),
+    '.claude/projects/-work-app/sess-old.jsonl': jsonl([
+      userPrompt('sess-old', app, '2026-11-01T12:00:00Z', 'token ' + fakeSecret('github')),
+      assistant('sess-old', app, { id: 'msg-o1', at: '2026-11-01T12:00:10Z', model: op, u }),
+    ]),
+    '.claude/projects/-work-app-wt/sess-wt.jsonl': jsonl([
+      userPrompt('sess-wt', wt, '2026-12-13T12:00:00Z', filler(20)),
+      assistant('sess-wt', wt, { id: 'msg-w1', at: '2026-12-13T12:00:10Z', model: op, u }),
+    ]),
+    '.claude/projects/-gone/sess-gone.jsonl': jsonl([
+      userPrompt('sess-gone', gone, '2026-12-13T13:00:00Z', filler(20)),
+      assistant('sess-gone', gone, { id: 'msg-g1', at: '2026-12-13T13:00:10Z', model: op, u }),
+    ]),
+  };
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');

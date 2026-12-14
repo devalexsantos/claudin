@@ -13,6 +13,9 @@ import { safetyOf } from '../metrics/safety';
 import type { SafetyConfig } from '../model/safety';
 import { emptyPart, mergeParts } from '../model/safety';
 import { readSafetyConfig } from '../io/claude-config';
+import { readProjects } from '../io/projects-read';
+import type { ProjectsRead } from '../io/projects-read';
+import { deliveryTotals, projectReports } from '../metrics/projects';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
 import type { Scope } from '../model/scope';
@@ -235,9 +238,11 @@ export function reportFile(paths: ProductPaths, scope: Scope, name: string): str
 }
 
 /** Pastas de projeto cujas configurações importam: as das conversas do escopo e as raízes do projeto. */
-export function scopeDirs(records: FileRecords[], scope: Scope): string[] {
+export function scopeDirs(records: FileRecords[], scope: Scope, window: TimeWindow | null = null): string[] {
   const dirs = new Set<string>(scope.kind === 'project' ? scope.roots : []);
-  for (const s of assemble(records).sessions.values()) if (s.projectPath !== '' && inScope(s.projectPath, scope)) dirs.add(s.projectPath);
+  const all = assemble(records);
+  const sessions = window ? sessionsIn(all, window) : [...all.sessions.values()];
+  for (const s of sessions) if (s.projectPath !== '' && inScope(s.projectPath, scope)) dirs.add(s.projectPath);
   return [...dirs].sort();
 }
 
@@ -253,8 +258,9 @@ function scopeConfig(cfg: SafetyConfig, scope: Scope, sessionDirs: readonly stri
 }
 
 const NO_CONFIG: SafetyConfig = { user: emptyPart(), projects: {}, personalMcp: {} };
+const NO_PROJECTS: ProjectsRead = { groups: [], scans: new Map() };
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG): ReportBundle {
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS): ReportBundle {
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -290,7 +296,11 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     const insights = spendInsights(sessions, p.window, offsetAt, priced, baseContextOf(previous).summary.medianTokens, (id) => perf.activeMinutesBySession.get(id) ?? null);
     const cfg = scopeConfig(safetyConfig, scope, [...new Set(sessions.map((x) => x.projectPath).filter((d) => d !== ''))]);
     const safety = safetyOf(sessions, cfg.part, cfg.askRules);
-    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: null }, perf.metrics, safety.metrics, { ...insights, ...perf.insights, ...safety.insights }, periodCounters(sessions, offsetAt));
+    const projects = projectReports(sessions, projectsRead.groups, projectsRead.scans, p.window);
+    // P7 e G8: com git, as entregas vêm dos commits; sem projeto lido (substituto sem git), ficam as publicações de P6.
+    const totals = projects.length > 0 ? deliveryTotals(projects, base.costUsd.total) : null;
+    const performance = totals ? { ...perf.metrics, deliveries: totals.deliveries, reworkPct: totals.reworkPct } : perf.metrics;
+    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null }, performance, safety.metrics, { ...insights, ...perf.insights, ...safety.insights }, periodCounters(sessions, offsetAt), projects);
   });
   const widest = periods.reduce<TimeWindow>((w, p) => ({ from: Math.min(w.from, p.window.from), to: Math.max(w.to, p.window.to) }), { from: now, to: now });
   const inWidest = scoped(widest).flatMap((s) => s.calls);
@@ -324,14 +334,19 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
 async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const { job } = state;
   const { records, fromCache } = await collectRecords($, job);
-  const safetyConfig = await readSafetyConfig($, job.paths, scopeDirs(records, state.scope));
+  // Só as pastas com conversa em algum período: o global não lê todo repositório antigo da máquina.
+  const widest = { from: Math.min(...state.periods.map((p) => p.window.from)), to: Math.max(...state.periods.map((p) => p.window.to)) };
+  const dirs = scopeDirs(records, state.scope, widest);
+  const safetyConfig = await readSafetyConfig($, job.paths, dirs);
+  const since = widest.from - 2 * 86_400_000;
+  const projectsRead = await readProjects($, job.paths, dirs, since);
   const bundle = buildBundle(records, state.periods, state.offsetAt, state.now, {
     filesRead: job.fresh.size,
     filesFromCache: fromCache,
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig);
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead);
   if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
   await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));

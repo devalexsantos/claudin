@@ -21,7 +21,7 @@ describe('tetos do ritmo', () => {
     id: 's', projectPath: '/p', startedAt: T, startedInWindow: true,
     calls: [call('a', T + MIN, T, { start: T + MIN, end: T + 181 * MIN }), call('b', T + 182 * MIN, T + 181 * MIN)],
     timeline: [{ at: T, kind: 'user-prompt' }, { at: T + MIN, kind: 'assistant' }, { at: T + 181 * MIN, kind: 'tool-result' }, { at: T + 182 * MIN, kind: 'assistant' }],
-    permissionModes: {}, compactions: 0, firstMainCallId: 'a', priorMainCallAt: null, compactionTimes: [], daysWithCalls: 1,
+    permissionModes: {}, compactions: 0, firstMainCallId: 'a', priorMainCallAt: null, compactionTimes: [], daysWithCalls: 1,  secrets: [],
   };
   const r = performanceOf([s], { from: T - 60 * MIN, to: T + 300 * MIN }, () => -180, false).metrics;
 

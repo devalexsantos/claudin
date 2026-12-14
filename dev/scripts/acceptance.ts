@@ -93,7 +93,21 @@ rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum
   console.log(`informativo: N11 ${p.insights.highImpact.byKind.map((k) => `${k.kind} ${k.count} (sem perguntar ${k.inUnattendedMode}, com regra de perguntar ${k.coveredByAskRule})`).join('; ')}`);
   console.log(`informativo: N12 ${p.insights.sensitiveFiles.byKind.filter((k) => k.edits > 0).map((k) => `${k.kind} ${k.edits} em ${k.sessions} conversa(s)`).join('; ') || 'nenhum'}`);
 }
-for (const [item, want] of [['segredos no histórico (S8)', 'M5'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
+// Projeto (Marco 5): S8 e S9 somados nos projetos do período; P7 informativo. Só contagens.
+{
+  const ep = e.projects;
+  const env = p.projects.reduce((a, x) => a + x.envFiles.tracked.length, 0);
+  eq('arquivos .env versionados (soma)', env, ep.trackedEnvFilesTotal.equals);
+  const withEnv = p.projects.filter((x) => x.envFiles.tracked.length > 0);
+  eq('.gitignore cobre .env (projetos com .env versionado)', withEnv.length > 0 && withEnv.every((x) => x.envFiles.gitignoreCoversEnv === true) ? 'true' : 'false', String(ep.gitignoreCoversEnv));
+  const likelyFiles = p.projects.reduce((a, x) => a + (x.secrets?.likely ?? 0), 0);
+  const dismissedFiles = p.projects.reduce((a, x) => a + (x.secrets?.dismissed ?? 0), 0);
+  eq('segredos prováveis nos arquivos versionados', likelyFiles, ep.secretsLikelyInTrackedFiles.equals);
+  near('segredos descartados nos arquivos versionados', dismissedFiles, ep.secretsDismissedInTrackedFiles.value, ep.secretsDismissedInTrackedFiles.tolerancePct);
+  points('segredos prováveis no histórico (S8)', p.safety.historySecrets.likely, e.safety.historySecretsLikely.value, e.safety.historySecretsLikely.toleranceAbs);
+  console.log(`informativo: projetos ${p.projects.length}; com git ${p.projects.filter((x) => x.git.available).length}; entregas ${p.performance.deliveries} (retrabalho ${p.performance.reworkPct ?? '-'}%); descartados no histórico ${p.safety.historySecrets.dismissed}; motivos nos arquivos ${JSON.stringify(Object.assign({}, ...p.projects.map((x) => x.secrets?.dismissedBy ?? {})))}`);
+}
+for (const [item, want] of [['notas', 'M7']]) pending(item as string, want as string);
 
 const perf = p.performance;
 const toolMin = perf.split?.toolMinutes ?? null;

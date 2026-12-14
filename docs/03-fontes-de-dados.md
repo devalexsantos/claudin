@@ -330,7 +330,7 @@ Regra (`io/git.ts` para as chamadas, `store/projects.ts` para a lógica):
 2. Para cada pasta que ainda existe, perguntar ao git qual é o diretório comum do repositório (`git -C <pasta> rev-parse --git-common-dir`) e usar a pasta que contém esse diretório como identidade do projeto. Worktrees do mesmo repositório caem no mesmo projeto.
 3. Pasta que não existe mais ou que não é repositório: o projeto é a própria pasta.
 4. Nome exibido: o que estiver em `projects.json` (o usuário pode renomear editando o arquivo; o relatório explica como); senão, o último segmento do caminho. No modo anônimo: "projeto 1", "projeto 2", por ordem de custo.
-5. `projectId`: os 12 primeiros caracteres hexadecimais do SHA-256 do caminho da identidade. É o que vai nos registros diários. O caminho completo fica só em `projects.json`.
+5. `projectId`: `projectIdOf` (8 caracteres do hash curto do caminho da identidade, igual ao escopo do `docs/13`). A identidade usa o caminho real que o git devolve; a pasta da sessão escrita com atalho (`/var` → `/private/var` no macOS) também entra no escopo (Marco 5). É o que vai nos registros diários. O caminho completo fica só em `projects.json`.
 6. Rodar `git` sempre com tempo limite curto (5 s) e sem nenhuma operação de rede (`fetch`, `pull`, `push` e `ls-remote` são proibidos).
 
 O que é lido por projeto, sem depender do histórico: entregas e retrabalho pelo `git log`, segredos em arquivos versionados e arquivos `.env` versionados. Detalhes em `04-metricas.md`.

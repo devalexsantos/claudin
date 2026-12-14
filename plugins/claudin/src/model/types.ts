@@ -75,6 +75,9 @@ export type TimelineEventKind = 'user-prompt' | 'assistant' | 'tool-result' | 'c
 
 export interface TimelineEvent { at: number; kind: TimelineEventKind }
 
+/** Segredo visto no histórico: tipo, instante da linha e se é provável. */
+export interface SecretSeen { type: string; at: number; likely: boolean }
+
 export interface Session {
   id: string;
   /** Pasta de trabalho predominante. Vazio quando não se sabe. */
@@ -93,6 +96,8 @@ export interface Session {
   compactionTimes: number[];
   /** Dias locais em que a conversa teve chamada, em todo o histórico lido (N2). */
   daysWithCalls: number;
+  /** Segredos vistos no histórico da conversa, dentro do período (S8). */
+  secrets: SecretSeen[];
 }
 
 export interface FileCounters {
@@ -114,7 +119,8 @@ export interface FileRecords {
   permissionModes: Record<string, number>;
   cwdCounts: Record<string, number>;
   compactions: number;
-  secretsSeen: { type: string; day: string; likely: boolean }[];
+  /** Segredos vistos na leitura (S8): só tipo, instante e se é provável. Nunca o valor. */
+  secretsSeen: SecretSeen[];
   counters: FileCounters;
   /** true quando a validade do cache não pôde ser separada em alguma chamada (docs/03, seção 1.4, regra 10). */
   cacheSplitUnknown: boolean;

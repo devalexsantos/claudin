@@ -9,8 +9,10 @@ import type { ScopeInfo } from '../model/scope';
 import type { Locale } from '../model/locale';
 import type { DefaultPeriod } from '../model/settings';
 import type { SafetyInsights, SafetyMetrics } from '../metrics/safety';
+import type { ProjectReport } from '../metrics/projects';
 
-export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
+/** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
+export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null };
 
 export interface PeriodCounters { compactions: number; multiDaySessions: number; unpairedToolUses: number; toolUses: number }
 
@@ -25,6 +27,8 @@ export interface PeriodReport {
   /** Segurança do jeito de trabalhar (Marco 4): S1 a S7. S8 e S9 chegam no Marco 5. */
   safety: SafetyMetrics;
   insights: SpendInsights & PerformanceInsights & SafetyInsights;
+  /** Por projeto (Marco 5): custo, entregas, segredos e arquivos `.env`. Sem caminho absoluto. */
+  projects: ProjectReport[];
   counters: PeriodCounters;
 }
 
@@ -50,7 +54,7 @@ export function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, safety: SafetyMetrics, insights: SpendInsights & PerformanceInsights & SafetyInsights, counters: PeriodCounters): PeriodReport {
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, safety: SafetyMetrics, insights: SpendInsights & PerformanceInsights & SafetyInsights, counters: PeriodCounters, projects: ProjectReport[] = []): PeriodReport {
   const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
   const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
   return {
@@ -61,6 +65,7 @@ export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spen
     spend,
     performance,
     safety,
+    projects,
     insights,
     counters,
   };

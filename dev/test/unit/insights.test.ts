@@ -15,7 +15,7 @@ function mk(id: string, at: number, model: string, t: Partial<ModelCall['tokens'
   return { sessionId: 's', callId: id, at, requestedAt: null, trigger: 'unknown', model, effort: 'high', tokens, contextTokens: tokens.input + tokens.cacheRead + tokens.cacheWrite5m + tokens.cacheWrite1h, isSubagent: false, attributedTo: null, speed: 'standard', toolUses: [], ...extra };
 }
 function session(id: string, calls: ModelCall[], extra: Partial<Session> = {}): Session {
-  return { id, projectPath: '/p/' + id, startedAt: calls[0]?.at ?? 0, startedInWindow: true, calls, timeline: [], permissionModes: {}, compactions: 0, firstMainCallId: calls[0]?.callId ?? null, priorMainCallAt: null, compactionTimes: [], daysWithCalls: 1, ...extra };
+  return { id, projectPath: '/p/' + id, startedAt: calls[0]?.at ?? 0, startedInWindow: true, calls, timeline: [], permissionModes: {}, compactions: 0, firstMainCallId: calls[0]?.callId ?? null, priorMainCallAt: null, compactionTimes: [], daysWithCalls: 1, secrets: [], ...extra };
 }
 
 describe('insights com amostra suficiente', () => {

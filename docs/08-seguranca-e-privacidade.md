@@ -85,9 +85,9 @@ Leitura de arquivo de conversa: a linha é interpretada, os campos necessários 
 
 Rodar `git` dentro de um repositório executa o que a configuração daquele repositório mandar. Regras de `io/git.ts`:
 
-1. Só os subcomandos `rev-parse`, `symbolic-ref`, `log`, `ls-files` e `check-ignore`.
+1. Só os subcomandos `rev-parse`, `symbolic-ref`, `log`, `ls-files`, `check-ignore` e `worktree list` (este desde o Marco 3.5, para o escopo do projeto). Tudo passa por `src/io/git.ts`; um teste falha se outro arquivo rodar `git`.
 2. Nunca `fetch`, `pull`, `push`, `ls-remote`, `clone`, `gc`, nem nada que escreva.
-3. Toda chamada com: `--no-pager`, `--no-optional-locks`, `-c core.fsmonitor=false`, `-c core.hooksPath=` apontando para pasta vazia. Confira na documentação do git se a lista cobre as formas atuais de a configuração disparar programa externo em comandos de leitura.
+3. Toda chamada com: `--no-pager`, `--no-optional-locks`, `-c core.fsmonitor=false`, `-c core.hooksPath=` apontando para pasta que não existe, `-c core.pager=cat`, `-c core.sshCommand=false`, `-c diff.external=`, `-c log.showSignature=false`, `-c gpg.program=false`, `-c protocol.allow=never`, `-c credential.helper=`, `-c core.untrackedCache=false`; no `log`, `--no-ext-diff` e `--no-textconv` (Marco 5, `SAFE_CONFIG` em `io/git.ts`). Teste de somente leitura: nenhum arquivo do repositório muda depois de uma execução.
 4. `GIT_TERMINAL_PROMPT=0` e `GIT_OPTIONAL_LOCKS=0`: no mod não se define variável de ambiente (o produto não usa `$.env.set`). Usar as opções equivalentes de linha de comando; confirmar no Marco 0 que bastam.
 5. Tempo limite de 5 s por chamada.
 6. Argumentos passados como lista, nunca por interpretador de comandos.

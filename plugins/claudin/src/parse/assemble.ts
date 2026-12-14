@@ -1,6 +1,6 @@
 // Registros de todos os arquivos → chamadas únicas e conversas (docs/03, seção 1.4).
 // A deduplicação vale para o conjunto inteiro, depois de juntar todos os arquivos.
-import type { FileRecords, ModelCall, Session, TimelineEvent } from '../model/types';
+import type { FileRecords, ModelCall, SecretSeen, Session, TimelineEvent } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { inWindow } from '../model/window';
 import { mergeCall } from './merge';
@@ -14,6 +14,7 @@ export interface SessionInfo {
   compactions: number;
   /** true quando existe o arquivo principal da conversa (e não só agentes auxiliares). */
   hasMainFile: boolean;
+  secrets: SecretSeen[];
 }
 
 export interface Assembled {
@@ -60,7 +61,7 @@ export function assemble(records: readonly FileRecords[]): Assembled {
   for (const r of ordered) {
     let s = sessions.get(r.sessionId);
     if (!s) {
-      s = { id: r.sessionId, projectPath: '', startedAt: Number.MAX_SAFE_INTEGER, timeline: [], permissionModes: {}, compactions: 0, hasMainFile: false };
+      s = { id: r.sessionId, projectPath: '', startedAt: Number.MAX_SAFE_INTEGER, timeline: [], permissionModes: {}, compactions: 0, hasMainFile: false, secrets: [] };
       sessions.set(r.sessionId, s);
       cwd.set(r.sessionId, {});
     }
@@ -75,6 +76,7 @@ export function assemble(records: readonly FileRecords[]): Assembled {
       }
     }
     addCounts(s.permissionModes, r.permissionModes);
+    s.secrets.push(...(r.secretsSeen ?? []));
     addCounts(cwd.get(r.sessionId) ?? {}, r.cwdCounts);
     for (const c of r.calls) {
       const prev = byId.get(c.callId);
@@ -133,6 +135,7 @@ export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string |
       priorMainCallAt: priorMain.get(id) ?? null,
       compactionTimes: (info?.timeline ?? []).filter((e) => e.kind === 'compaction').map((e) => e.at),
       daysWithCalls: days.get(id)?.size ?? 0,
+      secrets: (info?.secrets ?? []).filter((x) => inWindow(x.at, w)),
     });
   }
   out.sort((x, y) => x.startedAt - y.startedAt || (x.id < y.id ? -1 : 1));

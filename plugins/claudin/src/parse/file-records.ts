@@ -1,12 +1,13 @@
 // Linhas de um arquivo de conversa → FileRecords (docs/03, seção 1.4, com o que a sondagem do Marco 0 mostrou).
 // A linha é interpretada, os sinais são extraídos e a linha é descartada. Nenhum texto fica guardado.
-import type { CallAttribution, FileRecords, ModelCall, TimelineEvent, ToolUse } from '../model/types';
+import { findSecrets } from '../project/secrets';
+import type { CallAttribution, FileRecords, ModelCall, SecretSeen, TimelineEvent, ToolUse } from '../model/types';
 import { mergeCall } from './merge';
 import { contextOf, normalizeUsage } from './session-line';
 import { classifyTool, diagnosticToolName } from '../classify/activity';
 
 /** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
-export const PARSER_VERSION = 4;
+export const PARSER_VERSION = 5;
 
 /** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
 const KNOWN_LINE_TYPES = new Set([
@@ -40,6 +41,9 @@ export interface FileAccumulator {
   unknownLineTypes: Record<string, number>;
   unknownTools: Record<string, number>;
   cacheSplitUnknown: boolean;
+  /** Segredos vistos (S8). O conjunto `secretKeys` evita contar o mesmo valor duas vezes e nunca sai da memória. */
+  secrets: SecretSeen[];
+  secretKeys: Set<string>;
 }
 
 export function newAccumulator(meta: FileMeta): FileAccumulator {
@@ -56,6 +60,8 @@ export function newAccumulator(meta: FileMeta): FileAccumulator {
     unknownLineTypes: {},
     unknownTools: {},
     cacheSplitUnknown: false,
+    secrets: [],
+    secretKeys: new Set(),
   };
 }
 
@@ -231,6 +237,11 @@ export function addLine(acc: FileAccumulator, line: string, isLast = false): voi
   if (!KNOWN_LINE_TYPES.has(type)) inc(acc.unknownLineTypes, type.length <= 40 ? type : '(nome longo)');
   const cwd = o['cwd'];
   if (typeof cwd === 'string' && cwd.length > 0 && (type === 'user' || type === 'assistant')) inc(acc.cwdCounts, cwd);
+  if (type === 'user' || type === 'assistant') {
+    // S8: a linha inteira (pedido, resposta, resultado de ferramenta) é procurada aqui e descartada; fica só tipo e instante.
+    const at = timeOf(o);
+    if (at !== null) for (const f of findSecrets(line, null, acc.secretKeys)) acc.secrets.push({ type: f.type, at, likely: f.likely });
+  }
   switch (type) {
     case 'assistant':
       addAssistant(acc, o);
@@ -285,7 +296,7 @@ export function finish(acc: FileAccumulator): FileRecords {
     permissionModes: acc.permissionModes,
     cwdCounts: acc.cwdCounts,
     compactions: acc.compactions,
-    secretsSeen: [],
+    secretsSeen: acc.secrets,
     counters: { invalidLines: acc.invalidLines, unknownLineTypes: acc.unknownLineTypes, unknownTools: acc.unknownTools, unpairedToolUses: unpaired },
     cacheSplitUnknown: acc.cacheSplitUnknown,
   };

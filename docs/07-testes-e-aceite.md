@@ -37,7 +37,7 @@ Gerador: `dev/scripts/gen-fixtures.ts`. Ele escreve pastas que imitam a casa de 
 | `worktrees` | 3 pastas de trabalho que são worktrees do mesmo repositório | agrupamento por projeto |
 | `unsafe` | modo sem pergunta, regras amplas, comandos destrutivos e remotos, extensão com gancho de ferramenta, outro mod instalado | S1 a S7 e a régua de segurança |
 | `high-impact` | publicações, mudança de banco, edição de `.env`, de permissões e de roteiro de publicação, duas conversas publicando ao mesmo tempo, falhas de ferramenta em sequência. Criado no Marco 3 (esperado à mão em `expected/high-impact.json`); N11 e N12 entram no Marco 4 | P1 a P6, N6, N9, N10, N11, N12, N13, N17 |
-| `secrets` | repositório git com `.env` versionado, chave falsa em arquivo e em pasta de dependência | S8, S9, provável × descartado |
+| `secrets` | conversas com segredos falsos (provável, JWT público e de serviço, marcador, repetido, fora do período), uma cópia de trabalho (o caso `worktrees`) e uma pasta que sumiu; o repositório git com `.env` versionado, chave falsa em arquivo, em pasta de dependência, de teste e de exemplo, e commits com data marcada é criado pelo teste (`test/unit/project.test.ts`) | P7, G8, N1, N5, S8, S9, provável × descartado, somente leitura |
 | `claude-own` | `stats-cache.json`, `usage-data/session-meta/`, `usage-data/facets/` e `report.html`, com um valor de lista fechada desconhecido | A5, A6, dias de origem `claude-stats` |
 | `ninety-days` | 90 dias de uso, dos quais só os últimos 30 ainda têm arquivo de conversa; registros diários já gravados para os anteriores | dias fechados, Evolução, antes e depois |
 | `chunks` | linhas maiores que um trecho de leitura, com acentos e emoji nas fronteiras | leitura em partes |
@@ -238,8 +238,8 @@ O aceite roda a visão global (`/claudin global`). Desde o Marco 3.5 ele também
 | Compactações | 4 | exato |
 | Conversas de vários dias | 2 | exato |
 | Arquivos `.env` versionados (soma dos projetos) | 16 | exato |
-| Segredos prováveis no histórico | 3 | ±1 |
-| Segredos descartados em arquivos versionados | 101 | ±10% |
+| Segredos prováveis no histórico | 0 (decisão D32: a janela não tem nada com forma de segredo; a contagem manual de 3 não se reproduz) | exato |
+| Segredos descartados em arquivos versionados | 0 (decisão D33: nenhum arquivo versionado em pasta de dependência ou build; a contagem manual de 101 não se reproduz) | exato |
 | Atividade `other` | menos de 10% do custo | limite |
 | Tempo de execução (substituto em Node) | menos de 30 s | limite |
 | Tokens gastos pela medição | zero | exato |

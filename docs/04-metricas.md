@@ -193,7 +193,7 @@ Soma da duração das ferramentas de terminal por programa (`ShellCommand.progra
 
 Por projeto, com git local e sem rede:
 
-1. Ramo principal: `git symbolic-ref --short refs/remotes/origin/HEAD`; se falhar, `main`, depois `master`, depois o ramo atual.
+1. Ramo principal: `git symbolic-ref --short refs/remotes/origin/HEAD`, lido no ramo **local** de mesmo nome (commit ainda não enviado também é entrega; Marco 5), e no do remoto se o local não existir; se falhar, `main`, depois `master`, depois o ramo atual. Commit em outro ramo não é entrega.
 2. `git log <ramo> --no-merges --since=<from − 2 dias> --until=<to> --format=%H%x09%ct%x09%s --name-only`.
 3. **Entrega**: grupo de commits com até 30 minutos entre commits consecutivos. Instante da entrega: o do último commit. Arquivos: a união.
 4. **Retrabalho**: entrega cujo assunto de algum commit casa com o padrão de correção (`^(fix|hotfix|revert)\b`, `corrig`, `consert`, `rollback`, sem diferenciar maiúsculas) **e** que acontece até 48 horas depois de outra entrega com pelo menos um arquivo em comum.
@@ -304,9 +304,10 @@ Dois lugares:
 Regras:
 
 - Formatos conhecidos de chave e token. Parta de uma lista mantida por projeto de código aberto (por exemplo as regras do gitleaks; confira a licença antes de copiar) e acrescente os provedores comuns entre vibe coders: Supabase, Vercel, Stripe, OpenAI, Anthropic, Google, GitHub, AWS, Resend, e os de pagamento usados no Brasil (confira o formato na documentação de cada um).
-- **Provável** × **descartado**. Descartar quando: está em pasta de dependência ou de build; o arquivo é exemplo (`.example`, `.sample`, `.template`), fixture de teste ou lockfile; o valor é marcador evidente (`xxx`, `your-key`, `changeme`, `example`); ou é um JWT cujo campo `role` decodificado localmente é `anon` (chave pública por desenho). JWT com `role` igual a `service_role` é provável.
+- **Provável** × **descartado**. Descartar quando: endereço de banco cujo destino é a própria máquina (`localhost`, `127.0.0.1`, `[::1]`, `0.0.0.0`, `host.docker.internal`; Marco 5); está em pasta de dependência ou de build; o arquivo é exemplo (`.example`, `.sample`, `.template`), fixture de teste ou lockfile; o valor é marcador evidente (`xxx`, `your-key`, `changeme`, `example`); ou é um JWT cujo campo `role` decodificado localmente é `anon` (chave pública por desenho). JWT com `role` igual a `service_role` é provável.
 - A saída traz tipo, caminho relativo e linha (projeto) ou dia (histórico). **Nunca o valor, nem parte dele, nem o tamanho.**
-- A contagem do histórico é guardada no cache de leitura só como número por tipo e por dia.
+- A contagem do histórico é guardada no cache de leitura só como tipo, instante da linha e se é provável (o instante permite cortar por período; Marco 5). O mesmo valor conta uma vez por arquivo de conversa.
+- Formatos usados (Marco 5, `project/secrets.ts`): AWS, GitHub, Anthropic, OpenAI, Stripe, Google, Slack, Resend, Supabase (`sb_secret_` e JWT), Vercel, Mercado Pago, Asaas, chave privada e endereço de banco com senha. Escritos a partir dos prefixos públicos de cada provedor, sem copiar lista de terceiros; o formato de Resend, Vercel, Mercado Pago e Asaas ainda precisa ser conferido na documentação de cada um.
 
 No Teste 2 houve 104 ocorrências de padrão: 101 descartadas (dependências e builds versionados) e 3 prováveis no histórico de um projeto.
 

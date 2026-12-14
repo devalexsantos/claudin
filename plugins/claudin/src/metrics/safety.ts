@@ -2,6 +2,8 @@
 // S8 e S9 (segredos e arquivos .env) são do Marco 5.
 import type { Session, SensitiveFileKind, ShellCommand } from '../model/types';
 import type { ConfigPart, Extension, ExtensionKind, PermissionRule } from '../model/safety';
+import type { HistorySecrets } from './projects';
+import { historySecretsOf } from './projects';
 
 /** Modos que executam sem perguntar (S1). `acceptEdits` ainda pergunta antes de comando. */
 export const UNATTENDED_MODES = new Set(['auto', 'bypassPermissions', 'dontAsk']);
@@ -39,6 +41,8 @@ export interface SafetyMetrics {
   };
   selfListed: boolean;
   configFiles: number;
+  /** S8 no histórico das conversas do período: só contagens. */
+  historySecrets: HistorySecrets;
 }
 
 export interface SafetyInsights {
@@ -158,6 +162,7 @@ export function safetyOf(sessions: readonly Session[], config: ConfigPart, askRu
     },
     selfListed: exts.some((e) => e.origin === 'self'),
     configFiles: config.files,
+    historySecrets: historySecretsOf(sessions),
   };
   const hiList = HIGH_IMPACT_KINDS.map((kind) => ({ kind, ...(hi.get(kind) as { count: number; inUnattendedMode: number; coveredByAskRule: number }) }));
   const sensList = SENSITIVE_KINDS.map((kind) => {

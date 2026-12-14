@@ -107,7 +107,12 @@
       ]
     },
     "selfListed": true,
-    "configFiles": 4
+    "configFiles": 4,
+    "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+    }
   },
   "globalHighImpact": [
     {
@@ -229,6 +234,11 @@
       ]
     },
     "selfListed": false,
-    "configFiles": 3
+    "configFiles": 3,
+    "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+    }
   }
 }

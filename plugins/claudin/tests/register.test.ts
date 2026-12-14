@@ -125,7 +125,7 @@ test('/claudin no projeto: só as conversas da pasta da sessão, gravado em proj
   const r = await $.command.run(run(''));
   expect((r.text ?? '').split('\n')[0]).toMatch(/^Projeto alpha · /);
   expect(r.text).toContain('Últimos 7 dias: 3 pedidos à IA');
-  expect(disk.calls).toContain('git rev-parse --show-toplevel');
+  expect(disk.calls.some((c) => c.startsWith('git --no-pager --no-optional-locks ') && c.endsWith(' rev-parse --show-toplevel'))).toBe(true);
   const written = [...disk.writes.keys()].filter((p) => p.endsWith('report.html'));
   expect(written).toHaveLength(1);
   expect(written[0]).toMatch(new RegExp(`^${HOME}/\\.claudin/projects/[0-9a-f]{8}/report\\.html$`));
