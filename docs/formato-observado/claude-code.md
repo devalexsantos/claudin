@@ -266,6 +266,8 @@ null
 
 ## 7. `usage-data/` (Q17 a Q19)
 
+Sondagem do homelab, onde a pasta não existia. **A forma real, lida no Mac em 14/12/2026, está na seção 11.**
+
 | Item | Qtd | Mais antigo | Mais novo |
 | :- | :- | :- | :- |
 
@@ -361,4 +363,20 @@ Classificação em ordem (a primeira regra que casa vence). Só contagens.
 | human · queued · CANDIDATO: texto digitado pela pessoa | 3 |
 | - · - · texto começa com marca de comando <local-command-stdout> | 2 |
 | auto-continuation · system · isMeta verdadeiro | 1 |
+
+## 11. `usage-data/` (Mac, 14/12/2026)
+
+Criada pelo `/insights`. Lida só com nomes de arquivo, nomes de campo, tipos e valores de lista fechada. Texto livre só como tamanho.
+
+- Raiz: `report.html` e `report-AAAA-MM-DD-HHMMSS.html` (um por execução, cerca de 67 KB). Com o idioma em português do Brasil, o relatório sai em inglês (Q36).
+- `session-meta/<session_id>.json`: 30 arquivos, conversas de 27/10 a 14/12/2026; nome igual a `session_id` em 30 de 30. Campos: `session_id`, `project_path` (caminho: não ler), `start_time` (texto ISO), `duration_minutes`, `user_message_count`, `assistant_message_count`, `tool_counts` (objeto), `languages` (objeto), `git_commits`, `git_pushes`, `input_tokens`, `output_tokens`, `first_prompt` (conteúdo: nunca ler), `user_interruptions`, `user_response_times` (lista de números), `tool_errors`, `tool_error_categories` (objeto), `uses_task_agent`, `uses_mcp`, `uses_web_search`, `uses_web_fetch` (sim ou não), `lines_added`, `lines_removed`, `files_modified`, `message_hours` (lista de horas), `user_message_timestamps` (lista de textos ISO), `permission_mode`, `bash_would_prompt_count`, `file_edit_tool_count`, `destructive_command_count`, `organization_mark`, `transcript_mtime`.
+- `facets/<session_id>.json`: 19 arquivos (só as conversas que o `/insights` analisou com IA); nome igual a `session_id` em 19 de 19. Campos e valores vistos:
+  - `outcome`: `fully_achieved`, `mostly_achieved`, `partially_achieved`, `unclear_from_transcript`
+  - `claude_helpfulness`: `essential`, `very_helpful`, `moderately_helpful`
+  - `session_type`: `single_task`, `multi_task`, `iterative_refinement`, `exploration`
+  - `primary_success`: `correct_code_edits`, `fast_accurate_search`, `good_debugging`, `good_explanations`, `multi_file_changes`, `proactive_help`
+  - `user_satisfaction_counts` (rótulo → número): `satisfied`, `likely_satisfied`, `unclear`, `dissatisfied`
+  - `friction_counts` (rótulo → número): `buggy_code`, `wrong_approach`, `misunderstood_request`, `user_rejected_action`, `environment_issues`, `external_service_issue`, `external_environment_blocker`, `tool_blocked`, `tool_limitation`, `tool_permission_blocked`
+  - `goal_categories` (rótulo → número): rótulos abertos, escritos pela IA do Claude; tratar como texto
+  - Texto livre, em inglês: `underlying_goal` (cerca de 200 caracteres), `friction_detail` (cerca de 140), `brief_summary` (cerca de 250), `claude_helpfulness` e os demais acima são rótulos
 

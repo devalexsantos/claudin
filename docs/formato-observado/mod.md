@@ -115,5 +115,5 @@ Roteiro para uma sessão interativa, `claude --plugin-dir ./dev/spike`, em que *
 3. Q31 e Q32 juntas, para caber no teto da D19 (5 chamadas feitas, 5 restantes): num perfil de teste (`CLAUDE_CONFIG_DIR=<pasta nova> claude --plugin-dir ./dev/spike`), o dono faz login e roda `/claudin-spike usage`, depois `/claudin-spike model --d19` (5 chamadas com texto inventado), depois `/claudin-spike usage` de novo. Se o perfil de teste não der, o mesmo no perfil normal responde só a Q32.
    **Feito em 14/12/2026 no perfil de teste `~/claudin-perfil-teste`.** Login funcionou; as 5 chamadas responderam certo (1,0 a 2,0 s; cache criado e lido; `schema` aplicado; `sonnet` aceito). `rateLimits`: `five_hour` 2% e `seven_day` 35%, iguais antes e depois, com `resetsAt`. Teto da D19 no Marco 0 esgotado (10 de 10).
 4. O orquestrador que o dono usa: o mod carrega nele? **Herdr: sim (14/12/2026).**
-5. `/config language=portuguese` e `/insights` (Q36, dois minutos).
-6. Onde o dono usa o Claude Code e se lá há navegador: esta máquina não tem.
+5. `/config language=portuguese` e `/insights` (Q36, dois minutos). **Feito em 14/12/2026: com o idioma em português do Brasil, o relatório sai inteiro em inglês.**
+6. Onde o dono usa o Claude Code e se lá há navegador: esta máquina não tem. **Mac: sim, o `open` abriu a página (14/12/2026).**
