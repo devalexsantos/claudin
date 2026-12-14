@@ -204,7 +204,7 @@ Todo teste confere um resultado positivo. Um teste que só verifica "não deu er
 
 O Teste 2 foi uma medição manual feita em 13/12/2026 na máquina do dono do produto, com o kit de perguntas. Os números estão em `dev/test/acceptance/teste2.expected.json`. O leitor só é dado como pronto quando reproduz esses números a partir do mesmo histórico.
 
-Como rodar: ver `03-fontes-de-dados.md`, seção 6 (amostra congelada), e o comando gravado no próprio arquivo. Janela: de 07/12/2026 00:00 a 13/12/2026 15:41, horário de Brasília (UTC−3). Os números saem do período `custom` do `ReportBundle`.
+Como rodar: ver `03-fontes-de-dados.md`, seção 6 (amostra congelada), e o comando gravado no próprio arquivo. Janela: de 07/12/2026 00:00 a 13/12/2026 15:41:50, horário de Brasília (UTC−3); o fim foi acertado de 15:41 para 15:41:50 no Mac, ver as notas de `teste2.expected.json`. Os números saem do período `custom` do `ReportBundle`.
 
 | Medida | Esperado | Tolerância |
 | :- | :- | :- |
