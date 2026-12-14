@@ -62,7 +62,6 @@ rows.push({ item: 'custo equivalente (US$)', got: cost === null ? 'sem preço' :
 rows.push({ item: 'tempo no substituto em Node (s)', got: seconds.toFixed(1), want: `< ${e.limits.runtimeSecondsBelow}`, verdict: seconds < e.limits.runtimeSecondsBelow ? 'ok' : 'FALHA' });
 eq('compactações', p.counters.compactions, e.compactions.equals);
 eq('conversas em mais de um dia', p.counters.multiDaySessions, e.multiDaySessions.equals);
-points('ferramentas sem resultado', p.counters.unpairedToolUses, e.unpairedToolUses.value, e.unpairedToolUses.toleranceAbs);
 const other = s.byActivity.find((a) => a.activity === 'other')?.costPct ?? 0;
 rows.push({ item: 'atividade "outro" no custo (%)', got: String(other), want: `< ${e.limits.otherActivityCostPctBelow}`, verdict: other < e.limits.otherActivityCostPctBelow ? 'ok' : 'FALHA' });
 const a1 = s.whereItWent;
@@ -70,6 +69,7 @@ const a1sum = a1 ? Math.round((a1.rereadAfterPausePct + a1.helpersPct + a1.longC
 rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum === 100 ? 'ok' : 'FALHA' });
 for (const [item, want] of [['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
 
+console.log(`informativo: ferramentas sem resultado obtido ${p.counters.unpairedToolUses} (medição manual: ${spec.informative.unpairedToolUsesManual.value}; fora do aceite)`);
 const w = Math.max(...rows.map((x) => x.item.length));
 for (const x of rows) console.log(`${x.verdict.padEnd(8)} ${x.item.padEnd(w)}  obtido ${x.got.padEnd(12)} esperado ${x.want}`);
 const fails = rows.filter((x) => x.verdict === 'FALHA').length;

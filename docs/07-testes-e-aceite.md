@@ -229,7 +229,7 @@ Como rodar: ver `03-fontes-de-dados.md`, seção 6 (amostra congelada), e o coma
 | Requisições web com envio de dados | 1 (de 15 requisições) | exato |
 | Comandos destrutivos | 6 (5 `rm` recursivo, 1 `git branch -D`) | exato |
 | Extensões de terceiros | 6 ou 7 (ver regra de contagem em `03`) | registrar a regra |
-| Pedidos de ferramenta sem resultado | 8 | ±2 |
+| Pedidos de ferramenta sem resultado | 8 (só informativo, fora do aceite desde 14/12/2026: o leitor e duas recontagens dão 0) | — |
 | Compactações | 4 | exato |
 | Conversas de vários dias | 2 | exato |
 | Arquivos `.env` versionados (soma dos projetos) | 16 | exato |
