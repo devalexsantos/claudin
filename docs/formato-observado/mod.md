@@ -111,7 +111,8 @@ Roteiro para uma sessão interativa, `claude --plugin-dir ./dev/spike`, em que *
 
 1. `/claudin-spike pane` no terminal estreito, no app e no VS Code: o painel aparece? `S` e `N` respondem à tecla e ao clique? `F` fecha?
 2. No campo do painel, colar `ZEBRA-CANARIO-7781` e apertar Enter. Depois, a sessão de construção conta, sem mostrar mais nada, quantas vezes o marcador aparece no `.jsonl` da conversa (Q34).
+   **Feito em 14/12/2026 no Herdr (terminal, 212 colunas).** Sem `autoFocus`, o teclado fica na caixa do Claude. Com `Select` e `Input` marcados `autoFocus`, a lista anda com as setas e escolhe com Enter, e o campo recebe a colagem; a máscara `***` é feita pelo mod (o `Input` não tem modo de senha). O marcador: 0 vezes no `.jsonl` da conversa e 0 no `~/.claude/history.jsonl`. Falta: terminal estreito, app, VS Code e clique.
 3. Q31 e Q32 juntas, para caber no teto da D19 (5 chamadas feitas, 5 restantes): num perfil de teste (`CLAUDE_CONFIG_DIR=<pasta nova> claude --plugin-dir ./dev/spike`), o dono faz login e roda `/claudin-spike usage`, depois `/claudin-spike model --d19` (5 chamadas com texto inventado), depois `/claudin-spike usage` de novo. Se o perfil de teste não der, o mesmo no perfil normal responde só a Q32.
-4. O orquestrador que o dono usa: o mod carrega nele?
+4. O orquestrador que o dono usa: o mod carrega nele? **Herdr: sim (14/12/2026).**
 5. `/config language=portuguese` e `/insights` (Q36, dois minutos).
 6. Onde o dono usa o Claude Code e se lá há navegador: esta máquina não tem.
