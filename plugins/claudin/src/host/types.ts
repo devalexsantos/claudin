@@ -102,7 +102,8 @@ export interface Host {
     cwd(): Promise<string>;
   };
   settings: {
-    read(): Promise<unknown>;
+    /** Sem argumento: tudo combinado. `{ source: 'policy' }`: só a configuração imposta pela organização. */
+    read(args?: { source?: 'user' | 'project' | 'local' | 'flag' | 'policy'; key?: string }): Promise<unknown>;
   };
   model: {
     complete(req: HostModelRequest): Promise<HostModelResult>;

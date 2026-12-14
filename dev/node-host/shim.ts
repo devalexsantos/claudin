@@ -15,6 +15,10 @@ export interface ShimOptions {
   log?: (text: string) => void;
   /** Pasta da sessão. Padrão: a pasta em que o Node roda. */
   cwd?: string;
+  /** Limites do plano devolvidos por `$.session.usage()` (padrão: vazio, como em `claude -p`). */
+  rateLimits?: { kind: string; percentUsed: number; resetsAt?: string }[];
+  /** Resposta de `$.settings.read({ source: 'policy' })` (padrão: `{}`, sem configuração da organização). */
+  policy?: unknown;
 }
 
 function kindOf(p: string): 'file' | 'dir' | 'other' {
@@ -97,10 +101,10 @@ export function createHost(o: ShimOptions): Host & { writes: string[] } {
     env: { async get(name) { return o.env[name]; } },
     http: { async fetch() { throw new Error('shim: sem rede'); } },
     session: {
-      async usage() { return { startedAt: 0, context: { window: 0 }, rateLimits: [] }; },
+      async usage() { return { startedAt: 0, context: { window: 0 }, rateLimits: o.rateLimits ?? [] }; },
       async cwd() { return o.cwd ?? process.cwd(); },
     },
-    settings: { async read() { return null; } },
+    settings: { async read(args?: { source?: string }) { return args?.source === 'policy' ? (o.policy === undefined ? {} : o.policy) : null; } },
     model: { async complete() { throw new Error('shim: modelo de verdade nunca; use o modelo de mentira'); } },
     ui: {
       status(t) { if (t) log(`[status] ${t}`); },

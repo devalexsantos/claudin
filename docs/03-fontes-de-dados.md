@@ -222,6 +222,8 @@ Usos:
 2. **"Desde que você começou".** Data do primeiro uso, total de conversas, horário mais usado.
 3. **Conferência.** Comparar a contagem de conversas por dia com a medida do ClaudIn e anotar diferença grande em `diagnostics.notes`.
 
+Conferido no Mac no Marco 6: versão 2, campos acima e mais `totalSpeculationTimeSavedMs`; `lastComputedDate` parado em fevereiro, com 20 dias anteriores ao histórico que ainda existe. Leitura em `parse/claude-stats.ts`: campo de tipo errado vale nulo; `hourCounts` só com horas de 0 a 23.
+
 Cuidados: relatam que o arquivo sobrevive à limpeza de 30 dias, mas pode estar desatualizado (`lastComputedDate`) ou ser reconstruído perdendo o passado. Tratar como aproximação, sempre rotulado na tela como "contagem do próprio Claude". Nunca derivar custo de `dailyModelTokens`: não separa tipo de token.
 
 ### 2.2 Dados do `/insights`: `usage-data/`
@@ -239,7 +241,7 @@ O que terceiros descrevem **[terceiros]**, a confirmar (Q17 a Q19):
 Como o ClaudIn usa, na seção "O que o Claude diz":
 
 1. **Campos de lista fechada**: traduzidos por tabela fixa (`report/messages/`, nos dois idiomas) e mostrados em gráficos: o que você mais pediu, como terminou, onde travou, quanto o Claude ajudou. Valor que não está na tabela aparece como "outro" e é contado em `diagnostics`.
-2. **Números do `session-meta`**: servem de conferência e de complemento para os insights próprios (interrupções, erros de ferramenta, linhas escritas) quando o histórico bruto daquela conversa já foi apagado.
+2. **Números do `session-meta`**: servem de conferência e de complemento para os insights próprios (interrupções, erros de ferramenta, linhas escritas) quando o histórico bruto daquela conversa já foi apagado. **Versão 1 (Marco 6): não é lido.** O arquivo traz o primeiro pedido da conversa e o caminho do projeto, e o ClaudIn ainda não usa os números dele; ler só os campos numéricos fica para quando um insight precisar.
 3. **Texto livre**: com o consentimento das análises com IA, o Claude do próprio usuário traduz e simplifica esses textos (análise I10 de `12-analises-com-ia.md`). Cada texto é traduzido uma vez. Sem consentimento, o texto livre fica fora, e a seção mostra a data do último relatório do Claude e um botão para abrir o original. O texto traduzido fala do trabalho do usuário e pode citar cliente: some no modo anônimo.
 4. **Primeiro pedido da conversa**: nunca é lido daqui. O que o usuário digitou vem do histórico, com os cortes e a limpeza de `12`, seção 4.
 5. **Sem dados**: a seção ensina a rodar `/insights` uma vez e explica que gasta um pouco do plano.
@@ -248,7 +250,7 @@ O `report.html` não é interpretado: a estrutura pode mudar a qualquer versão.
 
 ### 2.3 Limites do plano
 
-`$.session.usage()` devolve o uso da janela de contexto e os limites do plano **[doc]** ([API de mods](https://code.claude.com/docs/en/plugins/mods/api.md)). Os campos exatos estão nas declarações de tipo e precisam ser conferidos (Q24). É o Claude Code que responde; o ClaudIn não fala com a Anthropic.
+`$.session.usage()` devolve o uso da janela de contexto e os limites do plano **[doc]** ([API de mods](https://code.claude.com/docs/en/plugins/mods/api.md)). Forma conferida (Q24, Marco 6): `rateLimits: [{ kind, percentUsed, resetsAt? }]`, com `kind` igual a `five_hour`, `seven_day` ou `spend_limit`. Vem vazio em `claude -p` e fora de assinatura. É o Claude Code que responde; o ClaudIn não fala com a Anthropic.
 
 Uso: bloco "Limite do plano" na seção Gasto (insight A4). Se a chamada falhar ou vier vazia, o bloco some e o item `plan-limits` entra em "não verificado".
 

@@ -402,41 +402,50 @@ O peso de partida (N15) é mostrado ao lado, fora da soma, porque está presente
 
 **A2, definição.** Para cada chamada, o custo é dividido igualmente entre as ferramentas pedidas (como em G7). A parte de uma ferramenta `mcp__<servidor>__...` vai para o servidor; a de uma ferramenta `Skill` vai para a skill nomeada na entrada; o custo de cada arquivo de subagente vai para o tipo do agente, se identificável. Mostrar os cinco maiores. Ressalva fixa na tela: "isso mede o uso; o espaço que cada extensão ocupa na conversa mesmo parada aparece no comando /context".
 
-**A4, definição.** `PlanLimits` (forma provisória até Q24):
+**A4, definição.** `PlanLimits` (forma conferida no Marco 6; tipo em `model/claude-own.ts`):
 
 ```ts
 export interface PlanLimits {
   readAt: string;
-  windows: { id: string; label: string | null; usedPct: number; resetsAt: string | null }[];
+  windows: { id: string; usedPct: number; resetsAt: string | null; projectedPct: number | null }[];
 }
 ```
 
-Projeção para uma janela com reinício conhecido: `usedPct ÷ fração da janela já decorrida`, limitada a 999. Só mostrar a projeção com pelo menos 20% da janela decorrida. Frase sempre condicional ("nesse ritmo").
+`id` é o `kind` do Claude Code (`five_hour`, `seven_day`, `spend_limit`); fora dessa forma, `other`. Projeção para uma janela de tamanho conhecido (5 horas, 7 dias) com reinício conhecido: `usedPct ÷ fração da janela já decorrida`, arredondada, limitada a 999. Só com pelo menos 20% da janela decorrida; senão `null`. `spend_limit` não tem projeção. Frase sempre condicional ("nesse ritmo"). Vazio em `claude -p`: o bloco some e `plan-limits` entra em `notVerified`.
 
-**A5 e A6.** Forma dos dados:
+**A5 e A6.** Forma dos dados (Marco 6):
 
 ```ts
 export interface ClaudeOwnData {
   planLimits: PlanLimits | null;
   allTime: {
     firstSessionDate: string | null; totalSessions: number | null; totalMessages: number | null;
+    /** Até três horas, da mais usada para a menos. */
     busiestHours: number[]; computedUntil: string | null;
   } | null;
+  /** Dias do `stats-cache.json` anteriores ao histórico que ainda existe (origem `claude-stats`; o registro diário é do Marco 7). */
+  statsDays: { date: string; sessions: number; messages: number; toolCalls: number }[];
   insights: {
     reportDate: string | null;
     /** Caminho do relatório original do Claude, para o botão "abrir". Ausente no modo anônimo. */
     reportPath: string | null;
     sessionsAnalyzed: number;
-    goals: { id: string; count: number }[];
     outcomes: { id: string; count: number }[];
     helpfulness: { id: string; count: number }[];
     friction: { id: string; count: number }[];
     satisfaction: { id: string; count: number }[];
     sessionTypes: { id: string; count: number }[];
+    primarySuccess: { id: string; count: number }[];
     unknownValues: number;
+    /** Valores desconhecidos com forma de rótulo (`campo.valor`), para entrar na tabela. */
+    unknownLabels: Record<string, number>;
   } | null;
+  /** Leitura de `$.settings.read({ source: 'policy' })`: só se há alguma chave. Nulo se a leitura falhou. */
+  managedSettings: { present: boolean } | null;
 }
 ```
+
+`goals` saiu (Marco 6): `goal_categories` são rótulos abertos, escritos pela IA do Claude (`docs/formato-observado`, seção 11), e por isso contam como texto livre. Entram só pela análise I10, com consentimento. `primarySuccess` (o principal acerto) entrou. No escopo de projeto, só as conversas do projeto. Até 2.000 conversas lidas.
 
 Os `id` são os valores de lista fechada dos arquivos do Claude; a tradução mora no catálogo de mensagens. Nenhum texto livre entra **neste campo**: os textos traduzidos pela IA do usuário ficam em `AiBundle`, na análise I10 (`12-analises-com-ia.md`).
 

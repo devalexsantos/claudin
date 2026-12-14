@@ -439,11 +439,74 @@ export function secrets(): FixtureFiles {
   };
 }
 
+/**
+ * O que o próprio Claude já calcula (Marco 6): `stats-cache.json` com dias antes do histórico,
+ * `usage-data/` com rótulos conhecidos, desconhecidos e textos livres marcados (que não podem chegar
+ * ao pacote), `session-meta` com primeiro pedido marcado (que nunca é lido). Esperado à mão no teste.
+ */
+export const OWN_MARKERS = ['MARCADOR-OBJETIVO-LIVRE', 'MARCADOR-ATRITO-LIVRE', 'MARCADOR-RESUMO-LIVRE', 'MARCADOR-PRIMEIRO-PEDIDO', 'MARCADOR-CATEGORIA-ABERTA', 'Marcador Com Espaço'];
+export function claudeOwn(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const a = '@HOME@/work/alpha';
+  const b = '@HOME@/work/beta';
+  const u: Usage = { input: 1000, read: 0, w5: 0, w1: 0, output: 100 };
+  const facet = (id: string, f: Record<string, unknown>) => JSON.stringify({
+    session_id: id,
+    underlying_goal: 'MARCADOR-OBJETIVO-LIVRE ' + filler(5),
+    friction_detail: 'MARCADOR-ATRITO-LIVRE',
+    brief_summary: 'MARCADOR-RESUMO-LIVRE',
+    goal_categories: { 'MARCADOR-CATEGORIA-ABERTA': 1 },
+    ...f,
+  });
+  return {
+    '.claude/projects/-work-alpha/sess-own-a.jsonl': jsonl([
+      userPrompt('sess-own-a', a, '2026-12-12T12:00:00Z', filler(10)),
+      assistant('sess-own-a', a, { id: 'msg-own-a', at: '2026-12-12T12:00:10Z', model: op, u }),
+    ]),
+    '.claude/projects/-work-beta/sess-own-b.jsonl': jsonl([
+      userPrompt('sess-own-b', b, '2026-12-13T12:00:00Z', filler(10)),
+      assistant('sess-own-b', b, { id: 'msg-own-b', at: '2026-12-13T12:00:10Z', model: op, u }),
+    ]),
+    '.claude/stats-cache.json': JSON.stringify({
+      version: 2,
+      lastComputedDate: '2026-12-10',
+      firstSessionDate: '2025-03-04T10:00:00.000Z',
+      totalSessions: 420,
+      totalMessages: 9100,
+      longestSession: { sessionId: 'x', duration: 1, messageCount: 1, timestamp: '2025-03-04T10:00:00.000Z' },
+      hourCounts: { '9': 40, '14': 90, '15': 90, '22': 10, '30': 999, 'x': 5 },
+      dailyActivity: [
+        { date: '2025-03-04', messageCount: 50, sessionCount: 2, toolCallCount: 10 },
+        { date: '2026-12-11', messageCount: 30, sessionCount: 1, toolCallCount: 3 },
+        { date: '2026-12-12', messageCount: 20, sessionCount: 1, toolCallCount: 2 },
+        { date: 'nada', messageCount: 1 },
+      ],
+      dailyModelTokens: [],
+      modelUsage: {},
+      totalSpeculationTimeSavedMs: 0,
+    }),
+    '.claude/usage-data/report.html': '<html>MARCADOR-RESUMO-LIVRE</html>',
+    '.claude/usage-data/report-2026-12-01-101010.html': '<html></html>',
+    '.claude/usage-data/report-2026-12-09-080000.html': '<html></html>',
+    '.claude/usage-data/facets/sess-own-a.json': facet('sess-own-a', {
+      outcome: 'fully_achieved', claude_helpfulness: 'essential', session_type: 'single_task', primary_success: 'good_debugging',
+      user_satisfaction_counts: { satisfied: 2, likely_satisfied: 1 }, friction_counts: { buggy_code: 2 },
+    }),
+    '.claude/usage-data/facets/sess-own-b.json': facet('sess-own-b', {
+      outcome: 'partially_achieved', claude_helpfulness: 'very_helpful', session_type: 'brand_new_type', primary_success: 'good_debugging',
+      user_satisfaction_counts: { dissatisfied: 1 }, friction_counts: { wrong_approach: 1, 'Marcador Com Espaço': 3 },
+    }),
+    '.claude/usage-data/facets/sess-gone-c.json': facet('sess-gone-c', { outcome: 'fully_achieved', claude_helpfulness: 'essential', session_type: 'single_task' }),
+    '.claude/usage-data/facets/nota.txt': 'MARCADOR-RESUMO-LIVRE',
+    '.claude/usage-data/session-meta/sess-own-a.json': JSON.stringify({ session_id: 'sess-own-a', first_prompt: 'MARCADOR-PRIMEIRO-PEDIDO', project_path: a }),
+  };
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets, 'claude-own': claudeOwn };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');

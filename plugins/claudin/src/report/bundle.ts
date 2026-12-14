@@ -10,6 +10,7 @@ import type { Locale } from '../model/locale';
 import type { DefaultPeriod } from '../model/settings';
 import type { SafetyInsights, SafetyMetrics } from '../metrics/safety';
 import type { ProjectReport } from '../metrics/projects';
+import type { ClaudeOwnData } from '../model/claude-own';
 
 /** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null };
@@ -47,6 +48,8 @@ export interface ReportBundle {
   periods: PeriodReport[];
   prices: { verifiedAt: string };
   notVerified: string[];
+  /** O que o próprio Claude já calcula (Marco 6): limite do plano, totais e rótulos do /insights. Nulo nos testes antigos. */
+  claudeOwn: ClaudeOwnData | null;
   diagnostics: Diagnostics;
 }
 

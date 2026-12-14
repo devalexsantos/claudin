@@ -1,5 +1,7 @@
 // Caso de uso de /claudin (docs/02, seção 8). Marco 1: sincroniza, mede o gasto básico e grava a página provisória.
 // A trava da licença entra no Marco 11, antes de qualquer leitura.
+import type { ClaudeOwnData } from '../model/claude-own';
+import { readClaudeOwn } from '../io/claude-own';
 import type { Host } from '../host/types';
 import type { Diagnostics, FileRecords } from '../model/types';
 import type { Period, TimeWindow } from '../model/window';
@@ -257,10 +259,30 @@ function scopeConfig(cfg: SafetyConfig, scope: Scope, sessionDirs: readonly stri
   return { part, askRules };
 }
 
+/** Escopo das leituras do próprio Claude: as conversas do escopo (todas as datas) e o primeiro dia do histórico. */
+export function ownScope(records: FileRecords[], scope: Scope, offsetAt: (at: number) => number): { sessionIds: Set<string> | null; firstHistoryDay: string | null } {
+  const all = assemble(records);
+  let first = Infinity;
+  const ids = new Set<string>();
+  for (const s of all.sessions.values()) {
+    if (s.startedAt > 0) first = Math.min(first, s.startedAt);
+    if (scope.kind === 'project' && s.projectPath !== '' && inScope(s.projectPath, scope)) ids.add(s.id);
+  }
+  return { sessionIds: scope.kind === 'project' ? ids : null, firstHistoryDay: Number.isFinite(first) ? localDayOf(first, offsetAt) : null };
+}
+
+/** Itens que o relatório não conseguiu conferir (docs/03, seções 2.3 e 2.4). */
+function notVerifiedOf(own: ClaudeOwnData | null): string[] {
+  const out: string[] = [];
+  if (own?.planLimits == null) out.push('plan-limits');
+  if (own?.managedSettings == null) out.push('managed-settings');
+  return out;
+}
+
 const NO_CONFIG: SafetyConfig = { user: emptyPart(), projects: {}, personalMcp: {} };
 const NO_PROJECTS: ProjectsRead = { groups: [], scans: new Map() };
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS): ReportBundle {
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS, claudeOwn: ClaudeOwnData | null = null): ReportBundle {
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -326,7 +348,8 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     utcOffsetMinutes: offsetAt(now),
     periods: reports,
     prices: { verifiedAt: PRICES_VERIFIED_AT },
-    notVerified: [],
+    notVerified: notVerifiedOf(claudeOwn),
+    claudeOwn,
     diagnostics,
   };
 }
@@ -340,13 +363,14 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const safetyConfig = await readSafetyConfig($, job.paths, dirs);
   const since = widest.from - 2 * 86_400_000;
   const projectsRead = await readProjects($, job.paths, dirs, since);
+  const claudeOwn = await readClaudeOwn($, job.paths, { ...ownScope(records, state.scope, state.offsetAt), now: state.now });
   const bundle = buildBundle(records, state.periods, state.offsetAt, state.now, {
     filesRead: job.fresh.size,
     filesFromCache: fromCache,
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead);
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead, claudeOwn);
   if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
   await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));

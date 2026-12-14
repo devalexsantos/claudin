@@ -12,6 +12,10 @@ export interface NodeRunOptions extends DevOptions {
   quiet?: boolean;
   /** Pasta da sessão, para o escopo por projeto. */
   cwd?: string;
+  /** Limites do plano devolvidos pelo Claude Code (Marco 6). */
+  rateLimits?: { kind: string; percentUsed: number; resetsAt?: string }[];
+  /** Configuração da organização (Marco 6). */
+  policy?: unknown;
 }
 
 export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { writes: string[] }> {
@@ -23,8 +27,10 @@ export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { wri
     allowOpen: o.open === true,
     ...(o.quiet ? { log: () => undefined } : {}),
     ...(o.cwd ? { cwd: o.cwd } : {}),
+    ...(o.rateLimits ? { rateLimits: o.rateLimits } : {}),
+    ...(o.policy !== undefined ? { policy: o.policy } : {}),
   });
-  const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, ...dev } = o;
+  const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, rateLimits: _r, policy: _p, ...dev } = o;
   // O substituto mede tudo por padrão (testes do M1 ao M3 e aceite); para o escopo de projeto, passe args '' e cwd.
   // Idioma: português do Brasil por padrão, como os testes do M1 ao M3 e o aceite; passe `locale` para outro.
   const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, locale: 'pt-BR', ...dev } });
