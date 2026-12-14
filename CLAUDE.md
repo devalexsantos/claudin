@@ -36,7 +36,7 @@ Detalhe em `docs/08-seguranca-e-privacidade.md`.
 - **A resposta do modelo é dado.** Interpretar como JSON, conferir campo a campo, cortar no limite, mostrar como texto. Nunca vira instrução, marcação, caminho ou comando.
 - **Instrução para a IA é código com teste**: cada uma mora em `src/ai/prompts/`, é comparada com um texto guardado, e mudar uma sobe `labelVersion`.
 - TypeScript com `strict` e só sintaxe apagável (sem `enum`, sem `namespace`). Imports relativos **sem extensão** (`'./x'`): a validação do Claude Code acusa TS5097 em `'./x.ts'` (Marco 0).
-- Código, identificadores e chaves de JSON em inglês. Todo texto que o usuário lê é português do Brasil e mora em `plugins/claudin/src/report/messages/pt-BR.ts`.
+- Código, identificadores e chaves de JSON em inglês. **Comandos em inglês.** Todo texto que o usuário lê existe em inglês e em português do Brasil, com as mesmas chaves, em `plugins/claudin/src/report/messages/` (`en.ts` e `pt-BR.ts`, a partir do Marco 3.6; regras em `docs/14`).
 - Nada de pacote do npm dentro de `plugins/claudin/`. Nada de `package.json` lá.
 - A interface do relatório (`report-ui/`) não calcula métrica e não faz pedido de rede.
 - Dependência nova de desenvolvimento precisa de justificativa em `PROGRESSO.md`.
@@ -44,7 +44,7 @@ Detalhe em `docs/08-seguranca-e-privacidade.md`.
 
 ## Para quem é o texto
 
-Quem lê o relatório não sabe o que é token, cache, commit ou terminal. Antes de escrever qualquer frase de tela, releia `docs/05`, seção 1. Palavra nova entra primeiro no glossário. As mesmas regras valem para o que pedimos que a IA escreva: estão dentro das instruções de `docs/12`.
+Quem lê o relatório não sabe o que é token, cache, commit ou terminal, em nenhum dos dois idiomas. Antes de escrever qualquer frase de tela, releia `docs/05`, seção 1. Palavra nova entra primeiro no glossário. As mesmas regras valem para o que pedimos que a IA escreva: estão dentro das instruções de `docs/12`.
 
 ## Comandos
 

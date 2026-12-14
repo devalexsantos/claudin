@@ -1,5 +1,7 @@
 # 12 · Análises com IA
 
+> **Comandos em inglês, idioma e configuração (decisão 27, 14/12/2026):** os comandos passam a ser em inglês e o ClaudIn fala inglês ou português do Brasil. Onde este documento divergir, vale `docs/14-idioma-e-configuracao.md`.
+
 > **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
 
 O ClaudIn usa **a IA do próprio usuário** para traduzir e para gerar análises que o Claude não entrega. Não existe IA nossa nem servidor nosso: o plugin faz pedidos ao Claude pela conta de quem está usando, com `$.model.complete`. Por isso o custo é do plano do usuário, e a licença vitalícia continua cabendo.

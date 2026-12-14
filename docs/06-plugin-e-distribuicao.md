@@ -1,5 +1,7 @@
 # 06 · Plugin e distribuição
 
+> **Comandos em inglês, idioma e configuração (decisão 27, 14/12/2026):** os comandos passam a ser em inglês e o ClaudIn fala inglês ou português do Brasil. Onde este documento divergir, vale `docs/14-idioma-e-configuracao.md`.
+
 > **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
 
 Como o ClaudIn chega ao usuário: um plugin do Claude Code do tipo **mod**, instalado por um catálogo (marketplace) em um repositório git.
