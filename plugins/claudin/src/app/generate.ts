@@ -11,6 +11,9 @@ import { periodCounters, spendInsights } from '../metrics/insights';
 import { performanceOf } from '../metrics/performance';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
+import type { Scope } from '../model/scope';
+import { GLOBAL, inScope, projectScope, scopeInfo } from '../model/scope';
+import { resolveProject } from '../io/project-root';
 import type { ReportBundle } from '../report/bundle';
 import { debugHtml } from '../report/debug-html';
 import { reportSummary } from '../report/summary';
@@ -40,6 +43,8 @@ export interface DevOptions {
   customTo?: number;
   excludeSession?: string;
   open?: boolean;
+  /** Raízes do projeto, no lugar de perguntar ao git (testes e aceite). A primeira é a principal. */
+  projectRoots?: string[];
   chunkSize?: number;
 }
 
@@ -67,6 +72,7 @@ interface RunState {
   now: number;
   platform: Platform;
   dev: DevOptions;
+  scope: Scope;
 }
 
 /** Leitura em andamento neste carregamento do mod. Volta a null quando o mod recarrega. */
@@ -101,12 +107,19 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     } else if (dev.customFrom !== undefined && dev.customTo !== undefined) {
       periods.push({ id: 'custom', window: { from: dev.customFrom, to: dev.customTo } });
     }
+    let scope: Scope = GLOBAL;
+    if (!cmd.global) {
+      const roots = dev.projectRoots;
+      const found = roots && roots.length > 0 ? projectScope(roots[0] as string, roots.slice(1)) : await resolveProject($, paths.home);
+      if (!found) return { text: MESSAGES['summary.notProject'], bundle: null };
+      scope = found;
+    }
     const minMtime = Math.min(...periods.map((p) => p.window.from));
     const files = await listHistory($, projectsDir(paths));
     if (files.length === 0) return { text: MESSAGES['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
@@ -145,11 +158,15 @@ export async function backgroundStep($: Host): Promise<void> {
       $.clock.after(0, () => backgroundStep($));
       return;
     }
-    await finishReport($, state);
+    const result = await finishReport($, state);
     running = null;
     await $.ui.status('');
+    if (!result.bundle) {
+      await $.ui.toast(result.text);
+      return;
+    }
     await $.ui.toast(MESSAGES['toast.done']);
-    await $.ui.log(fill(MESSAGES['log.done'], { path: displayPath(dataFile(state.job.paths, 'report.html'), state.job.paths.home) }));
+    await $.ui.log(fill(MESSAGES['log.done'], { path: displayPath(reportFile(state.job.paths, state.scope, 'report.html'), state.job.paths.home) }));
   } catch (err) {
     running = null;
     const text = await reportError($, paths, err, 101);
@@ -162,8 +179,14 @@ function mergeCounts(into: Record<string, number>, from: Record<string, number>)
   for (const [k, v] of Object.entries(from)) into[k] = (into[k] ?? 0) + v;
 }
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }): ReportBundle {
+/** Arquivo do relatório: o global em ~/.claudin/, o de um projeto em ~/.claudin/projects/<id>/ (docs/13, seção 3.4). */
+export function reportFile(paths: ProductPaths, scope: Scope, name: string): string {
+  return scope.kind === 'project' ? dataFile(paths, 'projects', scope.id, name) : dataFile(paths, name);
+}
+
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL): ReportBundle {
   const all = assemble(records);
+  const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
     filesRead: extra.filesRead,
     filesSkipped: extra.filesSkipped,
@@ -186,19 +209,19 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
   if (splitUnknown) diagnostics.notes.push('cache-validity-unknown');
   const dayOf = (at: number) => localDayOf(at, offsetAt);
   const reports = periods.map((p) => {
-    const sessions = sessionsIn(all, p.window, extra.excludeSession, dayOf);
+    const sessions = scoped(p.window, dayOf);
     const calls = sessions.flatMap((s) => s.calls).sort((a, b) => a.at - b.at);
     const base = spendMetrics(calls, p.window, offsetAt);
     const priced = base.costUsd.total !== null;
     const details = spendDetails(sessions, priced);
     const span = p.window.to - p.window.from;
-    const previous = sessionsIn(all, { from: p.window.from - span, to: p.window.from }, extra.excludeSession, dayOf);
+    const previous = scoped({ from: p.window.from - span, to: p.window.from }, dayOf);
     const perf = performanceOf(sessions, p.window, offsetAt, priced);
     const insights = spendInsights(sessions, p.window, offsetAt, priced, baseContextOf(previous).summary.medianTokens, (id) => perf.activeMinutesBySession.get(id) ?? null);
     return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: null }, perf.metrics, { ...insights, ...perf.insights }, periodCounters(sessions, offsetAt));
   });
   const widest = periods.reduce<TimeWindow>((w, p) => ({ from: Math.min(w.from, p.window.from), to: Math.max(w.to, p.window.to) }), { from: now, to: now });
-  const inWidest = sessionsIn(all, widest, extra.excludeSession).flatMap((s) => s.calls);
+  const inWidest = scoped(widest).flatMap((s) => s.calls);
   let fast = false;
   let long = false;
   for (const c of inWidest) {
@@ -216,6 +239,7 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     generatedAt: isoOf(now),
     locale: 'pt-BR',
     anonymous: false,
+    scope: scopeInfo(scope),
     utcOffsetMinutes: offsetAt(now),
     periods: reports,
     prices: { verifiedAt: PRICES_VERIFIED_AT },
@@ -233,10 +257,11 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  });
-  const reportPath = dataFile(job.paths, 'report.html');
+  }, state.scope);
+  if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: MESSAGES['summary.projectEmpty'], bundle: null };
+  const reportPath = reportFile(job.paths, state.scope, 'report.html');
   await writeText($, reportPath, debugHtml(bundle));
-  await writeJson($, dataFile(job.paths, 'last.json'), bundle);
+  await writeJson($, reportFile(job.paths, state.scope, 'last.json'), bundle);
   const shouldOpen = state.dev.open ?? true;
   const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;
   return { text: reportSummary(bundle, opened, displayPath(reportPath, job.paths.home)), bundle };

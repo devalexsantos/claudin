@@ -10,6 +10,8 @@ export interface NodeRunOptions extends DevOptions {
   dataDir?: string;
   args?: string;
   quiet?: boolean;
+  /** Pasta da sessão, para o escopo por projeto. */
+  cwd?: string;
 }
 
 export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { writes: string[] }> {
@@ -20,8 +22,10 @@ export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { wri
     ...(o.now !== undefined ? { now: () => o.now as number } : {}),
     allowOpen: o.open === true,
     ...(o.quiet ? { log: () => undefined } : {}),
+    ...(o.cwd ? { cwd: o.cwd } : {}),
   });
-  const { home: _h, dataDir: _d, args, quiet: _q, ...dev } = o;
-  const r = await generateFull(host, { args: args ?? '', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, ...dev } });
+  const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, ...dev } = o;
+  // O substituto mede tudo por padrão (testes do M1 ao M3 e aceite); para o escopo de projeto, passe args '' e cwd.
+  const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, ...dev } });
   return { ...r, writes: host.writes };
 }

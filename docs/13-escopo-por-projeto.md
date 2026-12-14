@@ -1,5 +1,7 @@
 # 13 · Escopo por projeto
 
+> Implementado no Marco 3.5 (14/12/2026): `model/scope.ts`, `io/project-root.ts`, argumento `global`, arquivos em `projects/<id>/`. As seções 3.2 (o que é só do global), 3.4 (registro diário e análises por escopo) e 3.5 entram nos marcos que criam essas partes.
+
 Decisão do dono em 14/12/2026, depois do Marco 3. **Este documento vale sobre os outros** onde eles falarem de "tudo" ou de "projeto" como filtro. Cada marco, ao ler os documentos dele, aplica o que está aqui e corrige o documento que tocar.
 
 ## 1. A mudança
@@ -29,8 +31,8 @@ A experiência que o dono quer: abrir o Claude no projeto, rodar `/claudin` e ve
 2. Raiz: `git rev-parse --show-toplevel` nessa pasta. Cópias de trabalho: `git worktree list --porcelain` (só os caminhos). Sem git, ou se o `git` falhar: a própria pasta.
 3. Uma conversa é do projeto quando a pasta predominante dela (`Session.projectPath`) é a raiz, uma subpasta da raiz, ou uma cópia de trabalho do mesmo repositório e suas subpastas.
 4. A pasta pessoal do usuário (`~`) e a raiz do disco nunca são projeto: o comando avisa e ensina `/claudin global`.
-5. O identificador do projeto no que é gravado é o hash curto da raiz (`projectIdOf`). O caminho nunca é gravado.
-6. Nome mostrado: o nome da pasta da raiz, só na tela do próprio usuário. No modo anônimo, "este projeto". **[confirmar com o dono no Marco 9]**
+5. O identificador do projeto no relatório, no pacote e no nome da pasta em `~/.claudin/projects/` é o hash curto da raiz (`projectIdOf`). O caminho nunca vai para o relatório nem para o pacote. O cache interno de leitura guarda a pasta de cada conversa (`cwdCounts`, `docs/02`), como já guardava antes: é o que liga a conversa ao projeto.
+6. Nome mostrado: o nome da pasta da raiz, no topo do relatório e no resumo (**confirmado pelo dono em 14/12/2026**). Nunca o caminho. No modo anônimo, "este projeto".
 
 ### 3.2 O que entra no relatório do projeto
 
@@ -61,7 +63,7 @@ Um projeto tem menos dados que a máquina inteira, e vai cair mais vezes em "sem
 
 ## 4. Aceite
 
-O Teste 2 tem os números por conversa: "projeto A" (230 chamadas, 37,93 mi de tokens, contexto máximo 290 mil) e "projeto B" (107 chamadas, 16,65 mi, 270 mil). O aceite passa a agrupar por projeto e conferir que existem dois projetos com esses números, sem nomes: `projeto-1` e `projeto-2`. A conversa de medição (4 chamadas) é de um terceiro projeto ou de uma das duas pastas; o aceite registra qual sem dizer o nome.
+O Teste 2 tem os números por conversa: "projeto A" (230 chamadas, 37,93 mi de tokens, contexto máximo 290 mil) e "projeto B" (107 chamadas, 16,65 mi, 270 mil). O aceite agrupa por projeto e confere que existem projetos com esses números, sem nomes: `projeto-1` e `projeto-2`. **Resultado no Mac (14/12/2026):** a conversa de medição é do mesmo repositório do projeto A: projeto-1 = 234 chamadas e 38,18 mi (37,93 + 0,25); projeto-2 = 107 e 16,65 mi.
 
 ## 5. Impacto no plano
 

@@ -1,8 +1,11 @@
 // Aceite contra o Teste 2 (plan.md, M1, tarefa 11). Só imprime números; nunca conteúdo.
 // Usa uma pasta de dados temporária: nunca o ~/.claudin de verdade.
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { recordsFromText } from '../../plugins/claudin/src/parse/file-records';
+import { assemble, sessionsIn } from '../../plugins/claudin/src/parse/assemble';
 import { runNode } from '../node-host/run';
 import { parseInstant } from '../../plugins/claudin/src/util/time';
 import type { PeriodReport } from '../../plugins/claudin/src/report/bundle';
@@ -75,6 +78,69 @@ console.log(`informativo: tempo de ferramenta ${toolMin ?? 'sem divisão'} min (
 console.log(`informativo: tempo ativo ${perf.activeMinutes} min; modelo ${perf.split?.modelMinutes ?? '-'}; usuário ${perf.split?.userMinutes ?? '-'}; pausas longas ${perf.longPauses}; conversas de vários dias ${perf.multiDaySessions}`);
 console.log(`informativo: tempo de resposta por faixa: ${perf.modelSecondsByBand.map((b) => `${b.band} ${b.medianSeconds}s (${b.calls})`).join(', ') || '-'}`);
 console.log(`informativo: ferramentas sem resultado obtido ${p.counters.unpairedToolUses} (medição manual: ${spec.informative.unpairedToolUsesManual.value}; fora do aceite)`);
+// Escopo por projeto (docs/13, seção 4): agrupa as conversas da janela por repositório, roda o relatório de cada
+// projeto e confere que as conversas do Teste 2 se encaixam neles. Só números; projetos sem nome (projeto-1, -2...).
+{
+  const files: string[] = [];
+  const walk = (d: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const f = join(d, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith('.jsonl') && statSync(f).mtimeMs >= from) files.push(f);
+    }
+  };
+  walk(join(home, '.claude', 'projects'));
+  const records = files.map((f) => {
+    const isSub = f.includes('/subagents/');
+    return recordsFromText({ sessionId: isSub ? basename(join(f, '..', '..')) : basename(f, '.jsonl'), isSubagentFile: isSub }, readFileSync(f, 'utf8'));
+  });
+  const paths = [...new Set(sessionsIn(assemble(records), { from, to }).map((x) => x.projectPath).filter((x) => x.length > 0))];
+  const mainRootOf = (dir: string): string => {
+    try {
+      const list = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      return list.split('\n').find((l) => l.startsWith('worktree '))?.slice(9).trim() || dir;
+    } catch {
+      return dir;
+    }
+  };
+  const groups = new Map<string, Set<string>>();
+  for (const dir of paths) {
+    const root = mainRootOf(dir);
+    const g = groups.get(root) ?? new Set<string>();
+    g.add(dir);
+    groups.set(root, g);
+  }
+  const projects: { calls: number; tokens: number }[] = [];
+  for (const [root, dirs] of groups) {
+    const d2 = mkdtempSync(join(tmpdir(), 'claudin-aceite-'));
+    const rp = await runNode({ home, dataDir: d2, args: '', projectRoots: [root, ...[...dirs].filter((x) => x !== root && !x.startsWith(root + '/'))], customFrom: from, customTo: to, utcOffsetMinutes: -180, now: Date.parse('2026-12-14T12:00:00Z'), quiet: true });
+    rmSync(d2, { recursive: true, force: true });
+    const pc = rp.bundle?.periods.find((x) => x.id === 'custom');
+    if (pc && pc.calls > 0) projects.push({ calls: pc.calls, tokens: pc.spend.tokens.total });
+  }
+  projects.sort((a, b) => b.calls - a.calls);
+  projects.forEach((x, i) => console.log(`informativo: projeto-${i + 1}: ${x.calls} chamadas, ${(x.tokens / 1e6).toFixed(2)} mi`));
+  const convs: { ref: string; calls: number; tokens: number }[] = e.sessions.map((x: { ref: string; calls: number; tokens: number }) => ({ ref: x.ref, calls: x.calls, tokens: x.tokens }));
+  // Procura um jeito de pôr cada conversa do Teste 2 num projeto tal que cada projeto bata (chamadas exatas, tokens ±1%).
+  let fit: number[] | null = null;
+  const assign = (i: number, acc: number[]): void => {
+    if (fit) return;
+    if (i === convs.length) {
+      const ok = projects.every((p, k) => {
+        const mine = convs.filter((_, j) => acc[j] === k);
+        const calls = mine.reduce((s2, x) => s2 + x.calls, 0);
+        const tok = mine.reduce((s2, x) => s2 + x.tokens, 0);
+        return calls === p.calls && (tok === 0 ? p.tokens === 0 : Math.abs(p.tokens - tok) / tok <= 0.01);
+      });
+      if (ok) fit = [...acc];
+      return;
+    }
+    for (let k = 0; k < projects.length; k++) assign(i + 1, [...acc, k]);
+  };
+  assign(0, []);
+  const found = fit as number[] | null;
+  rows.push({ item: 'projetos batem com as conversas', got: found ? convs.map((c, j) => `${c.ref.split(' ')[0]}${c.ref.includes('medição') ? '(medição)' : c.ref.split(' ')[1] ?? ''}→projeto-${(found[j] as number) + 1}`).join(', ') : `${projects.length} projetos sem encaixe`, want: 'cada projeto = soma das suas conversas', verdict: found ? 'ok' : 'FALHA' });
+}
 const w = Math.max(...rows.map((x) => x.item.length));
 for (const x of rows) console.log(`${x.verdict.padEnd(8)} ${x.item.padEnd(w)}  obtido ${x.got.padEnd(12)} esperado ${x.want}`);
 const fails = rows.filter((x) => x.verdict === 'FALHA').length;

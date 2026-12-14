@@ -5,6 +5,7 @@ import type { SpendMetrics } from '../metrics/spend';
 import type { SpendDetails } from '../metrics/spend-details';
 import type { SpendInsights } from '../metrics/insights';
 import type { PerformanceInsights, PerformanceMetrics } from '../metrics/performance';
+import type { ScopeInfo } from '../model/scope';
 
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
 
@@ -28,6 +29,8 @@ export interface ReportBundle {
   generatedAt: string;
   locale: 'pt-BR';
   anonymous: boolean;
+  /** Projeto da sessão ou tudo (docs/13). Sem caminho: só identificador e nome da pasta. */
+  scope: ScopeInfo;
   /** Deslocamento usado para os dias locais, em minutos, no instante da medição. */
   utcOffsetMinutes: number;
   periods: PeriodReport[];

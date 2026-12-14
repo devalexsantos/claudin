@@ -9,12 +9,15 @@ import { runFixture } from './helpers';
 
 describe('argumentos', () => {
   test('português e inglês', () => {
-    expect(parseArgs('')).toEqual({ kind: 'report' });
-    expect(parseArgs('  ')).toEqual({ kind: 'report' });
+    expect(parseArgs('')).toEqual({ kind: 'report', global: false });
+    expect(parseArgs('  ')).toEqual({ kind: 'report', global: false });
+    expect(parseArgs('global')).toEqual({ kind: 'report', global: true });
+    expect(parseArgs('Tudo')).toEqual({ kind: 'report', global: true });
+    expect(parseArgs('global periodo 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: true });
     expect(parseArgs('ajuda')).toEqual({ kind: 'help' });
     expect(parseArgs('help')).toEqual({ kind: 'help' });
-    expect(parseArgs('periodo 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12' });
-    expect(parseArgs('period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12' });
+    expect(parseArgs('periodo 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: false });
+    expect(parseArgs('period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: false });
     expect(parseArgs('periodo ontem hoje')).toEqual({ kind: 'bad-period' });
     expect(parseArgs('anonimo')).toEqual({ kind: 'not-yet', name: 'anonimo' });
     expect(parseArgs('anon')).toEqual({ kind: 'not-yet', name: 'anonimo' });

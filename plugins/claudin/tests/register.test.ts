@@ -2,7 +2,8 @@ import { expect, mock, test } from 'claude-code/testing';
 import { FIXTURE_NOW, SINGLE } from './fixtures/single';
 import { HOME, fakeDisk } from './helpers';
 
-const run = (args = '') => ({ command: 'claudin', args }) as never;
+// Os testes do M1 ao M3 conferem a visão de tudo; os do escopo por projeto passam args ''.
+const run = (args = 'global') => ({ command: 'claudin', args }) as never;
 const start = (isInteractive: boolean) => ({ surface: 'terminal', isInteractive, cwd: '/work' }) as never;
 
 test('session.start registra /claudin e passa o evento adiante', async ($, on) => {
@@ -109,4 +110,30 @@ test('ajuda e argumento desconhecido mostram os comandos', async ($, on) => {
   expect(r.text).toContain('/claudin periodo');
   const u = await $.command.run(run('xyz'));
   expect(u.text).toContain('Comandos do ClaudIn');
+});
+
+test('/claudin no projeto: só as conversas da pasta da sessão, gravado em projects/<id>/', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  on('session.cwd', () => ({ value: '/work/alpha' }) as never);
+  const r = await $.command.run(run(''));
+  expect((r.text ?? '').split('\n')[0]).toMatch(/^Projeto alpha · /);
+  expect(r.text).toContain('Últimos 7 dias: 3 pedidos à IA');
+  expect(disk.calls).toContain('git rev-parse --show-toplevel');
+  const written = [...disk.writes.keys()].filter((p) => p.endsWith('report.html'));
+  expect(written).toHaveLength(1);
+  expect(written[0]).toMatch(new RegExp(`^${HOME}/\\.claudin/projects/[0-9a-f]{8}/report\\.html$`));
+  expect(disk.writes.get((written[0] ?? '').replace('report.html', 'last.json')) ?? '').not.toContain('/work/');
+});
+
+test('/claudin na pasta pessoal: só o aviso, nada lido nem gravado', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  on('session.cwd', () => ({ value: HOME }) as never);
+  const r = await $.command.run(run(''));
+  expect(r.text).toMatch(/^Esta pasta não é de um projeto/);
+  expect(disk.writes.size).toBe(0);
+  expect(disk.reads).toHaveLength(0);
 });

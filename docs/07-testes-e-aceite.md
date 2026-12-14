@@ -44,6 +44,7 @@ Gerador: `dev/scripts/gen-fixtures.ts`. Ele escreve pastas que imitam a casa de 
 | `ai-prompts` | conversas com pedidos do usuário marcados para o modelo de mentira (`ASSUNTO=login`, `TIPO=correcao`), pedidos repetidos, pedidos vagos, regras ditas em várias conversas, uma senha falsa e um e-mail colados em um pedido, uma colagem de 50 mil caracteres, e resultados de ferramenta e textos injetados dentro de linhas `user` | etapa de rótulos, limpeza, cortes, I1 a I9 |
 | `broken` | linhas inválidas, tipos desconhecidos, linha de 5 MB, arquivo vazio, arquivo cortado no meio de uma linha | tolerância a erro |
 | `empty` | casa sem nenhuma conversa | mensagem amigável |
+| `projects` | um repositório com conversa na raiz, numa subpasta e numa cópia de trabalho; um vizinho de nome parecido; uma conversa na pasta pessoal (Marco 3.5) | escopo por projeto, arquivos em `projects/<id>/`, avisos de fora de projeto e de projeto sem conversa |
 | `canary` | como `unsafe` + `high-impact` + `secrets` + `claude-own` + `ai-prompts`, com marcadores únicos em todo lugar onde existe conteúdo, e um marcador diferente no que o usuário digitou | privacidade (seção 5) |
 | `big` | gerada sob demanda, cerca de 200 MB | orçamento de tempo |
 
@@ -207,6 +208,8 @@ Todo teste confere um resultado positivo. Um teste que só verifica "não deu er
 O Teste 2 foi uma medição manual feita em 13/12/2026 na máquina do dono do produto, com o kit de perguntas. Os números estão em `dev/test/acceptance/teste2.expected.json`. O leitor só é dado como pronto quando reproduz esses números a partir do mesmo histórico.
 
 Como rodar: ver `03-fontes-de-dados.md`, seção 6 (amostra congelada), e o comando gravado no próprio arquivo. Janela: de 07/12/2026 00:00 a 13/12/2026 15:41:50, horário de Brasília (UTC−3); o fim foi acertado de 15:41 para 15:41:50 no Mac, ver as notas de `teste2.expected.json`. Os números saem do período `custom` do `ReportBundle`.
+
+O aceite roda a visão global (`/claudin global`). Desde o Marco 3.5 ele também agrupa as conversas da janela por repositório, roda o relatório de cada projeto e confere que "projeto A", "projeto B" e a conversa de medição se encaixam neles (chamadas exatas, tokens ±1%), sem mostrar nomes (`13-escopo-por-projeto.md`, seção 4). No Mac, em 14/12/2026: projeto 1 = projeto A + conversa de medição (234 chamadas, 38,18 mi); projeto 2 = projeto B (107, 16,65 mi).
 
 | Medida | Esperado | Tolerância |
 | :- | :- | :- |

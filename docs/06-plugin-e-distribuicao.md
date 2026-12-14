@@ -196,7 +196,7 @@ O que testar aqui está em `07-testes-e-aceite.md`, seção 6.
 | Linha | Conteúdo esperado |
 | :- | :- |
 | `hooks:` | `session.start`, `command.run{command=claudin}`, `ui.render{component=Pane}` |
-| `calls:` | `$.command.register`, `$.fs.exists`, `$.fs.stat`, `$.fs.list`, `$.fs.read`, `$.fs.write`, `$.process.run`, `$.clock.now`, `$.clock.after`, `$.env.get`, `$.http.fetch`, `$.model.complete`, `$.session.usage`, `$.settings.read`, `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.open`, `$.ui.close`, `$.ui.resolve`, `$.ui.invalidate` |
+| `calls:` | `$.command.register`, `$.fs.exists`, `$.fs.stat`, `$.fs.list`, `$.fs.read`, `$.fs.write`, `$.process.run`, `$.clock.now`, `$.clock.after`, `$.env.get`, `$.http.fetch`, `$.model.complete`, `$.session.usage`, `$.session.cwd` (pasta da sessão, para o escopo por projeto: `docs/13`), `$.settings.read`, `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.open`, `$.ui.close`, `$.ui.resolve`, `$.ui.invalidate` |
 | `env reads:` | `HOME`, `USERPROFILE`, `CLAUDE_CONFIG_DIR`, `CLAUDIN_HOME`, `OS` |
 | `env writes:` | linha ausente |
 

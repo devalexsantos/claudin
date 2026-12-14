@@ -13,6 +13,8 @@ export interface ShimOptions {
   /** Abre o navegador de verdade? Padrão: não. */
   allowOpen?: boolean;
   log?: (text: string) => void;
+  /** Pasta da sessão. Padrão: a pasta em que o Node roda. */
+  cwd?: string;
 }
 
 function kindOf(p: string): 'file' | 'dir' | 'other' {
@@ -84,7 +86,10 @@ export function createHost(o: ShimOptions): Host & { writes: string[] } {
     },
     env: { async get(name) { return o.env[name]; } },
     http: { async fetch() { throw new Error('shim: sem rede'); } },
-    session: { async usage() { return { startedAt: 0, context: { window: 0 }, rateLimits: [] }; } },
+    session: {
+      async usage() { return { startedAt: 0, context: { window: 0 }, rateLimits: [] }; },
+      async cwd() { return o.cwd ?? process.cwd(); },
+    },
     settings: { async read() { return null; } },
     model: { async complete() { throw new Error('shim: modelo de verdade nunca; use o modelo de mentira'); } },
     ui: {

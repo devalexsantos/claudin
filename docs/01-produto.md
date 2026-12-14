@@ -34,7 +34,7 @@ Público secundário: desenvolvedor que mede o próprio uso ou o de um cliente. 
 ## 3. Como é usar
 
 1. Instala o plugin no Claude Code (dois comandos, uma vez).
-2. Digita `/claudin`. O comando roda na máquina e **não passa pela conversa com a IA**.
+2. Com o Claude aberto na pasta do projeto, digita `/claudin`. O comando roda na máquina e **não passa pela conversa com a IA**. O relatório é sobre **aquele projeto**; `/claudin global` mostra todos juntos (`13-escopo-por-projeto.md`).
 3. O relatório abre no navegador: três notas (gasto, ritmo, segurança), uma frase por nota e três ações em ordem.
 4. Na primeira vez, responde a **uma pergunta de um clique**: se o ClaudIn pode usar o Claude da própria pessoa para as análises. Daí em diante elas chegam sozinhas, logo depois dos números, sem que ela escreva nada.
 5. Navega pelas seções: Gasto, Ritmo, Segurança, Seus pedidos, Evolução, Ações, O que o Claude diz, Glossário.

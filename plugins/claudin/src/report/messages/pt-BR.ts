@@ -2,9 +2,12 @@
 
 export const MESSAGES = {
   'command.description': 'Relatório do seu trabalho com o Claude: gasto, ritmo e segurança',
-  'command.argumentHint': '[periodo AAAA-MM-DD AAAA-MM-DD | ajuda]',
+  'command.argumentHint': '[global] [periodo AAAA-MM-DD AAAA-MM-DD] | ajuda',
 
-  'summary.header': '{from} a {to} · números medidos nesta máquina',
+  'summary.header': '{from} a {to} · todos os projetos desta máquina',
+  'summary.headerProject': 'Projeto {name} · {from} a {to}',
+  'summary.notProject': 'Esta pasta não é de um projeto. Abra o Claude dentro da pasta do projeto e rode /claudin de novo, ou rode /claudin global para ver todos os projetos juntos.',
+  'summary.projectEmpty': 'Não encontrei conversas com o Claude neste projeto nos últimos 30 dias. Rode /claudin global para ver todos os projetos juntos.',
   'summary.period': 'Últimos {days} dias: {calls} pedidos à IA · custo equivalente {cost}',
   'summary.periodNoCost': 'Últimos {days} dias: {calls} pedidos à IA · custo não calculado',
   'summary.custom': 'De {from} a {to}: {calls} pedidos à IA · custo equivalente {cost}',
@@ -23,8 +26,9 @@ export const MESSAGES = {
 
   'help.text':
     'Comandos do ClaudIn:\n' +
-    '/claudin · gera o relatório dos últimos 7 e 30 dias\n' +
-    '/claudin periodo AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você\n' +
+    '/claudin · relatório deste projeto, dos últimos 7 e 30 dias\n' +
+    '/claudin global · relatório de todos os projetos juntos\n' +
+    '/claudin periodo AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você (vale também depois de global)\n' +
     '/claudin ajuda · mostra esta lista',
 
   'status.reading': 'ClaudIn: lendo o histórico, {pct}%',
@@ -32,6 +36,8 @@ export const MESSAGES = {
   'log.done': 'O relatório do ClaudIn está pronto: {path}',
 
   'debug.title': 'ClaudIn · relatório provisório',
+  'debug.scopeProject': 'Projeto {name}',
+  'debug.scopeGlobal': 'Todos os projetos',
   'debug.intro': 'Página provisória com os números medidos. O relatório de verdade chega numa próxima versão.',
   'debug.period.7d': 'Últimos 7 dias',
   'debug.period.30d': 'Últimos 30 dias',

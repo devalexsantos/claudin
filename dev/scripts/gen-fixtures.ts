@@ -263,11 +263,30 @@ export function highImpact(): FixtureFiles {
   };
 }
 
+/**
+ * Escopo por projeto (Marco 3.5): um repositório em /work/shop com uma conversa na raiz (2 chamadas), uma numa
+ * subpasta e uma numa cópia de trabalho em /work/shop-wt; um projeto vizinho com nome parecido (/work/shopping)
+ * e uma conversa na pasta pessoal. Cada chamada: escrita de 1.000 e saída de 100 no Opus 5.5 = US$ 0,007.
+ */
+export function projects(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const u: Usage = { input: 0, read: 0, w5: 1000, w1: 0, output: 100 };
+  const conv = (id: string, cwd: string, times: string[]) =>
+    jsonl([userPrompt(id, cwd, times[0] as string, filler(20)), ...times.map((at, i) => assistant(id, cwd, { id: `msg-${id}-${i}`, at: at.replace(/00Z$/, `${10 + i}Z`), model: op, u }))]);
+  return {
+    '.claude/projects/-work-shop/sess-root.jsonl': conv('sess-root', '/work/shop', ['2026-12-12T12:00:00Z', '2026-12-12T12:01:00Z']),
+    '.claude/projects/-work-shop-web/sess-sub.jsonl': conv('sess-sub', '/work/shop/web', ['2026-12-12T13:00:00Z']),
+    '.claude/projects/-work-shop-wt/sess-wt.jsonl': conv('sess-wt', '/work/shop-wt', ['2026-12-12T14:00:00Z']),
+    '.claude/projects/-work-shopping/sess-other.jsonl': conv('sess-other', '/work/shopping', ['2026-12-12T15:00:00Z']),
+    '.claude/projects/-home-u/sess-home.jsonl': conv('sess-home', '/home/u', ['2026-12-12T16:00:00Z']),
+  };
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');

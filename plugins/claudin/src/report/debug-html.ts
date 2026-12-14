@@ -82,7 +82,7 @@ export function debugHtml(b: ReportBundle): string {
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">` +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     `<title>${m('debug.title')}</title><style>${STYLE}</style></head><body>` +
-    `<h1>${m('debug.title')}</h1><p>${m('debug.intro')}</p>${warn}${sections}` +
+    `<h1>${m('debug.title')}</h1><p><strong>${escapeHtml(b.scope.kind === 'project' ? fill(MESSAGES['debug.scopeProject'], { name: b.scope.name }) : MESSAGES['debug.scopeGlobal'])}</strong></p><p>${m('debug.intro')}</p>${warn}${sections}` +
     `<section><h2>${m('debug.diagnostics')}</h2><table>${diag}</table><p>${escapeHtml(fill(MESSAGES['debug.pricesAt'], { date: brDay(b.prices.verifiedAt) }))}</p></section>` +
     `<script type="application/json" id="claudin-data">${data}</script>` +
     '</body></html>\n<!--CLAUDIN_END-->';

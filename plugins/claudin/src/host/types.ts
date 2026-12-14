@@ -94,6 +94,8 @@ export interface Host {
   };
   session: {
     usage(): Promise<HostSessionUsage>;
+    /** Pasta da sessão, absoluta (docs/13). */
+    cwd(): Promise<string>;
   };
   settings: {
     read(): Promise<unknown>;

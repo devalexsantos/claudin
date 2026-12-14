@@ -18,7 +18,7 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
   if (p7) {
     const from = shortBrDate(localDayOfIso(p7.window.from, off));
     const to = shortBrDate(localDayOfIso(new Date(Date.parse(p7.window.to) - 1).toISOString(), off));
-    lines.push(fill(MESSAGES['summary.header'], { from, to }));
+    lines.push(b.scope.kind === 'project' ? fill(MESSAGES['summary.headerProject'], { from, to, name: b.scope.name }) : fill(MESSAGES['summary.header'], { from, to }));
   }
   for (const p of b.periods) {
     const cost = p.spend.costUsd.total;

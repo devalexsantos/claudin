@@ -446,9 +446,9 @@ Teste de paridade (`dev/test/parity/`): o mesmo histórico sintético pequeno ge
 ## 8. Fluxo de `/claudin`
 
 1. `register.ts` recebe `command.run`, chama `app/generate.ts` passando `$` e o texto digitado. **A primeira coisa** que `app/generate.ts` faz é ler `license.json` e perguntar a `license/state.ts`; sem licença `active` ou `grace`, devolve a mensagem de compra e ativação e para, sem ler o histórico, sem gravar e sem chamar o modelo (não há versão gratuita; `10`, seção 2). Exceções: `ativar`, `licenca` e `ia apagar`.
-2. `io/` monta o `RunContext`.
+2. `io/` monta o `RunContext`. Escopo (`13-escopo-por-projeto.md`): sem `global`, `io/project-root.ts` pega a pasta da sessão (`$.session.cwd()`), acha a raiz do git e as cópias de trabalho; pasta pessoal ou raiz do disco devolvem o aviso e param antes de ler. Feito no Marco 3.5.
 3. **Sincronizar** (seção 12): `io/history-files.ts` lista os arquivos de conversa; `store/file-index.ts` diz quais mudaram; para cada um, `io/read-lines.ts` entrega linhas a `parse/file-records.ts`, e o resultado é gravado em `cache/files/`.
-4. `parse/assemble.ts` monta as conversas dos períodos a partir do cache.
+4. `parse/assemble.ts` monta as conversas dos períodos a partir do cache; `model/scope.ts` deixa só as do escopo (pasta predominante igual a uma raiz ou abaixo dela). Projeto sem conversa em nenhum período: só o aviso, sem relatório.
 5. `io/settings-files.ts` e `io/git.ts` leem configuração e projetos; `parse/safety-config.ts` e `project/*` interpretam.
 6. `io/claude-own.ts` lê o que o próprio Claude guarda (estatísticas, dados do `/insights`, limites do plano); `parse/claude-stats.ts` e `parse/insights-data.ts` interpretam.
 7. `metrics/*` e `insights/*` calculam por período.
@@ -456,7 +456,7 @@ Teste de paridade (`dev/test/parity/`): o mesmo histórico sintético pequeno ge
 9. `scale/*` dá as notas e escolhe as ações.
 10. (A licença é conferida antes do passo 2: ver o passo 1.)
 11. `report/bundle.ts` monta o `ReportBundle`, que passa por `privacy/output-guard.ts`.
-12. `report/html.ts` injeta o bundle no modelo; `io/data-dir.ts` grava `report.html` e `last.json`.
+12. `report/html.ts` injeta o bundle no modelo; `io/data-dir.ts` grava `report.html` e `last.json` (projeto: em `projects/<id>/`; global: na raiz de `~/.claudin/`).
 13. `io/open-report.ts` abre o arquivo no navegador (`open` no macOS, `cmd /c start "" <arquivo>` no Windows, `xdg-open` no Linux).
 14. O gancho devolve o resumo de `report/summary.ts`.
 
@@ -473,7 +473,8 @@ Há **um** comando, `/claudin`, com argumentos. Em português, com apelido em in
 
 | Digitado | Faz |
 | :- | :- |
-| `/claudin` | sincroniza, gera o relatório (últimos 7 e 30 dias) e abre no navegador |
+| `/claudin` | sincroniza, gera o relatório **do projeto da pasta da sessão** (últimos 7 e 30 dias) e abre no navegador |
+| `/claudin global` (`tudo`, `todos`, `all`) | o mesmo, com todos os projetos juntos e o que é da máquina inteira (`13`, seção 3.3). Pode vir antes de `periodo` |
 | `/claudin periodo AAAA-MM-DD AAAA-MM-DD` (`period`) | acrescenta ao relatório um período personalizado, do começo do primeiro dia ao fim do segundo, em hora local |
 | `/claudin anonimo` (`anon`) | gera o relatório com "projeto 1", "projeto 2" no lugar dos nomes, para compartilhar |
 | `/claudin feito <n>` (`done`) | registra que a ação n foi aplicada hoje, para o antes e depois |
@@ -562,6 +563,8 @@ export interface ReportBundle {
   generatedAt: string;
   locale: 'pt-BR';
   anonymous: boolean;
+  /** Projeto da sessão ou tudo (`13`). Sem caminho: identificador e nome da pasta. */
+  scope: { kind: 'project'; id: string; name: string } | { kind: 'global' };
   /** Só existe relatório com licença: 'active' ou 'grace'. */
   license: { state: 'active' | 'grace' };
   /** '7d' sempre; '30d' sempre; 'custom' quando pedido. */
