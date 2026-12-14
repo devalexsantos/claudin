@@ -4,6 +4,7 @@ import type { PeriodId, TimeWindow } from '../model/window';
 import type { SpendMetrics } from '../metrics/spend';
 import type { SpendDetails } from '../metrics/spend-details';
 import type { SpendInsights } from '../metrics/insights';
+import type { PerformanceInsights, PerformanceMetrics } from '../metrics/performance';
 
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
 
@@ -15,7 +16,9 @@ export interface PeriodReport {
   sessions: number;
   calls: number;
   spend: FullSpend;
-  insights: SpendInsights;
+  /** Ritmo (Marco 3). Experimental: sem nota até a régua. */
+  performance: PerformanceMetrics;
+  insights: SpendInsights & PerformanceInsights;
   counters: PeriodCounters;
 }
 
@@ -37,7 +40,7 @@ export function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, insights: SpendInsights, counters: PeriodCounters): PeriodReport {
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, insights: SpendInsights & PerformanceInsights, counters: PeriodCounters): PeriodReport {
   const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
   const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
   return {
@@ -46,6 +49,7 @@ export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spen
     sessions,
     calls,
     spend,
+    performance,
     insights,
     counters,
   };

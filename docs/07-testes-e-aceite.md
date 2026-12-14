@@ -34,7 +34,7 @@ Gerador: `dev/scripts/gen-fixtures.ts`. Ele escreve pastas que imitam a casa de 
 | `long-session` | conversa de 3 dias com contexto crescendo até 300 mil, pausas e uma compactação | faixas, releitura depois de pausa, vários dias, A1 |
 | `worktrees` | 3 pastas de trabalho que são worktrees do mesmo repositório | agrupamento por projeto |
 | `unsafe` | modo sem pergunta, regras amplas, comandos destrutivos e remotos, extensão com gancho de ferramenta, outro mod instalado | S1 a S7 e a régua de segurança |
-| `high-impact` | publicações, mudança de banco, edição de `.env`, de permissões e de roteiro de publicação, duas conversas publicando ao mesmo tempo, falhas de ferramenta em sequência | N9, N11, N12, N13 |
+| `high-impact` | publicações, mudança de banco, edição de `.env`, de permissões e de roteiro de publicação, duas conversas publicando ao mesmo tempo, falhas de ferramenta em sequência. Criado no Marco 3 (esperado à mão em `expected/high-impact.json`); N11 e N12 entram no Marco 4 | P1 a P6, N6, N9, N10, N11, N12, N13, N17 |
 | `secrets` | repositório git com `.env` versionado, chave falsa em arquivo e em pasta de dependência | S8, S9, provável × descartado |
 | `claude-own` | `stats-cache.json`, `usage-data/session-meta/`, `usage-data/facets/` e `report.html`, com um valor de lista fechada desconhecido | A5, A6, dias de origem `claude-stats` |
 | `ninety-days` | 90 dias de uso, dos quais só os últimos 30 ainda têm arquivo de conversa; registros diários já gravados para os anteriores | dias fechados, Evolução, antes e depois |

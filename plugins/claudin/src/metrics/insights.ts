@@ -1,4 +1,5 @@
 // Insights de gasto que não dependem de git (docs/04, seção 5.3): N2, N3, N4, N8, N15, N16.
+// Os minutos ativos de N2 vêm do Ritmo (P1, metrics/performance.ts).
 // Abaixo da amostra mínima o valor sai null ("sem dado suficiente"), nunca zero.
 import type { Session } from '../model/types';
 import type { TimeWindow } from '../model/window';
@@ -51,7 +52,7 @@ function partOf(hour: number): DayPart {
   return 'evening';
 }
 
-export function spendInsights(sessions: readonly Session[], w: TimeWindow, offsetAt: (at: number) => number, priced: boolean, previousBaseMedian: number | null): SpendInsights {
+export function spendInsights(sessions: readonly Session[], w: TimeWindow, offsetAt: (at: number) => number, priced: boolean, previousBaseMedian: number | null, activeMinutesOf: (sessionId: string) => number | null = () => null): SpendInsights {
   const calls = sessions.flatMap((s) => s.calls);
   const costOf = (c: (typeof calls)[number]) => callCost(c)?.total ?? 0;
   const totalCost = calls.reduce((s, c) => s + costOf(c), 0);
@@ -81,7 +82,7 @@ export function spendInsights(sessions: readonly Session[], w: TimeWindow, offse
         day: x.day,
         projectId: projectIdOf(x.s.projectPath),
         costUsd: x.cost,
-        activeMinutes: null,
+        activeMinutes: activeMinutesOf(x.s.id),
         maxContextTokens: x.maxCtx,
         calls: x.s.calls.length,
         userPrompts: x.s.timeline.filter((e) => e.kind === 'user-prompt').length,

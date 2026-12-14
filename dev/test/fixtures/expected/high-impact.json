@@ -1,0 +1,57 @@
+{
+  "note": "Calculado à mão. t0 = 11/12/2026 13:00Z (10:00 em Brasília). Conversa 1: chamada i em t0 + 120i + 10 s, ferramenta de 30 s; pedidos da pessoa em t0 e antes de i = 25, 50 e 70 (60 s depois do resultado anterior). Conversa 2 do mesmo projeto: pedido 2100 s, chamadas 2110 (publica, resultado 2140), 2200 e, depois de pedido em 2260, 2270. Agente auxiliar: chamadas em 1000 e 1020 s. Opus 5.5: entrada 4, saída 20, escrita 5 min 5, leitura 0,2 por milhão.",
+  "calls": 80,
+  "sessions": 2,
+  "costUsd": 1.4422,
+  "costNote": "conversa 1: 75 × 0,01654; conversa 2: 3 × 0,03254; agente auxiliar: 2 × 0,05204",
+  "activeMs": 8920000,
+  "activeMinutesBySession": { "sess-pub1": 148.7, "sess-pub2": 2.8 },
+  "performance": {
+    "activeMinutes": 148.7,
+    "activeMinutesByDay": [{ "day": "2026-12-11", "minutes": 148.7 }],
+    "split": { "modelMinutes": 108.7, "toolMinutes": 38, "userMinutes": 4 },
+    "toolMinutesByActivity": [
+      { "activity": "code", "minutes": 29 },
+      { "activity": "test-build", "minutes": 4 },
+      { "activity": "publish", "minutes": 3 },
+      { "activity": "remote", "minutes": 0.5 },
+      { "activity": "script", "minutes": 0.5 },
+      { "activity": "wait", "minutes": 0.5 },
+      { "activity": "web", "minutes": 0.5 }
+    ],
+    "modelSecondsByBand": [{ "band": "0-50k", "calls": 75, "medianSeconds": 90 }],
+    "slowestPrograms": [
+      { "program": "npm", "activity": "test-build", "runs": 8, "totalMinutes": 4 },
+      { "program": "git", "activity": "publish", "runs": 6, "totalMinutes": 3 },
+      { "program": "curl", "activity": "web", "runs": 1, "totalMinutes": 0.5 },
+      { "program": "prisma", "activity": "script", "runs": 1, "totalMinutes": 0.5 },
+      { "program": "rm", "activity": "code", "runs": 1, "totalMinutes": 0.5 }
+    ],
+    "multiDaySessions": 0,
+    "longPauses": 0,
+    "compactions": 0,
+    "maxContextTokens": 120510,
+    "checksPerActiveDay": 8,
+    "publishesPerActiveDay": 5,
+    "publishesWithoutCheckPct": 40,
+    "deliveries": 5,
+    "reworkPct": null
+  },
+  "performanceNote": "Modelo: 10 + 74 × 90 − 3 × 60 (pedidos encurtam a espera) + 30 (a conversa 2 estende o intervalo de i = 18) = 6520 s. Usuário: 4 × 60 s. Publicações: 250 s (1), 2110 s (2; a de 2170 s da conversa 1 junta-se a ela), 4090, 6010 e 7930 s: 5 eventos; as duas primeiras sem verificação nos 60 minutos anteriores na mesma conversa.",
+  "performanceInsights": {
+    "unattended": { "longestMinutes": 49, "longestDay": "2026-12-11", "stretchesOver20min": 3, "minutesPerActiveDay": 147.5 },
+    "toolFailures": { "failed": 5, "total": 76, "pct": 6.6, "retryStreaks": 1 },
+    "waiting": {
+      "minutes": 8,
+      "pctOfActive": 5.4,
+      "byActivity": [
+        { "activity": "test-build", "minutes": 4 },
+        { "activity": "wait", "minutes": 0.5 },
+        { "activity": "publish", "minutes": 3 },
+        { "activity": "remote", "minutes": 0.5 }
+      ]
+    },
+    "parallel": { "maxSimultaneous": 2, "costInParallelPct": 9.1, "helperCalls": 2, "overlappingPublishes": 2 }
+  },
+  "insightsNote": "N6: trechos de 2920, 2940, 2340, 540, 100 e 10 s. N9: 76 resultados com marca, 5 falhas; npm falha às 610, 730 e 850 s (uma sequência); as duas falhas de npm test não chegam a três. N13: intervalo de 5 minutos de 2100 a 2400 s tem as duas conversas; custo nele: 2 × 0,01654 + 3 × 0,03254 = 0,1307 de 1,4422."
+}

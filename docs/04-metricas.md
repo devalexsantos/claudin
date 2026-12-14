@@ -201,6 +201,22 @@ O assunto do commit e os nomes de arquivo são lidos só para as contas; nunca v
 
 Se o projeto não tiver git ou a pasta não existir mais, as entregas vêm dos eventos de publicação de P6 e `reworkPct` fica `null`.
 
+### Decisões de implementação (Marco 3)
+
+O que o texto acima não fixava e o código (`metrics/performance.ts`) decidiu. Teste com valor calculado à mão em `long-session` e `high-impact`.
+
+- **Pedido de uma chamada (`requestedAt`).** A resposta é gravada em várias linhas com o mesmo `message.id`, uma por bloco; a chamada guarda o instante da última (fim da resposta). O evento anterior é procurado **antes da primeira linha** da chamada. Conferido no Mac em 14/12/2026: 338 de 341 chamadas do Teste 2 ganham pedido, e o tempo de modelo (42,9 min) bate com o medido pelas linhas `api-request` (42,8 min), que trazem o instante exato do pedido pelo `requestRef` da chamada.
+- **Instantes de P1.** Eventos da conversa principal, instante de toda chamada (inclusive de agente auxiliar) e fim de toda ferramenta que não rodou em segundo plano. Sem as chamadas dos agentes auxiliares, a espera por um agente longo pareceria pausa.
+- **Tempo de modelo (P2).** União dos intervalos `[at − min(at − requestedAt, 10 min), at]`, como o tempo de ferramenta: agentes auxiliares em paralelo não contam em dobro. P3 usa a duração de cada chamada, sem união.
+- **Tempo do usuário (P2).** Do evento anterior a um pedido da pessoa até o pedido, se menor que 5 minutos.
+- **Programa mais lento (P4).** Linha com vários comandos divide a duração igualmente entre eles; cada um conta uma execução.
+- **Pausa longa (P5).** Entre chamadas consecutivas da conversa, inclusive de agentes auxiliares.
+- **Publicação (P6).** Instante de início da ferramenta. Eventos do mesmo projeto se juntam quando o intervalo desde a publicação anterior é menor que 30 minutos. Verificação antes: ferramenta `test-build` da mesma conversa nos 60 minutos anteriores ao primeiro instante do evento.
+- **Entregas antes do Marco 5.** Sem git ainda, `deliveries` são os eventos de publicação de P6 e `reworkPct` fica `null`.
+- **N6.** Um trecho começa num pedido da pessoa (ou depois de 5 minutos parados) e termina no último instante antes do pedido seguinte ou da pausa. `minutesPerActiveDay` é a soma dos trechos dividida pelos dias ativos.
+- **N9.** Só resultados com a marca de erro presente (`is_error`) entram no total. Sequência: 3 falhas seguidas da mesma ferramenta (no terminal, do mesmo primeiro programa), sem sucesso no meio, com a terceira até 10 minutos depois da primeira.
+- **N13.** Intervalos de 5 minutos alinhados ao relógio. `costInParallelPct` conta todas as chamadas do intervalo, inclusive de agentes auxiliares. `overlappingPublishes` conta cada ferramenta de publicação que tem outra do mesmo projeto, de outra conversa, a menos de 10 minutos.
+
 ---
 
 ## 3. Segurança

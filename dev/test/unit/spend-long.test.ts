@@ -53,7 +53,7 @@ describe('gasto completo no histórico long-session (valores calculados à mão)
       expect(g?.day).toBe(e.day);
       expect(g?.costUsd).toBeCloseTo(e.costUsd, 10);
       expect([g?.maxContextTokens, g?.calls, g?.userPrompts, g?.days]).toEqual([e.maxContextTokens, e.calls, e.userPrompts, e.days]);
-      expect(g?.activeMinutes).toBeNull();
+      expect(g?.activeMinutes).toBe(e.activeMinutes);
     });
     expect(JSON.stringify(r.bundle)).not.toContain('/work/');
   });

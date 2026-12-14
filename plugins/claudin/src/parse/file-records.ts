@@ -6,7 +6,7 @@ import { contextOf, normalizeUsage } from './session-line';
 import { classifyTool, diagnosticToolName } from '../classify/activity';
 
 /** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
-export const PARSER_VERSION = 2;
+export const PARSER_VERSION = 3;
 
 /** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
 const KNOWN_LINE_TYPES = new Set([
@@ -30,6 +30,8 @@ export interface FileAccumulator {
   meta: FileMeta;
   calls: Map<string, ModelCall>;
   results: Map<string, ToolResultSeen>;
+  /** Instante da primeira linha de cada chamada (a chamada guarda o da última). Não vai para o cache. */
+  firstLineAt: Map<string, number>;
   timeline: TimelineEvent[];
   permissionModes: Record<string, number>;
   cwdCounts: Record<string, number>;
@@ -45,6 +47,7 @@ export function newAccumulator(meta: FileMeta): FileAccumulator {
     meta,
     calls: new Map(),
     results: new Map(),
+    firstLineAt: new Map(),
     timeline: [],
     permissionModes: {},
     cwdCounts: {},
@@ -141,6 +144,7 @@ function addAssistant(acc: FileAccumulator, o: Obj): void {
   if (prev) acc.calls.set(callId, mergeCall(prev, call));
   else {
     acc.calls.set(callId, call);
+    acc.firstLineAt.set(callId, at);
     acc.timeline.push({ at, kind: 'assistant' });
   }
 }
@@ -270,6 +274,7 @@ export function finish(acc: FileAccumulator): FileRecords {
   }
   calls.sort((a, b) => a.at - b.at);
   acc.timeline.sort((a, b) => a.at - b.at);
+  linkRequests(calls, acc.timeline, acc.firstLineAt);
   return {
     schemaVersion: 1,
     parserVersion: PARSER_VERSION,
@@ -284,6 +289,29 @@ export function finish(acc: FileAccumulator): FileRecords {
     counters: { invalidLines: acc.invalidLines, unknownLineTypes: acc.unknownLineTypes, unknownTools: acc.unknownTools, unpairedToolUses: unpaired },
     cacheSplitUnknown: acc.cacheSplitUnknown,
   };
+}
+
+/**
+ * P2 (docs/04, seção 2): o pedido de cada chamada é o evento imediatamente anterior no arquivo,
+ * se for pedido da pessoa ou resultado de ferramenta. Outro evento antes (chamada, interrupção,
+ * compactação) deixa `requestedAt` nulo. A resposta é gravada em várias linhas e a chamada guarda o
+ * instante da última (fim da resposta); o evento anterior é procurado antes da primeira linha.
+ */
+export function linkRequests(calls: ModelCall[], timeline: readonly TimelineEvent[], firstLineAt: ReadonlyMap<string, number> = new Map()): void {
+  const ordered = [...calls].sort((a, b) => (firstLineAt.get(a.callId) ?? a.at) - (firstLineAt.get(b.callId) ?? b.at));
+  let i = 0;
+  let prev: TimelineEvent | null = null;
+  for (const c of ordered) {
+    const start = firstLineAt.get(c.callId) ?? c.at;
+    while (i < timeline.length && (timeline[i] as TimelineEvent).at < start) prev = timeline[i++] as TimelineEvent;
+    if (prev && (prev.kind === 'user-prompt' || prev.kind === 'tool-result')) {
+      c.requestedAt = prev.at;
+      c.trigger = prev.kind === 'user-prompt' ? 'user' : 'tool';
+    } else {
+      c.requestedAt = null;
+      c.trigger = 'unknown';
+    }
+  }
 }
 
 /** Lê um arquivo inteiro já em memória (testes e casos pequenos). */

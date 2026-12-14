@@ -69,6 +69,11 @@ const a1sum = a1 ? Math.round((a1.rereadAfterPausePct + a1.helpersPct + a1.longC
 rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum === 100 ? 'ok' : 'FALHA' });
 for (const [item, want] of [['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
 
+const perf = p.performance;
+const toolMin = perf.split?.toolMinutes ?? null;
+console.log(`informativo: tempo de ferramenta ${toolMin ?? 'sem divisão'} min (medição manual: ${spec.informative.toolMinutesInWeek}; mesma ordem de grandeza)`);
+console.log(`informativo: tempo ativo ${perf.activeMinutes} min; modelo ${perf.split?.modelMinutes ?? '-'}; usuário ${perf.split?.userMinutes ?? '-'}; pausas longas ${perf.longPauses}; conversas de vários dias ${perf.multiDaySessions}`);
+console.log(`informativo: tempo de resposta por faixa: ${perf.modelSecondsByBand.map((b) => `${b.band} ${b.medianSeconds}s (${b.calls})`).join(', ') || '-'}`);
 console.log(`informativo: ferramentas sem resultado obtido ${p.counters.unpairedToolUses} (medição manual: ${spec.informative.unpairedToolUsesManual.value}; fora do aceite)`);
 const w = Math.max(...rows.map((x) => x.item.length));
 for (const x of rows) console.log(`${x.verdict.padEnd(8)} ${x.item.padEnd(w)}  obtido ${x.got.padEnd(12)} esperado ${x.want}`);
