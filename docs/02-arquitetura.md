@@ -1,5 +1,7 @@
 # 02 · Arquitetura
 
+> **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
+
 Camadas, tipos, contratos e layout do repositório. Tudo aqui é decisão tomada, salvo o que estiver marcado **[confirmar]**, que o Marco 0 resolve. Se a máquina contradisser este documento, vale a máquina: registre em `PROGRESSO.md` e ajuste o documento no mesmo commit.
 
 Fatos sobre o Claude Code marcados **[doc]** foram conferidos em 14/12/2026 em: [criar um mod](https://code.claude.com/docs/en/plugins/mods/create.md), [API de mods](https://code.claude.com/docs/en/plugins/mods/api.md), [desenhar na interface](https://code.claude.com/docs/en/plugins/mods/interface.md), [referência de mods](https://code.claude.com/docs/en/plugins/mods/reference.md) e [testar um mod](https://code.claude.com/docs/en/plugins/mods/test.md). O recurso é recente: **confira de novo antes de escrever código** e use as declarações de tipo que o Claude Code grava para a versão instalada.

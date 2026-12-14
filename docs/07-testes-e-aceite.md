@@ -1,5 +1,7 @@
 # 07 · Testes e aceite
 
+> **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
+
 O ClaudIn dá números para alguém tomar decisão, lê arquivos que contêm segredos, roda dentro do Claude Code de quem instalou e usa o Claude do usuário para as análises. Os quatro riscos que os testes existem para segurar são: **número errado**, **conteúdo indo para onde não devia**, **o plugin fazendo mais do que promete** e **a IA gastando ou lendo mais do que foi autorizado**.
 
 ## 1. Camadas de teste

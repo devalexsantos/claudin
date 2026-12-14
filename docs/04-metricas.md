@@ -1,5 +1,7 @@
 # 04 · Métricas e insights
 
+> **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
+
 Definição de cada número que o ClaudIn calcula.
 
 - **Três pilares**: **G**asto (G1 a G8), **P** de performance, que na tela se chama **Ritmo** (P1 a P7), e **S**egurança (S1 a S9). São a base das notas.

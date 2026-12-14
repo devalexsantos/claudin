@@ -1,5 +1,7 @@
 # 01 · Produto
 
+> **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
+
 Contexto para quem vai construir. Quando uma decisão de código não estiver escrita em nenhum documento, decida olhando para cá.
 
 ## 1. O que é

@@ -1,5 +1,7 @@
 # 06 · Plugin e distribuição
 
+> **Escopo por projeto (14/12/2026):** o `/claudin` mostra o projeto da pasta da sessão e `/claudin global` mostra tudo. Onde este documento falar de "tudo" como padrão ou de projeto como filtro, vale `docs/13-escopo-por-projeto.md`. Cada marco corrige este texto quando o tocar.
+
 Como o ClaudIn chega ao usuário: um plugin do Claude Code do tipo **mod**, instalado por um catálogo (marketplace) em um repositório git.
 
 Marcações de fonte iguais às de `03-fontes-de-dados.md`. Os fatos sobre mods foram conferidos em 14/12/2026; os sobre plugins e catálogos, em 13/12/2026.
