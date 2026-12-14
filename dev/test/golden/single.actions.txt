@@ -1,0 +1,179 @@
+=== 7d · pt-BR · ask-before-push-and-delete
+AÇÃO 1 · Confirmar antes de publicar e de apagar
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
+
+POR QUE IMPORTA
+Publicar e apagar são difíceis de desfazer. Uma regra de perguntar faz a IA parar e pedir a sua confirmação nesses dois casos, inclusive no modo que não pergunta.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente Bash(git push *).
+3. Acrescente também Bash(rm *).
+4. Regra não é barreira absoluta: a IA pode chegar ao mesmo resultado por outro caminho.
+
+COMO DESFAZER
+Digite /permissions e apague as duas regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 1
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 7d · pt-BR · one-task-per-conversation
+AÇÃO 2 · Uma conversa por tarefa
+Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
+
+O QUE ACHAMOS
+Gasto em conversas com mais de 150 mil de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil.
+
+POR QUE IMPORTA
+A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
+
+O QUE FAZER
+1. Terminou uma tarefa? Digite /clear antes de começar a próxima.
+2. Precisa voltar a uma conversa antiga? Digite /resume e escolha.
+3. A conversa cresceu no meio de uma tarefa? Digite /compact para resumir.
+
+COMO DESFAZER
+Nada a desfazer. A conversa anterior continua guardada e volta com /resume.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 2
+Daqui a 7 dias rode /claudin. A parte do gasto em conversas longas tem de cair.
+
+=== 7d · en · ask-before-push-and-delete
+ACTION 1 · Confirm before publishing and deleting
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
+
+WHY IT MATTERS
+Publishing and deleting are hard to undo. An ask rule makes the AI stop and ask for your confirmation in these two cases, even in the mode that does not ask.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add Bash(git push *).
+3. Also add Bash(rm *).
+4. A rule is not an absolute barrier: the AI may reach the same result another way.
+
+HOW TO UNDO
+Type /permissions and delete the two rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 1
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 7d · en · one-task-per-conversation
+ACTION 2 · One conversation per task
+Risk: low · Estimated gain: at least 0.7% of spending
+
+WHAT WE FOUND
+Spending in conversations with more than 150 thousand of context: 18%. Conversations open for several days: 1. Largest context: 161 thousand.
+
+WHY IT MATTERS
+On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.
+
+WHAT TO DO
+1. Finished a task? Type /clear before starting the next one.
+2. Need to go back to an old conversation? Type /resume and pick it.
+3. Did the conversation grow in the middle of a task? Type /compact to summarize it.
+
+HOW TO UNDO
+Nothing to undo. The previous conversation stays saved and comes back with /resume.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 2
+Run /claudin again in 7 days. The share of spending in long conversations should drop.
+
+=== 30d · pt-BR · ask-before-push-and-delete
+AÇÃO 1 · Confirmar antes de publicar e de apagar
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
+
+POR QUE IMPORTA
+Publicar e apagar são difíceis de desfazer. Uma regra de perguntar faz a IA parar e pedir a sua confirmação nesses dois casos, inclusive no modo que não pergunta.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente Bash(git push *).
+3. Acrescente também Bash(rm *).
+4. Regra não é barreira absoluta: a IA pode chegar ao mesmo resultado por outro caminho.
+
+COMO DESFAZER
+Digite /permissions e apague as duas regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 1
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 30d · pt-BR · one-task-per-conversation
+AÇÃO 2 · Uma conversa por tarefa
+Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
+
+O QUE ACHAMOS
+Gasto em conversas com mais de 150 mil de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil.
+
+POR QUE IMPORTA
+A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
+
+O QUE FAZER
+1. Terminou uma tarefa? Digite /clear antes de começar a próxima.
+2. Precisa voltar a uma conversa antiga? Digite /resume e escolha.
+3. A conversa cresceu no meio de uma tarefa? Digite /compact para resumir.
+
+COMO DESFAZER
+Nada a desfazer. A conversa anterior continua guardada e volta com /resume.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 2
+Daqui a 7 dias rode /claudin. A parte do gasto em conversas longas tem de cair.
+
+=== 30d · en · ask-before-push-and-delete
+ACTION 1 · Confirm before publishing and deleting
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
+
+WHY IT MATTERS
+Publishing and deleting are hard to undo. An ask rule makes the AI stop and ask for your confirmation in these two cases, even in the mode that does not ask.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add Bash(git push *).
+3. Also add Bash(rm *).
+4. A rule is not an absolute barrier: the AI may reach the same result another way.
+
+HOW TO UNDO
+Type /permissions and delete the two rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 1
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 30d · en · one-task-per-conversation
+ACTION 2 · One conversation per task
+Risk: low · Estimated gain: at least 0.7% of spending
+
+WHAT WE FOUND
+Spending in conversations with more than 150 thousand of context: 18%. Conversations open for several days: 1. Largest context: 161 thousand.
+
+WHY IT MATTERS
+On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.
+
+WHAT TO DO
+1. Finished a task? Type /clear before starting the next one.
+2. Need to go back to an old conversation? Type /resume and pick it.
+3. Did the conversation grow in the middle of a task? Type /compact to summarize it.
+
+HOW TO UNDO
+Nothing to undo. The previous conversation stays saved and comes back with /resume.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 2
+Run /claudin again in 7 days. The share of spending in long conversations should drop.

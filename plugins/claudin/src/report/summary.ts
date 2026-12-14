@@ -2,6 +2,7 @@
 import { fill, formatInt, formatShortDay, formatUsd } from '../util/format';
 import { messagesFor } from './messages/index';
 import type { ReportBundle } from './bundle';
+import { actionTitle } from './text';
 
 export const SUMMARY_MAX_CHARS = 400;
 
@@ -33,7 +34,12 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
       lines.push(fill(M[cost === null ? 'summary.periodNoCost' : 'summary.period'], values));
     }
   }
-  lines.push(M['summary.provisional']);
+  const main = b.periods.find((p) => p.id === b.defaultPeriod) ?? p7;
+  if (main) {
+    lines.splice(1, 0, fill(M['summary.ratings'], { spend: M[`rating.${main.ratings.spend.rating}`], performance: M[`rating.${main.ratings.performance.rating}`], safety: M[`rating.${main.ratings.safety.rating}`] }));
+    const first = main.actions.find((a) => !a.following);
+    if (first) lines.splice(2, 0, fill(M['summary.firstAction'], { title: actionTitle(M, first.id) }));
+  }
   if (opened) {
     lines.push(M['summary.opened']);
     lines.push(fill(M['summary.ifNotOpened'], { path: reportPath }));

@@ -11,6 +11,9 @@ import type { DefaultPeriod } from '../model/settings';
 import type { SafetyInsights, SafetyMetrics } from '../metrics/safety';
 import type { ProjectReport } from '../metrics/projects';
 import type { ClaudeOwnData } from '../model/claude-own';
+import type { Pillar, RatingResult } from '../scale/ratings';
+import type { SelectedAction } from '../scale/actions/select';
+import type { Comparison, DayRecord } from '../store/days';
 
 /** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null };
@@ -29,8 +32,13 @@ export interface PeriodReport {
   safety: SafetyMetrics;
   insights: SpendInsights & PerformanceInsights & SafetyInsights;
   /** Por projeto (Marco 5): custo, entregas, segredos e arquivos `.env`. Sem caminho absoluto. */
-  projects: ProjectReport[];
+  /** `ratings`: N7, só com 20 chamadas ou mais no projeto. */
+  projects: (ProjectReport & { ratings: Record<Pillar, RatingResult> | null })[];
   counters: PeriodCounters;
+  /** Régua (Marco 7). */
+  ratings: Record<Pillar, RatingResult>;
+  /** Ações disparadas: as três primeiras antes, depois as demais, e as "em acompanhamento" (Marco 7). */
+  actions: SelectedAction[];
 }
 
 export interface ReportBundle {
@@ -50,6 +58,10 @@ export interface ReportBundle {
   notVerified: string[];
   /** O que o próprio Claude já calcula (Marco 6): limite do plano, totais e rótulos do /insights. Nulo nos testes antigos. */
   claudeOwn: ClaudeOwnData | null;
+  /** Registro diário, até 400 dias (Marco 7). No escopo de projeto, só a parte do projeto. */
+  days: DayRecord[];
+  /** Ações marcadas como feitas e o antes e depois de cada uma (docs/05, seção 6). */
+  actionsLog: { id: string; markedDoneOn: string; comparison: Comparison }[];
   diagnostics: Diagnostics;
 }
 
@@ -57,7 +69,7 @@ export function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, safety: SafetyMetrics, insights: SpendInsights & PerformanceInsights & SafetyInsights, counters: PeriodCounters, projects: ProjectReport[] = []): PeriodReport {
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, safety: SafetyMetrics, insights: SpendInsights & PerformanceInsights & SafetyInsights, counters: PeriodCounters, projects: PeriodReport['projects'], ratings: Record<Pillar, RatingResult>, actions: SelectedAction[]): PeriodReport {
   const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
   const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
   return {
@@ -71,5 +83,7 @@ export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spen
     projects,
     insights,
     counters,
+    ratings,
+    actions,
   };
 }

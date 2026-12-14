@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing';
 import { FIXTURE_NOW, SINGLE } from './fixtures/single';
+import { SINGLE_PARITY } from './fixtures/single-parity';
 import { HOME, fakeDisk } from './helpers';
 
 // Os testes do M1 ao M3 conferem a visão de tudo; os do escopo por projeto passam args ''.
@@ -38,6 +39,11 @@ test('/claudin com o histórico single: resumo com os números, relatório e pac
   expect(last.periods.find((p) => p.id === '7d')?.spend.tokens.total).toBe(190700);
   expect(disk.calls).toContain(`xdg-open ${HOME}/.claudin/report.html`);
   expect(disk.reads.some((p) => p.includes('tool-results') || p.endsWith('history.jsonl'))).toBe(false);
+  // Marco 7: as três notas no resumo, os registros diários gravados e o mesmo resultado do substituto em Node (paridade).
+  expect(r.text).toMatch(/Gasto (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)/);
+  expect([...disk.writes.keys()].some((p) => /\/\.claudin\/days\/\d{4}-\d{2}-\d{2}\.json/.test(p))).toBe(true);
+  const full = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { periods: { id: string; calls: number; sessions: number; spend: { costUsd: { total: number | null } }; ratings: unknown; actions: unknown }[] };
+  expect(full.periods.map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }))).toEqual(SINGLE_PARITY);
 });
 
 test('sem conversas: frase amigável e nada gravado', async ($, on) => {

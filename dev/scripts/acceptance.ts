@@ -107,7 +107,9 @@ rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum
   points('segredos prováveis no histórico (S8)', p.safety.historySecrets.likely, e.safety.historySecretsLikely.value, e.safety.historySecretsLikely.toleranceAbs);
   console.log(`informativo: projetos ${p.projects.length}; com git ${p.projects.filter((x) => x.git.available).length}; entregas ${p.performance.deliveries} (retrabalho ${p.performance.reworkPct ?? '-'}%); descartados no histórico ${p.safety.historySecrets.dismissed}; motivos nos arquivos ${JSON.stringify(Object.assign({}, ...p.projects.map((x) => x.secrets?.dismissedBy ?? {})))}`);
 }
-for (const [item, want] of [['notas', 'M7']]) pending(item as string, want as string);
+// Régua (Marco 7): as três notas do período do Teste 2. Achados e primeiras ações só como informação (ids, sem conteúdo).
+for (const pillar of ['spend', 'performance', 'safety'] as const) eq(`nota de ${pillar}`, p.ratings[pillar].rating, e.ratings[pillar]);
+console.log(`informativo: achados ${JSON.stringify(Object.fromEntries((['spend', 'performance', 'safety'] as const).map((x) => [x, p.ratings[x].findings])))}; ações ${p.actions.filter((a) => !a.following).map((a) => `${a.n}:${a.id}${a.gain ? `(${a.gain.kind} ${a.gain.pct}%)` : ''}`).join(', ')}`);
 
 const perf = p.performance;
 const toolMin = perf.split?.toolMinutes ?? null;

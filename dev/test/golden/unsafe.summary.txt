@@ -1,0 +1,6 @@
+08/12 a 14/12 · todos os projetos desta máquina
+Gasto SEM NOTA · Ritmo SEM NOTA · Segurança VERMELHO
+Faça primeiro: Parar de desligar todas as confirmações
+Últimos 7 dias: 16 pedidos à IA · custo equivalente US$ 0,17
+Últimos 30 dias: 16 pedidos à IA · custo equivalente US$ 0,17
+Relatório: ~/.claudin/report.html

@@ -477,3 +477,27 @@ Todos com tela amigável; nenhum quebra o relatório.
 | IA recusada ou desligada | um cartão discreto com o comando para ligar; nenhum bloco de IA vazio |
 | IA parcial, sem limite, bloqueada ou com falha | a frase correspondente de 3.3, uma vez, no topo da primeira seção com bloco de IA |
 | Análise de IA sem achado | o bloco não aparece |
+
+## 9. Como ficou no Marco 7
+
+- **Frases.** Cada frase de pilar e de insight tem um id em `report/messages/` (`spend.*`, `performance.*`, `safety.*`, `insight.*`).
+  - Quando o número é 1, entra a variante `<id>.one`, no singular.
+  - Os valores são formatados pelo nome da chave: `usd` e `usdPerDay` ganham `US$` ou `$` conforme o idioma, e `pct` ganha `%`. Por isso o texto guardado não tem o símbolo da moeda.
+  - A primeira frase do gasto é sempre o custo do período (`spend.period-cost`). A segunda é o primeiro achado ou `spend.default`.
+- **Achado de cada ação** ("O que achamos").
+  - É escrito como lista de números ("Travas na configuração: 0."). Assim não depende de plural, e nenhum número fica sem rótulo.
+  - Variantes em `action.<id>.found.<variant>`:
+    - `check-before-publish`: `no-check`, `rework` e `both`;
+    - `remove-broad-rules` e `review-extensions`: `no-names`, quando não há nome para mostrar.
+  - A lista de programas não mostra "Bash", "PowerShell" nem a marca interna de programa desconhecido.
+- **Comandos ainda não conferidos nesta máquina.**
+  - O texto das ações usa `/permissions`, `/autocompact`, `/model`, `/mcp`, `/hooks` e `/skills`, conferidos na documentação.
+  - O jeito de desligar um servidor pela lista do `/mcp` e a variável `CLAUDE_CODE_SUBAGENT_MODEL` seguem esta seção e não foram vistos funcionando.
+- **Arquivo do modo anônimo.**
+  - `/claudin anon` grava `~/.claudin/report-anonimo.html`; o `report.html` de sempre não muda.
+  - Os projetos viram "projeto 1", "projeto 2" (na ordem do custo do período mais longo) e as extensões viram "extensão 1", "extensão 2".
+  - Os lugares de segredo somem, e o nome de arquivo `.env` vira `.env`.
+- **`/claudin done <n>`.**
+  - Usa a numeração do período padrão do último relatório (global ou do projeto, o mais recente).
+  - Também aceita o id da ação.
+

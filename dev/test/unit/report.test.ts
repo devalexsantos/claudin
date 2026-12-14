@@ -21,7 +21,15 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('help')).toEqual({ kind: 'help' });
     expect(parseArgs('HELP')).toEqual({ kind: 'help' });
     expect(parseArgs('config')).toEqual({ kind: 'config' });
-    for (const later of ['anon', 'done', 'activate', 'deactivate', 'license', 'hide', 'ai']) expect(parseArgs(later)).toEqual({ kind: 'not-yet', name: later });
+    for (const later of ['activate', 'deactivate', 'license', 'hide', 'ai']) expect(parseArgs(later)).toEqual({ kind: 'not-yet', name: later });
+    // Marco 7: anon e done.
+    expect(parseArgs('anon')).toEqual({ kind: 'report', scope: 'default', anon: true });
+    expect(parseArgs('anon extra')).toEqual({ kind: 'help' });
+    expect(parseArgs('done 2')).toEqual({ kind: 'done', target: '2' });
+    expect(parseArgs('done one-task-per-conversation')).toEqual({ kind: 'done', target: 'one-task-per-conversation' });
+    expect(parseArgs('done')).toEqual({ kind: 'done', target: '' });
+    expect(parseArgs('done 0')).toEqual({ kind: 'done', target: '' });
+    expect(parseArgs('done 1 2')).toEqual({ kind: 'done', target: '' });
     expect(parseArgs('qualquer-coisa')).toEqual({ kind: 'help' });
     expect(parseArgs('global config')).toEqual({ kind: 'help' });
   });

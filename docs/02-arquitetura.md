@@ -578,7 +578,8 @@ export interface ReportBundle {
   claude: ClaudeOwnData;
   /** Análises com IA. Definido em 12-analises-com-ia.md, seção 11. */
   ai: AiBundle;
-  actionsLog: { id: string; markedDoneOn: string }[];
+  /** Ações marcadas com `/claudin done`, com o antes e depois de 7 dias de cada lado (`05`, seção 6). */
+  actionsLog: { id: string; markedDoneOn: string; comparison: Comparison }[];
   prices: { verifiedAt: string };
   notVerified: string[];
   diagnostics: Diagnostics;
@@ -593,8 +594,10 @@ export interface PeriodReport {
   performance: PerformanceMetrics;
   safety: SafetyMetrics;
   insights: OwnInsights;
-  projects: ProjectReport[];
+  /** `ratings` por projeto (N7): só em projeto com 20 pedidos ou mais no período; senão null. */
+  projects: (ProjectReport & { ratings: Record<Pillar, RatingResult> | null })[];
   ratings: Record<Pillar, RatingResult>;
+  /** Todas as ações disparadas, já em ordem: as três primeiras são as do Início. */
   actions: SelectedAction[];
 }
 
@@ -615,8 +618,15 @@ export interface SelectedAction {
   scope: 'claude-code' | 'project';
   risk: 'low' | 'medium' | 'assisted';
   gain: ActionGain | null;
-  values: Record<string, number | string>;     // números que entram no texto
+  values: Record<string, number | string>;     // números que entram no texto; `variant` escolhe o texto do achado
+  /** Marcada como feita há menos de 14 dias: fica fora da numeração (n = 0) e aparece em "acompanhando". */
+  following: boolean;
 }
+
+export type Comparison =
+  | { state: 'early'; daysLeft: number }
+  | { state: 'compared'; before: number | null; after: number | null;
+      direction: 'better' | 'worse' | 'same' | 'unknown'; thresholdsChanged: boolean };
 
 export interface DayRecord {
   schemaVersion: 1;
@@ -661,8 +671,17 @@ export interface DayRecord {
   } | null;
   /** Última leitura do limite do plano no dia. */
   planLimits: PlanLimits | null;
+  /** Versão da régua com que o dia foi medido; o antes e depois avisa quando muda entre os dois lados. */
+  thresholdsVersion: number;
 }
 ```
+
+Como ficou no Marco 7:
+
+- `locale` é `'pt-BR' | 'en'` (M3.6).
+- Dia **fecha** quando a leitura do histórico terminou inteira e o dia tem 2 dias ou mais (`CLOSE_AFTER_DAYS`). Dia de hoje e de ontem é medido de novo a cada execução. Dia fechado nunca é trocado; dia aberto é trocado pela medição nova, mas `snapshot` e `planLimits` antigos ficam quando a nova execução não os tem.
+- `snapshot` só é gravado em execução **global**: no escopo de projeto o retrato seria só de uma parte. Os dias `claude-stats` entram só onde não há registro.
+- No escopo de projeto, `days` traz só a parte do projeto em cada dia.
 
 `SpendMetrics`, `PerformanceMetrics`, `SafetyMetrics`, `ProjectReport`, `OwnInsights`, `ClaudeOwnData`, `PlanLimits` e `HighImpactKind` estão em `04-metricas.md`, junto de cada métrica. `AiBundle` está em `12-analises-com-ia.md`.
 
@@ -682,6 +701,7 @@ A interface nunca calcula métrica. Ela só soma registros diários para os grá
 ├── index.json                  arquivos de conversa já lidos: caminho, tamanho, data, hash
 ├── cache/files/<hash>.json     FileRecords de cada arquivo de conversa que ainda existe
 ├── projects.json               projetos encontrados e o nome que o usuário deu a cada um
+├── report-anonimo.html         relatório de /claudin anon (o report.html de sempre não muda)
 ├── actions.json                ações marcadas como feitas, com a data
 ├── settings.json               idioma, abrir a página, escopo e período padrão (M3.6); consentimento da IA, faixa, tipos desligados, limites (M8)
 ├── license.json                chave, identificador da ativação, última validação

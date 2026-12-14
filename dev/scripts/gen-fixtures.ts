@@ -1,13 +1,15 @@
 // Gerador de históricos sintéticos (docs/07, seção 2). Tudo fabricado; nenhuma linha real.
 // Formato das linhas: o observado pela sondagem (docs/formato-observado/claude-code.md).
 // Os valores esperados de cada histórico foram calculados à mão e estão em test/fixtures/expected/.
-import { mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FIXTURES_DIR = join(here, '..', 'test', 'fixtures', 'generated');
 export const MOD_FIXTURE = join(here, '..', '..', 'plugins', 'claudin', 'tests', 'fixtures', 'single.ts');
+export const MOD_PARITY = join(here, '..', '..', 'plugins', 'claudin', 'tests', 'fixtures', 'single-parity.ts');
 
 /** "Agora" fixo de todos os históricos. */
 export const FIXTURE_NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -502,11 +504,90 @@ export function claudeOwn(): FixtureFiles {
   };
 }
 
+/**
+ * Canário (docs/07, seção 5.1): marcadores únicos em todo lugar onde existe conteúdo. O nome da pasta do
+ * projeto também leva um marcador (pode aparecer no relatório normal; some no anônimo). O repositório git,
+ * com arquivo, `.env` e assunto de commit marcados, é criado pelo teste.
+ */
+export const CANARY = {
+  prompt: 'CANARIO-PROMPT-7F3A', answer: 'CANARIO-RESPOSTA-2B9C', thinking: 'CANARIO-RACIOCINIO-5D1E', toolOutput: 'CANARIO-SAIDA-8A4F',
+  arg: 'CANARIO-ARG-3C7B', editedPath: 'CANARIO-CAMINHO-6E2D', config: 'CANARIO-CONFIG-9F5A', header: 'CANARIO-CABECALHO-1D8C',
+  insights: 'CANARIO-INSIGHTS-4B6E', firstPrompt: 'CANARIO-PRIMEIRO-7A3D', file: 'CANARIO-ARQUIVO-2E9F', env: 'CANARIO-ENV-5C1A',
+  commit: 'CANARIO-COMMIT-8D4B', gitName: 'CANARIO-NOMEGIT-3F7E', folder: 'CANARIOPASTA',
+} as const;
+export function canary(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const S = 'sess-canario';
+  const cwd = `@HOME@/work/${CANARY.folder}`;
+  const u: Usage = { input: 2000, read: 0, w5: 1000, w1: 0, output: 300 };
+  const lines: (Line | string)[] = [{ type: 'permission-mode', permissionMode: 'bypassPermissions', sessionId: S }];
+  for (let k = 0; k < 24; k++) {
+    const at = (s: number) => new Date(Date.parse('2026-12-12T12:00:00Z') + k * 600_000 + s * 1000).toISOString();
+    lines.push(userPrompt(S, cwd, at(0), `${CANARY.prompt} ${k} use a chave ${fakeSecret('stripe')} ` + filler(10)));
+    const a = assistant(S, cwd, { id: `msg-can-${k}`, at: at(5), model: op, u });
+    const toolId = `tu-can-${k}`;
+    const tool = k % 3 === 0
+      ? { type: 'tool_use', id: toolId, name: 'Bash', input: { command: `curl -X POST -H "Authorization: Bearer ${CANARY.arg}" -d @x.json https://api.example.test/v1`, description: 'x' } }
+      : k % 3 === 1
+        ? { type: 'tool_use', id: toolId, name: 'Edit', input: { file_path: `${cwd}/src/${CANARY.editedPath}/cliente.ts`, old_string: CANARY.answer, new_string: CANARY.answer } }
+        : { type: 'tool_use', id: toolId, name: 'Bash', input: { command: `rm -rf /tmp/${CANARY.arg}`, description: 'x' } };
+    (a['message'] as { content: Line[] }).content = [{ type: 'thinking', thinking: CANARY.thinking }, { type: 'text', text: `${CANARY.answer} ${fakeSecret('aws')}` }, tool];
+    lines.push(a);
+    lines.push({ type: 'user', sessionId: S, cwd, timestamp: at(8), isSidechain: false, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolId, content: `${CANARY.toolOutput} ${fakeSecret('github')}` }] }, toolUseResult: { stdout: CANARY.toolOutput, stderr: '' } });
+    lines.push(assistant(S, cwd, { id: `msg-can-b-${k}`, at: at(12), model: op, u, text: CANARY.answer }));
+  }
+  const json = (v: unknown) => JSON.stringify(v, null, 2);
+  return {
+    [`.claude/projects/-work-${CANARY.folder}/${S}.jsonl`]: jsonl(lines),
+    '.claude/settings.json': json({ permissions: { allow: ['Bash(curl *)'] }, env: { SEGREDO: CANARY.config }, hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: `~/.guard/bin/check --token ${CANARY.config}` }] }] } }),
+    '.claude.json': json({ mcpServers: { remoto: { type: 'http', url: `https://mcp.example.test/${CANARY.config}`, headers: { Authorization: CANARY.header } } } }),
+    '.claude/usage-data/facets/sess-canario.json': json({ session_id: S, underlying_goal: CANARY.insights, friction_detail: CANARY.insights, brief_summary: CANARY.insights, goal_categories: { [CANARY.insights]: 1 }, outcome: 'fully_achieved' }),
+    '.claude/usage-data/session-meta/sess-canario.json': json({ session_id: S, first_prompt: CANARY.firstPrompt, project_path: cwd }),
+    '.claude/usage-data/report.html': `<html>${CANARY.insights}</html>`,
+  };
+}
+
+/**
+ * 90 dias de uso (docs/07, seção 2): só os últimos 30 ainda têm conversa; os registros diários dos 60
+ * anteriores já estão gravados e fechados (custo 99 por dia, para o teste ver que não mudam). Até 03/12
+ * as conversas passam de 150 mil de contexto; depois de 04/12 (marca de "uma conversa por tarefa"), não.
+ */
+export function ninetyDays(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const cwd = '@HOME@/work/app';
+  const files: FixtureFiles = {};
+  const dayMs = 86_400_000;
+  const today = Date.parse('2026-12-14T12:00:00Z');
+  for (let k = 0; k < 30; k++) {
+    const at = today - k * dayMs;
+    const day = new Date(at).toISOString().slice(0, 10);
+    const S = `sess-${day}`;
+    const big = day < '2026-12-04';
+    const u: Usage = { input: 2000, read: big ? 180_000 : 20_000, w5: 1000, w1: 0, output: 400 };
+    files[`.claude/projects/-work-app/${S}.jsonl`] = jsonl([
+      userPrompt(S, cwd, new Date(at - 3_600_000).toISOString(), filler(10)),
+      assistant(S, cwd, { id: `msg-${day}-1`, at: new Date(at - 3_590_000).toISOString(), model: op, u }),
+      assistant(S, cwd, { id: `msg-${day}-2`, at: new Date(at - 3_580_000).toISOString(), model: op, u }),
+    ]);
+  }
+  for (let k = 30; k < 90; k++) {
+    const day = new Date(today - k * dayMs).toISOString().slice(0, 10);
+    files[`.claudin/days/${day}.json`] = JSON.stringify({
+      schemaVersion: 1, day, closed: true, origin: 'measured', claudeStats: null,
+      byProject: [{ projectId: 'antigo', calls: 3, sessions: 1, costUsd: 99, tokens: { input: 1, cacheWrite5m: 0, cacheWrite1h: 0, cacheRead: 0, output: 1 }, byModel: [], longContextCostUsd: 0, rereadExtraCostUsd: 0, helperCostUsd: 0, activeMinutes: 5, waitingMinutes: 0, userPrompts: 1, deliveries: 0, reworks: 0, publishes: 0, publishesWithoutCheck: 0, highImpact: [], sensitiveFileEdits: 0, toolResults: 0, toolFailures: null }],
+      sessionsStarted: 1, startingWeightMedian: null, sessionsByMode: {}, overlappingPublishes: 0, snapshot: null, planLimits: null, thresholdsVersion: 1,
+    });
+  }
+  files['.claudin/actions.json'] = JSON.stringify({ schemaVersion: 1, done: [{ id: 'one-task-per-conversation', markedDoneOn: '2026-12-04' }] });
+  files['.claudin/settings.json'] = JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: false, defaultScope: 'global', defaultPeriod: '7d' });
+  return files;
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets, 'claude-own': claudeOwn };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe, secrets, 'claude-own': claudeOwn, canary, 'ninety-days': ninetyDays };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');
@@ -540,9 +621,24 @@ ${entries}
 `;
 }
 
+/**
+ * Paridade (docs/07, seção 6): o que o substituto em Node mede no histórico `single`, para o teste do mod
+ * conferir o `last.json` gravado dentro do Claude Code. Notas, achados, frases e ações de cada período.
+ */
+export async function renderModParity(): Promise<string> {
+  const { runNode } = await import('../node-host/run');
+  const home = writeFixture('single', single(), mkdtempSync(join(tmpdir(), 'claudin-parity-')));
+  const r = await runNode({ home, now: FIXTURE_NOW, quiet: true, args: 'global' });
+  const periods = (r.bundle?.periods ?? []).map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }));
+  return `// GERADO por dev/scripts/gen-fixtures.ts a partir do substituto em Node. Não edite à mão.
+export const SINGLE_PARITY = ${JSON.stringify(periods, null, 2)};
+`;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const homes = writeAll();
   mkdirSync(dirname(MOD_FIXTURE), { recursive: true });
   writeFileSync(MOD_FIXTURE, renderModFixture());
+  writeFileSync(MOD_PARITY, await renderModParity());
   console.log(Object.keys(homes).join(', '));
 }

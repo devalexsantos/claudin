@@ -103,6 +103,10 @@ Para os históricos `single`, `unsafe`, `high-impact`, `ai-prompts` e `empty`, c
 
 Atualizar um dourado é decisão consciente: `npm test -- -u` só depois de ler o diff linha a linha, e o commit diz por que mudou. Dourado nunca é atualizado junto com mudança de cálculo no mesmo commit.
 
+**Como está no Marco 7** (`dev/test/golden/`): as saídas 1, 2 e 3 para `single`, `unsafe`, `high-impact` e `empty`, sem análises com IA. O texto das ações sai nos dois idiomas. A versão do produto vira `<VERSION>` e a casa de teste vira `<HOME>`. A casa tem caminho fixo, porque o identificador de cada projeto sai do caminho da pasta. O histórico `ai-prompts` e a saída 4 entram no Marco 8.
+
+**Paridade** (`plugins/claudin/tests/fixtures/single-parity.ts`, gerado por `npm run build`): o substituto em Node mede o histórico `single`. O teste do mod confere que o `last.json` gravado dentro do Claude Code tem os mesmos períodos, contagens, custo, notas e ações.
+
 ## 5. Testes de privacidade
 
 Estes testes são os mais importantes do projeto. Se um deles falhar, nada é lançado.
@@ -135,6 +139,21 @@ O teste roda **todos** os comandos (`/claudin`, `period`, `anon`, `done`, `activ
 | `~/.claudin/ai/`, `last.json` e `report.html` | o que o modelo de mentira devolveu. Como ele repete o marcador do usuário em um dos campos, o teste confere também que o **relatório anônimo não tem marcador nenhum** |
 
 O que **pode** aparecer, por desenho: nome de pasta de projeto (fora do modo anônimo), nome de arquivo `.env` versionado, caminho relativo e linha de um segredo provável, texto de regra de permissão, nome de extensão, nome de programa (`curl`, `rm`), nome de modelo. O teste tem uma lista explícita desses campos; marcador plantado em nome de pasta de projeto tem de sumir no modo anônimo.
+
+**Como está no Marco 7** (`dev/test/privacy/canary.test.ts`):
+
+- O teste roda, no substituto em Node, todos os comandos que existem hoje:
+  - `/claudin`, `global`, os dois `period`;
+  - `done` com número, com texto e vazio;
+  - `config` fora de conversa, `help`, argumento desconhecido;
+  - `anon` e `global anon`;
+  - os que chegam depois (`activate`, `deactivate`, `license`, `hide`, `ai on`, `ai off` e `ai delete`).
+- Depois força um erro: o arquivo de conversa fica ilegível e o cache é apagado.
+- Ainda ficam de fora:
+  - os pedidos ao modelo e a pasta `ai/` (Marco 8);
+  - a chave de licença (Marco 11);
+  - `ui.status`, `ui.toast` e as árvores dos painéis (o teste do mod cobre o painel de configuração).
+- O teste também confere que o relatório achou o que devia: as notas e os achados de segurança. Assim ele não passa só por estar vazio.
 
 ### 5.2 Guarda de saída
 

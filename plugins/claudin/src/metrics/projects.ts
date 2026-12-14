@@ -71,7 +71,8 @@ function costOf(sessions: readonly Session[]): number | null {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function projectReports(sessions: readonly Session[], groups: readonly ProjectGroup[], scans: ReadonlyMap<string, ProjectScan>, w: TimeWindow): ProjectReport[] {
+/** Conversas de cada projeto (pelo id do grupo). */
+export function sessionsByGroup(sessions: readonly Session[], groups: readonly ProjectGroup[]): Map<string, Session[]> {
   const groupOf = new Map<string, ProjectGroup>();
   for (const g of groups) for (const d of g.dirs) groupOf.set(d, g);
   const byGroup = new Map<string, Session[]>();
@@ -82,6 +83,11 @@ export function projectReports(sessions: readonly Session[], groups: readonly Pr
     list.push(s);
     byGroup.set(g.id, list);
   }
+  return byGroup;
+}
+
+export function projectReports(sessions: readonly Session[], groups: readonly ProjectGroup[], scans: ReadonlyMap<string, ProjectScan>, w: TimeWindow): ProjectReport[] {
+  const byGroup = sessionsByGroup(sessions, groups);
   const totalCost = costOf(sessions);
   const out: ProjectReport[] = [];
   for (const g of groups) {

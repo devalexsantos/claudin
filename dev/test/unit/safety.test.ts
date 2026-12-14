@@ -102,7 +102,7 @@ describe('segurança no histórico unsafe (valores calculados à mão)', async (
   test('projeto: só os arquivos do repositório; a regra de perguntar do usuário ainda cobre', () => {
     expect(p7(proj.bundle).safety).toEqual(expected.project);
     const remote = p7(proj.bundle).insights.highImpact.byKind.find((k: any) => k.kind === 'remote-change');
-    expect(remote).toEqual({ kind: 'remote-change', count: 1, inUnattendedMode: 1, coveredByAskRule: 1 });
+    expect(remote).toEqual({ kind: 'remote-change', count: 1, inUnattendedMode: 1, coveredByAskRule: 1, unattendedUnguarded: 0 });
   });
 
   test('nenhum valor de configuração, endereço ou caminho editado em saída nenhuma', () => {

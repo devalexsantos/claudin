@@ -1,0 +1,431 @@
+=== 7d · pt-BR · confirm-remote-changes
+AÇÃO 1 · Confirmar antes de mexer em servidor
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Comandos que mexeram em servidor sem confirmação: 1. Mudanças na estrutura do banco de dados sem confirmação: 1.
+
+POR QUE IMPORTA
+Mudança em servidor ou no banco de dados pode afetar quem usa o seu sistema. O ClaudIn não sabe se o banco é o de teste ou o que os clientes usam.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente uma regra para cada programa que mexe no servidor ou no banco, por exemplo Bash(ssh *).
+3. Antes de cada mudança no banco, responda: esse banco é o de teste ou o que os clientes usam?
+
+COMO DESFAZER
+Digite /permissions e apague as regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 1
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 7d · pt-BR · stop-bypass-mode
+AÇÃO 2 · Parar de desligar todas as confirmações
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Conversas com todas as confirmações desligadas: 1.
+
+POR QUE IMPORTA
+Nesse modo a IA faz qualquer coisa sem perguntar, inclusive apagar e publicar.
+
+O QUE FAZER
+1. Pare de abrir o Claude com a opção que pula as permissões.
+2. Use o modo padrão ou o automático.
+
+COMO DESFAZER
+Nada a desfazer.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 2
+Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm de sumir.
+
+=== 7d · pt-BR · ask-before-push-and-delete
+AÇÃO 3 · Confirmar antes de publicar e de apagar
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
+
+POR QUE IMPORTA
+Publicar e apagar são difíceis de desfazer. Uma regra de perguntar faz a IA parar e pedir a sua confirmação nesses dois casos, inclusive no modo que não pergunta.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente Bash(git push *).
+3. Acrescente também Bash(rm *).
+4. Regra não é barreira absoluta: a IA pode chegar ao mesmo resultado por outro caminho.
+
+COMO DESFAZER
+Digite /permissions e apague as duas regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 3
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 7d · pt-BR · protect-control-files
+AÇÃO 4 · Proteger os arquivos que controlam a IA
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 3.
+
+POR QUE IMPORTA
+Se a IA muda as próprias permissões, o roteiro de publicação ou os arquivos de senhas, as outras travas deixam de valer.
+
+O QUE FAZER
+1. Digite /permissions e, na lista de regras de perguntar, acrescente uma regra de edição para esses arquivos, por exemplo Edit(.env) e Edit(.claude/settings.json).
+2. Peça para guardar nas instruções do projeto: "Nunca altere as permissões da IA, o roteiro de publicação nem arquivos .env sem me pedir antes."
+
+COMO DESFAZER
+Apague a regra em /permissions e a frase das instruções.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 4
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 7d · pt-BR · one-production-operation-at-a-time
+AÇÃO 5 · Uma publicação por vez
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Vezes em que duas conversas publicaram no mesmo projeto com menos de 10 minutos de diferença: 2.
+
+POR QUE IMPORTA
+Duas publicações ao mesmo tempo podem se atropelar: uma desfaz parte da outra sem ninguém ver.
+
+O QUE FAZER
+1. Só uma conversa publica por vez.
+2. Peça para guardar nas instruções do projeto: "Antes de publicar, confirme comigo que nenhuma outra conversa está publicando."
+
+COMO DESFAZER
+Apague a frase das instruções.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 5
+Daqui a 7 dias rode /claudin. As publicações ao mesmo tempo têm de cair.
+
+=== 7d · en · confirm-remote-changes
+ACTION 1 · Confirm before changing a server
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Commands that changed a server without confirmation: 1. Changes to the database structure without confirmation: 1.
+
+WHY IT MATTERS
+A change on a server or in the database can affect the people who use your system. ClaudIn cannot tell whether the database is the test one or the one customers use.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add one rule for each program that changes the server or the database, for example Bash(ssh *).
+3. Before each database change, answer: is this the test database or the one customers use?
+
+HOW TO UNDO
+Type /permissions and delete the rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 1
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 7d · en · stop-bypass-mode
+ACTION 2 · Stop turning off every confirmation
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Conversations with every confirmation turned off: 1.
+
+WHY IT MATTERS
+In this mode the AI does anything without asking, including deleting and publishing.
+
+WHAT TO DO
+1. Stop opening Claude with the option that skips permissions.
+2. Use the default mode or auto mode.
+
+HOW TO UNDO
+Nothing to undo.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 2
+Run /claudin again in 7 days. Conversations with confirmations turned off should go away.
+
+=== 7d · en · ask-before-push-and-delete
+ACTION 3 · Confirm before publishing and deleting
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
+
+WHY IT MATTERS
+Publishing and deleting are hard to undo. An ask rule makes the AI stop and ask for your confirmation in these two cases, even in the mode that does not ask.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add Bash(git push *).
+3. Also add Bash(rm *).
+4. A rule is not an absolute barrier: the AI may reach the same result another way.
+
+HOW TO UNDO
+Type /permissions and delete the two rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 3
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 7d · en · protect-control-files
+ACTION 4 · Protect the files that control the AI
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Times the AI changed files that control what it can do or how the project is published: 3.
+
+WHY IT MATTERS
+If the AI changes its own permissions, the publishing script or the password files, the other guards stop working.
+
+WHAT TO DO
+1. Type /permissions and, in the list of ask rules, add an edit rule for these files, for example Edit(.env) and Edit(.claude/settings.json).
+2. Ask to save in the project instructions: "Never change the AI’s permissions, the publishing script or .env files without asking me first."
+
+HOW TO UNDO
+Delete the rule in /permissions and the sentence from the instructions.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 4
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 7d · en · one-production-operation-at-a-time
+ACTION 5 · One publish at a time
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Times two conversations published the same project less than 10 minutes apart: 2.
+
+WHY IT MATTERS
+Two publishes at the same time can trip over each other: one undoes part of the other without anyone noticing.
+
+WHAT TO DO
+1. Only one conversation publishes at a time.
+2. Ask to save in the project instructions: "Before publishing, check with me that no other conversation is publishing."
+
+HOW TO UNDO
+Delete the sentence from the instructions.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 5
+Run /claudin again in 7 days. Simultaneous publishes should drop.
+
+=== 30d · pt-BR · confirm-remote-changes
+AÇÃO 1 · Confirmar antes de mexer em servidor
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Comandos que mexeram em servidor sem confirmação: 1. Mudanças na estrutura do banco de dados sem confirmação: 1.
+
+POR QUE IMPORTA
+Mudança em servidor ou no banco de dados pode afetar quem usa o seu sistema. O ClaudIn não sabe se o banco é o de teste ou o que os clientes usam.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente uma regra para cada programa que mexe no servidor ou no banco, por exemplo Bash(ssh *).
+3. Antes de cada mudança no banco, responda: esse banco é o de teste ou o que os clientes usam?
+
+COMO DESFAZER
+Digite /permissions e apague as regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 1
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 30d · pt-BR · stop-bypass-mode
+AÇÃO 2 · Parar de desligar todas as confirmações
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Conversas com todas as confirmações desligadas: 1.
+
+POR QUE IMPORTA
+Nesse modo a IA faz qualquer coisa sem perguntar, inclusive apagar e publicar.
+
+O QUE FAZER
+1. Pare de abrir o Claude com a opção que pula as permissões.
+2. Use o modo padrão ou o automático.
+
+COMO DESFAZER
+Nada a desfazer.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 2
+Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm de sumir.
+
+=== 30d · pt-BR · ask-before-push-and-delete
+AÇÃO 3 · Confirmar antes de publicar e de apagar
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
+
+POR QUE IMPORTA
+Publicar e apagar são difíceis de desfazer. Uma regra de perguntar faz a IA parar e pedir a sua confirmação nesses dois casos, inclusive no modo que não pergunta.
+
+O QUE FAZER
+1. Digite /permissions.
+2. Na lista de regras de perguntar, acrescente Bash(git push *).
+3. Acrescente também Bash(rm *).
+4. Regra não é barreira absoluta: a IA pode chegar ao mesmo resultado por outro caminho.
+
+COMO DESFAZER
+Digite /permissions e apague as duas regras.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 3
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 30d · pt-BR · protect-control-files
+AÇÃO 4 · Proteger os arquivos que controlam a IA
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 3.
+
+POR QUE IMPORTA
+Se a IA muda as próprias permissões, o roteiro de publicação ou os arquivos de senhas, as outras travas deixam de valer.
+
+O QUE FAZER
+1. Digite /permissions e, na lista de regras de perguntar, acrescente uma regra de edição para esses arquivos, por exemplo Edit(.env) e Edit(.claude/settings.json).
+2. Peça para guardar nas instruções do projeto: "Nunca altere as permissões da IA, o roteiro de publicação nem arquivos .env sem me pedir antes."
+
+COMO DESFAZER
+Apague a regra em /permissions e a frase das instruções.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 4
+Daqui a 7 dias rode /claudin. O número de travas tem de subir.
+
+=== 30d · pt-BR · one-production-operation-at-a-time
+AÇÃO 5 · Uma publicação por vez
+Risco: baixo · Ganho estimado: sem estimativa
+
+O QUE ACHAMOS
+Vezes em que duas conversas publicaram no mesmo projeto com menos de 10 minutos de diferença: 2.
+
+POR QUE IMPORTA
+Duas publicações ao mesmo tempo podem se atropelar: uma desfaz parte da outra sem ninguém ver.
+
+O QUE FAZER
+1. Só uma conversa publica por vez.
+2. Peça para guardar nas instruções do projeto: "Antes de publicar, confirme comigo que nenhuma outra conversa está publicando."
+
+COMO DESFAZER
+Apague a frase das instruções.
+
+COMO SABER SE FUNCIONOU
+Quando começar a fazer, copie e cole no Claude:  /claudin done 5
+Daqui a 7 dias rode /claudin. As publicações ao mesmo tempo têm de cair.
+
+=== 30d · en · confirm-remote-changes
+ACTION 1 · Confirm before changing a server
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Commands that changed a server without confirmation: 1. Changes to the database structure without confirmation: 1.
+
+WHY IT MATTERS
+A change on a server or in the database can affect the people who use your system. ClaudIn cannot tell whether the database is the test one or the one customers use.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add one rule for each program that changes the server or the database, for example Bash(ssh *).
+3. Before each database change, answer: is this the test database or the one customers use?
+
+HOW TO UNDO
+Type /permissions and delete the rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 1
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 30d · en · stop-bypass-mode
+ACTION 2 · Stop turning off every confirmation
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Conversations with every confirmation turned off: 1.
+
+WHY IT MATTERS
+In this mode the AI does anything without asking, including deleting and publishing.
+
+WHAT TO DO
+1. Stop opening Claude with the option that skips permissions.
+2. Use the default mode or auto mode.
+
+HOW TO UNDO
+Nothing to undo.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 2
+Run /claudin again in 7 days. Conversations with confirmations turned off should go away.
+
+=== 30d · en · ask-before-push-and-delete
+ACTION 3 · Confirm before publishing and deleting
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
+
+WHY IT MATTERS
+Publishing and deleting are hard to undo. An ask rule makes the AI stop and ask for your confirmation in these two cases, even in the mode that does not ask.
+
+WHAT TO DO
+1. Type /permissions.
+2. In the list of ask rules, add Bash(git push *).
+3. Also add Bash(rm *).
+4. A rule is not an absolute barrier: the AI may reach the same result another way.
+
+HOW TO UNDO
+Type /permissions and delete the two rules.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 3
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 30d · en · protect-control-files
+ACTION 4 · Protect the files that control the AI
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Times the AI changed files that control what it can do or how the project is published: 3.
+
+WHY IT MATTERS
+If the AI changes its own permissions, the publishing script or the password files, the other guards stop working.
+
+WHAT TO DO
+1. Type /permissions and, in the list of ask rules, add an edit rule for these files, for example Edit(.env) and Edit(.claude/settings.json).
+2. Ask to save in the project instructions: "Never change the AI’s permissions, the publishing script or .env files without asking me first."
+
+HOW TO UNDO
+Delete the rule in /permissions and the sentence from the instructions.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 4
+Run /claudin again in 7 days. The number of guards should go up.
+
+=== 30d · en · one-production-operation-at-a-time
+ACTION 5 · One publish at a time
+Risk: low · Estimated gain: no estimate
+
+WHAT WE FOUND
+Times two conversations published the same project less than 10 minutes apart: 2.
+
+WHY IT MATTERS
+Two publishes at the same time can trip over each other: one undoes part of the other without anyone noticing.
+
+WHAT TO DO
+1. Only one conversation publishes at a time.
+2. Ask to save in the project instructions: "Before publishing, check with me that no other conversation is publishing."
+
+HOW TO UNDO
+Delete the sentence from the instructions.
+
+HOW TO KNOW IT WORKED
+When you start doing it, copy and paste into Claude:  /claudin done 5
+Run /claudin again in 7 days. Simultaneous publishes should drop.

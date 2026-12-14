@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { PRICES_SOURCE, PRICES_TARGET, renderPrices } from '../../scripts/gen-prices';
 import { VERSION_TARGET, currentVersion, renderVersion } from '../../scripts/sync-version';
-import { MOD_FIXTURE, renderModFixture } from '../../scripts/gen-fixtures';
+import { MOD_FIXTURE, MOD_PARITY, renderModFixture, renderModParity } from '../../scripts/gen-fixtures';
 
 test('prices.generated.ts em dia com dev/data/prices.json', () => {
   expect(readFileSync(PRICES_TARGET, 'utf8')).toBe(renderPrices(readFileSync(PRICES_SOURCE, 'utf8')));
@@ -17,4 +17,8 @@ test('version.ts em dia com dev/package.json e com o plugin.json', () => {
 
 test('o histórico embutido dos testes do mod está em dia com o gerador', () => {
   expect(readFileSync(MOD_FIXTURE, 'utf8')).toBe(renderModFixture());
+});
+
+test('a paridade dos testes do mod está em dia com o substituto em Node', async () => {
+  expect(readFileSync(MOD_PARITY, 'utf8')).toBe(await renderModParity());
 });

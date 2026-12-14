@@ -25,20 +25,25 @@ describe('catálogos (docs/14, seção 3.2)', () => {
 
   test('sem jargão na tela, nos dois idiomas (docs/05, seção 1)', () => {
     const jargon = /\b(tokens?|cache|commits?|terminal|prompt|API)\b/i;
-    for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) expect(jargon.test(v), `${k}: ${v}`).toBe(false);
+    // Exceções do docs/05, seção 7: o glossário explica a palavra "token"; marcadores como {tokens} não aparecem na tela.
+    for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
+      if (k.startsWith('glossary.token.')) continue;
+      const shown = v.replace(/\{\w+\}/g, '');
+      expect(jargon.test(shown), `${k}: ${v}`).toBe(false);
+    }
   });
 
   test('todo comando citado nos textos é em inglês', () => {
-    const allowed = new Set(['global', 'project', 'period', 'config', 'help']);
+    const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done']);
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       for (const m of v.matchAll(/\/claudin(?: ([a-z]+))?/g)) {
         if (m[1] !== undefined && !allowed.has(m[1])) {
           // "/claudin de novo", "/claudin again": palavra comum depois do comando, não um comando
-          expect(['de', 'again', 'numa', 'in', 'mostra', 'shows'], `${k}: ${m[0]}`).toContain(m[1]);
+          expect(['de', 'again', 'numa', 'in', 'mostra', 'shows', 'and', 'e', 'first', 'primeiro', 'para', 'to'], `${k}: ${m[0]}`).toContain(m[1]);
         }
       }
     }
-    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD] | config | help');
+    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | config | help');
   });
 });
 

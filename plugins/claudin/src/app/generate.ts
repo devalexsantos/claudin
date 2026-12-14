@@ -1,11 +1,30 @@
 // Caso de uso de /claudin (docs/02, seção 8). Marco 1: sincroniza, mede o gasto básico e grava a página provisória.
 // A trava da licença entra no Marco 11, antes de qualquer leitura.
+import { anonymize } from '../privacy/anonymize';
+import { checkOutput } from '../privacy/output-guard';
+import { saveActionsLog } from '../io/actions-file';
+import { markDone } from '../store/actions-log';
+import { actionTitle } from '../report/text';
+import { loadActionsLog } from '../io/actions-file';
+import { lastDoneOn } from '../store/actions-log';
+import { loadDays, saveDays } from '../io/days-files';
+import type { DayRecord } from '../store/days';
+import { compareAround, measureDays, mergeDays, snapshotOf, statsDayRecord } from '../store/days';
+import { CATALOG } from '../scale/actions/catalog';
+import type { RatingInput, RatingResult, Pillar } from '../scale/ratings';
+import { PILLARS, projectSafety, ratePerformance, rateSpend, ratingsOf } from '../scale/ratings';
+import { THRESHOLDS } from '../scale/thresholds';
+import type { ActionContext } from '../scale/actions/catalog';
+import { selectActions } from '../scale/actions/select';
+import { gainInputsOf } from '../scale/gain-inputs';
+import type { ProjectReport } from '../metrics/projects';
+import type { Session } from '../model/types';
 import type { ClaudeOwnData } from '../model/claude-own';
 import { readClaudeOwn } from '../io/claude-own';
 import type { Host } from '../host/types';
 import type { Diagnostics, FileRecords } from '../model/types';
 import type { Period, TimeWindow } from '../model/window';
-import { dayRangeWindow, lastDays, localDayOf } from '../model/window';
+import { dayRangeWindow, daysOf, lastDays, localDayOf } from '../model/window';
 import { assemble, sessionsIn } from '../parse/assemble';
 import { spendMetrics } from '../metrics/spend';
 import { baseContextOf, spendDetails } from '../metrics/spend-details';
@@ -17,7 +36,7 @@ import { emptyPart, mergeParts } from '../model/safety';
 import { readSafetyConfig } from '../io/claude-config';
 import { readProjects } from '../io/projects-read';
 import type { ProjectsRead } from '../io/projects-read';
-import { deliveryTotals, projectReports } from '../metrics/projects';
+import { deliveryTotals, projectReports, sessionsByGroup } from '../metrics/projects';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
 import type { Scope } from '../model/scope';
@@ -33,7 +52,7 @@ import type { Settings } from '../model/settings';
 import { effectiveLocale } from '../model/settings';
 import { loadSettings, suggestedLocale } from '../io/settings-file';
 import { currentSettingsLine, openConfig, openSetup } from './panel';
-import { fill } from '../util/format';
+import { fill, formatDay } from '../util/format';
 import { parseInstant } from '../util/time';
 import { parseArgs } from './args';
 import { collectRecords, isSyncDone, progressPct, startSync, syncStep } from './sync';
@@ -43,7 +62,7 @@ import type { ProductPaths } from '../io/paths';
 import { detectPlatform } from '../io/platform';
 import type { Platform } from '../io/platform';
 import { listHistory } from '../io/history-files';
-import { appendErrorLog, writeAtomic, writeJsonAtomic } from '../io/data-dir';
+import { appendErrorLog, readJson, writeAtomic, writeJsonAtomic } from '../io/data-dir';
 import { openReport } from '../io/open-report';
 import { VERSION } from '../version';
 
@@ -92,6 +111,8 @@ interface RunState {
   scope: Scope;
   locale: Locale;
   settings: Settings;
+  /** `/claudin anon`: grava só a versão para compartilhar. */
+  anon: boolean;
 }
 
 /** Leitura em andamento neste carregamento do mod. Volta a null quando o mod recarrega. */
@@ -121,6 +142,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
       if (await openConfig($, paths, settings, suggested)) return { text: M['config.reply'], bundle: null };
       return { text: `${M['config.paneFailed']}\n${line}`, bundle: null };
     }
+    if (cmd.kind === 'done') return { text: await markActionDone($, paths, cmd.target, dev, M, locale), bundle: null };
     if (running) return { text: fill(M['summary.reading'], { pct: progressPct(running.job) }), bundle: null };
 
     // Primeira execução interativa: o idioma vem antes de qualquer leitura (docs/14, seção 3.3).
@@ -158,7 +180,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (files.length === 0) return { text: prefix + M['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
@@ -279,10 +301,32 @@ function notVerifiedOf(own: ClaudeOwnData | null): string[] {
   return out;
 }
 
+export interface BundleExtras {
+  claudeOwn?: ClaudeOwnData | null;
+  /** Ações marcadas como feitas: id → último dia marcado. */
+  doneOn?: ReadonlyMap<string, string>;
+}
+
+/** N7: notas de um projeto com 20 chamadas ou mais (docs/05, seção 2.4). */
+function projectRatings(pr: ProjectReport, sessions: Session[], w: TimeWindow, offsetAt: (at: number) => number, cfg: SafetyConfig, read: ProjectsRead, general: RatingInput): Record<Pillar, RatingResult> {
+  const calls = sessions.flatMap((s) => s.calls).sort((a, b) => a.at - b.at);
+  const base = spendMetrics(calls, w, offsetAt);
+  const priced = base.costUsd.total !== null;
+  const perf = performanceOf(sessions, w, offsetAt, priced);
+  const group = read.groups.find((g) => g.id === pr.id);
+  const part = mergeParts((group?.dirs ?? []).map((d) => cfg.projects[d]).filter((x): x is NonNullable<typeof x> => x !== undefined));
+  const safety = safetyOf(sessions, part, [...cfg.user.rules, ...part.rules]);
+  const performance = { ...perf.metrics, deliveries: pr.git.deliveries, reworkPct: pr.git.reworkPct };
+  const input: RatingInput = { calls: calls.length, spend: { ...base, ...spendDetails(sessions, priced) }, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects: [pr] };
+  return { spend: rateSpend(input), performance: ratePerformance(input), safety: projectSafety(input, general) };
+}
+
 const NO_CONFIG: SafetyConfig = { user: emptyPart(), projects: {}, personalMcp: {} };
 const NO_PROJECTS: ProjectsRead = { groups: [], scans: new Map() };
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS, claudeOwn: ClaudeOwnData | null = null): ReportBundle {
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS, more: BundleExtras = {}): ReportBundle {
+  const claudeOwn = more.claudeOwn ?? null;
+  const today = localDayOf(now, offsetAt);
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -322,7 +366,20 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     // P7 e G8: com git, as entregas vêm dos commits; sem projeto lido (substituto sem git), ficam as publicações de P6.
     const totals = projects.length > 0 ? deliveryTotals(projects, base.costUsd.total) : null;
     const performance = totals ? { ...perf.metrics, deliveries: totals.deliveries, reworkPct: totals.reworkPct } : perf.metrics;
-    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null }, performance, safety.metrics, { ...insights, ...perf.insights, ...safety.insights }, periodCounters(sessions, offsetAt), projects);
+    const spend = { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null };
+    // Régua (Marco 7): notas, frases e ações. Nenhum número vem da IA.
+    const input: RatingInput = { calls: calls.length, spend, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects };
+    const ratings = ratingsOf(input);
+    const byGroup = sessionsByGroup(sessions, projectsRead.groups);
+    const rated = projects.map((pr) => ({ ...pr, ratings: pr.calls >= THRESHOLDS.minCalls ? projectRatings(pr, byGroup.get(pr.id) ?? [], p.window, offsetAt, safetyConfig, projectsRead, input) : null }));
+    const actx: ActionContext = {
+      spend, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, insights, projects,
+      findings: new Set(PILLARS.flatMap((x) => ratings[x].findings)),
+      ratings: { spend: ratings.spend.rating, performance: ratings.performance.rating, safety: ratings.safety.rating },
+      gains: gainInputsOf(sessions, base, cfg.askRules),
+    };
+    const actions = selectActions(actx, more.doneOn ?? new Map(), today);
+    return periodReport(p.id, p.window, sessions.length, spend, performance, safety.metrics, { ...insights, ...perf.insights, ...safety.insights }, periodCounters(sessions, offsetAt), rated, ratings, actions);
   });
   const widest = periods.reduce<TimeWindow>((w, p) => ({ from: Math.min(w.from, p.window.from), to: Math.max(w.to, p.window.to) }), { from: now, to: now });
   const inWidest = scoped(widest).flatMap((s) => s.calls);
@@ -350,8 +407,29 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     prices: { verifiedAt: PRICES_VERIFIED_AT },
     notVerified: notVerifiedOf(claudeOwn),
     claudeOwn,
+    days: [],
+    actionsLog: [],
     diagnostics,
   };
+}
+
+/** Mede os dias abertos, junta com os gravados e grava (docs/02, seção 11). Devolve todos os dias guardados. */
+async function updateDays($: Host, state: RunState, records: FileRecords[], bundle: ReportBundle, cfg: SafetyConfig, read: ProjectsRead, own: ClaudeOwnData): Promise<DayRecord[]> {
+  const stored = await loadDays($, state.job.paths);
+  const closed = new Set(stored.filter((d) => d.closed).map((d) => d.day));
+  const all = assemble(records);
+  const first = all.calls.length > 0 ? all.calls[0]!.at : state.now;
+  const today = localDayOf(state.now, state.offsetAt);
+  const days = daysOf({ from: Math.min(first, state.now), to: state.now + 1 }, state.offsetAt).filter((d) => !closed.has(d));
+  // Retrato da configuração: só no relatório de tudo (no de projeto, a configuração lida é só a do projeto).
+  const p7 = bundle.periods.find((p) => p.id === '7d');
+  const snapshot = state.scope.kind === 'global' && p7
+    ? snapshotOf(p7.safety, p7.projects.reduce((a, x) => a + x.envFiles.tracked.length, 0), p7.projects.reduce((a, x) => a + (x.secrets?.likely ?? 0), 0))
+    : null;
+  const measured = measureDays({ all, days, offsetAt: state.offsetAt, groups: read.groups, scans: read.scans, rules: cfg.user.rules, today, syncComplete: isSyncDone(state.job) }, snapshot, own.planLimits);
+  const merged = mergeDays(stored, measured, own.statsDays.map(statsDayRecord));
+  await saveDays($, state.job.paths, stored, merged);
+  return merged;
 }
 
 async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
@@ -364,20 +442,66 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const since = widest.from - 2 * 86_400_000;
   const projectsRead = await readProjects($, job.paths, dirs, since);
   const claudeOwn = await readClaudeOwn($, job.paths, { ...ownScope(records, state.scope, state.offsetAt), now: state.now });
+  const actionsLog = await loadActionsLog($, job.paths);
+  const doneOn = lastDoneOn(actionsLog);
   const bundle = buildBundle(records, state.periods, state.offsetAt, state.now, {
     filesRead: job.fresh.size,
     filesFromCache: fromCache,
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead, claudeOwn);
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead, { claudeOwn, doneOn });
   if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
+  const days = await updateDays($, state, records, bundle, safetyConfig, projectsRead, claudeOwn);
+  const today = localDayOf(state.now, state.offsetAt);
+  const scopeId = state.scope.kind === 'project' ? state.scope.id : null;
+  bundle.days = scopeId === null ? days : days.map((d) => ({ ...d, byProject: d.byProject.filter((p) => p.projectId === scopeId) }));
+  bundle.actionsLog = actionsLog.done.map((m) => {
+    const def = CATALOG.find((a) => a.id === m.id);
+    return { ...m, comparison: def ? compareAround(days, def.indicator, m.markedDoneOn, today) : { state: 'early' as const, daysLeft: 7 } };
+  });
+  if (state.anon) {
+    // Versão para compartilhar: só o arquivo anônimo; o relatório e o last.json de sempre ficam como estão.
+    const anon = anonymize(bundle, messagesFor(state.locale));
+    checkOutput(anon);
+    const anonPath = reportFile(job.paths, state.scope, 'report-anonimo.html');
+    await writeAtomic($, job.paths.dataDir, anonPath, debugHtml(anon));
+    const openedAnon = (state.dev.open ?? state.settings.openReport) ? await openReport($, state.platform, anonPath) : false;
+    return { text: reportSummary(anon, openedAnon, displayPath(anonPath, job.paths.home)), bundle: anon };
+  }
+  checkOutput(bundle);
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
   await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));
   await writeJsonAtomic($, job.paths.dataDir, reportFile(job.paths, state.scope, 'last.json'), bundle);
   const shouldOpen = state.dev.open ?? state.settings.openReport;
   const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;
   return { text: reportSummary(bundle, opened, displayPath(reportPath, job.paths.home)), bundle };
+}
+
+/** `/claudin done <n>`: marca a ação n do último relatório (o mais recente entre o de tudo e o do projeto). */
+async function markActionDone($: Host, paths: ProductPaths, target: string, dev: DevOptions, M: Messages, locale: Locale): Promise<string> {
+  if (target === '') return M['done.usage'];
+  const candidates = [dataFile(paths, 'last.json')];
+  const found = dev.projectRoots && dev.projectRoots.length > 0 ? projectScope(dev.projectRoots[0] as string, dev.projectRoots.slice(1)) : await resolveProject($, paths.home);
+  if (found) candidates.push(reportFile(paths, found, 'last.json'));
+  type LastShape = { generatedAt: string; defaultPeriod: string; periods: { id: string; actions: { n: number; id: string; following: boolean }[] }[] };
+  let latest: LastShape | null = null;
+  for (const f of candidates) {
+    const raw = await readJson($, f);
+    if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as { periods?: unknown }).periods)) continue;
+    const b = raw as LastShape;
+    if (typeof b.generatedAt === 'string' && (latest === null || b.generatedAt > latest.generatedAt)) latest = b;
+  }
+  if (latest === null) return M['done.noReport'];
+  const period = latest.periods.find((p) => p.id === latest?.defaultPeriod) ?? latest.periods[0];
+  const actions = Array.isArray(period?.actions) ? period.actions : [];
+  const action = /^[0-9]+(?![\s\S])/.test(target) ? actions.find((a) => !a.following && a.n === Number(target)) : actions.find((a) => a.id === target);
+  if (!action || !CATALOG.some((c) => c.id === action.id)) return fill(M['done.unknown'], { n: target });
+  const now = dev.now ?? (await $.clock.now());
+  const fixed = dev.utcOffsetMinutes;
+  const today = localDayOf(now, fixed !== undefined ? () => fixed : (at: number) => -new Date(at).getTimezoneOffset());
+  await saveActionsLog($, paths, markDone(await loadActionsLog($, paths), action.id, today));
+  return fill(M['done.reply'], { n: action.n, title: actionTitle(M, action.id), date: formatDay(today, locale) });
 }
 
 /** Frase de erro para a pessoa; detalhe técnico (só código, etapa e nome do erro) em errors.log. */

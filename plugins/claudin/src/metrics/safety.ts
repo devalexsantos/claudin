@@ -45,9 +45,12 @@ export interface SafetyMetrics {
   historySecrets: HistorySecrets;
 }
 
+/** `unattendedUnguarded`: em conversa sem pergunta e sem regra de perguntar ou negar para o programa (régua, Marco 7). */
+export interface HighImpactCount { count: number; inUnattendedMode: number; coveredByAskRule: number; unattendedUnguarded: number }
+
 export interface SafetyInsights {
   /** N11 */
-  highImpact: { total: number; byKind: { kind: HighImpactKind; count: number; inUnattendedMode: number; coveredByAskRule: number }[] };
+  highImpact: { total: number; byKind: ({ kind: HighImpactKind } & HighImpactCount)[] };
   /** N12: nunca o caminho. */
   sensitiveFiles: { total: number; byKind: { kind: SensitiveFileKind; edits: number; sessions: number }[] };
 }
@@ -74,8 +77,8 @@ function kindsOf(cmd: ShellCommand): HighImpactKind[] {
  * Há regra de perguntar para o programa inteiro (ou para o terminal inteiro)? Regra mais estreita
  * (`git push:*`) não conta: o comando lido guarda só o programa, nunca os argumentos.
  */
-function askCovers(rules: readonly PermissionRule[], program: string): boolean {
-  return rules.some((r) => r.list === 'ask' && (r.tool === 'Bash' || r.tool === 'PowerShell') && r.whole && (r.program === '*' || r.program === program));
+function askCovers(rules: readonly PermissionRule[], program: string, lists: readonly PermissionRule['list'][] = ['ask']): boolean {
+  return rules.some((r) => lists.includes(r.list) && (r.tool === 'Bash' || r.tool === 'PowerShell') && r.whole && (r.program === '*' || r.program === program));
 }
 
 const isThirdParty = (e: Extension) => e.origin === 'third-party' || e.origin === 'unknown';
@@ -92,8 +95,8 @@ export function safetyOf(sessions: readonly Session[], config: ConfigPart, askRu
   let webRequests = 0;
   const destructive: Record<string, number> = {};
   let destructiveTotal = 0;
-  const hi = new Map<HighImpactKind, { count: number; inUnattendedMode: number; coveredByAskRule: number }>();
-  for (const k of HIGH_IMPACT_KINDS) hi.set(k, { count: 0, inUnattendedMode: 0, coveredByAskRule: 0 });
+  const hi = new Map<HighImpactKind, HighImpactCount>();
+  for (const k of HIGH_IMPACT_KINDS) hi.set(k, { count: 0, inUnattendedMode: 0, coveredByAskRule: 0, unattendedUnguarded: 0 });
   const sens = new Map<SensitiveFileKind, { edits: number; sessions: Set<string> }>();
   for (const k of SENSITIVE_KINDS) sens.set(k, { edits: 0, sessions: new Set() });
 
@@ -119,6 +122,7 @@ export function safetyOf(sessions: readonly Session[], config: ConfigPart, askRu
             e.count += 1;
             if (isUnattended) e.inUnattendedMode += 1;
             if (askCovers(askRules, cmd.program)) e.coveredByAskRule += 1;
+            if (isUnattended && !askCovers(askRules, cmd.program, ['ask', 'deny'])) e.unattendedUnguarded += 1;
           }
         }
       }
@@ -164,7 +168,7 @@ export function safetyOf(sessions: readonly Session[], config: ConfigPart, askRu
     configFiles: config.files,
     historySecrets: historySecretsOf(sessions),
   };
-  const hiList = HIGH_IMPACT_KINDS.map((kind) => ({ kind, ...(hi.get(kind) as { count: number; inUnattendedMode: number; coveredByAskRule: number }) }));
+  const hiList = HIGH_IMPACT_KINDS.map((kind) => ({ kind, ...(hi.get(kind) as HighImpactCount) }));
   const sensList = SENSITIVE_KINDS.map((kind) => {
     const e = sens.get(kind) as { edits: number; sessions: Set<string> };
     return { kind, edits: e.edits, sessions: e.sessions.size };

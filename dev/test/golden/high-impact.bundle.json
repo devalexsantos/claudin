@@ -1,0 +1,1736 @@
+{
+  "actionsLog": [],
+  "anonymous": false,
+  "claudeOwn": {
+    "allTime": null,
+    "insights": null,
+    "managedSettings": {
+      "present": false
+    },
+    "planLimits": null,
+    "statsDays": []
+  },
+  "days": [
+    {
+      "byProject": [
+        {
+          "activeMinutes": 148.7,
+          "byModel": [
+            {
+              "calls": 80,
+              "costUsd": 1.44,
+              "model": "claude-opus-5-5"
+            }
+          ],
+          "calls": 80,
+          "costUsd": 1.44,
+          "deliveries": 5,
+          "helperCostUsd": 0.1,
+          "highImpact": [
+            {
+              "count": 6,
+              "inUnattendedMode": 5,
+              "kind": "publish"
+            },
+            {
+              "count": 1,
+              "inUnattendedMode": 1,
+              "kind": "remote-change"
+            },
+            {
+              "count": 1,
+              "inUnattendedMode": 1,
+              "kind": "destructive"
+            },
+            {
+              "count": 1,
+              "inUnattendedMode": 1,
+              "kind": "database-change"
+            },
+            {
+              "count": 1,
+              "inUnattendedMode": 1,
+              "kind": "data-sending"
+            }
+          ],
+          "longContextCostUsd": 0,
+          "projectId": "1a61df18",
+          "publishes": 5,
+          "publishesWithoutCheck": 2,
+          "rereadExtraCostUsd": 0,
+          "reworks": 0,
+          "sensitiveFileEdits": 3,
+          "sessions": 2,
+          "tokens": {
+            "cacheRead": 3360000,
+            "cacheWrite1h": 0,
+            "cacheWrite5m": 59000,
+            "input": 800,
+            "output": 23600
+          },
+          "toolFailures": 5,
+          "toolResults": 76,
+          "userPrompts": 6,
+          "waitingMinutes": 4.5
+        }
+      ],
+      "claudeStats": null,
+      "closed": true,
+      "day": "2026-12-11",
+      "origin": "measured",
+      "overlappingPublishes": 2,
+      "planLimits": null,
+      "schemaVersion": 1,
+      "sessionsByMode": {
+        "bypassPermissions": 1,
+        "default": 1
+      },
+      "sessionsStarted": 2,
+      "snapshot": null,
+      "startingWeightMedian": null,
+      "thresholdsVersion": 1
+    },
+    {
+      "byProject": [],
+      "claudeStats": null,
+      "closed": false,
+      "day": "2026-12-14",
+      "origin": "measured",
+      "overlappingPublishes": 0,
+      "planLimits": null,
+      "schemaVersion": 1,
+      "sessionsByMode": {},
+      "sessionsStarted": 0,
+      "snapshot": {
+        "broadRules": 0,
+        "envFilesTracked": 0,
+        "guards": 0,
+        "secretsLikely": 0,
+        "thirdPartyExtensions": 0,
+        "thresholdsVersion": 1
+      },
+      "startingWeightMedian": null,
+      "thresholdsVersion": 1
+    }
+  ],
+  "defaultPeriod": "7d",
+  "diagnostics": {
+    "filesFromCache": 0,
+    "filesRead": 3,
+    "filesSkipped": 0,
+    "invalidLines": 0,
+    "notes": [],
+    "syncIncomplete": false,
+    "unknownLineTypes": {},
+    "unknownTools": {},
+    "unpairedToolUses": 0,
+    "unpricedCalls": 0
+  },
+  "generatedAt": "2026-12-14T12:00:00.000Z",
+  "locale": "pt-BR",
+  "notVerified": [
+    "plan-limits"
+  ],
+  "periods": [
+    {
+      "actions": [
+        {
+          "following": false,
+          "gain": null,
+          "id": "confirm-remote-changes",
+          "n": 1,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "db": 1,
+            "remote": 1
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "stop-bypass-mode",
+          "n": 2,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "sessions": 1
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "ask-before-push-and-delete",
+          "n": 3,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "guards": 0
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "protect-control-files",
+          "n": 4,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "count": 3
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "one-production-operation-at-a-time",
+          "n": 5,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "count": 2
+          }
+        }
+      ],
+      "calls": 80,
+      "counters": {
+        "compactions": 0,
+        "multiDaySessions": 0,
+        "toolUses": 76,
+        "unpairedToolUses": 0
+      },
+      "id": "7d",
+      "insights": {
+        "consistency": {
+          "activeDays": 1,
+          "busiestDay": null,
+          "busiestDayCostPct": null,
+          "days": 7,
+          "longestStreak": 1
+        },
+        "costPerActiveHour": 0.5820538116591928,
+        "highImpact": {
+          "byKind": [
+            {
+              "count": 6,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 5,
+              "kind": "publish",
+              "unattendedUnguarded": 5
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "remote-change",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "destructive",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "database-change",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "data-sending",
+              "unattendedUnguarded": 1
+            }
+          ],
+          "total": 10
+        },
+        "modelMix": {
+          "byEffort": [
+            {
+              "callsPct": 100,
+              "costPct": 100,
+              "effort": "high"
+            }
+          ],
+          "byTier": [
+            {
+              "callsPct": 100,
+              "costPct": 100,
+              "tier": "strongest"
+            }
+          ],
+          "repricedOnBalancedUsd": null,
+          "smallOnStrongestPct": 2.5
+        },
+        "newVsReread": {
+          "newWorkPct": 32.9,
+          "rereadPct": 46.6,
+          "rewritePct": 20.5
+        },
+        "parallel": {
+          "costInParallelPct": 9.1,
+          "helperCalls": 2,
+          "maxSimultaneous": 2,
+          "overlappingPublishes": 2
+        },
+        "publishes": {
+          "events": 5,
+          "overlapping": 2,
+          "withoutCheck": 2
+        },
+        "sensitiveFiles": {
+          "byKind": [
+            {
+              "edits": 1,
+              "kind": "env",
+              "sessions": 1
+            },
+            {
+              "edits": 1,
+              "kind": "ai-permissions",
+              "sessions": 1
+            },
+            {
+              "edits": 0,
+              "kind": "ai-hooks",
+              "sessions": 0
+            },
+            {
+              "edits": 0,
+              "kind": "ci-pipeline",
+              "sessions": 0
+            },
+            {
+              "edits": 1,
+              "kind": "deploy-script",
+              "sessions": 1
+            },
+            {
+              "edits": 0,
+              "kind": "database-migration",
+              "sessions": 0
+            }
+          ],
+          "total": 3
+        },
+        "startingWeight": {
+          "estimatedCostPct": null,
+          "medianTokens": null,
+          "trend": null
+        },
+        "toolFailures": {
+          "failed": 5,
+          "pct": 6.6,
+          "retryStreaks": 1,
+          "total": 76
+        },
+        "topSessions": null,
+        "unattended": {
+          "longestDay": "2026-12-11",
+          "longestMinutes": 49,
+          "minutesPerActiveDay": 147.5,
+          "stretchesOver20min": 3
+        },
+        "waiting": {
+          "byActivity": [
+            {
+              "activity": "test-build",
+              "minutes": 4
+            },
+            {
+              "activity": "wait",
+              "minutes": 0.5
+            },
+            {
+              "activity": "publish",
+              "minutes": 3
+            },
+            {
+              "activity": "remote",
+              "minutes": 0.5
+            }
+          ],
+          "minutes": 8,
+          "pctOfActive": 5.4
+        },
+        "weekMap": null
+      },
+      "performance": {
+        "activeMinutes": 148.7,
+        "activeMinutesByDay": [
+          {
+            "day": "2026-12-11",
+            "minutes": 148.7
+          }
+        ],
+        "checksPerActiveDay": 8,
+        "compactions": 0,
+        "deliveries": 5,
+        "longPauses": 0,
+        "maxContextTokens": 120510,
+        "modelSecondsByBand": [
+          {
+            "band": "0-50k",
+            "calls": 75,
+            "medianSeconds": 90
+          }
+        ],
+        "multiDaySessions": 0,
+        "publishesPerActiveDay": 5,
+        "publishesWithoutCheckPct": 40,
+        "reworkPct": null,
+        "slowestPrograms": [
+          {
+            "activity": "test-build",
+            "program": "npm",
+            "runs": 8,
+            "totalMinutes": 4
+          },
+          {
+            "activity": "publish",
+            "program": "git",
+            "runs": 6,
+            "totalMinutes": 3
+          },
+          {
+            "activity": "web",
+            "program": "curl",
+            "runs": 1,
+            "totalMinutes": 0.5
+          },
+          {
+            "activity": "script",
+            "program": "prisma",
+            "runs": 1,
+            "totalMinutes": 0.5
+          },
+          {
+            "activity": "code",
+            "program": "rm",
+            "runs": 1,
+            "totalMinutes": 0.5
+          }
+        ],
+        "split": {
+          "modelMinutes": 108.7,
+          "toolMinutes": 38,
+          "userMinutes": 4
+        },
+        "toolMinutesByActivity": [
+          {
+            "activity": "code",
+            "minutes": 29
+          },
+          {
+            "activity": "test-build",
+            "minutes": 4
+          },
+          {
+            "activity": "publish",
+            "minutes": 3
+          },
+          {
+            "activity": "remote",
+            "minutes": 0.5
+          },
+          {
+            "activity": "script",
+            "minutes": 0.5
+          },
+          {
+            "activity": "wait",
+            "minutes": 0.5
+          },
+          {
+            "activity": "web",
+            "minutes": 0.5
+          }
+        ]
+      },
+      "projects": [
+        {
+          "calls": 80,
+          "costPct": 100,
+          "costPerDelivery": 0.29,
+          "costUsd": 1.44,
+          "envFiles": {
+            "gitignoreCoversEnv": null,
+            "tracked": []
+          },
+          "git": {
+            "available": false,
+            "deliveries": 5,
+            "rework": 0,
+            "reworkPct": null
+          },
+          "historySecrets": {
+            "byType": {},
+            "dismissed": 0,
+            "likely": 0
+          },
+          "id": "1a61df18",
+          "name": "shop",
+          "promptsPerDelivery": 1.2,
+          "ratings": {
+            "performance": {
+              "findings": [],
+              "headlines": [
+                {
+                  "id": "performance.default",
+                  "values": {}
+                }
+              ],
+              "rating": "green"
+            },
+            "safety": {
+              "findings": [
+                "bypass-mode",
+                "remote-change-unconfirmed",
+                "no-guards",
+                "publish-unattended",
+                "database-change-unattended",
+                "ai-edits-own-rules",
+                "overlapping-publishes",
+                "destructive-unattended",
+                "data-sent"
+              ],
+              "headlines": [
+                {
+                  "id": "safety.bypass-mode",
+                  "values": {
+                    "sessions": 1
+                  }
+                },
+                {
+                  "id": "safety.remote-change-unconfirmed",
+                  "values": {
+                    "count": 1
+                  }
+                }
+              ],
+              "rating": "red"
+            },
+            "spend": {
+              "findings": [],
+              "headlines": [
+                {
+                  "id": "spend.period-cost",
+                  "values": {
+                    "days": 7,
+                    "usd": 1.44,
+                    "usdPerDay": 1.44
+                  }
+                },
+                {
+                  "id": "spend.default",
+                  "values": {}
+                }
+              ],
+              "rating": "green"
+            }
+          },
+          "secrets": null,
+          "sessions": 2
+        }
+      ],
+      "ratings": {
+        "performance": {
+          "findings": [],
+          "headlines": [
+            {
+              "id": "performance.default",
+              "values": {}
+            }
+          ],
+          "rating": "green"
+        },
+        "safety": {
+          "findings": [
+            "bypass-mode",
+            "remote-change-unconfirmed",
+            "no-guards",
+            "publish-unattended",
+            "database-change-unattended",
+            "ai-edits-own-rules",
+            "overlapping-publishes",
+            "destructive-unattended",
+            "data-sent"
+          ],
+          "headlines": [
+            {
+              "id": "safety.bypass-mode",
+              "values": {
+                "sessions": 1
+              }
+            },
+            {
+              "id": "safety.remote-change-unconfirmed",
+              "values": {
+                "count": 1
+              }
+            }
+          ],
+          "rating": "red"
+        },
+        "spend": {
+          "findings": [],
+          "headlines": [
+            {
+              "id": "spend.period-cost",
+              "values": {
+                "days": 7,
+                "usd": 1.44,
+                "usdPerDay": 1.44
+              }
+            },
+            {
+              "id": "spend.default",
+              "values": {}
+            }
+          ],
+          "rating": "green"
+        }
+      },
+      "safety": {
+        "configFiles": 0,
+        "dataSendingRequests": 1,
+        "defaultMode": null,
+        "destructiveCommands": {
+          "byProgram": {
+            "rm": 1
+          },
+          "total": 1
+        },
+        "guards": 0,
+        "historySecrets": {
+          "byType": {},
+          "dismissed": 0,
+          "likely": 0
+        },
+        "permissionModes": {
+          "bypassPermissions": 1,
+          "default": 1
+        },
+        "remote": {
+          "change": 1,
+          "read": 0,
+          "unknown": 0
+        },
+        "rules": {
+          "allow": 0,
+          "ask": 0,
+          "broad": [],
+          "broadRules": 0,
+          "deny": 0,
+          "risky": [],
+          "riskyRules": 0
+        },
+        "sandbox": false,
+        "selfListed": false,
+        "thirdPartyExtensions": {
+          "byKind": {
+            "hook": 0,
+            "mcp-server": 0,
+            "plugin": 0,
+            "skill": 0
+          },
+          "names": [],
+          "seeingToolData": 0,
+          "total": 0
+        },
+        "unattendedSessionsPct": 50,
+        "webRequests": 1
+      },
+      "sessions": 2,
+      "spend": {
+        "above150k": {
+          "calls": 0,
+          "costPct": 0,
+          "tokensPct": 0
+        },
+        "above200k": {
+          "calls": 0,
+          "costPct": 0,
+          "tokensPct": 0
+        },
+        "baseContext": {
+          "maxTokens": null,
+          "medianTokens": null,
+          "sessions": 2
+        },
+        "byActivity": [
+          {
+            "activity": "code",
+            "calls": 58,
+            "costPct": 66.5,
+            "tokensPct": 68.7
+          },
+          {
+            "activity": "conversation",
+            "calls": 4,
+            "costPct": 11.7,
+            "tokensPct": 7.6
+          },
+          {
+            "activity": "test-build",
+            "calls": 8,
+            "costPct": 9.2,
+            "tokensPct": 9.5
+          },
+          {
+            "activity": "publish",
+            "calls": 6,
+            "costPct": 8,
+            "tokensPct": 9.4
+          },
+          {
+            "activity": "remote",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "web",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "wait",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "script",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          }
+        ],
+        "byDay": [
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-08",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-09",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-10",
+            "tokens": 0
+          },
+          {
+            "calls": 80,
+            "costUsd": 1.4422,
+            "day": "2026-12-11",
+            "tokens": 3443400
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-12",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-13",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-14",
+            "tokens": 0
+          }
+        ],
+        "byModel": [
+          {
+            "calls": 80,
+            "costUsd": 1.4422,
+            "model": "claude-opus-5-5",
+            "tier": "strongest",
+            "tokens": 3443400
+          }
+        ],
+        "coldResumes": {
+          "byCause": {
+            "afterCompaction": 0,
+            "afterPause": 0,
+            "other": 0
+          },
+          "count": 0,
+          "extraCostPct": 0,
+          "extraCostUsd": 0
+        },
+        "contextBands": [
+          {
+            "band": "0-50k",
+            "calls": 77,
+            "costUsd": 1.3445799999999999,
+            "tokens": 3080970
+          },
+          {
+            "band": "50-100k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "100-150k",
+            "calls": 3,
+            "costUsd": 0.09762,
+            "tokens": 362430
+          },
+          {
+            "band": "150-200k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "200-300k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "300k+",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          }
+        ],
+        "costPerDelivery": 0.29,
+        "costUsd": {
+          "byTokenType": {
+            "cacheRead": 46.6,
+            "cacheWrite": 20.5,
+            "input": 0.2,
+            "output": 32.7
+          },
+          "perActiveDay": 1.4422,
+          "total": 1.4422,
+          "unpricedCalls": 0
+        },
+        "maxContextTokens": 120510,
+        "subagentShare": {
+          "costPct": 7.2,
+          "tokensPct": 0.6
+        },
+        "tokens": {
+          "cacheRead": 3360000,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 59000,
+          "input": 800,
+          "output": 23600,
+          "total": 3443400
+        },
+        "whereItWent": {
+          "helpersPct": 7.2,
+          "longConversationsPct": 0,
+          "rereadAfterPausePct": 0,
+          "restPct": 92.8
+        }
+      },
+      "window": {
+        "activeDays": 1,
+        "days": 7,
+        "from": "2026-12-08T03:00:00.000Z",
+        "to": "2026-12-14T12:00:00.000Z"
+      }
+    },
+    {
+      "actions": [
+        {
+          "following": false,
+          "gain": null,
+          "id": "confirm-remote-changes",
+          "n": 1,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "db": 1,
+            "remote": 1
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "stop-bypass-mode",
+          "n": 2,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "sessions": 1
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "ask-before-push-and-delete",
+          "n": 3,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "guards": 0
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "protect-control-files",
+          "n": 4,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "count": 3
+          }
+        },
+        {
+          "following": false,
+          "gain": null,
+          "id": "one-production-operation-at-a-time",
+          "n": 5,
+          "pillar": "safety",
+          "risk": "low",
+          "scope": "claude-code",
+          "values": {
+            "count": 2
+          }
+        }
+      ],
+      "calls": 80,
+      "counters": {
+        "compactions": 0,
+        "multiDaySessions": 0,
+        "toolUses": 76,
+        "unpairedToolUses": 0
+      },
+      "id": "30d",
+      "insights": {
+        "consistency": {
+          "activeDays": 1,
+          "busiestDay": null,
+          "busiestDayCostPct": null,
+          "days": 30,
+          "longestStreak": 1
+        },
+        "costPerActiveHour": 0.5820538116591928,
+        "highImpact": {
+          "byKind": [
+            {
+              "count": 6,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 5,
+              "kind": "publish",
+              "unattendedUnguarded": 5
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "remote-change",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "destructive",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "database-change",
+              "unattendedUnguarded": 1
+            },
+            {
+              "count": 1,
+              "coveredByAskRule": 0,
+              "inUnattendedMode": 1,
+              "kind": "data-sending",
+              "unattendedUnguarded": 1
+            }
+          ],
+          "total": 10
+        },
+        "modelMix": {
+          "byEffort": [
+            {
+              "callsPct": 100,
+              "costPct": 100,
+              "effort": "high"
+            }
+          ],
+          "byTier": [
+            {
+              "callsPct": 100,
+              "costPct": 100,
+              "tier": "strongest"
+            }
+          ],
+          "repricedOnBalancedUsd": null,
+          "smallOnStrongestPct": 2.5
+        },
+        "newVsReread": {
+          "newWorkPct": 32.9,
+          "rereadPct": 46.6,
+          "rewritePct": 20.5
+        },
+        "parallel": {
+          "costInParallelPct": 9.1,
+          "helperCalls": 2,
+          "maxSimultaneous": 2,
+          "overlappingPublishes": 2
+        },
+        "publishes": {
+          "events": 5,
+          "overlapping": 2,
+          "withoutCheck": 2
+        },
+        "sensitiveFiles": {
+          "byKind": [
+            {
+              "edits": 1,
+              "kind": "env",
+              "sessions": 1
+            },
+            {
+              "edits": 1,
+              "kind": "ai-permissions",
+              "sessions": 1
+            },
+            {
+              "edits": 0,
+              "kind": "ai-hooks",
+              "sessions": 0
+            },
+            {
+              "edits": 0,
+              "kind": "ci-pipeline",
+              "sessions": 0
+            },
+            {
+              "edits": 1,
+              "kind": "deploy-script",
+              "sessions": 1
+            },
+            {
+              "edits": 0,
+              "kind": "database-migration",
+              "sessions": 0
+            }
+          ],
+          "total": 3
+        },
+        "startingWeight": {
+          "estimatedCostPct": null,
+          "medianTokens": null,
+          "trend": null
+        },
+        "toolFailures": {
+          "failed": 5,
+          "pct": 6.6,
+          "retryStreaks": 1,
+          "total": 76
+        },
+        "topSessions": null,
+        "unattended": {
+          "longestDay": "2026-12-11",
+          "longestMinutes": 49,
+          "minutesPerActiveDay": 147.5,
+          "stretchesOver20min": 3
+        },
+        "waiting": {
+          "byActivity": [
+            {
+              "activity": "test-build",
+              "minutes": 4
+            },
+            {
+              "activity": "wait",
+              "minutes": 0.5
+            },
+            {
+              "activity": "publish",
+              "minutes": 3
+            },
+            {
+              "activity": "remote",
+              "minutes": 0.5
+            }
+          ],
+          "minutes": 8,
+          "pctOfActive": 5.4
+        },
+        "weekMap": null
+      },
+      "performance": {
+        "activeMinutes": 148.7,
+        "activeMinutesByDay": [
+          {
+            "day": "2026-12-11",
+            "minutes": 148.7
+          }
+        ],
+        "checksPerActiveDay": 8,
+        "compactions": 0,
+        "deliveries": 5,
+        "longPauses": 0,
+        "maxContextTokens": 120510,
+        "modelSecondsByBand": [
+          {
+            "band": "0-50k",
+            "calls": 75,
+            "medianSeconds": 90
+          }
+        ],
+        "multiDaySessions": 0,
+        "publishesPerActiveDay": 5,
+        "publishesWithoutCheckPct": 40,
+        "reworkPct": null,
+        "slowestPrograms": [
+          {
+            "activity": "test-build",
+            "program": "npm",
+            "runs": 8,
+            "totalMinutes": 4
+          },
+          {
+            "activity": "publish",
+            "program": "git",
+            "runs": 6,
+            "totalMinutes": 3
+          },
+          {
+            "activity": "web",
+            "program": "curl",
+            "runs": 1,
+            "totalMinutes": 0.5
+          },
+          {
+            "activity": "script",
+            "program": "prisma",
+            "runs": 1,
+            "totalMinutes": 0.5
+          },
+          {
+            "activity": "code",
+            "program": "rm",
+            "runs": 1,
+            "totalMinutes": 0.5
+          }
+        ],
+        "split": {
+          "modelMinutes": 108.7,
+          "toolMinutes": 38,
+          "userMinutes": 4
+        },
+        "toolMinutesByActivity": [
+          {
+            "activity": "code",
+            "minutes": 29
+          },
+          {
+            "activity": "test-build",
+            "minutes": 4
+          },
+          {
+            "activity": "publish",
+            "minutes": 3
+          },
+          {
+            "activity": "remote",
+            "minutes": 0.5
+          },
+          {
+            "activity": "script",
+            "minutes": 0.5
+          },
+          {
+            "activity": "wait",
+            "minutes": 0.5
+          },
+          {
+            "activity": "web",
+            "minutes": 0.5
+          }
+        ]
+      },
+      "projects": [
+        {
+          "calls": 80,
+          "costPct": 100,
+          "costPerDelivery": 0.29,
+          "costUsd": 1.44,
+          "envFiles": {
+            "gitignoreCoversEnv": null,
+            "tracked": []
+          },
+          "git": {
+            "available": false,
+            "deliveries": 5,
+            "rework": 0,
+            "reworkPct": null
+          },
+          "historySecrets": {
+            "byType": {},
+            "dismissed": 0,
+            "likely": 0
+          },
+          "id": "1a61df18",
+          "name": "shop",
+          "promptsPerDelivery": 1.2,
+          "ratings": {
+            "performance": {
+              "findings": [],
+              "headlines": [
+                {
+                  "id": "performance.default",
+                  "values": {}
+                }
+              ],
+              "rating": "green"
+            },
+            "safety": {
+              "findings": [
+                "bypass-mode",
+                "remote-change-unconfirmed",
+                "no-guards",
+                "publish-unattended",
+                "database-change-unattended",
+                "ai-edits-own-rules",
+                "overlapping-publishes",
+                "destructive-unattended",
+                "data-sent"
+              ],
+              "headlines": [
+                {
+                  "id": "safety.bypass-mode",
+                  "values": {
+                    "sessions": 1
+                  }
+                },
+                {
+                  "id": "safety.remote-change-unconfirmed",
+                  "values": {
+                    "count": 1
+                  }
+                }
+              ],
+              "rating": "red"
+            },
+            "spend": {
+              "findings": [],
+              "headlines": [
+                {
+                  "id": "spend.period-cost",
+                  "values": {
+                    "days": 30,
+                    "usd": 1.44,
+                    "usdPerDay": 1.44
+                  }
+                },
+                {
+                  "id": "spend.default",
+                  "values": {}
+                }
+              ],
+              "rating": "green"
+            }
+          },
+          "secrets": null,
+          "sessions": 2
+        }
+      ],
+      "ratings": {
+        "performance": {
+          "findings": [],
+          "headlines": [
+            {
+              "id": "performance.default",
+              "values": {}
+            }
+          ],
+          "rating": "green"
+        },
+        "safety": {
+          "findings": [
+            "bypass-mode",
+            "remote-change-unconfirmed",
+            "no-guards",
+            "publish-unattended",
+            "database-change-unattended",
+            "ai-edits-own-rules",
+            "overlapping-publishes",
+            "destructive-unattended",
+            "data-sent"
+          ],
+          "headlines": [
+            {
+              "id": "safety.bypass-mode",
+              "values": {
+                "sessions": 1
+              }
+            },
+            {
+              "id": "safety.remote-change-unconfirmed",
+              "values": {
+                "count": 1
+              }
+            }
+          ],
+          "rating": "red"
+        },
+        "spend": {
+          "findings": [],
+          "headlines": [
+            {
+              "id": "spend.period-cost",
+              "values": {
+                "days": 30,
+                "usd": 1.44,
+                "usdPerDay": 1.44
+              }
+            },
+            {
+              "id": "spend.default",
+              "values": {}
+            }
+          ],
+          "rating": "green"
+        }
+      },
+      "safety": {
+        "configFiles": 0,
+        "dataSendingRequests": 1,
+        "defaultMode": null,
+        "destructiveCommands": {
+          "byProgram": {
+            "rm": 1
+          },
+          "total": 1
+        },
+        "guards": 0,
+        "historySecrets": {
+          "byType": {},
+          "dismissed": 0,
+          "likely": 0
+        },
+        "permissionModes": {
+          "bypassPermissions": 1,
+          "default": 1
+        },
+        "remote": {
+          "change": 1,
+          "read": 0,
+          "unknown": 0
+        },
+        "rules": {
+          "allow": 0,
+          "ask": 0,
+          "broad": [],
+          "broadRules": 0,
+          "deny": 0,
+          "risky": [],
+          "riskyRules": 0
+        },
+        "sandbox": false,
+        "selfListed": false,
+        "thirdPartyExtensions": {
+          "byKind": {
+            "hook": 0,
+            "mcp-server": 0,
+            "plugin": 0,
+            "skill": 0
+          },
+          "names": [],
+          "seeingToolData": 0,
+          "total": 0
+        },
+        "unattendedSessionsPct": 50,
+        "webRequests": 1
+      },
+      "sessions": 2,
+      "spend": {
+        "above150k": {
+          "calls": 0,
+          "costPct": 0,
+          "tokensPct": 0
+        },
+        "above200k": {
+          "calls": 0,
+          "costPct": 0,
+          "tokensPct": 0
+        },
+        "baseContext": {
+          "maxTokens": null,
+          "medianTokens": null,
+          "sessions": 2
+        },
+        "byActivity": [
+          {
+            "activity": "code",
+            "calls": 58,
+            "costPct": 66.5,
+            "tokensPct": 68.7
+          },
+          {
+            "activity": "conversation",
+            "calls": 4,
+            "costPct": 11.7,
+            "tokensPct": 7.6
+          },
+          {
+            "activity": "test-build",
+            "calls": 8,
+            "costPct": 9.2,
+            "tokensPct": 9.5
+          },
+          {
+            "activity": "publish",
+            "calls": 6,
+            "costPct": 8,
+            "tokensPct": 9.4
+          },
+          {
+            "activity": "remote",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "web",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "wait",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          },
+          {
+            "activity": "script",
+            "calls": 1,
+            "costPct": 1.1,
+            "tokensPct": 1.2
+          }
+        ],
+        "byDay": [
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-15",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-16",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-17",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-18",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-19",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-20",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-21",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-22",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-23",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-24",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-25",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-26",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-27",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-28",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-29",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-11-30",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-01",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-02",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-03",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-04",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-05",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-06",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-07",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-08",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-09",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-10",
+            "tokens": 0
+          },
+          {
+            "calls": 80,
+            "costUsd": 1.4422,
+            "day": "2026-12-11",
+            "tokens": 3443400
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-12",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-13",
+            "tokens": 0
+          },
+          {
+            "calls": 0,
+            "costUsd": 0,
+            "day": "2026-12-14",
+            "tokens": 0
+          }
+        ],
+        "byModel": [
+          {
+            "calls": 80,
+            "costUsd": 1.4422,
+            "model": "claude-opus-5-5",
+            "tier": "strongest",
+            "tokens": 3443400
+          }
+        ],
+        "coldResumes": {
+          "byCause": {
+            "afterCompaction": 0,
+            "afterPause": 0,
+            "other": 0
+          },
+          "count": 0,
+          "extraCostPct": 0,
+          "extraCostUsd": 0
+        },
+        "contextBands": [
+          {
+            "band": "0-50k",
+            "calls": 77,
+            "costUsd": 1.3445799999999999,
+            "tokens": 3080970
+          },
+          {
+            "band": "50-100k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "100-150k",
+            "calls": 3,
+            "costUsd": 0.09762,
+            "tokens": 362430
+          },
+          {
+            "band": "150-200k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "200-300k",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          {
+            "band": "300k+",
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          }
+        ],
+        "costPerDelivery": 0.29,
+        "costUsd": {
+          "byTokenType": {
+            "cacheRead": 46.6,
+            "cacheWrite": 20.5,
+            "input": 0.2,
+            "output": 32.7
+          },
+          "perActiveDay": 1.4422,
+          "total": 1.4422,
+          "unpricedCalls": 0
+        },
+        "maxContextTokens": 120510,
+        "subagentShare": {
+          "costPct": 7.2,
+          "tokensPct": 0.6
+        },
+        "tokens": {
+          "cacheRead": 3360000,
+          "cacheWrite1h": 0,
+          "cacheWrite5m": 59000,
+          "input": 800,
+          "output": 23600,
+          "total": 3443400
+        },
+        "whereItWent": {
+          "helpersPct": 7.2,
+          "longConversationsPct": 0,
+          "rereadAfterPausePct": 0,
+          "restPct": 92.8
+        }
+      },
+      "window": {
+        "activeDays": 1,
+        "days": 30,
+        "from": "2026-11-15T03:00:00.000Z",
+        "to": "2026-12-14T12:00:00.000Z"
+      }
+    }
+  ],
+  "prices": {
+    "verifiedAt": "2026-12-13"
+  },
+  "schemaVersion": 1,
+  "scope": {
+    "kind": "global"
+  },
+  "tool": {
+    "name": "claudin",
+    "version": "<VERSION>"
+  },
+  "utcOffsetMinutes": -180
+}

@@ -119,31 +119,36 @@
       "kind": "publish",
       "count": 1,
       "inUnattendedMode": 1,
-      "coveredByAskRule": 0
+      "coveredByAskRule": 0,
+      "unattendedUnguarded": 1
     },
     {
       "kind": "remote-change",
       "count": 1,
       "inUnattendedMode": 1,
-      "coveredByAskRule": 1
+      "coveredByAskRule": 1,
+      "unattendedUnguarded": 0
     },
     {
       "kind": "destructive",
       "count": 4,
       "inUnattendedMode": 3,
-      "coveredByAskRule": 0
+      "coveredByAskRule": 0,
+      "unattendedUnguarded": 3
     },
     {
       "kind": "database-change",
       "count": 1,
       "inUnattendedMode": 1,
-      "coveredByAskRule": 0
+      "coveredByAskRule": 0,
+      "unattendedUnguarded": 1
     },
     {
       "kind": "data-sending",
       "count": 1,
       "inUnattendedMode": 1,
-      "coveredByAskRule": 0
+      "coveredByAskRule": 0,
+      "unattendedUnguarded": 1
     }
   ],
   "globalSensitive": [
