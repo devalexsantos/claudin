@@ -124,7 +124,11 @@ Pontos que mudam a leitura **[doc]**:
 - **Sintaxe.** `Ferramenta` ou `Ferramenta(conteúdo)`, por exemplo `Bash(git push *)`. O sufixo `:*` equivale a curinga no fim.
 - **Regra não é barreira de segurança.** A própria documentação avisa que a regra cobre a forma usual do comando; variações como `/bin/rm` ou `git -C . push` escapam. O produto nunca chama regra de "proteção garantida".
 
-Regra ampla (`broad = true`): regra em `allow`, de ferramenta de terminal (`Bash`, `PowerShell`), que libera um programa inteiro com qualquer argumento (`Bash(rm *)`, `Bash(rm:*)`) ou a ferramenta inteira (`Bash`, `Bash(*)`), quando o programa está nesta lista: `rm`, `git`, `python`, `python3`, `node`, `bash`, `sh`, `zsh`, `curl`, `wget`, `docker`, `sudo`, `ssh`, `scp`, `npx`, `pnpm`, `npm`, `yarn`, `bun`, `chmod`, `chown`, `mv`, `dd`, `kubectl`, `aws`, `gcloud`, `psql`, `supabase`.
+Regra ampla (`broad = true`, decisão D30 de 14/12/2026): regra em `allow`, de ferramenta de terminal (`Bash`, `PowerShell`), cujo conteúdo termina em curinga (`Bash(npm run *)`, `Bash(git add:*)`, `Bash(ls:*)`), ou a ferramenta inteira (`Bash`, `Bash(*)`). No Teste 2 dá 20 das 59 regras, igual à contagem manual.
+
+Regra ampla e perigosa (`risky = true`, guardada à parte para a régua): libera um programa inteiro com qualquer argumento (`Bash(rm *)`, `Bash(rm:*)`) ou a ferramenta inteira, quando o programa está nesta lista: `rm`, `git`, `python`, `python3`, `node`, `bash`, `sh`, `zsh`, `curl`, `wget`, `docker`, `sudo`, `ssh`, `scp`, `npx`, `pnpm`, `npm`, `yarn`, `bun`, `chmod`, `chown`, `mv`, `dd`, `kubectl`, `aws`, `gcloud`, `psql`, `supabase`. No Teste 2 são 4.
+
+O nome de programa de uma regra só é guardado se estiver na lista de perigosos ou na de programas conhecidos (`KNOWN_PROGRAMS`); o resto vira `(outro)`, porque um script próprio pode ter nome de cliente. O arquivo local é lido ao lado do `settings.json` e na raiz do repositório git (a pasta acima que tem `.git`), e cada arquivo entra uma vez só, mesmo com várias conversas no mesmo repositório.
 
 Travas contadas: regras de negar, regras de perguntar e `sandbox.enabled` verdadeiro. Ganchos `PreToolUse` **não** contam como trava, porque o programa não tem como saber se o gancho barra alguma coisa; eles entram como extensão que vê os dados das ferramentas (seção 1.6). No Teste 2 a contagem de travas foi zero mesmo com ganchos de terceiros instalados.
 
@@ -146,7 +150,7 @@ Origem (`Extension.origin`):
 
 `seesToolData = true` para gancho registrado em evento de ferramenta (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`) e para **todo plugin que declara um mod**: mod roda sem isolamento e pode observar cada pedido **[doc]**. O próprio ClaudIn é um mod; ele aparece na lista com a frase "é este relatório" e não entra na contagem de terceiros.
 
-Contagem de extensões de terceiros: um item por servidor MCP, um por plugin, um por skill avulsa e um por conjunto de ganchos (ganchos agrupados pela pasta de primeiro nível do comando). No Teste 2 o relatório manual contou 6: três servidores MCP, um plugin, uma skill e ganchos de duas ferramentas. Pela regra acima o total dá 7. Registre em `PROGRESSO.md` a regra que fechar com a máquina.
+Contagem de extensões de terceiros (regra que fechou com a máquina no M4, 14/12/2026): um item por servidor MCP (do topo de `~/.claude.json`, dos que ele liga às pastas das conversas do período e do `.mcp.json` do projeto), um por plugin fora do catálogo do fabricante, um por skill avulsa e um por conjunto de ganchos. Ganchos são agrupados pela pasta de primeiro nível da casa que o comando cita (`~/.ferramenta/...`, `$HOME/.ferramenta`, caminho absoluto na casa); os que não citam pasta nenhuma (comandos escritos direto na configuração, como um aviso do sistema) formam **um** item só, sem nome, com origem `unknown`. No Teste 2: 4 servidores MCP, nenhum plugin de terceiro (os dois instalados são do catálogo do fabricante), 1 skill e 2 conjuntos de ganchos = 7. O relatório manual contou 6 (três servidores e um plugin); a diferença está na conta dos servidores e dos plugins, não no total da faixa.
 
 Nunca imprimir valores de `~/.claude.json`, de `.mcp.json` ou de blocos `env`: é onde costumam morar chaves de API. Só nomes de servidor.
 

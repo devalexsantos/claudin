@@ -6,7 +6,7 @@ import { contextOf, normalizeUsage } from './session-line';
 import { classifyTool, diagnosticToolName } from '../classify/activity';
 
 /** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
-export const PARSER_VERSION = 3;
+export const PARSER_VERSION = 4;
 
 /** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
 const KNOWN_LINE_TYPES = new Set([

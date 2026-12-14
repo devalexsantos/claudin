@@ -9,6 +9,10 @@ import { spendMetrics } from '../metrics/spend';
 import { baseContextOf, spendDetails } from '../metrics/spend-details';
 import { periodCounters, spendInsights } from '../metrics/insights';
 import { performanceOf } from '../metrics/performance';
+import { safetyOf } from '../metrics/safety';
+import type { SafetyConfig } from '../model/safety';
+import { emptyPart, mergeParts } from '../model/safety';
+import { readSafetyConfig } from '../io/claude-config';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
 import type { Scope } from '../model/scope';
@@ -230,7 +234,27 @@ export function reportFile(paths: ProductPaths, scope: Scope, name: string): str
   return scope.kind === 'project' ? dataFile(paths, 'projects', scope.id, name) : dataFile(paths, name);
 }
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }): ReportBundle {
+/** Pastas de projeto cujas configurações importam: as das conversas do escopo e as raízes do projeto. */
+export function scopeDirs(records: FileRecords[], scope: Scope): string[] {
+  const dirs = new Set<string>(scope.kind === 'project' ? scope.roots : []);
+  for (const s of assemble(records).sessions.values()) if (s.projectPath !== '' && inScope(s.projectPath, scope)) dirs.add(s.projectPath);
+  return [...dirs].sort();
+}
+
+/** Configuração do escopo num período (docs/13, seção 3.2): no projeto, só os arquivos do repositório; no global, também os do usuário. */
+function scopeConfig(cfg: SafetyConfig, scope: Scope, sessionDirs: readonly string[]) {
+  const dirs = new Set(sessionDirs);
+  if (scope.kind === 'project') for (const r of scope.roots) dirs.add(r);
+  const projectParts = [...dirs].map((d) => cfg.projects[d]).filter((p): p is NonNullable<typeof p> => p !== undefined);
+  const personal = Object.entries(cfg.personalMcp).filter(([dir]) => [...dirs].some((d) => d === dir || d.startsWith(dir + '/'))).flatMap(([, e]) => e);
+  const part = scope.kind === 'project' ? mergeParts(projectParts) : mergeParts([cfg.user, { ...emptyPart(), extensions: personal }, ...projectParts]);
+  const askRules = scope.kind === 'project' ? [...cfg.user.rules, ...part.rules] : part.rules;
+  return { part, askRules };
+}
+
+const NO_CONFIG: SafetyConfig = { user: emptyPart(), projects: {}, personalMcp: {} };
+
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG): ReportBundle {
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -264,7 +288,9 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     const previous = scoped({ from: p.window.from - span, to: p.window.from }, dayOf);
     const perf = performanceOf(sessions, p.window, offsetAt, priced);
     const insights = spendInsights(sessions, p.window, offsetAt, priced, baseContextOf(previous).summary.medianTokens, (id) => perf.activeMinutesBySession.get(id) ?? null);
-    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: null }, perf.metrics, { ...insights, ...perf.insights }, periodCounters(sessions, offsetAt));
+    const cfg = scopeConfig(safetyConfig, scope, [...new Set(sessions.map((x) => x.projectPath).filter((d) => d !== ''))]);
+    const safety = safetyOf(sessions, cfg.part, cfg.askRules);
+    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: null }, perf.metrics, safety.metrics, { ...insights, ...perf.insights, ...safety.insights }, periodCounters(sessions, offsetAt));
   });
   const widest = periods.reduce<TimeWindow>((w, p) => ({ from: Math.min(w.from, p.window.from), to: Math.max(w.to, p.window.to) }), { from: now, to: now });
   const inWidest = scoped(widest).flatMap((s) => s.calls);
@@ -298,13 +324,14 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
 async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const { job } = state;
   const { records, fromCache } = await collectRecords($, job);
+  const safetyConfig = await readSafetyConfig($, job.paths, scopeDirs(records, state.scope));
   const bundle = buildBundle(records, state.periods, state.offsetAt, state.now, {
     filesRead: job.fresh.size,
     filesFromCache: fromCache,
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod });
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig);
   if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
   await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));

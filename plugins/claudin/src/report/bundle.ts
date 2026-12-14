@@ -8,6 +8,7 @@ import type { PerformanceInsights, PerformanceMetrics } from '../metrics/perform
 import type { ScopeInfo } from '../model/scope';
 import type { Locale } from '../model/locale';
 import type { DefaultPeriod } from '../model/settings';
+import type { SafetyInsights, SafetyMetrics } from '../metrics/safety';
 
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
 
@@ -21,7 +22,9 @@ export interface PeriodReport {
   spend: FullSpend;
   /** Ritmo (Marco 3). Experimental: sem nota até a régua. */
   performance: PerformanceMetrics;
-  insights: SpendInsights & PerformanceInsights;
+  /** Segurança do jeito de trabalhar (Marco 4): S1 a S7. S8 e S9 chegam no Marco 5. */
+  safety: SafetyMetrics;
+  insights: SpendInsights & PerformanceInsights & SafetyInsights;
   counters: PeriodCounters;
 }
 
@@ -47,7 +50,7 @@ export function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, insights: SpendInsights & PerformanceInsights, counters: PeriodCounters): PeriodReport {
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, performance: PerformanceMetrics, safety: SafetyMetrics, insights: SpendInsights & PerformanceInsights & SafetyInsights, counters: PeriodCounters): PeriodReport {
   const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
   const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
   return {
@@ -57,6 +60,7 @@ export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spen
     calls,
     spend,
     performance,
+    safety,
     insights,
     counters,
   };

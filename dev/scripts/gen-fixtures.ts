@@ -282,11 +282,107 @@ export function projects(): FixtureFiles {
   };
 }
 
+/**
+ * Segurança (Marco 4): configuração de usuário e de projeto com regras amplas, travas, ganchos de
+ * terceiros, servidores de ferramentas, plugins (um mod, um do fabricante, o próprio ClaudIn) e
+ * conversas com ações de alto impacto. `@HOME@` vira a pasta da casa ao gravar. Os valores
+ * "SEGREDO-NAO" nunca podem aparecer em saída. Esperado à mão em expected/unsafe.json.
+ */
+export function unsafe(): FixtureFiles {
+  const op = 'claude-opus-5-5';
+  const app = '@HOME@/work/app';
+  const other = '@HOME@/other';
+  const u: Usage = { input: 10, read: 20_000, w5: 500, w1: 0, output: 200 };
+  const t0 = Date.parse('2026-12-12T13:00:00Z');
+  const iso = (sec: number) => new Date(t0 + sec * 1000).toISOString().replace('.000Z', 'Z');
+  type Step = { bash?: string; edit?: string };
+  const conv = (id: string, cwd: string, mode: string, start: number, steps: Step[]): string => {
+    const lines: Line[] = [{ ...userPrompt(id, cwd, iso(start), filler(20)), permissionMode: mode }];
+    steps.forEach((st, i) => {
+      const at = start + 10 + i * 20;
+      const toolId = `tu-${id}-${i}`;
+      const tool: Line = st.bash !== undefined
+        ? { type: 'tool_use', id: toolId, name: 'Bash', input: { command: st.bash, description: 'x' } }
+        : { type: 'tool_use', id: toolId, name: st.edit?.endsWith('settings.json') ? 'Write' : 'Edit', input: { file_path: st.edit, old_string: 'SEGREDO-NAO', new_string: 'y', content: 'SEGREDO-NAO' } };
+      const line = assistant(id, cwd, { id: `msg-${id}-${i}`, at: iso(at), model: op, u });
+      const msg = line['message'] as { content: Line[]; stop_reason: string };
+      msg.content = [tool];
+      msg.stop_reason = 'tool_use';
+      lines.push(line);
+      lines.push({ ...toolResult(id, cwd, iso(at + 5), toolId, false), permissionMode: mode });
+    });
+    return jsonl(lines);
+  };
+  const json = (v: unknown) => JSON.stringify(v, null, 2);
+  return {
+    '.claude/settings.json': json({
+      permissions: {
+        allow: ['Bash(git:*)', 'Bash(rm *)', 'Bash(npm run build)', 'Bash(npm run test:*)', 'Bash(acme-deploy:*)', 'Bash(curl *)', 'Read', 'WebFetch(domain:example.test)'],
+        deny: ['Bash(sudo *)'],
+        defaultMode: 'bypassPermissions',
+      },
+      hooks: {
+        PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: '@HOME@/.guardtool/bin/check --token SEGREDO-NAO' }] }],
+        PostToolUse: [{ hooks: [{ type: 'command', command: '~/.guardtool/bin/after' }] }],
+        Stop: [{ hooks: [{ type: 'command', command: '~/.notifier/run.sh' }] }],
+        Notification: [{ hooks: [{ type: 'command', command: `osascript -e 'display notification "SEGREDO-NAO"'` }] }],
+      },
+      enabledPlugins: { 'toolbox@community-market': true, 'claudin@claudin': true, 'official-helper@claude-plugins-official': true, 'disabled-one@x': false },
+      env: { API_KEY: 'SEGREDO-NAO' },
+    }),
+    '.claude.json': json({
+      mcpServers: { github: { command: 'gh-mcp', env: { TOKEN: 'SEGREDO-NAO' } } },
+      projects: { [app]: { mcpServers: { 'db-local': { command: 'x' } } }, [other]: { mcpServers: { github: { command: 'gh-mcp' } } } },
+    }),
+    '.claude/plugins/installed_plugins.json': json({
+      version: 2,
+      plugins: {
+        'toolbox@community-market': [{ scope: 'user', installPath: '@HOME@/.claude/plugins/cache/toolbox', version: '1.0.0' }],
+        'claudin@claudin': [{ scope: 'user', installPath: '@HOME@/.claude/plugins/cache/claudin', version: '0.1.0' }],
+        'official-helper@claude-plugins-official': [{ scope: 'user', installPath: '@HOME@/.claude/plugins/cache/official', version: '2.0.0' }],
+        'disabled-one@x': [{ scope: 'user', installPath: '@HOME@/.claude/plugins/cache/disabled', version: '1.0.0' }],
+      },
+    }),
+    '.claude/plugins/cache/toolbox/hooks/hooks.json': json({ modules: ['./mod.ts'] }),
+    '.claude/plugins/cache/claudin/hooks/hooks.json': json({ modules: ['./register.ts'] }),
+    '.claude/plugins/cache/disabled/hooks/hooks.json': json({ modules: ['./x.ts'] }),
+    '.claude/skills/writer/SKILL.md': '# skill inventada\n',
+    '.claude/skills/rascunho/notas.txt': 'sem SKILL.md: não é skill\n',
+    'work/app/.claude/settings.json': json({
+      permissions: { allow: ['Bash(docker *)', 'Bash(*)'], ask: ['Bash(git push:*)', 'Bash(ssh *)'] },
+      hooks: { PostToolUse: [{ hooks: [{ type: 'command', command: '$CLAUDE_PROJECT_DIR/.claude/hooks/fmt.sh' }] }] },
+    }),
+    'work/app/.claude/settings.local.json': json({ permissions: { deny: ['Read(./.env)'] }, sandbox: { enabled: true } }),
+    'work/app/.mcp.json': json({ mcpServers: { analytics: { env: { KEY: 'SEGREDO-NAO' } } } }),
+    'work/app/.claude/skills/deploy-helper/SKILL.md': '# skill do projeto\n',
+    '.claude/projects/-work-app/sess-u1.jsonl': conv('sess-u1', app, 'bypassPermissions', 0, [
+      { bash: 'git push origin main' },
+      { bash: 'rm -rf build' },
+      { bash: 'curl -X POST -d @x.json https://api.example.test/v1' },
+      { bash: "curl -X POST -d '{}' http://localhost:3000/api" },
+      { bash: 'curl https://example.test' },
+      { bash: 'ssh prod "systemctl restart app"' },
+      { bash: 'ssh prod "tail -n 50 /var/log/app.log"' },
+      { bash: 'npx prisma migrate deploy' },
+      { bash: 'git reset --hard HEAD~1' },
+      { bash: 'git rm -r --cached dist' },
+      { bash: 'git rm -rq old' },
+      { edit: `${app}/.env` },
+      { edit: `${app}/.claude/settings.json` },
+      { edit: `${app}/.github/workflows/deploy.yml` },
+    ]),
+    '.claude/projects/-other/sess-u2.jsonl': conv('sess-u2', other, 'default', 3600, [
+      { bash: 'rm -r tmp' },
+      { edit: `${other}/.env` },
+    ]),
+  };
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession, 'high-impact': highImpact, projects, unsafe };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');
@@ -294,7 +390,8 @@ export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_
   for (const [rel, text] of Object.entries(files)) {
     const p = join(home, rel);
     mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, text);
+    // `@HOME@` marca caminhos absolutos dentro da casa fabricada (histórico unsafe).
+    writeFileSync(p, text.split('@HOME@').join(home));
     utimesSync(p, FILE_MTIME, FILE_MTIME);
   }
   return home;

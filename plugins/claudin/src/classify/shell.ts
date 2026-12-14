@@ -204,12 +204,30 @@ export function withoutRedirections(tokens: readonly string[]): string[] {
   return out;
 }
 
-/** Linha inteira de terminal → comandos classificados. Heredoc conta como script. */
+/**
+ * Tira o corpo de cada heredoc: as linhas entre `<<FIM` e a linha `FIM`. O corpo é texto entregue
+ * a um programa, não comando; o que vem depois do fim do bloco é comando de novo e é lido.
+ */
+export function withoutHeredocBodies(line: string): string {
+  const out: string[] = [];
+  const pending: string[] = [];
+  for (const l of line.split('\n')) {
+    if (pending.length > 0) {
+      if (l.trim() === pending[0]) pending.shift();
+      continue;
+    }
+    out.push(l);
+    for (const m of l.matchAll(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g)) pending.push(m[2] as string);
+  }
+  return out.join('\n');
+}
+
+/** Linha inteira de terminal → comandos classificados. Heredoc conta como script; o corpo dele não é lido como comando. */
 export function classifyShellLine(line: string): ShellCommand[] {
   const out: ShellCommand[] = [];
   const heredoc = /<<-?\s*['"]?[A-Za-z_]+/.test(line);
-  const firstLine = heredoc ? (line.split('\n')[0] ?? '') : line;
-  for (const raw of splitCommands(firstLine)) {
+  const commands = heredoc ? withoutHeredocBodies(line) : line;
+  for (const raw of splitCommands(commands)) {
     const cmd = normalizeCommand(withoutRedirections(raw));
     if (!cmd) continue;
     const activity = commandActivity(cmd);

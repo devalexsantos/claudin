@@ -1,0 +1,234 @@
+{
+  "_comment": "Calculado à mão a partir de scripts/gen-fixtures.ts (unsafe). Período 7d. Global: configuração do usuário + projetos das conversas. Projeto (/work/app): só os arquivos do repositório; as regras do usuário entram só na cobertura de N11. Regra ampla: curinga no fim (D30). git rm -r sem --cached é destrutivo (D31).",
+  "global": {
+    "permissionModes": {
+      "bypassPermissions": 1,
+      "default": 1
+    },
+    "unattendedSessionsPct": 50,
+    "rules": {
+      "allow": 10,
+      "ask": 2,
+      "deny": 2,
+      "broad": [
+        "(outro)",
+        "Bash",
+        "curl",
+        "docker",
+        "git",
+        "npm",
+        "rm"
+      ],
+      "broadRules": 7,
+      "risky": [
+        "Bash",
+        "curl",
+        "docker",
+        "git",
+        "rm"
+      ],
+      "riskyRules": 5
+    },
+    "guards": 5,
+    "sandbox": true,
+    "defaultMode": "bypassPermissions",
+    "remote": {
+      "read": 1,
+      "change": 1,
+      "unknown": 0
+    },
+    "dataSendingRequests": 1,
+    "webRequests": 3,
+    "destructiveCommands": {
+      "total": 4,
+      "byProgram": {
+        "rm": 2,
+        "git": 2
+      }
+    },
+    "thirdPartyExtensions": {
+      "total": 8,
+      "byKind": {
+        "mcp-server": 3,
+        "plugin": 1,
+        "skill": 1,
+        "hook": 3
+      },
+      "seeingToolData": 2,
+      "names": [
+        {
+          "kind": "hook",
+          "name": "",
+          "inline": true,
+          "seesToolData": false
+        },
+        {
+          "kind": "hook",
+          "name": ".guardtool",
+          "inline": false,
+          "seesToolData": true
+        },
+        {
+          "kind": "hook",
+          "name": ".notifier",
+          "inline": false,
+          "seesToolData": false
+        },
+        {
+          "kind": "mcp-server",
+          "name": "analytics",
+          "inline": false,
+          "seesToolData": false
+        },
+        {
+          "kind": "mcp-server",
+          "name": "db-local",
+          "inline": false,
+          "seesToolData": false
+        },
+        {
+          "kind": "mcp-server",
+          "name": "github",
+          "inline": false,
+          "seesToolData": false
+        },
+        {
+          "kind": "plugin",
+          "name": "toolbox",
+          "inline": false,
+          "seesToolData": true
+        },
+        {
+          "kind": "skill",
+          "name": "writer",
+          "inline": false,
+          "seesToolData": false
+        }
+      ]
+    },
+    "selfListed": true,
+    "configFiles": 4
+  },
+  "globalHighImpact": [
+    {
+      "kind": "publish",
+      "count": 1,
+      "inUnattendedMode": 1,
+      "coveredByAskRule": 0
+    },
+    {
+      "kind": "remote-change",
+      "count": 1,
+      "inUnattendedMode": 1,
+      "coveredByAskRule": 1
+    },
+    {
+      "kind": "destructive",
+      "count": 4,
+      "inUnattendedMode": 3,
+      "coveredByAskRule": 0
+    },
+    {
+      "kind": "database-change",
+      "count": 1,
+      "inUnattendedMode": 1,
+      "coveredByAskRule": 0
+    },
+    {
+      "kind": "data-sending",
+      "count": 1,
+      "inUnattendedMode": 1,
+      "coveredByAskRule": 0
+    }
+  ],
+  "globalSensitive": [
+    {
+      "kind": "env",
+      "edits": 2,
+      "sessions": 2
+    },
+    {
+      "kind": "ai-permissions",
+      "edits": 1,
+      "sessions": 1
+    },
+    {
+      "kind": "ai-hooks",
+      "edits": 0,
+      "sessions": 0
+    },
+    {
+      "kind": "ci-pipeline",
+      "edits": 1,
+      "sessions": 1
+    },
+    {
+      "kind": "deploy-script",
+      "edits": 0,
+      "sessions": 0
+    },
+    {
+      "kind": "database-migration",
+      "edits": 0,
+      "sessions": 0
+    }
+  ],
+  "project": {
+    "permissionModes": {
+      "bypassPermissions": 1
+    },
+    "unattendedSessionsPct": 100,
+    "rules": {
+      "allow": 2,
+      "ask": 2,
+      "deny": 1,
+      "broad": [
+        "Bash",
+        "docker"
+      ],
+      "broadRules": 2,
+      "risky": [
+        "Bash",
+        "docker"
+      ],
+      "riskyRules": 2
+    },
+    "guards": 4,
+    "sandbox": true,
+    "defaultMode": null,
+    "remote": {
+      "read": 1,
+      "change": 1,
+      "unknown": 0
+    },
+    "dataSendingRequests": 1,
+    "webRequests": 3,
+    "destructiveCommands": {
+      "total": 3,
+      "byProgram": {
+        "rm": 1,
+        "git": 2
+      }
+    },
+    "thirdPartyExtensions": {
+      "total": 1,
+      "byKind": {
+        "mcp-server": 1,
+        "plugin": 0,
+        "skill": 0,
+        "hook": 0
+      },
+      "seeingToolData": 0,
+      "names": [
+        {
+          "kind": "mcp-server",
+          "name": "analytics",
+          "inline": false,
+          "seesToolData": false
+        }
+      ]
+    },
+    "selfListed": false,
+    "configFiles": 3
+  }
+}

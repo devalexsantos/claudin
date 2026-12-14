@@ -227,13 +227,13 @@ O aceite roda a visão global (`/claudin global`). Desde o Marco 3.5 ele também
 | Maior contexto | cerca de 290 mil | ±5% |
 | Custo equivalente da semana | entre US$ 26,55 e US$ 32,70 | ±1% nas pontas |
 | Regras de permitir / perguntar / negar | 59 / 0 / 0 | exato |
-| Regras amplas | 20 | ±2, com a lista conferida |
+| Regras amplas | 20 (toda regra de liberar do terminal com curinga, D30; 4 delas são perigosas) | ±2 |
 | Conversas em modo automático | todas | exato |
 | Travas | 0 | exato |
 | Comandos remotos | 0 | exato |
 | Requisições web com envio de dados | 1 (de 15 requisições) | exato |
-| Comandos destrutivos | 6 (5 `rm` recursivo, 1 `git branch -D`) | exato |
-| Extensões de terceiros | 6 ou 7 (ver regra de contagem em `03`) | registrar a regra |
+| Comandos destrutivos | 7 (3 `rm` recursivo, 3 `git rm -r`, 1 `git branch -D`), pela decisão D31. A contagem manual deu 6: somou o `git rm -r` como `rm` e não viu um comando escrito depois de um heredoc | exato |
+| Extensões de terceiros | 7 pela regra registrada em `03`, seção 1.6 (faixa aceita: 6 ou 7) | 6 a 7 |
 | Pedidos de ferramenta sem resultado | 8 (só informativo, fora do aceite desde 14/12/2026: o leitor e duas recontagens dão 0) | — |
 | Compactações | 4 | exato |
 | Conversas de vários dias | 2 | exato |

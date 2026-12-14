@@ -25,8 +25,18 @@ function shortFlags(args: readonly string[]): string {
 const REMOTE_CHANGE_WORDS = /(^|[\s;&|'"])(rm|mv|systemctl|service|restart|docker|kill|pkill|reboot|shutdown|apt|apt-get|yum|dnf|pm2|chmod|chown|cp|tee|sed\s+-i|git\s+(pull|reset|checkout))(?![^\s;&|'"])|[^2]>\s*\S/;
 const REMOTE_READ_WORDS = /(^|[\s;&|'"])(cat|ls|tail|head|grep|df|du|ps|top|uptime|journalctl|status|logs|free|whoami|hostname|uname|stat|find)(?![^\s;&|'"])/;
 
-/** Dados enviados numa requisição web (S5): corpo, formulário, upload ou método que altera. */
+/** Endereço da própria máquina: envio para ela não é envio para fora (docs/04, S5). */
+const LOCAL_URL = /^(https?:\/\/)?(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)([:/]|(?![\s\S]))/i;
+
+/** Requisição que só fala com a própria máquina: todo endereço citado é local, e há pelo menos um. */
+function onlyLocal(args: readonly string[]): boolean {
+  const urls = args.filter((a) => /^(https?:\/\/|localhost|127\.0\.0\.1|\[::1\])/i.test(a));
+  return urls.length > 0 && urls.every((u) => LOCAL_URL.test(u));
+}
+
+/** Dados enviados numa requisição web (S5): corpo, formulário, upload ou método que altera, para fora da máquina. */
 function sendsData(p: string, args: readonly string[]): boolean {
+  if (onlyLocal(args)) return false;
   if (p === 'curl') {
     if (args.some((a) => /^(-d|--data(-raw|-binary|-urlencode)?|-F|--form(-string)?|-T|--upload-file|--json)(?![^=])/.test(a) || /^-d./.test(a))) return true;
     const i = args.findIndex((a) => a === '-X' || a === '--request');
@@ -58,6 +68,8 @@ export function riskOf(cmd: readonly string[], heredocText: string | null): Risk
     if (s === 'clean' && /f/.test(flags)) risk.destructive = true;
     if (s === 'push' && (has(args, '--force', '-f', '--force-with-lease') || args.some((a) => a.startsWith('--force-with-lease=') || /^\+/.test(a)))) risk.destructive = true;
     if (s === 'branch' && has(args, '-D')) risk.destructive = true;
+    // `git rm -r` apaga pastas do projeto; com --cached só tira do controle de versões (decisão D31).
+    if (s === 'rm' && (/[rR]/.test(flags) || has(args, '--recursive')) && !has(args, '--cached')) risk.destructive = true;
     if ((s === 'checkout' && has(args, '--') && has(args, '.')) || (s === 'restore' && has(args, '.'))) risk.destructive = true;
   }
   if (p === 'dd' || p === 'mkfs' || p.startsWith('mkfs.') || p === 'shred') risk.destructive = true;

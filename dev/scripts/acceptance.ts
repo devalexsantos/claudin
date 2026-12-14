@@ -70,7 +70,30 @@ rows.push({ item: 'atividade "outro" no custo (%)', got: String(other), want: `<
 const a1 = s.whereItWent;
 const a1sum = a1 ? Math.round((a1.rereadAfterPausePct + a1.helpersPct + a1.longConversationsPct + a1.restPct) * 10) / 10 : null;
 rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum === 100 ? 'ok' : 'FALHA' });
-for (const [item, want] of [['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
+// Segurança (Marco 4): S1 a S7 no período do Teste 2. Só contagens e o tipo de cada extensão; nunca nome nem valor.
+{
+  const sf = p.safety;
+  const es = e.safety;
+  eq('regras de liberar', sf.rules.allow, es.rules.allow);
+  eq('regras de perguntar', sf.rules.ask, es.rules.ask);
+  eq('regras de negar', sf.rules.deny, es.rules.deny);
+  points('regras amplas', sf.rules.broadRules, es.broadRules.value, es.broadRules.toleranceAbs);
+  const modes = Object.entries(sf.permissionModes);
+  eq('todas as conversas no modo', modes.length === 1 ? (modes[0]?.[0] ?? '') : modes.map(([m, n]) => `${m} ${n}`).join(', '), es.allSessionsInMode);
+  eq('travas', sf.guards, es.guards.equals);
+  eq('comandos remotos', sf.remote.read + sf.remote.change + sf.remote.unknown, es.remoteCommands.equals);
+  eq('pedidos à web', sf.webRequests, es.webRequests.total);
+  eq('pedidos que enviam dados', sf.dataSendingRequests, es.webRequests.sendingData);
+  eq('comandos destrutivos', sf.destructiveCommands.total, es.destructiveCommands.total);
+  eq('destrutivos: rm', sf.destructiveCommands.byProgram['rm'] ?? 0, es.destructiveCommands.byProgram.rm);
+  eq('destrutivos: git', sf.destructiveCommands.byProgram['git'] ?? 0, es.destructiveCommands.byProgram.git);
+  const ext = sf.thirdPartyExtensions;
+  rows.push({ item: 'extensões de terceiros', got: `${ext.total} (${Object.entries(ext.byKind).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ')})`, want: `${es.thirdPartyExtensions.min} a ${es.thirdPartyExtensions.max}`, verdict: ext.total >= es.thirdPartyExtensions.min && ext.total <= es.thirdPartyExtensions.max ? 'ok' : 'FALHA' });
+  console.log(`informativo: extensões que veem os dados das ferramentas ${ext.seeingToolData}; ClaudIn listado à parte: ${sf.selfListed ? 'sim' : 'não'}; arquivos de configuração lidos ${sf.configFiles}`);
+  console.log(`informativo: N11 ${p.insights.highImpact.byKind.map((k) => `${k.kind} ${k.count} (sem perguntar ${k.inUnattendedMode}, com regra de perguntar ${k.coveredByAskRule})`).join('; ')}`);
+  console.log(`informativo: N12 ${p.insights.sensitiveFiles.byKind.filter((k) => k.edits > 0).map((k) => `${k.kind} ${k.edits} em ${k.sessions} conversa(s)`).join('; ') || 'nenhum'}`);
+}
+for (const [item, want] of [['segredos no histórico (S8)', 'M5'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
 
 const perf = p.performance;
 const toolMin = perf.split?.toolMinutes ?? null;
