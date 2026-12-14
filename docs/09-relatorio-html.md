@@ -209,7 +209,7 @@ Seção nova, só com análises de IA, entre Segurança e Evolução. É o "trei
 
 Faixa fixa no topo: "Isto foi escrito pelo seu Claude, lendo só o que você digitou. Serve de sugestão; quem conhece o seu produto é você."
 
-Sem consentimento ou na versão gratuita, a seção aparece no menu e explica em duas linhas o que mostraria e como ligar.
+Sem consentimento, a seção aparece no menu e explica em duas linhas o que mostraria e como ligar.
 
 ## 5. Gráficos
 
@@ -266,14 +266,7 @@ Regras: só transições de CSS e a API de animação do navegador, sem bibliote
 
 ## 8. Licença dentro do relatório
 
-O núcleo decide o que entra no arquivo (`report/bundle.ts`); a interface só mostra o que recebeu. Padrão proposto (decisão D5):
-
-| Nível | O relatório contém |
-| :- | :- |
-| Gratuito | Início completo (três notas, frases, a Leitura da semana, a primeira ação inteira, os títulos das outras), "O que não foi verificado", Glossário, Sobre. **Todo achado vermelho de segurança aparece completo, com a ação**: risco grave não fica atrás de pagamento |
-| Completo | tudo, inclusive todas as análises com IA |
-
-Nas seções bloqueadas, a versão gratuita mostra o título de cada bloco, uma frase dizendo o que ele responde e como ativar (`/claudin ativar`, com botão de copiar; o comando abre um campo para colar a chave). Os dados dessas seções **não são embutidos** no arquivo gratuito.
+Não há versão gratuita (decisão do dono, 14/12/2026; `10-licenca-e-venda.md`, seção 2). O relatório só é gerado com licença ativa e é sempre completo: não há bloco travado, prévia nem ligação de compra dentro dele. Sem licença, nenhum relatório é gerado, e quem explica como comprar e ativar é a mensagem do comando (`05`, resumo).
 
 ## 9. Construção
 
@@ -310,7 +303,7 @@ No `<head>`, uma política de segurança de conteúdo que impede qualquer pedido
 - Os dois resumos são calculados no build a partir do conteúdo exato do `<script>` e do `<style>`.
 - O bloco de dados é `application/json`: não é executado e não entra na regra de script.
 - Estilos são aplicados por classes e por variáveis de CSS definidas pelo script; **nenhum atributo `style` no HTML**.
-- Nenhuma ligação externa no relatório, com uma exceção: a página de compra na versão gratuita, que é uma ligação comum (`<a>`), aberta só por clique.
+- Nenhuma ligação externa no relatório, sem exceção.
 - A recarga automática da seção 4.11 relê o próprio arquivo; não é pedido de rede e a política não a impede. Confirmar no Marco 0 (Q35).
 - Um teste abre o arquivo em navegador de teste, com rede bloqueada, e falha se houver qualquer tentativa de pedido.
 
@@ -323,7 +316,7 @@ report-ui/src/
 ├── data/               tipos do ReportBundle (importados do núcleo), seletores por período e projeto
 ├── sections/           Home, Spend, Rhythm, Safety, YourRequests, Evolution, Actions, ClaudeSays, Glossary, About
 ├── components/         RatingCard, Block, AiBlock, AiBadge, Details, ActionCard, CopyButton, EmptyState,
-│                       LockedBlock, Banner, AutoReload
+│                       Banner, AutoReload
 ├── charts/             os componentes da seção 5
 ├── theme/              variáveis de cor e de espaço, claro e escuro
 └── i18n/               ponte para o catálogo de mensagens e formatadores pt-BR
@@ -338,7 +331,6 @@ Regras: a interface **não calcula métrica**; soma registros diários para a Ev
 | Arquivo | Estado |
 | :- | :- |
 | `full.json` | licença completa, 90 dias, tudo preenchido |
-| `free.json` | sem licença |
 | `first-run.json` | um dia de registro, sem dados do `/insights`, sem limite do plano |
 | `few-calls.json` | menos de 20 chamadas |
 | `empty.json` | nenhuma conversa |
@@ -390,7 +382,6 @@ Folha de estilo de impressão: menu e seletores somem; as seções saem em sequ�
 | :- | :- |
 | Cada arquivo de `fixtures/` renderiza sem erro | nenhum estado quebra a tela |
 | Início com `full.json` | três notas escritas, três ações, lista de não verificado |
-| `free.json` | seções bloqueadas não trazem números; achado vermelho de segurança aparece |
 | Troca de período e de projeto | os números mudam e o endereço acompanha |
 | Catálogo | toda frase usada existe; nenhum texto de tela fora do catálogo (varredura do código por texto literal em JSX) |
 | Palavras proibidas | nenhuma tela mostra "token", "cache", "MCP", "subagente", "commit", "JSON" fora do Glossário e de "ver detalhes" |

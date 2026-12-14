@@ -89,7 +89,7 @@ Como é feito **[doc]**: `$.ui.open({ id: 'claudin-consent', title: 'ClaudIn', f
 
 `/claudin ia ligar`, digitado pelo usuário, vale como consentimento. `/claudin ia desligar` desliga na hora e mantém o que já foi escrito. `/claudin ia apagar` apaga tudo que a IA escreveu **e desliga** (seção 9); para voltar, `/claudin ia ligar`.
 
-Na versão gratuita a pergunta é a mesma; o que muda é quantas análises rodam (seção 10).
+Sem licença ativa a pergunta não é feita: nada roda (seção 10).
 
 ## 4. O que vai para o modelo
 
@@ -443,14 +443,9 @@ Regras:
 - Os trechos enviados ao modelo **não** são guardados em lugar nenhum.
 - `last.json` e `report.html` passam a conter o que a IA escreveu. O modo anônimo tira tudo (`09-relatorio-html.md`, seção 10).
 
-## 10. Versão gratuita e completa
+## 10. Licença e análises
 
-| Nível | Análises com IA |
-| :- | :- |
-| Gratuito | só I1, a Leitura da semana, feita a partir dos números (uma chamada, sem rotular conversas) |
-| Completo | todas |
-
-É o padrão da decisão D5. Na versão gratuita o consentimento é pedido do mesmo jeito.
+Não há versão gratuita (decisão do dono, 14/12/2026). Com licença ativa, todas as análises do catálogo estão disponíveis, sob o consentimento e os limites deste documento. Sem licença, o `/claudin` não lê nada, não pergunta sobre a IA e **não faz nenhuma chamada ao modelo** (`10-licenca-e-venda.md`, seção 2). `/claudin ia apagar` funciona com ou sem licença.
 
 ## 11. No pacote de dados
 
@@ -517,7 +512,7 @@ export interface AiItem {
 | Resposta fora do formato, duas vezes | as conversas ficam pendentes; contado em `diagnostics` |
 | Número que não foi enviado apareceu no texto | o texto é descartado |
 | Não há resposta à Q30 | só rodam I1 e I10 |
-| Versão gratuita | só I1 |
+| Sem licença | nenhuma análise, nenhuma chamada, nenhuma pergunta |
 
 Nenhuma dessas situações muda nota, número ou ação.
 
@@ -548,7 +543,7 @@ Sem modelo de verdade: o substituto em Node tem um **modelo de mentira** (`dev/n
 | Período | I2 a I5, I7 e I9 existem para 7 e para 30 dias sem nenhuma chamada a mais; I1 só para 7 |
 | Apagar | `/claudin ia apagar` esvazia os arquivos de `ai/` (menos `usage.json`), regrava `last.json` e `report.html` sem texto de IA, desliga as análises e não toca em mais nada. Depois dele, nenhum marcador plantado sobra em `~/.claudin/` |
 | Anônimo | o relatório anônimo não contém nenhum texto vindo da IA |
-| Gratuito | só I1; nenhuma chamada de rótulo |
+| Sem licença | nenhuma chamada ao modelo e nenhum painel de consentimento |
 | Instruções | o texto de cada instrução é comparado com um arquivo guardado; mudar instrução é decisão consciente e sobe `labelVersion` |
 | Onde está a chamada | `$.model.complete` só aparece em `io/model.ts` |
 

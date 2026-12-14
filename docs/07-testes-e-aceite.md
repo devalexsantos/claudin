@@ -141,7 +141,7 @@ O que **pode** aparecer, por desenho: nome de pasta de projeto (fora do modo an�
 
 - **Estático**: nenhum arquivo de `plugins/claudin/` importa módulo do Node ou pacote; `$.http.fetch` só aparece em `io/license-http.ts`; `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource` e `sendBeacon` não aparecem em `plugins/claudin/src/` nem em `report-ui/src/`.
 - **Em execução**: o substituto em Node registra toda chamada a `http.fetch`. Rodando todos os comandos menos os de licença, o registro tem de ficar vazio. Rodando os de licença, todo pedido vai para o endereço do fornecedor e leva só os três campos permitidos.
-- **O relatório**: aberto em navegador de teste com rede bloqueada, não tenta nenhum pedido. O HTML não tem `src=` nem `href=` apontando para `http`, fora a ligação de compra na versão gratuita.
+- **O relatório**: aberto em navegador de teste com rede bloqueada, não tenta nenhum pedido. O HTML não tem `src=` nem `href=` apontando para `http`, sem exceção.
 
 ### 5.4 Somente leitura
 

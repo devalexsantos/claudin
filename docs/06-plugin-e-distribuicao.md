@@ -218,7 +218,7 @@ Em português, uma página, nesta ordem:
 8. "O comando não aparece": versão antiga, modo seguro, organização que bloqueia.
 9. Como conferir o que o plugin faz (`claude plugin validate`) e onde está o código.
 10. Como desinstalar e onde ficam os dados (`~/.claudin/`).
-11. Licença: o que a gratuita mostra, como comprar, quantas máquinas, o que "vitalício" cobre.
+11. Licença: o ClaudIn é só pago (sem licença, não faz nada); como comprar, quantas máquinas, o que "vitalício" cobre.
 
 ## 8. Lançamento
 

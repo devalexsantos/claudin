@@ -39,7 +39,7 @@ Público secundário: desenvolvedor que mede o próprio uso ou o de um cliente. 
 6. Abre uma ação: o que foi achado com os números dela, por que importa, o que fazer, como desfazer.
 7. Uma semana depois roda de novo e vê o antes e o depois.
 
-Sem licença, o relatório mostra o resumo. Com a licença vitalícia, mostra tudo (`10-licenca-e-venda.md`).
+O ClaudIn é só pago, com licença vitalícia: **não há versão gratuita**. Sem licença ativa, o comando não lê nada e só explica como comprar e ativar (`10-licenca-e-venda.md`).
 
 ## 4. O que o relatório entrega
 

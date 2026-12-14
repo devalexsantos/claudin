@@ -106,5 +106,5 @@ Um mentor acompanha a evolução de vários clientes; um líder, a de um time. S
 ## 15. Diretórios e alcance
 
 - Submeter o plugin ao diretório de plugins da Anthropic (passa por revisão).
-- Uma versão só gratuita, sem licença, como porta de entrada.
+- ~~Versão gratuita como porta de entrada~~: descartada pelo dono em 14/12/2026. O produto é só pago.
 - Servidor MCP ou skill como alternativas de instalação para quem não pode usar mods. Custam contexto em toda conversa e um turno da IA por uso; só se um canal de distribuição exigir.

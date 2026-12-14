@@ -238,7 +238,8 @@ Variações:
 | Primeira vez, pergunta sobre a IA | uma linha a mais: `Tenho uma pergunta para você no painel que abriu.` |
 | Pergunta não pôde ser feita | uma linha a mais: `Para ligar as análises com IA: /claudin ia ligar` |
 | Sem conversa nenhuma | `Não encontrei conversas do Claude Code nesta máquina. Use o Claude por alguns dias e rode /claudin de novo.` |
-| Sem licença | uma linha a mais: `Você está vendo o resumo. Para o relatório completo: /claudin ativar` |
+| Sem licença (não há versão gratuita) | só esta mensagem, nada é lido nem gerado: `O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin ativar e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}` |
+| Licença cancelada | `Essa licença foi cancelada. O ClaudIn parou de gerar o relatório nesta máquina. O último relatório continua no seu computador.` |
 | Navegador não abriu | só o caminho do arquivo |
 | Erro | `O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.` |
 
@@ -466,7 +467,6 @@ Todos com tela amigável; nenhum quebra o relatório.
 | Formato do histórico não reconhecido | "o Claude mudou a forma de guardar as conversas; esta versão do ClaudIn ainda não lê" |
 | Sem dados do `/insights` | a seção "O que o Claude diz" ensina a gerar |
 | Sem limite do plano | o bloco some e o item entra em "não verificado" |
-| Sem licença | Início completo; as demais seções com prévia e a instrução para ativar |
 | Sem git no projeto | entregas e retrabalho "não disponíveis para este projeto" |
 | Só um dia de histórico próprio | Evolução explica que os gráficos crescem com o uso |
 | Análises com IA rodando | blocos com "Analisando com o seu Claude…"; a página se recarrega sozinha |

@@ -443,7 +443,7 @@ Teste de paridade (`dev/test/parity/`): o mesmo histórico sintético pequeno ge
 
 ## 8. Fluxo de `/claudin`
 
-1. `register.ts` recebe `command.run`, chama `app/generate.ts` passando `$` e o texto digitado.
+1. `register.ts` recebe `command.run`, chama `app/generate.ts` passando `$` e o texto digitado. **A primeira coisa** que `app/generate.ts` faz é ler `license.json` e perguntar a `license/state.ts`; sem licença `active` ou `grace`, devolve a mensagem de compra e ativação e para, sem ler o histórico, sem gravar e sem chamar o modelo (não há versão gratuita; `10`, seção 2). Exceções: `ativar`, `licenca` e `ia apagar`.
 2. `io/` monta o `RunContext`.
 3. **Sincronizar** (seção 12): `io/history-files.ts` lista os arquivos de conversa; `store/file-index.ts` diz quais mudaram; para cada um, `io/read-lines.ts` entrega linhas a `parse/file-records.ts`, e o resultado é gravado em `cache/files/`.
 4. `parse/assemble.ts` monta as conversas dos períodos a partir do cache.
@@ -452,7 +452,7 @@ Teste de paridade (`dev/test/parity/`): o mesmo histórico sintético pequeno ge
 7. `metrics/*` e `insights/*` calculam por período.
 8. `store/days.ts` devolve os registros diários a regravar e os que fecham; `io/data-dir.ts` grava.
 9. `scale/*` dá as notas e escolhe as ações.
-10. `license/state.ts` informa o nível (`free` ou `full`) a partir do `license.json` lido.
+10. (A licença é conferida antes do passo 2: ver o passo 1.)
 11. `report/bundle.ts` monta o `ReportBundle`, que passa por `privacy/output-guard.ts`.
 12. `report/html.ts` injeta o bundle no modelo; `io/data-dir.ts` grava `report.html` e `last.json`.
 13. `io/open-report.ts` abre o arquivo no navegador (`open` no macOS, `cmd /c start "" <arquivo>` no Windows, `xdg-open` no Linux).
@@ -560,7 +560,8 @@ export interface ReportBundle {
   generatedAt: string;
   locale: 'pt-BR';
   anonymous: boolean;
-  license: { tier: 'free' | 'full'; state: 'none' | 'active' | 'grace' | 'invalid' };
+  /** Só existe relatório com licença: 'active' ou 'grace'. */
+  license: { state: 'active' | 'grace' };
   /** '7d' sempre; '30d' sempre; 'custom' quando pedido. */
   periods: PeriodReport[];
   /** Até 400 dias, para a seção Evolução. */
