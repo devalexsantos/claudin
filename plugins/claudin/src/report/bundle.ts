@@ -1,14 +1,22 @@
-// ReportBundle do Marco 1: só o que já existe (docs/02, seção 10). Os demais campos chegam nos marcos seguintes.
+// ReportBundle: só o que já existe (docs/02, seção 10). Os demais campos chegam nos marcos seguintes.
 import type { Diagnostics } from '../model/types';
 import type { PeriodId, TimeWindow } from '../model/window';
 import type { SpendMetrics } from '../metrics/spend';
+import type { SpendDetails } from '../metrics/spend-details';
+import type { SpendInsights } from '../metrics/insights';
+
+export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
+
+export interface PeriodCounters { compactions: number; multiDaySessions: number; unpairedToolUses: number; toolUses: number }
 
 export interface PeriodReport {
   id: PeriodId;
   window: { from: string; to: string; days: number; activeDays: number };
   sessions: number;
   calls: number;
-  spend: SpendMetrics;
+  spend: FullSpend;
+  insights: SpendInsights;
+  counters: PeriodCounters;
 }
 
 export interface ReportBundle {
@@ -29,7 +37,7 @@ export function isoOf(at: number): string {
   return new Date(at).toISOString();
 }
 
-export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: SpendMetrics): PeriodReport {
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: FullSpend, insights: SpendInsights, counters: PeriodCounters): PeriodReport {
   const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
   const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
   return {
@@ -38,5 +46,7 @@ export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spen
     sessions,
     calls,
     spend,
+    insights,
+    counters,
   };
 }

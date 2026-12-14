@@ -56,6 +56,7 @@ export function assemble(records: readonly FileRecords[]): Assembled {
   let crossFileDuplicates = 0;
   const cwd = new Map<string, Record<string, number>>();
   const sessions = new Map<string, SessionInfo>();
+  const seenEvents = new Set<string>();
   for (const r of ordered) {
     let s = sessions.get(r.sessionId);
     if (!s) {
@@ -64,10 +65,17 @@ export function assemble(records: readonly FileRecords[]): Assembled {
       cwd.set(r.sessionId, {});
     }
     if (!r.isSubagentFile) s.hasMainFile = true;
-    if (!r.isSubagentFile) s.timeline.push(...r.timeline);
+    if (!r.isSubagentFile) {
+      // Conversa retomada repete eventos antigos em arquivo novo: cada evento conta uma vez, na primeira conversa que o trouxe.
+      for (const ev of r.timeline) {
+        const key = `${ev.kind}:${ev.at}`;
+        if (seenEvents.has(key)) continue;
+        seenEvents.add(key);
+        s.timeline.push(ev);
+      }
+    }
     addCounts(s.permissionModes, r.permissionModes);
     addCounts(cwd.get(r.sessionId) ?? {}, r.cwdCounts);
-    s.compactions += r.isSubagentFile ? 0 : r.compactions;
     for (const c of r.calls) {
       const prev = byId.get(c.callId);
       if (prev) {
@@ -84,15 +92,26 @@ export function assemble(records: readonly FileRecords[]): Assembled {
   for (const s of sessions.values()) {
     s.projectPath = predominantPath(cwd.get(s.id) ?? {});
     s.timeline.sort((a, b) => a.at - b.at);
+    s.compactions = s.timeline.filter((e) => e.kind === 'compaction').length;
   }
   const calls = [...byId.values()].sort((a, b) => a.at - b.at || (a.callId < b.callId ? -1 : 1));
   return { calls, sessions, crossFileDuplicates };
 }
 
 /** As conversas do período: as que têm ao menos uma chamada nele, com só as chamadas dele. */
-export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null): Session[] {
+export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null, dayOf: (at: number) => string = (at) => new Date(at).toISOString().slice(0, 10)): Session[] {
   const bySession = new Map<string, ModelCall[]>();
+  const firstMain = new Map<string, string>();
+  const priorMain = new Map<string, number>();
+  const days = new Map<string, Set<string>>();
   for (const c of a.calls) {
+    if (!c.isSubagent) {
+      if (!firstMain.has(c.sessionId)) firstMain.set(c.sessionId, c.callId);
+      if (c.at < w.from) priorMain.set(c.sessionId, c.at);
+    }
+    let d = days.get(c.sessionId);
+    if (!d) days.set(c.sessionId, (d = new Set()));
+    d.add(dayOf(c.at));
     if (!inWindow(c.at, w) || c.sessionId === excludeSession) continue;
     const list = bySession.get(c.sessionId);
     if (list) list.push(c);
@@ -110,6 +129,10 @@ export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string |
       timeline: (info?.timeline ?? []).filter((e) => inWindow(e.at, w)),
       permissionModes: info?.permissionModes ?? {},
       compactions: (info?.timeline ?? []).filter((e) => e.kind === 'compaction' && inWindow(e.at, w)).length,
+      firstMainCallId: firstMain.get(id) ?? null,
+      priorMainCallAt: priorMain.get(id) ?? null,
+      compactionTimes: (info?.timeline ?? []).filter((e) => e.kind === 'compaction').map((e) => e.at),
+      daysWithCalls: days.get(id)?.size ?? 0,
     });
   }
   out.sort((x, y) => x.startedAt - y.startedAt || (x.id < y.id ? -1 : 1));

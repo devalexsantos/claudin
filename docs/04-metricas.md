@@ -507,6 +507,16 @@ Atividade, na ordem (a primeira que casar vence):
 | 9 | `script` | `node`, `python`, `python3`, `bash`, `sh`, `zsh`, `deno`, `bun` (com arquivo ou com `-e`/`-c`), `ruby`, `php`, heredoc |
 | 10 | `other` | o resto |
 
+Acréscimos de 14/12/2026, vindos da amostra (cada um com teste em `dev/test/unit/classify/`):
+
+- `test-build` também casa `docker build`, `docker compose build`, e `vite`, `next`, `webpack`, `turbo`, `nx` ou `expo` com `build`, `lint` ou `test`.
+- `code` também casa `npm`, `pip`, `brew` e `rsync` local nos demais subcomandos, e utilitários de sistema e de processo: `ps`, `kill`, `pkill`, `lsof`, `date`, `hostname`, `uname`, `whoami`, `dig`, `nslookup`, `ping`, `openssl`, `base64`, `gunzip`, `systemctl`, `service`, `journalctl`, `printenv`, `which`, `nc`.
+- `script` também casa programas que rodam algo: `docker` e `docker-compose` (fora `push` e `build`), servidores de desenvolvimento (`vite`, `next`, `webpack`, `turbo`, `nx`, `expo`), `ffmpeg`, `magick`, `convert`, ORMs (`prisma`, `drizzle-kit`, `knex`, `rails`, `rake`, `alembic`), `claude` (fora `plugin test` e `plugin validate`), `pm2`, `java`, `dotnet`, `flutter`, `dart`.
+- Linha só com comandos ignorados (`cd`, `echo` e parecidos): `code`.
+- Ferramentas novas da sondagem: `SubagentHandback` e `ListAgents` → `agent`; `TaskStop` → `wait`; `Artifact` → `docs`; `bash` (minúsculo) como `Bash`.
+
+**Nome de programa guardado.** Só nomes de uma lista de programas conhecidos (`KNOWN_PROGRAMS` em `classify/shell.ts`). Script local (caminho com `/` ou extensão de script) vira `(script)`; qualquer outro nome vira `(outro)`. Motivo: script próprio ou programa interno pode ter nome de cliente ou de projeto. Ferramenta de extensão guarda só `mcp__<servidor>`.
+
 ### 6.3 Risco
 
 | Campo | Casa quando |

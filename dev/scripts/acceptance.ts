@@ -60,7 +60,15 @@ const cmin = e.costUsd.min * (1 - e.costUsd.tolerancePct / 100);
 const cmax = e.costUsd.max * (1 + e.costUsd.tolerancePct / 100);
 rows.push({ item: 'custo equivalente (US$)', got: cost === null ? 'sem preço' : cost.toFixed(2), want: `${e.costUsd.min} a ${e.costUsd.max}`, verdict: cost !== null && cost >= cmin && cost <= cmax ? 'ok' : 'FALHA' });
 rows.push({ item: 'tempo no substituto em Node (s)', got: seconds.toFixed(1), want: `< ${e.limits.runtimeSecondsBelow}`, verdict: seconds < e.limits.runtimeSecondsBelow ? 'ok' : 'FALHA' });
-for (const [item, want] of [['compactações', '4 (M2)'], ['conversas em mais de um dia', '2 (M2)'], ['ferramentas sem resultado', '8 ±2 (M2)'], ['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
+eq('compactações', p.counters.compactions, e.compactions.equals);
+eq('conversas em mais de um dia', p.counters.multiDaySessions, e.multiDaySessions.equals);
+points('ferramentas sem resultado', p.counters.unpairedToolUses, e.unpairedToolUses.value, e.unpairedToolUses.toleranceAbs);
+const other = s.byActivity.find((a) => a.activity === 'other')?.costPct ?? 0;
+rows.push({ item: 'atividade "outro" no custo (%)', got: String(other), want: `< ${e.limits.otherActivityCostPctBelow}`, verdict: other < e.limits.otherActivityCostPctBelow ? 'ok' : 'FALHA' });
+const a1 = s.whereItWent;
+const a1sum = a1 ? Math.round((a1.rereadAfterPausePct + a1.helpersPct + a1.longConversationsPct + a1.restPct) * 10) / 10 : null;
+rows.push({ item: 'A1 soma 100', got: String(a1sum), want: '100', verdict: a1sum === 100 ? 'ok' : 'FALHA' });
+for (const [item, want] of [['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
 
 const w = Math.max(...rows.map((x) => x.item.length));
 for (const x of rows) console.log(`${x.verdict.padEnd(8)} ${x.item.padEnd(w)}  obtido ${x.got.padEnd(12)} esperado ${x.want}`);

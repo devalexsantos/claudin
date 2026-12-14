@@ -35,6 +35,15 @@ export function priceRowFor(model: string, table: PriceTable = PRICES): PriceRow
   return null;
 }
 
+/** Preços que valem para a chamada (regras de modo rápido e de contexto longo); null sem preço. */
+export function appliedPrices(call: Pick<ModelCall, 'model' | 'contextTokens' | 'speed'>, table: PriceTable = PRICES): PriceSet | null {
+  const row = priceRowFor(call.model, table);
+  if (!row) return null;
+  if (call.speed === 'fast') return row.fast ? { ...row, input: row.fast.input, output: row.fast.output } : null;
+  if (row.longContext && call.contextTokens > row.longContext.aboveContextTokens) return row.longContext;
+  return row;
+}
+
 /** Custo de uma chamada, em dólares; null quando não há preço. */
 export function callCost(call: Pick<ModelCall, 'model' | 'tokens' | 'contextTokens' | 'speed'>, table: PriceTable = PRICES): CallCost | null {
   const row = priceRowFor(call.model, table);

@@ -3,9 +3,11 @@
 import type { Host } from '../host/types';
 import type { Diagnostics, FileRecords } from '../model/types';
 import type { Period, TimeWindow } from '../model/window';
-import { dayRangeWindow, lastDays } from '../model/window';
+import { dayRangeWindow, lastDays, localDayOf } from '../model/window';
 import { assemble, sessionsIn } from '../parse/assemble';
 import { spendMetrics } from '../metrics/spend';
+import { baseContextOf, spendDetails } from '../metrics/spend-details';
+import { periodCounters, spendInsights } from '../metrics/insights';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
 import type { ReportBundle } from '../report/bundle';
@@ -177,13 +179,21 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
   for (const r of records) {
     diagnostics.invalidLines += r.counters.invalidLines;
     mergeCounts(diagnostics.unknownLineTypes, r.counters.unknownLineTypes);
+    mergeCounts(diagnostics.unknownTools, r.counters.unknownTools);
     if (r.cacheSplitUnknown) splitUnknown = true;
   }
   if (splitUnknown) diagnostics.notes.push('cache-validity-unknown');
+  const dayOf = (at: number) => localDayOf(at, offsetAt);
   const reports = periods.map((p) => {
-    const sessions = sessionsIn(all, p.window, extra.excludeSession);
+    const sessions = sessionsIn(all, p.window, extra.excludeSession, dayOf);
     const calls = sessions.flatMap((s) => s.calls).sort((a, b) => a.at - b.at);
-    return periodReport(p.id, p.window, sessions.length, spendMetrics(calls, p.window, offsetAt));
+    const base = spendMetrics(calls, p.window, offsetAt);
+    const priced = base.costUsd.total !== null;
+    const details = spendDetails(sessions, priced);
+    const span = p.window.to - p.window.from;
+    const previous = sessionsIn(all, { from: p.window.from - span, to: p.window.from }, extra.excludeSession, dayOf);
+    const insights = spendInsights(sessions, p.window, offsetAt, priced, baseContextOf(previous).summary.medianTokens);
+    return periodReport(p.id, p.window, sessions.length, { ...base, ...details, costPerDelivery: null }, insights, periodCounters(sessions, offsetAt));
   });
   const widest = periods.reduce<TimeWindow>((w, p) => ({ from: Math.min(w.from, p.window.from), to: Math.max(w.to, p.window.to) }), { from: now, to: now });
   const inWidest = sessionsIn(all, widest, extra.excludeSession).flatMap((s) => s.calls);

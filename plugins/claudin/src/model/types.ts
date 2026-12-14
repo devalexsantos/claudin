@@ -85,6 +85,14 @@ export interface Session {
   timeline: TimelineEvent[];
   permissionModes: Record<string, number>;
   compactions: number;
+  /** Primeira chamada da conversa principal, mesmo fora do período (G5). */
+  firstMainCallId: string | null;
+  /** Instante da última chamada da conversa principal antes do período (G6). */
+  priorMainCallAt: number | null;
+  /** Instantes de todas as compactações da conversa, dentro e fora do período (G6). */
+  compactionTimes: number[];
+  /** Dias locais em que a conversa teve chamada, em todo o histórico lido (N2). */
+  daysWithCalls: number;
 }
 
 export interface FileCounters {

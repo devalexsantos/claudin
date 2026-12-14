@@ -1,0 +1,31 @@
+{
+  "$comment": "Calculado à mão a partir de gen-fixtures.ts (long-session). Período de 7 dias, agora = 2026-12-14T12:00Z, fuso -180. Opus 5.5 a US$/milhão: entrada 4, saída 20, escrita 5 min 5, escrita 1 h 8, leitura 0,2.",
+  "calls": 11,
+  "sessions": 3,
+  "costByCallUsd": { "L1": 0.32, "L2": 0.042, "L3": 0.3604, "L4": 1.322, "L5": 0.059, "L6": 0.4952, "L7": 0.04, "S1": 0.16, "M1": 0.102, "M2": 0.006, "N1": 0.204 },
+  "costUsd": 3.1106,
+  "baseContext": { "sessions": 3, "medianTokens": 40000, "maxTokens": 60000 },
+  "coldResumes": { "count": 3, "extraCostUsd": 2.0592, "extraCostPct": 66.2, "byCause": { "afterPause": 1, "afterCompaction": 1, "other": 1 } },
+  "byActivity": [
+    { "activity": "code", "calls": 2, "costPct": 47.6 },
+    { "activity": "conversation", "calls": 4, "costPct": 31.0 },
+    { "activity": "docs", "calls": 1, "costPct": 10.3 },
+    { "activity": "mcp", "calls": 1, "costPct": 6.6 },
+    { "activity": "web", "calls": 1, "costPct": 1.9 },
+    { "activity": "wait", "calls": 1, "costPct": 1.3 },
+    { "activity": "publish", "calls": 1, "costPct": 0.7 },
+    { "activity": "test-build", "calls": 1, "costPct": 0.7 }
+  ],
+  "whereItWent": { "rereadAfterPausePct": 66.2, "helpersPct": 5.1, "longConversationsPct": 4.3, "restPct": 24.4 },
+  "startingWeight": { "medianTokens": 40000, "estimatedCostPct": 3.2, "trend": null },
+  "topSessions": [
+    { "rank": 1, "project": "/work/long", "day": "2026-12-09", "costUsd": 2.7986, "maxContextTokens": 171000, "calls": 8, "userPrompts": 3, "days": 2 },
+    { "rank": 2, "project": "/work/n", "day": "2026-12-12", "costUsd": 0.204, "maxContextTokens": 40000, "calls": 1, "userPrompts": 1, "days": 1 },
+    { "rank": 3, "project": "/work/other", "day": "2026-12-10", "costUsd": 0.108, "maxContextTokens": 20000, "calls": 2, "userPrompts": 1, "days": 1 }
+  ],
+  "consistency": { "activeDays": 3, "days": 7, "longestStreak": 2, "busiestDay": "2026-12-09", "busiestDayCostPct": 88.7 },
+  "nullBelowMinimum": ["newVsReread", "weekMap", "modelMix"],
+  "counters": { "compactions": 1, "multiDaySessions": 1, "unpairedToolUses": 1, "toolUses": 8 },
+  "sensitiveEdits": { "env": 1 },
+  "failedTools": 1
+}

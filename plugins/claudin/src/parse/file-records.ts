@@ -3,9 +3,10 @@
 import type { CallAttribution, FileRecords, ModelCall, TimelineEvent, ToolUse } from '../model/types';
 import { mergeCall } from './merge';
 import { contextOf, normalizeUsage } from './session-line';
+import { classifyTool, diagnosticToolName } from '../classify/activity';
 
 /** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
-export const PARSER_VERSION = 1;
+export const PARSER_VERSION = 2;
 
 /** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
 const KNOWN_LINE_TYPES = new Set([
@@ -35,6 +36,7 @@ export interface FileAccumulator {
   compactions: number;
   invalidLines: number;
   unknownLineTypes: Record<string, number>;
+  unknownTools: Record<string, number>;
   cacheSplitUnknown: boolean;
 }
 
@@ -49,6 +51,7 @@ export function newAccumulator(meta: FileMeta): FileAccumulator {
     compactions: 0,
     invalidLines: 0,
     unknownLineTypes: {},
+    unknownTools: {},
     cacheSplitUnknown: false,
   };
 }
@@ -57,10 +60,6 @@ type Obj = Record<string, unknown>;
 
 function isObj(v: unknown): v is Obj {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-function num(v: unknown): number {
-  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
 }
 
 function inc(rec: Record<string, number>, key: string): void {
@@ -76,6 +75,12 @@ function timeOf(o: Obj): number | null {
 
 function shortName(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 && v.length <= 120 ? v : null;
+}
+
+/** mcp__<servidor>__<ferramenta>: guarda só o servidor (A2), com forma de identificador. */
+function mcpName(name: string): string {
+  const server = name.split('__')[1] ?? '';
+  return /^[A-Za-z0-9_.-]{1,60}$/.test(server) ? `mcp__${server}` : 'mcp__(outro)';
 }
 
 function attributionOf(o: Obj): CallAttribution | null {
@@ -110,7 +115,10 @@ function addAssistant(acc: FileAccumulator, o: Obj): void {
       if (typeof id !== 'string' || typeof name !== 'string') continue;
       const input = b['input'];
       const background = isObj(input) && input['run_in_background'] === true;
-      toolUses.push({ id, name, activity: 'other', startedAt: at, endedAt: null, background, failed: null, shell: null, sensitiveFile: null });
+      const cls = classifyTool(name, input);
+      if (cls.isUnknown) inc(acc.unknownTools, diagnosticToolName(name));
+      const storedName = name.startsWith('mcp__') ? mcpName(name) : cls.isUnknown ? diagnosticToolName(name) : name;
+      toolUses.push({ id, name: storedName, activity: cls.activity, startedAt: at, endedAt: null, background, failed: null, shell: cls.shell, sensitiveFile: cls.sensitiveFile });
     }
   }
   const speedRaw = usage['speed'];
@@ -273,7 +281,7 @@ export function finish(acc: FileAccumulator): FileRecords {
     cwdCounts: acc.cwdCounts,
     compactions: acc.compactions,
     secretsSeen: [],
-    counters: { invalidLines: acc.invalidLines, unknownLineTypes: acc.unknownLineTypes, unknownTools: {}, unpairedToolUses: unpaired },
+    counters: { invalidLines: acc.invalidLines, unknownLineTypes: acc.unknownLineTypes, unknownTools: acc.unknownTools, unpairedToolUses: unpaired },
     cacheSplitUnknown: acc.cacheSplitUnknown,
   };
 }

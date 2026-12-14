@@ -151,11 +151,62 @@ export function broken(): FixtureFiles {
   };
 }
 
+/** Conversa longa: pausa, compactação, releituras, vários dias, ferramentas de várias atividades (Marco 2). */
+export function longSession(): FixtureFiles {
+  const L = 'sess-long';
+  const M = 'sess-m';
+  const N = 'sess-n';
+  const cwdL = '/work/long';
+  const op = 'claude-opus-5-5';
+  const z = { input: 0, read: 0, w5: 0, w1: 0, output: 0 };
+  const call = (s: string, cwd: string, id: string, at: string, u: Partial<Usage>, tools?: CallSpec['tools'], sidechain = false) =>
+    assistant(s, cwd, { id, at, model: op, u: { ...z, ...u }, ...(tools ? { tools } : {}), sidechain });
+  const withInput = (line: Line, toolId: string, input: Line): Line => {
+    const msg = line['message'] as { content: Line[] };
+    for (const b of msg.content) if (b['id'] === toolId) b['input'] = input;
+    return line;
+  };
+  return {
+    '.claude/projects/-work-long/sess-long.jsonl': jsonl([
+      userPrompt(L, cwdL, '2026-12-09T12:59:50Z', filler(30)),
+      withInput(call(L, cwdL, 'msg-L1', '2026-12-09T13:00:00Z', { w5: 60000, output: 1000 }, [{ id: 't-L1', name: 'Read' }]), 't-L1', { file_path: '/work/long/README.md' }),
+      toolResult(L, cwdL, '2026-12-09T13:00:30Z', 't-L1', false),
+      withInput(withInput(call(L, cwdL, 'msg-L2', '2026-12-09T13:01:00Z', { read: 60000, w5: 2000, output: 1000 }, [{ id: 't-L2a', name: 'Bash' }, { id: 't-L2b', name: 'Bash' }]),
+        't-L2a', { command: 'npm test' }), 't-L2b', { command: 'git push origin main' }),
+      toolResult(L, cwdL, '2026-12-09T13:01:30Z', 't-L2a', true),
+      toolResult(L, cwdL, '2026-12-09T13:01:40Z', 't-L2b', false),
+      userPrompt(L, cwdL, '2026-12-09T13:29:50Z', filler(30)),
+      call(L, cwdL, 'msg-L3', '2026-12-09T13:30:00Z', { read: 2000, w5: 70000, output: 500 }),
+      { type: 'system', subtype: 'compact_boundary', sessionId: L, timestamp: '2026-12-09T13:40:00Z' },
+      withInput(call(L, cwdL, 'msg-L4', '2026-12-09T13:41:00Z', { read: 10000, w1: 160000, output: 2000 }, [{ id: 't-L4', name: 'Edit' }]), 't-L4', { file_path: '/work/long/.env', old_string: 'SEGREDO-NAO', new_string: 'x' }),
+      toolResult(L, cwdL, '2026-12-09T13:41:10Z', 't-L4', false),
+      call(L, cwdL, 'msg-L5', '2026-12-09T13:42:00Z', { read: 170000, w5: 1000, output: 1000 }, [{ id: 't-L5', name: 'WebFetch' }]),
+      toolResult(L, cwdL, '2026-12-09T13:42:20Z', 't-L5'),
+      call(L, cwdL, 'msg-L6', '2026-12-09T13:43:00Z', { read: 1000, w5: 99000 }),
+      userPrompt(L, cwdL, '2026-12-10T11:59:00Z', filler(30)),
+      withInput(call(L, cwdL, 'msg-L7', '2026-12-10T12:00:00Z', { read: 100000, output: 1000 }, [{ id: 't-L7', name: 'Bash', background: true }]), 't-L7', { command: 'sleep 60', run_in_background: true }),
+    ]),
+    '.claude/projects/-work-long/sess-long/subagents/agent-x.jsonl': jsonl([
+      call(L, cwdL, 'msg-S1', '2026-12-09T13:05:00Z', { w5: 30000, output: 500 }, [{ id: 't-S1', name: 'Grep' }], true),
+      toolResult(L, cwdL, '2026-12-09T13:05:10Z', 't-S1'),
+    ]),
+    '.claude/projects/-work-other/sess-m.jsonl': jsonl([
+      userPrompt(M, '/work/other', '2026-12-11T00:59:50Z', filler(30)),
+      call(M, '/work/other', 'msg-M1', '2026-12-11T01:00:00Z', { w5: 20000, output: 100 }),
+      call(M, '/work/other', 'msg-M2', '2026-12-11T01:00:30Z', { read: 20000, output: 100 }),
+    ]),
+    '.claude/projects/-work-n/sess-n.jsonl': jsonl([
+      userPrompt(N, '/work/n', '2026-12-12T14:59:50Z', filler(30)),
+      call(N, '/work/n', 'msg-N1', '2026-12-12T15:00:00Z', { w5: 40000, output: 200 }, [{ id: 't-N1', name: 'mcp__context7__query-docs' }]),
+    ]),
+  };
+}
+
 export function empty(): FixtureFiles {
   return { '.claude/projects/.keep': '' };
 }
 
-export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty };
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty, 'long-session': longSession };
 
 export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
   const home = join(root, name, 'home');
