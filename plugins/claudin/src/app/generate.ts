@@ -17,7 +17,13 @@ import { resolveProject } from '../io/project-root';
 import type { ReportBundle } from '../report/bundle';
 import { debugHtml } from '../report/debug-html';
 import { reportSummary } from '../report/summary';
-import { MESSAGES } from '../report/messages/pt-BR';
+import { messagesFor } from '../report/messages/index';
+import type { Messages } from '../report/messages/index';
+import type { Locale } from '../model/locale';
+import type { Settings } from '../model/settings';
+import { effectiveLocale } from '../model/settings';
+import { loadSettings, suggestedLocale } from '../io/settings-file';
+import { currentSettingsLine, openConfig, openSetup } from './panel';
 import { fill } from '../util/format';
 import { parseInstant } from '../util/time';
 import { parseArgs } from './args';
@@ -28,7 +34,7 @@ import type { ProductPaths } from '../io/paths';
 import { detectPlatform } from '../io/platform';
 import type { Platform } from '../io/platform';
 import { listHistory } from '../io/history-files';
-import { appendErrorLog, writeJson, writeText } from '../io/data-dir';
+import { appendErrorLog, writeAtomic, writeJsonAtomic } from '../io/data-dir';
 import { openReport } from '../io/open-report';
 import { VERSION } from '../version';
 
@@ -46,6 +52,8 @@ export interface DevOptions {
   /** Raízes do projeto, no lugar de perguntar ao git (testes e aceite). A primeira é a principal. */
   projectRoots?: string[];
   chunkSize?: number;
+  /** Idioma fixo, no lugar do salvo e da sugestão (substituto em Node e testes). */
+  locale?: Locale;
 }
 
 export interface GenerateInput {
@@ -73,6 +81,8 @@ interface RunState {
   platform: Platform;
   dev: DevOptions;
   scope: Scope;
+  locale: Locale;
+  settings: Settings;
 }
 
 /** Leitura em andamento neste carregamento do mod. Volta a null quando o mod recarrega. */
@@ -84,15 +94,34 @@ export async function generate($: Host, input: GenerateInput): Promise<string> {
 
 export async function generateFull($: Host, input: GenerateInput): Promise<GenerateResult> {
   const cmd = parseArgs(input.args);
-  if (cmd.kind === 'help') return { text: MESSAGES['help.text'], bundle: null };
-  if (cmd.kind === 'not-yet') return { text: MESSAGES['summary.notYet'], bundle: null };
-  if (cmd.kind === 'bad-period') return { text: MESSAGES['summary.badPeriod'], bundle: null };
-  if (running) return { text: fill(MESSAGES['summary.reading'], { pct: progressPct(running.job) }), bundle: null };
-
   const dev = input.dev ?? {};
   let paths: ProductPaths | null = null;
+  let M: Messages = messagesFor(dev.locale ?? 'en');
   try {
     paths = await resolvePaths($);
+    const settings = await loadSettings($, paths);
+    const suggested = dev.locale ?? (await suggestedLocale($));
+    const locale = dev.locale ?? effectiveLocale(settings, suggested);
+    M = messagesFor(locale);
+    if (cmd.kind === 'help') return { text: M['help.text'], bundle: null };
+    if (cmd.kind === 'not-yet') return { text: M['summary.notYet'], bundle: null };
+    if (cmd.kind === 'bad-period') return { text: M['summary.badPeriod'], bundle: null };
+    if (cmd.kind === 'config') {
+      const line = currentSettingsLine(settings, locale);
+      if (!input.isInteractive) return { text: `${line}\n${M['config.nonInteractive']}`, bundle: null };
+      if (await openConfig($, paths, settings, suggested)) return { text: M['config.reply'], bundle: null };
+      return { text: `${M['config.paneFailed']}\n${line}`, bundle: null };
+    }
+    if (running) return { text: fill(M['summary.reading'], { pct: progressPct(running.job) }), bundle: null };
+
+    // Primeira execução interativa: o idioma vem antes de qualquer leitura (docs/14, seção 3.3).
+    let prefix = '';
+    if (settings.language === null && input.isInteractive && dev.locale === undefined) {
+      const opened = await openSetup($, paths, settings, suggested, input);
+      if (opened) return { text: M['setup.reply'], bundle: null };
+      prefix = fill(M['setup.paneFailed'], { language: suggested === 'en' ? 'English' : 'Português (Brasil)' }) + '\n';
+    }
+
     const now = dev.now ?? (await $.clock.now());
     const fixed = dev.utcOffsetMinutes;
     const offsetAt = fixed !== undefined ? () => fixed : (at: number) => -new Date(at).getTimezoneOffset();
@@ -102,48 +131,65 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     ];
     if (cmd.kind === 'period') {
       const w = dayRangeWindow(cmd.from, cmd.to, offsetAt);
-      if (!w) return { text: MESSAGES['summary.badPeriod'], bundle: null };
+      if (!w) return { text: M['summary.badPeriod'], bundle: null };
       periods.push({ id: 'custom', window: w });
     } else if (dev.customFrom !== undefined && dev.customTo !== undefined) {
       periods.push({ id: 'custom', window: { from: dev.customFrom, to: dev.customTo } });
     }
+    const wantsGlobal = cmd.scope === 'global' || (cmd.scope === 'default' && settings.defaultScope === 'global');
     let scope: Scope = GLOBAL;
-    if (!cmd.global) {
+    if (!wantsGlobal) {
       const roots = dev.projectRoots;
       const found = roots && roots.length > 0 ? projectScope(roots[0] as string, roots.slice(1)) : await resolveProject($, paths.home);
-      if (!found) return { text: MESSAGES['summary.notProject'], bundle: null };
+      if (!found) return { text: prefix + M['summary.notProject'], bundle: null };
       scope = found;
     }
     const minMtime = Math.min(...periods.map((p) => p.window.from));
     const files = await listHistory($, projectsDir(paths));
-    if (files.length === 0) return { text: MESSAGES['summary.empty'], bundle: null };
+    if (files.length === 0) return { text: prefix + M['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
-      return await finishReport($, state);
+      return withPrefix(prefix, await finishReport($, state));
     }
     if (!input.isInteractive) {
       // claude -p: sem temporizador depois do comando. Lê o que couber e avisa se faltar.
       const done = await syncStep($, job, NON_INTERACTIVE_MS);
-      if (!done) return { text: fill(MESSAGES['summary.partial'], { pct: progressPct(job) }), bundle: null };
-      return await finishReport($, state);
+      if (!done) return { text: prefix + fill(M['summary.partial'], { pct: progressPct(job) }), bundle: null };
+      return withPrefix(prefix, await finishReport($, state));
     }
     if (job.plan.pendingBytes <= INLINE_MAX_BYTES) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
-      return await finishReport($, state);
+      return withPrefix(prefix, await finishReport($, state));
     }
     running = state;
-    await $.ui.status(fill(MESSAGES['status.reading'], { pct: 0 }));
+    await $.ui.status(fill(M['status.reading'], { pct: 0 }));
     $.clock.after(0, () => backgroundStep($));
-    const text = job.isFirstRun ? MESSAGES['summary.firstRead'] : fill(MESSAGES['summary.reading'], { pct: progressPct(job) });
-    return { text, bundle: null };
+    const text = job.isFirstRun ? M['summary.firstRead'] : fill(M['summary.reading'], { pct: progressPct(job) });
+    return { text: prefix + text, bundle: null };
   } catch (err) {
     running = null;
-    return { text: await reportError($, paths, err, 100), bundle: null };
+    return { text: await reportError($, paths, err, 100, M), bundle: null };
   }
+}
+
+function withPrefix(prefix: string, r: GenerateResult): GenerateResult {
+  return prefix ? { ...r, text: prefix + r.text } : r;
+}
+
+/** Depois da escolha do idioma: gera o relatório pedido e avisa como a leitura em segundo plano avisa. */
+export async function afterSetup($: Host, input: GenerateInput): Promise<void> {
+  const result = await generateFull($, input);
+  const paths = await resolvePaths($);
+  const M = messagesFor(effectiveLocale(await loadSettings($, paths), 'en'));
+  if (!result.bundle) {
+    await $.ui.toast(result.text);
+    return;
+  }
+  await $.ui.toast(M['toast.done']);
 }
 
 /** Um passo da leitura agendada. Ao terminar, grava o relatório, abre e avisa. */
@@ -154,7 +200,7 @@ export async function backgroundStep($: Host): Promise<void> {
   try {
     const done = await syncStep($, state.job, STEP_MS);
     if (!done) {
-      await $.ui.status(fill(MESSAGES['status.reading'], { pct: progressPct(state.job) }));
+      await $.ui.status(fill(messagesFor(state.locale)['status.reading'], { pct: progressPct(state.job) }));
       $.clock.after(0, () => backgroundStep($));
       return;
     }
@@ -165,11 +211,11 @@ export async function backgroundStep($: Host): Promise<void> {
       await $.ui.toast(result.text);
       return;
     }
-    await $.ui.toast(MESSAGES['toast.done']);
-    await $.ui.log(fill(MESSAGES['log.done'], { path: displayPath(reportFile(state.job.paths, state.scope, 'report.html'), state.job.paths.home) }));
+    await $.ui.toast(messagesFor(state.locale)['toast.done']);
+    await $.ui.log(fill(messagesFor(state.locale)['log.done'], { path: displayPath(reportFile(state.job.paths, state.scope, 'report.html'), state.job.paths.home) }));
   } catch (err) {
     running = null;
-    const text = await reportError($, paths, err, 101);
+    const text = await reportError($, paths, err, 101, messagesFor(state.locale));
     await $.ui.status('');
     await $.ui.toast(text);
   }
@@ -184,7 +230,7 @@ export function reportFile(paths: ProductPaths, scope: Scope, name: string): str
   return scope.kind === 'project' ? dataFile(paths, 'projects', scope.id, name) : dataFile(paths, name);
 }
 
-export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL): ReportBundle {
+export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }): ReportBundle {
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -237,7 +283,8 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     schemaVersion: 1,
     tool: { name: 'claudin', version: VERSION },
     generatedAt: isoOf(now),
-    locale: 'pt-BR',
+    locale: view.locale,
+    defaultPeriod: view.defaultPeriod,
     anonymous: false,
     scope: scopeInfo(scope),
     utcOffsetMinutes: offsetAt(now),
@@ -257,18 +304,18 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope);
-  if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: MESSAGES['summary.projectEmpty'], bundle: null };
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod });
+  if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
-  await writeText($, reportPath, debugHtml(bundle));
-  await writeJson($, reportFile(job.paths, state.scope, 'last.json'), bundle);
-  const shouldOpen = state.dev.open ?? true;
+  await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));
+  await writeJsonAtomic($, job.paths.dataDir, reportFile(job.paths, state.scope, 'last.json'), bundle);
+  const shouldOpen = state.dev.open ?? state.settings.openReport;
   const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;
   return { text: reportSummary(bundle, opened, displayPath(reportPath, job.paths.home)), bundle };
 }
 
 /** Frase de erro para a pessoa; detalhe técnico (só código, etapa e nome do erro) em errors.log. */
-async function reportError($: Host, paths: ProductPaths | null, err: unknown, code: number): Promise<string> {
+async function reportError($: Host, paths: ProductPaths | null, err: unknown, code: number, M: Messages): Promise<string> {
   const name = err instanceof Error ? err.name : typeof err;
   try {
     if (paths) {
@@ -278,7 +325,7 @@ async function reportError($: Host, paths: ProductPaths | null, err: unknown, co
   } catch {
     // sem como gravar: a frase ainda vale
   }
-  return fill(MESSAGES['summary.error'], { n: code });
+  return fill(M['summary.error'], { n: code });
 }
 
 /** Instante ISO do substituto em Node ou do aceite. */

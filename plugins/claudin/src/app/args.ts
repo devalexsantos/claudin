@@ -1,45 +1,42 @@
-// O que vem depois de /claudin (docs/02, seção 9). Em português, com apelido em inglês.
+// O que vem depois de /claudin (docs/14, seção 3.1). Comandos sempre em inglês, sem apelido em português.
+
+/** 'default': o que o ajuste "escopo padrão" disser; 'global' e 'project': pedidos pela pessoa. */
+export type ScopeWord = 'default' | 'global' | 'project';
 
 export type Command =
-  | { kind: 'report'; global: boolean }
-  | { kind: 'period'; from: string; to: string; global: boolean }
+  | { kind: 'report'; scope: ScopeWord }
+  | { kind: 'period'; from: string; to: string; scope: ScopeWord }
   | { kind: 'help' }
+  | { kind: 'config' }
   | { kind: 'bad-period' }
   | { kind: 'not-yet'; name: string };
 
+/** Dica do comando: em inglês e igual nos dois idiomas. */
+export const ARGUMENT_HINT = '[global|project] [period YYYY-MM-DD YYYY-MM-DD] | config | help';
+
 /** Comandos que existem no produto final, mas ainda não nesta versão. */
-const LATER: Record<string, string> = {
-  anonimo: 'anonimo', anon: 'anonimo',
-  feito: 'feito', done: 'feito',
-  ativar: 'ativar', activate: 'ativar',
-  desativar: 'desativar', deactivate: 'desativar',
-  licenca: 'licenca', 'licença': 'licenca', status: 'licenca',
-  ajustar: 'ajustar', settings: 'ajustar',
-  ocultar: 'ocultar', hide: 'ocultar',
-  desligar: 'desligar', off: 'desligar',
-  ligar: 'ligar', on: 'ligar',
-  ia: 'ia', ai: 'ia',
-};
+const LATER = new Set(['anon', 'done', 'activate', 'deactivate', 'license', 'hide', 'ai']);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Palavras que pedem a visão de tudo (docs/13): `/claudin global`, também antes de `periodo`. */
-const GLOBAL_WORDS = new Set(['global', 'tudo', 'todos', 'all']);
-
 export function parseArgs(raw: string): Command {
   const all = raw.trim().split(/\s+/).filter((w) => w.length > 0);
-  const global = GLOBAL_WORDS.has((all[0] ?? '').toLowerCase());
-  const words = global ? all.slice(1) : all;
+  const head = (all[0] ?? '').toLowerCase();
+  const scope: ScopeWord = head === 'global' ? 'global' : head === 'project' ? 'project' : 'default';
+  const words = scope === 'default' ? all : all.slice(1);
   const first = (words[0] ?? '').toLowerCase();
-  if (first === '') return { kind: 'report', global };
-  if (first === 'ajuda' || first === 'help') return { kind: 'help' };
-  if (first === 'periodo' || first === 'período' || first === 'period') {
-    const from = words[1] ?? '';
-    const to = words[2] ?? '';
-    if (!DAY.test(from) || !DAY.test(to) || words.length !== 3) return { kind: 'bad-period' };
-    return { kind: 'period', from, to, global };
-  }
-  const later = LATER[first];
-  if (later) return { kind: 'not-yet', name: later };
+  if (first === '') return { kind: 'report', scope };
+  if (scope !== 'default') return first === 'period' ? periodOf(words, scope) : { kind: 'help' };
+  if (first === 'help') return { kind: 'help' };
+  if (first === 'config') return { kind: 'config' };
+  if (first === 'period') return periodOf(words, scope);
+  if (LATER.has(first)) return { kind: 'not-yet', name: first };
   return { kind: 'help' };
+}
+
+function periodOf(words: string[], scope: ScopeWord): Command {
+  const from = words[1] ?? '';
+  const to = words[2] ?? '';
+  if (!DAY.test(from) || !DAY.test(to) || words.length !== 3) return { kind: 'bad-period' };
+  return { kind: 'period', from, to, scope };
 }

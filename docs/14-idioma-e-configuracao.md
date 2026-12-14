@@ -1,6 +1,6 @@
 # 14 · Comandos em inglês, idioma e configuração
 
-> Decisão do dono em 14/12/2026, depois do Marco 3.5 (decisão 27 de `plan.md`). **Este documento vale sobre os outros** onde eles falarem de nome de comando, de idioma ou de ajustes. Marco: **M3.6**.
+> Decisão do dono em 14/12/2026, depois do Marco 3.5 (decisão 27 de `plan.md`). **Implementado no Marco 3.6**, menos o que é do M8 em diante (seção 4). **Este documento vale sobre os outros** onde eles falarem de nome de comando, de idioma ou de ajustes. Marco: **M3.6**.
 
 ## 1. A mudança
 
@@ -62,7 +62,7 @@
 
 Na primeira execução **interativa** do `/claudin`, antes de ler o histórico:
 
-1. Painel com a lista de idiomas, a sugestão marcada (setas e Enter, o desenho conferido no Marco 0). Esc ou fechar = usa a sugestão, sem gravar; a pergunta volta na próxima vez.
+1. Painel com a lista de idiomas, a sugestão marcada (setas e Enter, o desenho conferido no Marco 0). O comando responde na hora ("Escolha o idioma do ClaudIn no painel…") e nada do histórico é lido antes da escolha. Escolhido o idioma, o painel fecha e o relatório pedido é gerado, com o aviso de pronto. Esc ou fechar: nada é gravado e nenhum relatório sai; o próximo `/claudin` pergunta de novo. Se o painel não abrir, segue com a sugestão, sem gravar, e o resumo começa avisando como mudar.
 2. Depois do idioma, o painel de consentimento das análises com IA (`docs/12`), já no idioma escolhido.
 3. Grava `~/.claudin/settings.json` e segue para o relatório.
 

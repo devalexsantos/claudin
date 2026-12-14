@@ -6,7 +6,7 @@ import { dataFile } from '../io/paths';
 import type { ProductPaths } from '../io/paths';
 import type { HistoryFile } from '../io/history-files';
 import { readLines, MAX_CHUNK } from '../io/read-lines';
-import { readJson, writeJson, writeText } from '../io/data-dir';
+import { readJson, removeFile, writeJson } from '../io/data-dir';
 import { cacheKeyOf, parseIndex, planSync } from '../store/file-index';
 import type { FileIndex, SyncPlan } from '../store/file-index';
 
@@ -70,10 +70,10 @@ export async function syncStep($: Host, job: SyncJob, budgetMs: number): Promise
   }
   if (!isSyncDone(job)) return false;
   if (job.plan.gone.length > 0) {
-    // Sem apagar arquivo (fora da lista permitida): o cache de quem sumiu é esvaziado.
+    // Conversa que sumiu do histórico do Claude: a entrada do cache é apagada (docs/14, seção 3.5).
     for (const p of job.plan.gone) {
       const e = job.index.files[p];
-      if (e) await writeText($, cachePath(job.paths, e.cacheKey), '');
+      if (e) await removeFile($, job.paths.dataDir, cachePath(job.paths, e.cacheKey));
       delete job.index.files[p];
     }
     await writeJson($, dataFile(job.paths, 'index.json'), job.index);

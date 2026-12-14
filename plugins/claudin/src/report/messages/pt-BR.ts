@@ -1,8 +1,9 @@
-// Todo texto que o usuário lê. Regras de escrita: docs/05, seção 1 (sem "token", "cache", "commit"...).
+// Todo texto que a pessoa lê, em português do Brasil. Regras de escrita: docs/05, seção 1
+// (sem "token", "cache", "commit"...). O catálogo em inglês (en.ts) tem as mesmas chaves (docs/14).
+// Os comandos ficam sempre em inglês, nos dois catálogos.
 
-export const MESSAGES = {
+export const PT_BR = {
   'command.description': 'Relatório do seu trabalho com o Claude: gasto, ritmo e segurança',
-  'command.argumentHint': '[global] [periodo AAAA-MM-DD AAAA-MM-DD] | ajuda',
 
   'summary.header': '{from} a {to} · todos os projetos desta máquina',
   'summary.headerProject': 'Projeto {name} · {from} a {to}',
@@ -22,14 +23,42 @@ export const MESSAGES = {
   'summary.partial': 'Li {pct}% do histórico. Rode o comando de novo para continuar.',
   'summary.error': 'O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.',
   'summary.notYet': 'Esse comando chega numa próxima versão do ClaudIn.',
-  'summary.badPeriod': 'Não entendi as datas. Use: /claudin periodo AAAA-MM-DD AAAA-MM-DD',
+  'summary.badPeriod': 'Não entendi as datas. Use: /claudin period AAAA-MM-DD AAAA-MM-DD',
 
   'help.text':
     'Comandos do ClaudIn:\n' +
     '/claudin · relatório deste projeto, dos últimos 7 e 30 dias\n' +
     '/claudin global · relatório de todos os projetos juntos\n' +
-    '/claudin periodo AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você (vale também depois de global)\n' +
-    '/claudin ajuda · mostra esta lista',
+    '/claudin project · só este projeto, mesmo se o padrão for todos os projetos\n' +
+    '/claudin period AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você (vale também depois de global)\n' +
+    '/claudin config · idioma e outros ajustes\n' +
+    '/claudin help · mostra esta lista',
+
+  'setup.reply': 'Escolha o idioma do ClaudIn no painel (setas e Enter). O relatório sai logo depois.',
+  'setup.title': 'ClaudIn · idioma',
+  'setup.question': 'Em que idioma o ClaudIn deve falar com você?',
+  'setup.hint': 'Use as setas e aperte Enter. Os comandos continuam em inglês. Dá para mudar depois com /claudin config.',
+  'setup.paneFailed': 'Não consegui abrir o painel de idioma. Segui em {language}; para mudar, rode /claudin config.',
+
+  'config.reply': 'Os ajustes do ClaudIn abriram no painel.',
+  'config.title': 'ClaudIn · ajustes',
+  'config.intro': 'Escolha um ajuste com as setas e aperte Enter.',
+  'config.language': 'Idioma: {value}',
+  'config.openReport': 'Abrir a página sozinho: {value}',
+  'config.defaultScope': 'O que o /claudin mostra: {value}',
+  'config.defaultPeriod': 'Período que a página abre primeiro: {value}',
+  'config.close': 'Fechar',
+  'config.back': 'Voltar',
+  'config.yes': 'sim',
+  'config.no': 'não, só mostrar onde está o arquivo',
+  'config.scopeProject': 'este projeto',
+  'config.scopeGlobal': 'todos os projetos',
+  'config.period7': 'últimos 7 dias',
+  'config.period30': 'últimos 30 dias',
+  'config.saved': 'ClaudIn: ajuste salvo.',
+  'config.current': 'Ajustes do ClaudIn: idioma {language} · abrir a página sozinho: {open} · o /claudin mostra: {scope} · a página abre em: {period}.',
+  'config.nonInteractive': 'Para mudar, rode /claudin config numa conversa normal do Claude.',
+  'config.paneFailed': 'Não consegui abrir o painel de ajustes.',
 
   'status.reading': 'ClaudIn: lendo o histórico, {pct}%',
   'toast.done': 'ClaudIn: o relatório está pronto.',
@@ -64,12 +93,9 @@ export const MESSAGES = {
   'debug.filesFromCache': 'Arquivos que já estavam lidos',
   'debug.invalidLines': 'Linhas que não deu para ler',
   'debug.unpriced': 'Pedidos de modelo sem preço na tabela',
+  'debug.millions': '{n} mi',
   'debug.pricesAt': 'Preços conferidos em {date}.',
   'debug.incomplete': 'A leitura ainda não terminou: estes números vão mudar.',
 } as const;
 
-export type MessageId = keyof typeof MESSAGES;
-
-export function t(id: MessageId): string {
-  return MESSAGES[id];
-}
+export type MessageId = keyof typeof PT_BR;

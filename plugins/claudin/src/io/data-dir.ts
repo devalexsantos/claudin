@@ -38,6 +38,46 @@ export async function writeText($: Host, path: string, text: string): Promise<vo
   await $.fs.write(path, text);
 }
 
+/**
+ * Só caminhos dentro da pasta do ClaudIn podem ser renomeados ou apagados (docs/14, seção 3.5):
+ * absoluto, sem '..', sem '.', e começando pela pasta de dados seguida de '/'. A pasta do Claude
+ * nunca passa, nem quando fica dentro da pasta de dados por engano de configuração.
+ */
+export function isInsideDataDir(path: string, dataDir: string): boolean {
+  const dir = dataDir.replace(/[\\/]+(?![\s\S])/, '');
+  if (dir.length < 2 || !dir.startsWith('/') && !/^[A-Za-z]:[\\/]/.test(dir)) return false;
+  if (!path.startsWith(dir + '/')) return false;
+  const parts = path.slice(dir.length + 1).split(/[\\/]/);
+  if (parts.some((p) => p === '' || p === '.' || p === '..')) return false;
+  return !parts.some((p) => p === '.claude');
+}
+
+export class OutsideDataDirError extends Error {
+  constructor() {
+    super('outside-data-dir');
+    this.name = 'OutsideDataDirError';
+  }
+}
+
+/** Grava em <nome>.tmp e troca de uma vez: quem abre o arquivo nunca vê metade. */
+export async function writeAtomic($: Host, dataDir: string, path: string, text: string): Promise<void> {
+  const tmp = path + '.tmp';
+  if (!isInsideDataDir(path, dataDir) || !isInsideDataDir(tmp, dataDir)) throw new OutsideDataDirError();
+  await $.fs.write(tmp, text);
+  await $.fs.rename(tmp, path);
+}
+
+export async function writeJsonAtomic($: Host, dataDir: string, path: string, value: unknown): Promise<void> {
+  await writeAtomic($, dataDir, path, asciiJson(value));
+}
+
+/** Apaga um arquivo da pasta do ClaudIn; arquivo que já não existe não é erro. */
+export async function removeFile($: Host, dataDir: string, path: string): Promise<void> {
+  if (!isInsideDataDir(path, dataDir)) throw new OutsideDataDirError();
+  if (!(await $.fs.exists(path))) return;
+  await $.fs.remove(path);
+}
+
 /** Acrescenta uma linha a errors.log, guardando as 200 últimas. Só código e etapa, nunca conteúdo. */
 export async function appendErrorLog($: Host, path: string, line: string): Promise<void> {
   let old = '';

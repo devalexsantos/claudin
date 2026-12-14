@@ -26,6 +26,8 @@ export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { wri
   });
   const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, ...dev } = o;
   // O substituto mede tudo por padrão (testes do M1 ao M3 e aceite); para o escopo de projeto, passe args '' e cwd.
-  const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, ...dev } });
-  return { ...r, writes: host.writes };
+  // Idioma: português do Brasil por padrão, como os testes do M1 ao M3 e o aceite; passe `locale` para outro.
+  const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, locale: 'pt-BR', ...dev } });
+  // A troca de uma vez grava <nome>.tmp e renomeia: a lista mostra só o arquivo final.
+  return { ...r, writes: host.writes.filter((p) => !p.endsWith('.tmp')) };
 }

@@ -198,7 +198,7 @@ O que testar aqui está em `07-testes-e-aceite.md`, seção 6.
 | Linha | Conteúdo esperado |
 | :- | :- |
 | `hooks:` | `session.start`, `command.run{command=claudin}`, `ui.render{component=Pane}` |
-| `calls:` | `$.command.register`, `$.fs.exists`, `$.fs.stat`, `$.fs.list`, `$.fs.read`, `$.fs.write`, `$.process.run`, `$.clock.now`, `$.clock.after`, `$.env.get`, `$.http.fetch`, `$.model.complete`, `$.session.usage`, `$.session.cwd` (pasta da sessão, para o escopo por projeto: `docs/13`), `$.settings.read`, `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.open`, `$.ui.close`, `$.ui.resolve`, `$.ui.invalidate` |
+| `calls:` | `$.command.register`, `$.fs.exists`, `$.fs.stat`, `$.fs.list`, `$.fs.read`, `$.fs.write`, `$.fs.rename` e `$.fs.remove` (só em `src/io/data-dir.ts`, com a trava de caminho dentro de `~/.claudin/`: decisão D28, `docs/14`, seção 3.5), `$.process.run`, `$.clock.now`, `$.clock.after`, `$.env.get`, `$.http.fetch`, `$.model.complete`, `$.session.usage`, `$.session.cwd` (pasta da sessão, para o escopo por projeto: `docs/13`), `$.settings.read`, `$.ui.status`, `$.ui.toast`, `$.ui.log`, `$.ui.open`, `$.ui.close`, `$.ui.resolve`, `$.ui.invalidate` |
 | `env reads:` | `HOME`, `USERPROFILE`, `CLAUDE_CONFIG_DIR`, `CLAUDIN_HOME`, `OS` |
 | `env writes:` | linha ausente |
 
@@ -216,7 +216,7 @@ Em português, uma página, nesta ordem:
 2. O que ele lê e o que ele não faz: só lê; nada passa por nós; os números saem de um programa; as análises com IA usam o seu próprio Claude, só depois que você autoriza, leem só o que você digitou e mostram quanto gastaram; a única conexão com a gente é a checagem da licença.
 3. Requisito: versão do Claude Code. Como conferir (`claude --version`) e como atualizar.
 4. Instalação (dois comandos) e como ligar a atualização automática.
-5. Uso: `/claudin`, `/claudin ativar`, `/claudin feito`, `/claudin ajustar`, `/claudin anonimo`. Como ligar, desligar e apagar as análises com IA.
+5. Uso: `/claudin`, `/claudin activate`, `/claudin done`, `/claudin config`, `/claudin anon`. Como ligar, desligar e apagar as análises com IA.
 6. Como ler o relatório: as três notas, o que é custo equivalente, o que significa "não verificado".
 7. Limites: só Claude Code e só esta máquina; cerca de 30 dias de detalhe; ritmo é experimental; não é auditoria de código.
 8. "O comando não aparece": versão antiga, modo seguro, organização que bloqueia.

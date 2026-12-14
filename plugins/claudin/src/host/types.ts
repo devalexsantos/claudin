@@ -76,6 +76,10 @@ export interface Host {
     read(path: string, range?: HostReadRange): Promise<string>;
     /** Cria as pastas que faltam. Não é atômico. */
     write(path: string, text: string): Promise<void>;
+    /** Troca um arquivo por outro de uma vez. Só em io/data-dir.ts, dentro de ~/.claudin/ (docs/14, seção 3.5). */
+    rename(from: string, to: string): Promise<void>;
+    /** Apaga um arquivo. Só em io/data-dir.ts, dentro de ~/.claudin/. */
+    remove(path: string): Promise<void>;
   };
   process: {
     run(argv: readonly string[], init?: { cwd?: string; timeoutMs?: number }): Promise<{ exitCode: number; stdout: string; stderr: string }>;

@@ -187,7 +187,7 @@ O assunto, o pedido repetido, a regra, a leitura da semana e a tradução são e
 | `ai.badge-tip` | `Feito pelo seu Claude a partir do que você digitou. Pode errar. Os números são calculados pelo ClaudIn.` |
 | `ai.running` | `Analisando com o seu Claude…` |
 | `ai.partial` | `Li {done} de {total} conversas. O resto entra nas próximas vezes.` |
-| `ai.off` | `Análises com IA desligadas. Para ligar: /claudin ia ligar` |
+| `ai.off` | `Análises com IA desligadas. Para ligar: /claudin ai on` |
 | `ai.limit` | `Seu limite está quase no fim, então não usei a IA desta vez.` |
 | `ai.blocked` | `As análises com IA não estão disponíveis nesta conta.` |
 | `ai.failed` | `Não deu para analisar desta vez. Tento de novo no próximo relatório.` |
@@ -240,9 +240,9 @@ Variações:
 | Leitura incompleta em `claude -p` | `Li {pct}% do histórico. Rode o comando de novo para continuar.` |
 | Análises com IA rodando | uma linha a mais: `Análises com IA em andamento. O relatório se atualiza sozinho.` |
 | Primeira vez, pergunta sobre a IA | uma linha a mais: `Tenho uma pergunta para você no painel que abriu.` |
-| Pergunta não pôde ser feita | uma linha a mais: `Para ligar as análises com IA: /claudin ia ligar` |
+| Pergunta não pôde ser feita | uma linha a mais: `Para ligar as análises com IA: /claudin ai on` |
 | Sem conversa nenhuma | `Não encontrei conversas do Claude Code nesta máquina. Use o Claude por alguns dias e rode /claudin de novo.` |
-| Sem licença (não há versão gratuita) | só esta mensagem, nada é lido nem gerado: `O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin ativar e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}` |
+| Sem licença (não há versão gratuita) | só esta mensagem, nada é lido nem gerado: `O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin activate e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}` |
 | Licença cancelada | `Essa licença foi cancelada. O ClaudIn parou de gerar o relatório nesta máquina. O último relatório continua no seu computador.` |
 | Navegador não abriu | só o caminho do arquivo |
 | Erro | `O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.` |
@@ -364,7 +364,7 @@ COMO DESFAZER
 Nada a desfazer. A conversa anterior continua guardada e volta com /resume.
 
 COMO SABER SE FUNCIONOU
-Quando começar a fazer, copie e cole no Claude:  /claudin feito 1
+Quando começar a fazer, copie e cole no Claude:  /claudin done 1
 Daqui a 7 dias rode /claudin. A parcela "conversas longas" tem de cair.
 ```
 
@@ -395,7 +395,7 @@ Conteúdo das demais (escreva no mesmo formato):
 
 O antes e depois sai de duas coisas guardadas na máquina: o registro diário (`DayRecord`) e a lista de ações marcadas como feitas (`actions.json`).
 
-Como uma ação é marcada: o usuário cola `/claudin feito <n>` no Claude. O relatório é um arquivo e não grava nada; por isso o botão do relatório só copia o comando.
+Como uma ação é marcada: o usuário cola `/claudin done <n>` no Claude. O relatório é um arquivo e não grava nada; por isso o botão do relatório só copia o comando.
 
 Para cada ação marcada, o bloco "em acompanhamento" compara o indicador nos **7 dias antes** da marca com os **7 dias depois**:
 
@@ -426,36 +426,36 @@ Regras:
 
 ## 7. Glossário
 
-É uma seção do relatório e a fonte das palavras permitidas. Uma linha por termo.
+É uma seção do relatório e a fonte das palavras permitidas, nos dois idiomas (`docs/14`). Uma linha por termo. O texto em inglês segue as mesmas regras da seção 1.
 
-| Termo | Explicação mostrada |
-| :- | :- |
-| conversa | cada bate-papo com a IA. Começa quando você abre o Claude ou digita /clear |
-| pedido | cada mensagem que você manda para a IA |
-| contexto | tudo que a IA relê a cada pedido: a conversa, os arquivos que ela abriu e as instruções |
-| conversa longa | conversa com mais de 150 mil de contexto. Cada pedido nela custa mais e demora mais |
-| peso de partida | o contexto que uma conversa nova já carrega antes de você digitar: instruções, extensões e ferramentas |
-| reler | a IA ler de novo o que já estava na conversa. É barato por pedido, mas acontece em todo pedido |
-| regravar | depois de uma pausa de alguns minutos, a memória de curto prazo da IA vence e ela precisa guardar tudo de novo, o que custa bem mais que reler |
-| custo equivalente | quanto o uso custaria a preço de tabela, em dólar. Serve para comparar; não é a sua fatura |
-| limite do plano | quanto o seu plano deixa usar por sessão e por semana |
-| dia de trabalho | dia em que você usou a IA pelo menos uma vez |
-| agente auxiliar | outra IA que a IA principal chama para ajudar em uma parte da tarefa |
-| modelo mais forte, equilibrado, mais rápido | as três faixas de IA do Claude: a mais capaz e mais cara, a do meio e a mais barata |
-| entrega | um conjunto de mudanças que você guardou no projeto |
-| publicação | quando o que foi feito vai para o ar ou para o repositório |
-| retrabalho | entrega que corrige outra feita há menos de dois dias |
-| modo sem pergunta | modo em que a IA executa os comandos sem pedir a sua confirmação |
-| trava | regra que faz a IA parar e pedir confirmação, ou que proíbe uma ação |
-| regra ampla | regra que libera um programa inteiro, sem perguntar o que ele vai fazer |
-| extensão | qualquer coisa instalada no Claude por fora: plugin, servidor de ferramentas, skill, gancho |
-| arquivo .env | arquivo onde ficam as senhas e chaves do projeto |
-| chave | senha que um serviço (pagamento, banco de dados, e-mail) dá para o seu sistema se identificar |
-| ação difícil de desfazer | publicar, apagar, mexer em servidor ou mudar a estrutura do banco de dados |
-| token | a unidade em que a IA conta texto. Cerca de 4 letras. O relatório converte para dinheiro |
-| análise com IA | leitura feita pelo seu próprio Claude a partir do que você digitou. Usa um pouco do seu plano e pode errar |
-| assunto | a parte do seu produto em que uma conversa trabalhou, segundo a IA: login, cobrança, relatórios |
-| pedido vago | pedido que não diz o quê, onde ou como conferir se ficou certo |
+| Termo | Explicação mostrada | Term (en) | Explanation (en) |
+| :- | :- | :- | :- |
+| conversa | cada bate-papo com a IA. Começa quando você abre o Claude ou digita /clear | conversation | each chat with the AI. It starts when you open Claude or type /clear |
+| pedido | cada mensagem que você manda para a IA | request | each message you send to the AI |
+| contexto | tudo que a IA relê a cada pedido: a conversa, os arquivos que ela abriu e as instruções | context | everything the AI rereads on each request: the conversation, the files it opened and the instructions |
+| conversa longa | conversa com mais de 150 mil de contexto. Cada pedido nela custa mais e demora mais | long conversation | a conversation with more than 150 thousand of context. Each request in it costs more and takes longer |
+| peso de partida | o contexto que uma conversa nova já carrega antes de você digitar: instruções, extensões e ferramentas | starting weight | the context a new conversation already carries before you type: instructions, extensions and tools |
+| reler | a IA ler de novo o que já estava na conversa. É barato por pedido, mas acontece em todo pedido | reread | the AI reading again what was already in the conversation. Cheap per request, but it happens on every request |
+| regravar | depois de uma pausa de alguns minutos, a memória de curto prazo da IA vence e ela precisa guardar tudo de novo, o que custa bem mais que reler | store again | after a pause of a few minutes, the AI's short-term memory expires and it has to store everything again, which costs much more than rereading |
+| custo equivalente | quanto o uso custaria a preço de tabela, em dólar. Serve para comparar; não é a sua fatura | equivalent cost | what the use would cost at list price, in dollars. It is for comparing; it is not your bill |
+| limite do plano | quanto o seu plano deixa usar por sessão e por semana | plan limit | how much your plan lets you use per session and per week |
+| dia de trabalho | dia em que você usou a IA pelo menos uma vez | work day | a day you used the AI at least once |
+| agente auxiliar | outra IA que a IA principal chama para ajudar em uma parte da tarefa | helper agent | another AI that the main AI calls to help with part of the task |
+| modelo mais forte, equilibrado, mais rápido | as três faixas de IA do Claude: a mais capaz e mais cara, a do meio e a mais barata | strongest, balanced, fastest model | Claude's three AI tiers: the most capable and most expensive, the middle one and the cheapest |
+| entrega | um conjunto de mudanças que você guardou no projeto | delivery | a set of changes you saved in the project |
+| publicação | quando o que foi feito vai para o ar ou para o repositório | publish | when what was done goes live or to the repository |
+| retrabalho | entrega que corrige outra feita há menos de dois dias | rework | a delivery that fixes another one made less than two days before |
+| modo sem pergunta | modo em que a IA executa os comandos sem pedir a sua confirmação | no-ask mode | a mode in which the AI runs commands without asking for your confirmation |
+| trava | regra que faz a IA parar e pedir confirmação, ou que proíbe uma ação | guard | a rule that makes the AI stop and ask for confirmation, or that forbids an action |
+| regra ampla | regra que libera um programa inteiro, sem perguntar o que ele vai fazer | broad rule | a rule that allows a whole program, without asking what it will do |
+| extensão | qualquer coisa instalada no Claude por fora: plugin, servidor de ferramentas, skill, gancho | extension | anything installed in Claude from outside: plugin, tool server, skill, hook |
+| arquivo .env | arquivo onde ficam as senhas e chaves do projeto | .env file | the file where the project's passwords and keys live |
+| chave | senha que um serviço (pagamento, banco de dados, e-mail) dá para o seu sistema se identificar | key | a password that a service (payments, database, email) gives your system so it can identify itself |
+| ação difícil de desfazer | publicar, apagar, mexer em servidor ou mudar a estrutura do banco de dados | hard-to-undo action | publishing, deleting, touching a server or changing the database structure |
+| token | a unidade em que a IA conta texto. Cerca de 4 letras. O relatório converte para dinheiro | token | the unit the AI counts text in. About 4 letters. The report converts it to money |
+| análise com IA | leitura feita pelo seu próprio Claude a partir do que você digitou. Usa um pouco do seu plano e pode errar | AI analysis | a reading done by your own Claude from what you typed. It uses a little of your plan and can be wrong |
+| assunto | a parte do seu produto em que uma conversa trabalhou, segundo a IA: login, cobrança, relatórios | topic | the part of your product a conversation worked on, according to the AI: login, billing, reports |
+| pedido vago | pedido que não diz o quê, onde ou como conferir se ficou certo | vague request | a request that does not say what, where or how to check that it came out right |
 
 ## 8. Estados especiais
 

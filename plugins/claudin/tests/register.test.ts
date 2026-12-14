@@ -106,10 +106,15 @@ test('leitura recusada vira a frase de erro, sem exceção solta e sem conteúdo
 });
 
 test('ajuda e argumento desconhecido mostram os comandos', async ($, on) => {
-  const r = await $.command.run(run('ajuda'));
-  expect(r.text).toContain('/claudin periodo');
+  mock.env(on, { HOME });
+  fakeDisk(on, SINGLE);
+  const r = await $.command.run(run('help'));
+  expect(r.text).toContain('/claudin period AAAA-MM-DD AAAA-MM-DD');
+  expect(r.text).toContain('/claudin config');
   const u = await $.command.run(run('xyz'));
   expect(u.text).toContain('Comandos do ClaudIn');
+  const old = await $.command.run(run('ajuda'));
+  expect(old.text).toContain('Comandos do ClaudIn');
 });
 
 test('/claudin no projeto: só as conversas da pasta da sessão, gravado em projects/<id>/', async ($, on) => {
@@ -135,5 +140,87 @@ test('/claudin na pasta pessoal: só o aviso, nada lido nem gravado', async ($, 
   const r = await $.command.run(run(''));
   expect(r.text).toMatch(/^Esta pasta não é de um projeto/);
   expect(disk.writes.size).toBe(0);
-  expect(disk.reads).toHaveLength(0);
+  // Só os ajustes do próprio ClaudIn são lidos; nada do histórico do Claude.
+  expect(disk.reads.filter((p) => !p.startsWith(`${HOME}/.claudin/`))).toHaveLength(0);
+});
+
+test('primeira vez, interativa: pergunta o idioma com o do Claude sugerido, antes de ler o histórico', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE, { settings: null });
+  const opened: string[] = [];
+  const toasts: string[] = [];
+  on('settings.read', () => ({ value: { language: 'portuguese' } }) as never);
+  on('ui.open', ($2, e) => { opened.push((e as { id: string }).id); return { value: { isPlaced: true } } as never; });
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('ui.status', () => ({ value: undefined }) as never);
+  on('ui.log', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  const r = await $.command.run(run());
+  expect(r.text).toBe('Escolha o idioma do ClaudIn no painel (setas e Enter). O relatório sai logo depois.');
+  expect(opened).toEqual(['claudin-panel']);
+  expect(disk.reads.some((p) => p.includes('/.claude/projects/'))).toBe(false);
+  const ui = await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  expect(ui).toBeDefined();
+  await $.ui.select({ plugin: 'claudin', key: 'language', value: 'en' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ language: 'en' });
+  await clock.advance(10);
+  expect(disk.writes.has(`${HOME}/.claudin/report.html`)).toBe(true);
+  expect(toasts).toContain('ClaudIn: the report is ready.');
+  const next = await $.command.run(run());
+  expect(next.text).toContain('Last 7 days: 5 requests to the AI');
+});
+
+test('primeira vez em claude -p: não pergunta, usa a sugestão e não grava ajuste', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE, { settings: null });
+  on('settings.read', () => ({ value: {} }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(false));
+  const r = await $.command.run(run());
+  expect(r.text).toContain('Last 7 days: 5 requests to the AI · equivalent cost $0.16');
+  expect(disk.writes.has(`${HOME}/.claudin/settings.json`)).toBe(false);
+});
+
+test('/claudin config em claude -p: mostra os ajustes e explica onde mudar', async ($, on) => {
+  mock.env(on, { HOME });
+  fakeDisk(on, SINGLE);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(false));
+  const r = await $.command.run(run('config'));
+  expect(r.text).toContain('Ajustes do ClaudIn: idioma Português (Brasil) · abrir a página sozinho: sim · o /claudin mostra: este projeto · a página abre em: últimos 7 dias.');
+  expect(r.text).toContain('Para mudar, rode /claudin config numa conversa normal do Claude.');
+});
+
+test('/claudin config interativo: troca o idioma pelo painel e o próximo resumo sai no idioma novo', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  const toasts: string[] = [];
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  const r = await $.command.run(run('config'));
+  expect(r.text).toBe('Os ajustes do ClaudIn abriram no painel.');
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'setting', value: 'language' });
+  await $.ui.select({ plugin: 'claudin', key: 'language', value: 'en' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ language: 'en', defaultScope: 'project' });
+  expect(toasts).toContain('ClaudIn: setting saved.');
+  await $.ui.select({ plugin: 'claudin', key: 'setting', value: 'openReport' });
+  await $.ui.select({ plugin: 'claudin', key: 'openReport', value: 'no' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ language: 'en', openReport: false });
+  const next = await $.command.run(run());
+  expect(next.text).toContain('Last 7 days: 5 requests to the AI');
+  expect(next.text).toContain('Report: ~/.claudin/report.html');
+  expect(disk.calls.some((c) => c.startsWith('xdg-open'))).toBe(false);
 });

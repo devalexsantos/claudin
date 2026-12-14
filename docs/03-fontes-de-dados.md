@@ -234,7 +234,7 @@ O que terceiros descrevem **[terceiros]**, a confirmar (Q17 a Q19):
 
 Como o ClaudIn usa, na seção "O que o Claude diz":
 
-1. **Campos de lista fechada**: traduzidos por tabela fixa (`report/messages/pt-BR.ts`) e mostrados em gráficos: o que você mais pediu, como terminou, onde travou, quanto o Claude ajudou. Valor que não está na tabela aparece como "outro" e é contado em `diagnostics`.
+1. **Campos de lista fechada**: traduzidos por tabela fixa (`report/messages/`, nos dois idiomas) e mostrados em gráficos: o que você mais pediu, como terminou, onde travou, quanto o Claude ajudou. Valor que não está na tabela aparece como "outro" e é contado em `diagnostics`.
 2. **Números do `session-meta`**: servem de conferência e de complemento para os insights próprios (interrupções, erros de ferramenta, linhas escritas) quando o histórico bruto daquela conversa já foi apagado.
 3. **Texto livre**: com o consentimento das análises com IA, o Claude do próprio usuário traduz e simplifica esses textos (análise I10 de `12-analises-com-ia.md`). Cada texto é traduzido uma vez. Sem consentimento, o texto livre fica fora, e a seção mostra a data do último relatório do Claude e um botão para abrir o original. O texto traduzido fala do trabalho do usuário e pode citar cliente: some no modo anônimo.
 4. **Primeiro pedido da conversa**: nunca é lido daqui. O que o usuário digitou vem do histórico, com os cortes e a limpeza de `12`, seção 4.

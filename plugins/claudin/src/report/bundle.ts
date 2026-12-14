@@ -6,6 +6,8 @@ import type { SpendDetails } from '../metrics/spend-details';
 import type { SpendInsights } from '../metrics/insights';
 import type { PerformanceInsights, PerformanceMetrics } from '../metrics/performance';
 import type { ScopeInfo } from '../model/scope';
+import type { Locale } from '../model/locale';
+import type { DefaultPeriod } from '../model/settings';
 
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: null };
 
@@ -27,7 +29,9 @@ export interface ReportBundle {
   schemaVersion: 1;
   tool: { name: 'claudin'; version: string };
   generatedAt: string;
-  locale: 'pt-BR';
+  locale: Locale;
+  /** Período que a página mostra primeiro (ajuste da pessoa, docs/14). */
+  defaultPeriod: DefaultPeriod;
   anonymous: boolean;
   /** Projeto da sessão ou tudo (docs/13). Sem caminho: só identificador e nome da pasta. */
   scope: ScopeInfo;

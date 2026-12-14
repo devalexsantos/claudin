@@ -447,7 +447,7 @@ Teste de paridade (`dev/test/parity/`): o mesmo histórico sintético pequeno ge
 
 ## 8. Fluxo de `/claudin`
 
-1. `register.ts` recebe `command.run`, chama `app/generate.ts` passando `$` e o texto digitado. **A primeira coisa** que `app/generate.ts` faz é ler `license.json` e perguntar a `license/state.ts`; sem licença `active` ou `grace`, devolve a mensagem de compra e ativação e para, sem ler o histórico, sem gravar e sem chamar o modelo (não há versão gratuita; `10`, seção 2). Exceções: `ativar`, `licenca` e `ia apagar`.
+1. `register.ts` recebe `command.run`, chama `app/generate.ts` passando `$` e o texto digitado. **A primeira coisa** que `app/generate.ts` faz é ler `license.json` e perguntar a `license/state.ts`; sem licença `active` ou `grace`, devolve a mensagem de compra e ativação e para, sem ler o histórico, sem gravar e sem chamar o modelo (não há versão gratuita; `10`, seção 2). Exceções: `activate`, `license` e `ai delete`.
 2. `io/` monta o `RunContext`. Escopo (`13-escopo-por-projeto.md`): sem `global`, `io/project-root.ts` pega a pasta da sessão (`$.session.cwd()`), acha a raiz do git e as cópias de trabalho; pasta pessoal ou raiz do disco devolvem o aviso e param antes de ler. Feito no Marco 3.5.
 3. **Sincronizar** (seção 12): `io/history-files.ts` lista os arquivos de conversa; `store/file-index.ts` diz quais mudaram; para cada um, `io/read-lines.ts` entrega linhas a `parse/file-records.ts`, e o resultado é gravado em `cache/files/`.
 4. `parse/assemble.ts` monta as conversas dos períodos a partir do cache; `model/scope.ts` deixa só as do escopo (pasta predominante igual a uma raiz ou abaixo dela). Projeto sem conversa em nenhum período: só o aviso, sem relatório.
@@ -475,19 +475,21 @@ Há **um** comando, `/claudin`, com argumentos. Em português, com apelido em in
 
 | Digitado | Faz |
 | :- | :- |
-| `/claudin` | sincroniza, gera o relatório **do projeto da pasta da sessão** (últimos 7 e 30 dias) e abre no navegador |
-| `/claudin global` (`tudo`, `todos`, `all`) | o mesmo, com todos os projetos juntos e o que é da máquina inteira (`13`, seção 3.3). Pode vir antes de `periodo` |
-| `/claudin periodo AAAA-MM-DD AAAA-MM-DD` (`period`) | acrescenta ao relatório um período personalizado, do começo do primeiro dia ao fim do segundo, em hora local |
-| `/claudin anonimo` (`anon`) | gera o relatório com "projeto 1", "projeto 2" no lugar dos nomes, para compartilhar |
-| `/claudin feito <n>` (`done`) | registra que a ação n foi aplicada hoje, para o antes e depois |
-| `/claudin ativar` (`activate`) | abre um painel com um campo para colar a chave da licença. `/claudin ativar <chave>` também funciona |
-| `/claudin desativar` (`deactivate`) | libera a ativação desta máquina |
-| `/claudin licenca` (`status`) | mostra o estado da licença e a data da última medição |
-| `/claudin ajustar` (`settings`) | abre o painel de ajustes das análises com IA |
-| `/claudin ocultar <código>` (`hide`) | esconde um achado das análises com IA |
-| `/claudin desligar <I1…I10>` e `ligar <I1…I10>` (`off`, `on`) | desliga ou liga um tipo de análise |
-| `/claudin ia ligar`, `ia desligar`, `ia apagar` (`ai on`, `ai off`, `ai clear`) | liga as análises com IA (vale como consentimento); desliga; apaga o que a IA escreveu e desliga |
-| `/claudin ajuda` (`help`) | lista estes comandos |
+| `/claudin` | sincroniza, gera o relatório do escopo padrão (o projeto da pasta da sessão, salvo ajuste) dos últimos 7 e 30 dias e abre no navegador, se o ajuste deixar |
+| `/claudin global` | o mesmo, com todos os projetos juntos e o que é da máquina inteira (`13`, seção 3.3). Pode vir antes de `period` |
+| `/claudin project` | o projeto da pasta, mesmo com o escopo padrão em todos os projetos |
+| `/claudin period YYYY-MM-DD YYYY-MM-DD` | acrescenta ao relatório um período personalizado, do começo do primeiro dia ao fim do segundo, em hora local |
+| `/claudin config` | painel de ajustes: idioma, abrir a página sozinho, escopo padrão, período padrão; no M8, as análises com IA (`14`, seção 3.4) |
+| `/claudin anon` | gera o relatório com "projeto 1", "projeto 2" no lugar dos nomes, para compartilhar |
+| `/claudin done <n>` | registra que a ação n foi aplicada hoje, para o antes e depois |
+| `/claudin activate [key]` | abre um painel com um campo para colar a chave da licença, ou recebe a chave direto |
+| `/claudin deactivate` | libera a ativação desta máquina |
+| `/claudin license` | mostra o estado da licença e a data da última medição |
+| `/claudin hide <code>` | esconde um achado das análises com IA |
+| `/claudin ai on`, `ai off`, `ai delete`, `ai on <I1…I10>`, `ai off <I1…I10>` | liga as análises com IA (vale como consentimento); desliga; apaga o que a IA escreveu e desliga; liga ou desliga um tipo de análise |
+| `/claudin help` | lista estes comandos, no idioma da pessoa |
+
+Comandos sempre em inglês; os textos, no idioma escolhido (`docs/14`). Palavra desconhecida, inclusive os nomes antigos em português, mostra a ajuda.
 
 Como isso é feito no mod **[doc]**:
 
@@ -515,7 +517,7 @@ export function register(on) {
       await $.command.register({
         name: 'claudin',
         description: 'Relatório do seu trabalho com o Claude: gasto, ritmo e segurança',
-        argumentHint: '[ativar | ajustar | feito N | anonimo | ajuda]',
+        argumentHint: ARGUMENT_HINT, // '[global|project] [period YYYY-MM-DD YYYY-MM-DD] | config | help' (docs/14)
       });
     } catch {
       // nome ocupado ou registro recusado: o comando não aparece; nada mais a fazer aqui
@@ -681,7 +683,7 @@ A interface nunca calcula métrica. Ela só soma registros diários para os grá
 ├── cache/files/<hash>.json     FileRecords de cada arquivo de conversa que ainda existe
 ├── projects.json               projetos encontrados e o nome que o usuário deu a cada um
 ├── actions.json                ações marcadas como feitas, com a data
-├── settings.json               consentimento da IA, qualidade, tipos desligados, limites
+├── settings.json               idioma, abrir a página, escopo e período padrão (M3.6); consentimento da IA, faixa, tipos desligados, limites (M8)
 ├── license.json                chave, identificador da ativação, última validação
 ├── ai/                         rótulos, assuntos, resultados, traduções, achados escondidos, uso
 └── errors.log
@@ -691,10 +693,10 @@ Regras:
 
 - **Fora da pasta `ai/`**, nada aqui tem texto de conversa, código, linha de comando ou valor de segredo. A pasta `ai/` guarda o que a IA escreveu sobre o trabalho do usuário e tem regras próprias (`12-analises-com-ia.md`, seção 9). `last.json` e `report.html` trazem esses textos quando as análises estão ligadas.
 - `license.json` tem a chave da licença e **nunca** é copiado para o relatório.
-- `cache/files/` só existe para acelerar: pode ser apagado a qualquer momento. Entrada de arquivo que sumiu do histórico do Claude é apagada na sincronização seguinte. Há como apagar: `$.fs.remove` existe (visto no Marco 0, Q27), mas **não está na lista permitida** (`06`, seção 6). Até o dono decidir incluí-la, gravar o arquivo vazio e ignorar entradas vazias.
+- `cache/files/` só existe para acelerar: pode ser apagado a qualquer momento. Entrada de arquivo que sumiu do histórico do Claude é apagada na sincronização seguinte. A entrada é apagada com `$.fs.remove`, liberado pelo dono (D28) só dentro de `~/.claudin/`, por `io/data-dir.ts` com a trava de caminho (`14`, seção 3.5). Entradas vazias de versões antigas continuam ignoradas.
 - `days/` é o histórico do produto. **Dia fechado nunca é recalculado nem apagado** antes dos 400 dias.
 - Na primeira execução, o núcleo grava os dias que o histórico do Claude ainda tem (cerca de 30) e, para trás, os totais de `stats-cache.json` com origem `claude-stats` (`03-fontes-de-dados.md`, seção 2.1).
-- `$.fs.write` não é atômico **[doc]**. Existe `$.fs.rename`, atômico e que cria as pastas (visto no Marco 0), mas ele **não está na lista permitida**: gravar em `<nome>.tmp` e renomear só entra com decisão do dono. Até lá, todo arquivo lido de `~/.claudin/` passa por `JSON.parse` dentro de `try`, e arquivo ilegível é tratado como ausente e refeito.
+- `$.fs.write` não é atômico **[doc]**. `report.html`, `last.json` e `settings.json` são gravados em `<nome>.tmp` e trocados com `$.fs.rename` (D28, `14`, seção 3.5). Mesmo assim, todo arquivo lido de `~/.claudin/` passa por `JSON.parse` dentro de `try`, e arquivo ilegível é tratado como ausente e refeito.
 - Todo arquivo tem `schemaVersion`, para migrar depois.
 
 `$.store` do mod não é usado: os dados precisam valer também para o substituto em Node e para `claude -p`.

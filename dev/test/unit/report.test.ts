@@ -7,21 +7,29 @@ import { asciiJson } from '../../../plugins/claudin/src/io/data-dir';
 import { joinPath, displayPath } from '../../../plugins/claudin/src/io/paths';
 import { runFixture } from './helpers';
 
-describe('argumentos', () => {
-  test('português e inglês', () => {
-    expect(parseArgs('')).toEqual({ kind: 'report', global: false });
-    expect(parseArgs('  ')).toEqual({ kind: 'report', global: false });
-    expect(parseArgs('global')).toEqual({ kind: 'report', global: true });
-    expect(parseArgs('Tudo')).toEqual({ kind: 'report', global: true });
-    expect(parseArgs('global periodo 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: true });
-    expect(parseArgs('ajuda')).toEqual({ kind: 'help' });
+describe('argumentos (docs/14, seção 3.1)', () => {
+  test('comandos em inglês', () => {
+    expect(parseArgs('')).toEqual({ kind: 'report', scope: 'default' });
+    expect(parseArgs('  ')).toEqual({ kind: 'report', scope: 'default' });
+    expect(parseArgs('global')).toEqual({ kind: 'report', scope: 'global' });
+    expect(parseArgs('Global')).toEqual({ kind: 'report', scope: 'global' });
+    expect(parseArgs('project')).toEqual({ kind: 'report', scope: 'project' });
+    expect(parseArgs('global period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', scope: 'global' });
+    expect(parseArgs('project period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', scope: 'project' });
+    expect(parseArgs('period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', scope: 'default' });
+    expect(parseArgs('period ontem hoje')).toEqual({ kind: 'bad-period' });
     expect(parseArgs('help')).toEqual({ kind: 'help' });
-    expect(parseArgs('periodo 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: false });
-    expect(parseArgs('period 2026-12-07 2026-12-12')).toEqual({ kind: 'period', from: '2026-12-07', to: '2026-12-12', global: false });
-    expect(parseArgs('periodo ontem hoje')).toEqual({ kind: 'bad-period' });
-    expect(parseArgs('anonimo')).toEqual({ kind: 'not-yet', name: 'anonimo' });
-    expect(parseArgs('anon')).toEqual({ kind: 'not-yet', name: 'anonimo' });
+    expect(parseArgs('HELP')).toEqual({ kind: 'help' });
+    expect(parseArgs('config')).toEqual({ kind: 'config' });
+    for (const later of ['anon', 'done', 'activate', 'deactivate', 'license', 'hide', 'ai']) expect(parseArgs(later)).toEqual({ kind: 'not-yet', name: later });
     expect(parseArgs('qualquer-coisa')).toEqual({ kind: 'help' });
+    expect(parseArgs('global config')).toEqual({ kind: 'help' });
+  });
+
+  test('os comandos em português saíram, sem apelido: mostram a ajuda', () => {
+    for (const old of ['ajuda', 'periodo 2026-12-07 2026-12-12', 'tudo', 'todos', 'anonimo', 'feito', 'ativar', 'licenca', 'ajustar', 'ia apagar']) {
+      expect(parseArgs(old)).toEqual({ kind: 'help' });
+    }
   });
 });
 

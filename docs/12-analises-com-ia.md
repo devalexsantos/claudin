@@ -59,7 +59,7 @@ Faixas de modelo:
 | Faixa | Valor de `model` | Uso |
 | :- | :- | :- |
 | `fast` (padrão) | `'haiku'` | rótulos, tradução, leitura da semana |
-| `balanced` | `'sonnet'` (aceito no Marco 0; devolveu `claude-sonnet-5-5`) | o usuário escolhe em `/claudin ajustar` se quiser mais qualidade |
+| `balanced` | `'sonnet'` (aceito no Marco 0; devolveu `claude-sonnet-5-5`) | o usuário escolhe em `/claudin config` se quiser mais qualidade |
 
 O modelo mais forte nunca é usado: seria gastar o plano do usuário sem necessidade.
 
@@ -79,7 +79,7 @@ Posso usar o seu Claude para analisar o que você escreveu nas conversas?
 
 [ S: Sim, pode usar ]     [ N: Agora não ]
 
-Você muda isso quando quiser com /claudin ajustar.
+Você muda isso quando quiser com /claudin config.
 ```
 
 Como é feito **[doc]**: `$.ui.open({ id: 'claudin-consent', title: 'ClaudIn', focus: true, closeOnEscape: true, holdToasts: true })`; o gancho `ui.render`, filtrado por `{ component: 'Pane' }`, confere `e.requestId`, pega os elementos com `$.ui.resolve(e)` e devolve uma árvore com `Text` e dois `Button` com `hotkey`. Painel aberto por um comando do usuário aparece em qualquer largura de terminal. Só `Box`, `Text` e `Button`, que existem no terminal, no app e no VS Code.
@@ -87,11 +87,11 @@ Como é feito **[doc]**: `$.ui.open({ id: 'claudin-consent', title: 'ClaudIn', f
 | Resposta | O que acontece |
 | :- | :- |
 | Sim | grava `ai.consent = 'granted'` em `settings.json`, fecha o painel e começa as análises. Nunca mais pergunta |
-| Agora não | grava `'declined'`. O relatório mostra um cartão discreto: "Análises com IA desligadas. Para ligar: /claudin ia ligar". Não pergunta de novo |
+| Agora não | grava `'declined'`. O relatório mostra um cartão discreto: "Análises com IA desligadas. Para ligar: /claudin ai on". Não pergunta de novo |
 | Fechou sem responder | nada é gravado; pergunta de novo na próxima execução, no máximo três vezes; depois disso vale "agora não" |
-| Painel não coube ou execução não interativa | não pergunta. O resumo traz a linha "Para ligar as análises com IA: /claudin ia ligar" |
+| Painel não coube ou execução não interativa | não pergunta. O resumo traz a linha "Para ligar as análises com IA: /claudin ai on" |
 
-`/claudin ia ligar`, digitado pelo usuário, vale como consentimento. `/claudin ia desligar` desliga na hora e mantém o que já foi escrito. `/claudin ia apagar` apaga tudo que a IA escreveu **e desliga** (seção 9); para voltar, `/claudin ia ligar`.
+`/claudin ai on`, digitado pelo usuário, vale como consentimento. `/claudin ai off` desliga na hora e mantém o que já foi escrito. `/claudin ai delete` apaga tudo que a IA escreveu **e desliga** (seção 9); para voltar, `/claudin ai on`.
 
 Sem licença ativa a pergunta não é feita: nada roda (seção 10).
 
@@ -377,8 +377,8 @@ Quando um achado volta depois de escondido, o bloco diz "voltou a acontecer".
 
 O relatório é um arquivo e não grava nada. Dois caminhos, os dois presentes:
 
-1. **Botão que copia um comando.** Cada achado tem um código curto (`H3`: a letra H e um número, para não confundir com os insights A1 a A6), válido para o último relatório, guardado em `last.json`. O botão "não mostrar mais" copia `/claudin ocultar H3`. Cada bloco tem também "desligar este tipo", que copia `/claudin desligar I4`.
-2. **Painel de ajustes.** `/claudin ajustar` abre um painel dentro do Claude:
+1. **Botão que copia um comando.** Cada achado tem um código curto (`H3`: a letra H e um número, para não confundir com os insights A1 a A6), válido para o último relatório, guardado em `last.json`. O botão "não mostrar mais" copia `/claudin hide H3`. Cada bloco tem também "desligar este tipo", que copia `/claudin desligar I4`.
+2. **Painel de ajustes.** `/claudin config` abre um painel dentro do Claude:
 
 ```text
 ClaudIn · ajustes
@@ -403,11 +403,11 @@ Comandos, todos com botão de copiar no relatório:
 
 | Comando | Faz |
 | :- | :- |
-| `/claudin ocultar <código>` (`hide`) | esconde um achado |
+| `/claudin hide <código>` | esconde um achado |
 | `/claudin desligar <I1…I10>` (`off`) | desliga um tipo de análise |
 | `/claudin ligar <I1…I10>` (`on`) | liga de novo |
-| `/claudin ajustar` (`settings`) | abre o painel |
-| `/claudin ia ligar`, `ia desligar`, `ia apagar` (`ai on`, `ai off`, `ai clear`) | liga; desliga; apaga tudo que a IA escreveu e desliga |
+| `/claudin config` | abre o painel |
+| `/claudin ai on`, `ai off`, `ai delete` | liga; desliga; apaga tudo que a IA escreveu e desliga |
 
 ## 9. O que fica guardado
 
@@ -442,14 +442,14 @@ export interface Settings {
 
 Regras:
 
-- **Aqui existe conteúdo derivado.** Um assunto, um resumo de pedido repetido e um exemplo de pedido falam do trabalho do usuário. Por isso esta pasta tem regra própria: nunca vai para o modo anônimo e é esvaziada por `/claudin ia apagar`. Os rótulos, que trazem exemplos e pendências, ficam 90 dias. O custo por assunto e por dia, que só tem o nome do assunto e um valor, fica 400 dias, como o registro diário.
-- **Apagar é apagar o conteúdo.** `$.fs.remove` existe (Marco 0), mas não está na lista permitida; até o dono decidir incluí-la, `/claudin ia apagar` regrava vazio cada arquivo de `ai/`, menos `usage.json`, que só tem números e continua valendo para o medidor do mês; e regrava `last.json` e `report.html` sem nada do que a IA escreveu. Arquivo vazio é tratado como ausente. Se a sondagem mostrar que dá para remover arquivo sem acrescentar chamada à lista, remover.
+- **Aqui existe conteúdo derivado.** Um assunto, um resumo de pedido repetido e um exemplo de pedido falam do trabalho do usuário. Por isso esta pasta tem regra própria: nunca vai para o modo anônimo e é esvaziada por `/claudin ai delete`. Os rótulos, que trazem exemplos e pendências, ficam 90 dias. O custo por assunto e por dia, que só tem o nome do assunto e um valor, fica 400 dias, como o registro diário.
+- **Apagar é apagar.** `$.fs.remove` foi liberado pelo dono (D28), só dentro de `~/.claudin/` (`docs/14`, seção 3.5): `/claudin ai delete` apaga cada arquivo de `ai/`, menos `usage.json`, que só tem números e continua valendo para o medidor do mês; e regrava `last.json` e `report.html` sem nada do que a IA escreveu. Arquivo vazio de versão antiga é tratado como ausente.
 - Os trechos enviados ao modelo **não** são guardados em lugar nenhum.
 - `last.json` e `report.html` passam a conter o que a IA escreveu. O modo anônimo tira tudo (`09-relatorio-html.md`, seção 10).
 
 ## 10. Licença e análises
 
-Não há versão gratuita (decisão do dono, 14/12/2026). Com licença ativa, todas as análises do catálogo estão disponíveis, sob o consentimento e os limites deste documento. Sem licença, o `/claudin` não lê nada, não pergunta sobre a IA e **não faz nenhuma chamada ao modelo** (`10-licenca-e-venda.md`, seção 2). `/claudin ia apagar` funciona com ou sem licença.
+Não há versão gratuita (decisão do dono, 14/12/2026). Com licença ativa, todas as análises do catálogo estão disponíveis, sob o consentimento e os limites deste documento. Sem licença, o `/claudin` não lê nada, não pergunta sobre a IA e **não faz nenhuma chamada ao modelo** (`10-licenca-e-venda.md`, seção 2). `/claudin ai delete` funciona com ou sem licença.
 
 ## 11. No pacote de dados
 
@@ -545,7 +545,7 @@ Sem modelo de verdade: o substituto em Node tem um **modelo de mentira** (`dev/n
 | Medidor | a soma de `usage.json` bate com as chamadas feitas |
 | Evolução por assunto | dia que ainda tem histórico é recalculado; dia mais antigo fica como estava; com I2 desligada, `topicTrend` vem vazio |
 | Período | I2 a I5, I7 e I9 existem para 7 e para 30 dias sem nenhuma chamada a mais; I1 só para 7 |
-| Apagar | `/claudin ia apagar` esvazia os arquivos de `ai/` (menos `usage.json`), regrava `last.json` e `report.html` sem texto de IA, desliga as análises e não toca em mais nada. Depois dele, nenhum marcador plantado sobra em `~/.claudin/` |
+| Apagar | `/claudin ai delete` esvazia os arquivos de `ai/` (menos `usage.json`), regrava `last.json` e `report.html` sem texto de IA, desliga as análises e não toca em mais nada. Depois dele, nenhum marcador plantado sobra em `~/.claudin/` |
 | Anônimo | o relatório anônimo não contém nenhum texto vindo da IA |
 | Sem licença | nenhuma chamada ao modelo e nenhum painel de consentimento |
 | Instruções | o texto de cada instrução é comparado com um arquivo guardado; mudar instrução é decisão consciente e sobe `labelVersion` |

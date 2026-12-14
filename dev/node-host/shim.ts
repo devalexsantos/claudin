@@ -1,6 +1,6 @@
 // O `$` de mentira, em Node (docs/02, seção 7.4). Implementa Host com o disco de verdade.
 // Não é entregue ao usuário. Grava só onde o produto grava (dataDir); o resto é só leitura.
-import { mkdirSync, openSync, readSync, closeSync, readdirSync, readFileSync, statSync, lstatSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, openSync, readSync, closeSync, readdirSync, readFileSync, statSync, lstatSync, writeFileSync, existsSync, renameSync, unlinkSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { Host } from '../../plugins/claudin/src/host/types';
@@ -62,6 +62,16 @@ export function createHost(o: ShimOptions): Host & { writes: string[] } {
         mkdirSync(dirname(path), { recursive: true });
         writeFileSync(path, text);
         writes.push(path);
+      },
+      async rename(from, to) {
+        if (!from.startsWith(root) || !to.startsWith(root)) throw new Error('shim: troca fora da pasta de dados recusada');
+        mkdirSync(dirname(to), { recursive: true });
+        renameSync(from, to);
+        writes.push(to);
+      },
+      async remove(path) {
+        if (!path.startsWith(root)) throw new Error('shim: remoção fora da pasta de dados recusada');
+        unlinkSync(path);
       },
     },
     process: {

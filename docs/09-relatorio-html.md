@@ -163,7 +163,7 @@ Seletor próprio: 3 meses, 6 meses, tudo. Com menos de 14 dias de registro: expl
 
 ### 4.6 Ações
 
-Todas as ações disparadas, numeradas. As três primeiras abertas; as demais recolhidas. Cada uma com os cinco blocos, risco, ganho e o comando `/claudin feito <n>` para copiar. Filtro por pilar. Ações "com acompanhamento" têm aviso destacado e nenhuma frase pronta.
+Todas as ações disparadas, numeradas. As três primeiras abertas; as demais recolhidas. Cada uma com os cinco blocos, risco, ganho e o comando `/claudin done <n>` para copiar. Filtro por pilar. Ações "com acompanhamento" têm aviso destacado e nenhuma frase pronta.
 
 ### 4.7 O que o Claude diz
 
@@ -177,7 +177,7 @@ Os termos de `05`, seção 7, em lista com busca simples por texto. Cada termo u
 
 ### 4.9 Sobre
 
-Versão do ClaudIn, data e hora da medição, estado da licença, data da tabela de preços, aviso de custo equivalente, o estado das análises com IA (ligadas ou não, quantas conversas já foram lidas, quanto usaram do Claude nesta vez e no mês, e o comando `/claudin ajustar` com botão de copiar), "este arquivo foi gerado na sua máquina e não foi enviado a lugar nenhum" (com as análises ligadas, acrescenta: "para as análises, o seu Claude leu o que você digitou nas conversas, pela sua conta"), como gerar a versão para compartilhar (`/claudin anonimo`), contagens de `diagnostics` em "ver detalhes" e como conferir o que o plugin faz.
+Versão do ClaudIn, data e hora da medição, estado da licença, data da tabela de preços, aviso de custo equivalente, o estado das análises com IA (ligadas ou não, quantas conversas já foram lidas, quanto usaram do Claude nesta vez e no mês, e o comando `/claudin config` com botão de copiar), "este arquivo foi gerado na sua máquina e não foi enviado a lugar nenhum" (com as análises ligadas, acrescenta: "para as análises, o seu Claude leu o que você digitou nas conversas, pela sua conta"), como gerar a versão para compartilhar (`/claudin anon`), contagens de `diagnostics` em "ver detalhes" e como conferir o que o plugin faz.
 
 ### 4.10 O que existe por projeto
 
@@ -190,7 +190,7 @@ Todo conteúdo que vem de `12-analises-com-ia.md` aparece dentro de um component
 - **Marca.** Um selo "escrito por IA" no canto do bloco, com a explicação ao passar o cursor e ao focar (`ai.badge-tip`). Moldura levemente diferente da dos blocos de número.
 - **Número é do programa.** Dentro do bloco, valor em dinheiro, percentual e contagem têm o mesmo estilo dos outros blocos; o que a IA escreveu (assunto, resumo, regra) aparece em texto comum.
 - **Nunca em cartão de nota.** Nenhum bloco de IA mostra VERDE, AMARELO ou VERMELHO.
-- **Menu do achado.** Cada item que pode ser escondido tem "não mostrar mais", que copia `/claudin ocultar <código>`. Cada bloco tem "desligar este tipo de análise", que copia `/claudin desligar <I…>`. Depois de copiar: "copiado; cole no Claude".
+- **Menu do achado.** Cada item que pode ser escondido tem "não mostrar mais", que copia `/claudin hide <código>`. Cada bloco tem "desligar este tipo de análise", que copia `/claudin desligar <I…>`. Depois de copiar: "copiado; cole no Claude".
 - **Voltou.** Achado que tinha sido escondido e reapareceu traz a etiqueta "voltou a acontecer".
 - **Analisando.** Quando o relatório foi gerado antes de as análises terminarem (`ai.state` igual a `running`), cada bloco de IA aparece como um esqueleto com "Analisando com o seu Claude…", e a página se recarrega sozinha a cada 5 segundos, por até 3 minutos. Depois disso, mostra "As análises ainda não terminaram. Recarregue a página daqui a pouco."
 - **Sem achado, sem bloco.** Análise com estado `no-finding`, `off` ou `not-enough-data` não ocupa espaço.
@@ -284,7 +284,7 @@ Não há versão gratuita (decisão do dono, 14/12/2026; `10-licenca-e-venda.md`
 | Estilo | CSS próprio com variáveis; sem framework de CSS em tempo de execução |
 | Estado | em memória e no endereço. Sem `localStorage`, sem `sessionStorage`, sem cookies |
 | Dados | lidos uma vez de `<script type="application/json" id="claudin-data">` |
-| Textos | o mesmo catálogo do núcleo (`plugins/claudin/src/report/messages/pt-BR.ts`), importado no build. Uma fonte, dois usos: o resumo da conversa e o relatório |
+| Textos | o mesmo catálogo do núcleo (`plugins/claudin/src/report/messages/`: `en.ts` e `pt-BR.ts`, `docs/14`), importado no build. Uma fonte, dois usos: o resumo da conversa e o relatório |
 | Testes | vitest com biblioteca de teste de componentes; capturas de tela com Playwright só em desenvolvimento |
 
 ### 9.2 Como o núcleo monta o arquivo
@@ -352,7 +352,7 @@ Todos sintéticos, gerados por `dev/scripts/gen-fixtures.ts` a partir dos histó
 
 ## 10. Modo anônimo
 
-`/claudin anonimo` gera o mesmo relatório sem o que identifica o usuário ou os projetos (`privacy/anonymize.ts`):
+`/claudin anon` gera o mesmo relatório sem o que identifica o usuário ou os projetos (`privacy/anonymize.ts`):
 
 | Dado | No modo anônimo |
 | :- | :- |

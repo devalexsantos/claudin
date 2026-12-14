@@ -125,7 +125,7 @@ O histórico `canary` espalha marcadores únicos (por exemplo `CANARIO-PROMPT-7F
 | texto livre dos arquivos do `/insights` | resumo, objetivo, detalhe do atrito, primeiro pedido |
 | chave de licença de teste | o próprio valor |
 
-O teste roda **todos** os comandos (`/claudin`, `periodo`, `anonimo`, `feito`, `ativar`, `desativar`, `licenca`, `ajustar`, `ocultar`, `desligar`, `ligar`, `ia ligar`, `ia desligar`, `ia apagar`, `ajuda`, e `probe`), com as análises de IA ligadas, e também força um erro interno. Depois procura os marcadores em quatro lugares, cada um com a sua regra:
+O teste roda **todos** os comandos (`/claudin`, `period`, `anon`, `done`, `activate`, `deactivate`, `license`, `config`, `hide`r`, `desligar`, `ligar`, `ai on`, `ai off`, `ai delete`, `ajuda`, e `probe`), com as análises de IA ligadas, e também força um erro interno. Depois procura os marcadores em quatro lugares, cada um com a sua regra:
 
 | Lugar | O que pode aparecer |
 | :- | :- |
@@ -191,11 +191,11 @@ Teste estático: a sequência `$.` e parâmetro chamado `$` só existem em `hook
 | painel não coube | com `ui.open` respondendo `{ isPlaced: false }`, nada é perguntado e o resumo traz o comando para ligar |
 | análises | com consentimento e o substituto de `model.complete`, o `last.json` final traz os rótulos e as análises; avançando o relógio de teste, o relatório é gravado duas vezes (números primeiro, análises depois) |
 | modelo recusado | `model.complete` respondendo `{ deny }` vira o estado `blocked`, sem exceção solta |
-| ajustes | `/claudin ajustar` abre o painel; apertar uma linha inverte o valor e grava `settings.json` |
-| esconder | `/claudin ocultar H1` grava `ai/hidden.json` e o achado some na execução seguinte |
-| `ativar` com o fornecedor de teste | `http.fetch` chamado uma vez, com o endereço e o corpo esperados; `license.json` gravado |
-| `ativar` sem chave | abre o painel com o campo; a chave digitada no campo ativa e não aparece em nenhum texto devolvido |
-| `ativar` sem conexão | mensagem certa; nada gravado |
+| ajustes | `/claudin config` abre o painel; apertar uma linha inverte o valor e grava `settings.json` |
+| esconder | `/claudin hide H1` grava `ai/hidden.json` e o achado some na execução seguinte |
+| `activate` com o fornecedor de teste | `http.fetch` chamado uma vez, com o endereço e o corpo esperados; `license.json` gravado |
+| `activate` sem chave | abre o painel com o campo; a chave digitada no campo ativa e não aparece em nenhum texto devolvido |
+| `activate` sem conexão | mensagem certa; nada gravado |
 | `feito 1` | `actions.json` gravado com a ação e a data |
 | `ajuda` e argumento desconhecido | lista de comandos |
 | abrir o relatório | `process.run` chamado com o abridor do sistema simulado; se falhar, o resumo traz o caminho |
@@ -259,7 +259,7 @@ Observações para quem roda o aceite:
 8. Os achados novos de segurança (`publish-unattended`, `ai-edits-own-rules` e os demais de `05`, seção 2.3) não existiam no Teste 2. Eles são todos amarelos, então a nota esperada de segurança continua amarela; registre em `PROGRESSO.md` quais dispararam.
 9. Se um número não bater, primeiro descubra **por quê**. O relatório manual foi feito por uma IA respondendo perguntas e pode estar errado em algum item. Registre a divergência e a explicação em `PROGRESSO.md`; não ajuste o código para forçar o número.
 
-**Segunda metade do aceite, no Claude Code de verdade.** Com o plugin carregado por `--plugin-dir` na máquina do dono, rodar `/claudin periodo 2026-12-07 2026-12-12` e comparar chamadas, tokens e custo do período com o que o substituto em Node dá para as mesmas datas. Diferença aceita: zero. Anotar o tempo da primeira leitura e da segunda. Esses números não dependem das análises com IA; se elas estiverem ligadas na máquina do dono, a comparação serve também para conferir que o campo `ai` não mexeu em nenhum deles.
+**Segunda metade do aceite, no Claude Code de verdade.** Com o plugin carregado por `--plugin-dir` na máquina do dono, rodar `/claudin period 2026-12-07 2026-12-12` e comparar chamadas, tokens e custo do período com o que o substituto em Node dá para as mesmas datas. Diferença aceita: zero. Anotar o tempo da primeira leitura e da segunda. Esses números não dependem das análises com IA; se elas estiverem ligadas na máquina do dono, a comparação serve também para conferir que o campo `ai` não mexeu em nenhum deles.
 
 O arquivo de resultado do aceite fica fora do repositório se tiver nome de projeto. Para registrar no repositório, gere no modo anônimo.
 
