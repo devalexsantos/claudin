@@ -1,0 +1,69 @@
+// Aceite contra o Teste 2 (plan.md, M1, tarefa 11). Só imprime números; nunca conteúdo.
+// Usa uma pasta de dados temporária: nunca o ~/.claudin de verdade.
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { runNode } from '../node-host/run';
+import { parseInstant } from '../../plugins/claudin/src/util/time';
+import type { PeriodReport } from '../../plugins/claudin/src/report/bundle';
+
+type Row = { item: string; got: string; want: string; verdict: 'ok' | 'FALHA' | 'pendente' };
+const rows: Row[] = [];
+const fmt = (n: number) => (Math.abs(n) >= 1e5 ? `${(n / 1e6).toFixed(2)} mi` : String(Math.round(n * 10) / 10));
+function near(item: string, got: number, want: number, tolPct: number) {
+  const ok = want === 0 ? got === 0 : Math.abs(got - want) / want <= tolPct / 100;
+  rows.push({ item, got: fmt(got), want: `${fmt(want)} ±${tolPct}%`, verdict: ok ? 'ok' : 'FALHA' });
+}
+function points(item: string, got: number, want: number, tol: number) {
+  rows.push({ item, got: `${got}`, want: `${want} ±${tol}`, verdict: Math.abs(got - want) <= tol ? 'ok' : 'FALHA' });
+}
+function eq(item: string, got: number | string, want: number | string) {
+  rows.push({ item, got: String(got), want: String(want), verdict: got === want ? 'ok' : 'FALHA' });
+}
+const pending = (item: string, want: string) => rows.push({ item, got: '-', want, verdict: 'pendente' });
+
+const argHome = process.argv.indexOf('--home');
+const home = argHome > 0 ? (process.argv[argHome + 1] as string) : join(homedir(), '.claudin-dev', 'amostras', 'teste2');
+const spec = JSON.parse(readFileSync(new URL('../test/acceptance/teste2.expected.json', import.meta.url), 'utf8'));
+const e = spec.expected;
+const from = parseInstant(spec.window.from) as number;
+const to = parseInstant(spec.window.to) as number;
+const data = mkdtempSync(join(tmpdir(), 'claudin-aceite-'));
+
+const t0 = performance.now();
+const r = await runNode({ home, dataDir: data, customFrom: from, customTo: to, utcOffsetMinutes: -180, now: Date.parse('2026-12-14T12:00:00Z'), quiet: true });
+const seconds = (performance.now() - t0) / 1000;
+rmSync(data, { recursive: true, force: true });
+const p = r.bundle?.periods.find((x) => x.id === 'custom') as PeriodReport | undefined;
+if (!p) { console.error('sem período personalizado no pacote'); process.exit(1); }
+const s = p.spend;
+
+const calls = p.calls;
+rows.push({ item: 'chamadas', got: String(calls), want: `${e.calls.min} a ${e.calls.max}`, verdict: calls >= e.calls.min && calls <= e.calls.max ? 'ok' : 'FALHA' });
+eq('conversas principais', p.sessions, e.mainSessions.equals);
+eq('dias com uso', p.window.activeDays, e.activeDays.equals);
+eq('modelo único', s.byModel.length === 1 ? (s.byModel[0]?.model ?? '') : `${s.byModel.length} modelos`, 'claude-opus-5-5');
+near('tokens no total', s.tokens.total, e.tokens.total.value, e.tokens.total.tolerancePct);
+near('leitura do cache', s.tokens.cacheRead, e.tokens.cacheRead.value, e.tokens.cacheRead.tolerancePct);
+near('escrita no cache', s.tokens.cacheWrite5m + s.tokens.cacheWrite1h, e.tokens.cacheWrite.value, e.tokens.cacheWrite.tolerancePct);
+near('saída', s.tokens.output, e.tokens.output.value, e.tokens.output.tolerancePct);
+near('entrada', s.tokens.input, e.tokens.input.value, e.tokens.input.tolerancePct);
+for (const d of e.tokensByDay) near(`tokens em ${d.day}`, s.byDay.find((x) => x.day === d.day)?.tokens ?? 0, d.value, d.tolerancePct);
+points('parcela de agentes auxiliares (pontos)', s.subagentShare.tokensPct, e.subagentShare.tokensPct, e.subagentShare.tolerancePoints);
+near('chamadas acima de 150 mil', s.above150k.calls, e.above150k.calls, 0);
+points('tokens acima de 150 mil (%)', s.above150k.tokensPct, e.above150k.tokensPct, e.above150k.tolerancePoints);
+near('chamadas acima de 200 mil', s.above200k.calls, e.above200k.calls, 0);
+points('tokens acima de 200 mil (%)', s.above200k.tokensPct, e.above200k.tokensPct, e.above200k.tolerancePoints);
+near('maior contexto', s.maxContextTokens, e.maxContextTokens.value, e.maxContextTokens.tolerancePct);
+const cost = s.costUsd.total;
+const cmin = e.costUsd.min * (1 - e.costUsd.tolerancePct / 100);
+const cmax = e.costUsd.max * (1 + e.costUsd.tolerancePct / 100);
+rows.push({ item: 'custo equivalente (US$)', got: cost === null ? 'sem preço' : cost.toFixed(2), want: `${e.costUsd.min} a ${e.costUsd.max}`, verdict: cost !== null && cost >= cmin && cost <= cmax ? 'ok' : 'FALHA' });
+rows.push({ item: 'tempo no substituto em Node (s)', got: seconds.toFixed(1), want: `< ${e.limits.runtimeSecondsBelow}`, verdict: seconds < e.limits.runtimeSecondsBelow ? 'ok' : 'FALHA' });
+for (const [item, want] of [['compactações', '4 (M2)'], ['conversas em mais de um dia', '2 (M2)'], ['ferramentas sem resultado', '8 ±2 (M2)'], ['segurança', 'M4 a M6'], ['projetos', 'M5'], ['notas', 'M3 e seguintes']]) pending(item as string, want as string);
+
+const w = Math.max(...rows.map((x) => x.item.length));
+for (const x of rows) console.log(`${x.verdict.padEnd(8)} ${x.item.padEnd(w)}  obtido ${x.got.padEnd(12)} esperado ${x.want}`);
+const fails = rows.filter((x) => x.verdict === 'FALHA').length;
+console.log(`\n${rows.filter((x) => x.verdict === 'ok').length} ok, ${fails} falha(s), ${rows.filter((x) => x.verdict === 'pendente').length} pendente(s).`);
+process.exit(fails > 0 ? 1 : 0);

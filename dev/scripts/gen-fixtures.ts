@@ -1,0 +1,196 @@
+// Gerador de históricos sintéticos (docs/07, seção 2). Tudo fabricado; nenhuma linha real.
+// Formato das linhas: o observado pela sondagem (docs/formato-observado/claude-code.md).
+// Os valores esperados de cada histórico foram calculados à mão e estão em test/fixtures/expected/.
+import { mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const FIXTURES_DIR = join(here, '..', 'test', 'fixtures', 'generated');
+export const MOD_FIXTURE = join(here, '..', '..', 'plugins', 'claudin', 'tests', 'fixtures', 'single.ts');
+
+/** "Agora" fixo de todos os históricos. */
+export const FIXTURE_NOW = Date.parse('2026-12-14T12:00:00Z');
+/** Data de alteração dos arquivos: uma hora antes do "agora". */
+const FILE_MTIME = new Date(FIXTURE_NOW - 3_600_000);
+
+type Line = Record<string, unknown>;
+
+interface Usage { input: number; read: number; w5: number; w1: number; output: number; legacy?: boolean; speed?: string }
+
+function usage(u: Usage): Line {
+  const base: Line = {
+    input_tokens: u.input,
+    cache_read_input_tokens: u.read,
+    cache_creation_input_tokens: u.w5 + u.w1,
+    output_tokens: u.output,
+    service_tier: 'standard',
+    speed: u.speed ?? 'standard',
+  };
+  if (!u.legacy) base['cache_creation'] = { ephemeral_5m_input_tokens: u.w5, ephemeral_1h_input_tokens: u.w1 };
+  return base;
+}
+
+/** Texto de enchimento sem sentido. */
+function filler(n: number, seed = 'xa'): string {
+  let s = '';
+  while (s.length < n) s += `${seed}lorem ipsum ${s.length} `;
+  return s.slice(0, n);
+}
+
+interface CallSpec { id: string; at: string; model: string; u: Usage; tools?: { id: string; name: string; background?: boolean }[]; text?: string; sidechain?: boolean }
+
+function assistant(session: string, cwd: string, c: CallSpec): Line {
+  const content: Line[] = [];
+  if (c.text) content.push({ type: 'text', text: c.text });
+  for (const t of c.tools ?? []) content.push({ type: 'tool_use', id: t.id, name: t.name, input: { command: 'ls', description: 'x', ...(t.background ? { run_in_background: true } : {}) } });
+  if (content.length === 0) content.push({ type: 'text', text: filler(20) });
+  return {
+    type: 'assistant', sessionId: session, cwd, timestamp: c.at, isSidechain: c.sidechain ?? false, userType: 'external', version: '2.1.346',
+    uuid: `u-${c.id}-${c.at}`, effort: 'high',
+    message: { id: c.id, type: 'message', role: 'assistant', model: c.model, content, stop_reason: c.tools?.length ? 'tool_use' : 'end_turn', usage: usage(c.u) },
+  };
+}
+
+function userPrompt(session: string, cwd: string, at: string, text: string): Line {
+  return { type: 'user', sessionId: session, cwd, timestamp: at, isSidechain: false, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: text } };
+}
+
+function toolResult(session: string, cwd: string, at: string, toolId: string, isError?: boolean): Line {
+  const block: Line = { type: 'tool_result', tool_use_id: toolId, content: filler(30, 'res') };
+  if (isError !== undefined) block['is_error'] = isError;
+  return { type: 'user', sessionId: session, cwd, timestamp: at, isSidechain: false, message: { role: 'user', content: [block] }, toolUseResult: { stdout: filler(10), stderr: '' } };
+}
+
+const jsonl = (lines: (Line | string)[]) => lines.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n';
+
+/** Arquivos de um histórico: caminho relativo à casa do usuário → conteúdo. */
+export type FixtureFiles = Record<string, string>;
+
+export function single(): FixtureFiles {
+  const A = 'sess-a';
+  const B = 'sess-b';
+  const cwdA = '/work/alpha';
+  const cwdB = '/work/beta';
+  return {
+    '.claude/projects/-work-alpha/sess-a.jsonl': jsonl([
+      { type: 'permission-mode', permissionMode: 'auto', sessionId: A },
+      userPrompt(A, cwdA, '2026-12-10T12:00:00Z', filler(40, 'pedido')),
+      assistant(A, cwdA, { id: 'msg-a1', at: '2026-12-10T12:00:10Z', model: 'claude-opus-5-5', u: { input: 100, read: 0, w5: 10000, w1: 0, output: 1000 }, tools: [{ id: 'tool-a1', name: 'Bash' }] }),
+      toolResult(A, cwdA, '2026-12-10T12:00:20Z', 'tool-a1', false),
+      assistant(A, cwdA, { id: 'msg-a2', at: '2026-12-10T12:00:30Z', model: 'claude-opus-5-5', u: { input: 100, read: 10000, w5: 1000, w1: 0, output: 500 } }),
+    ]),
+    '.claude/projects/-work-alpha/sess-a/subagents/agent-helper-01.jsonl': jsonl([
+      assistant(A, cwdA, { id: 'msg-s1', at: '2026-12-10T12:01:00Z', model: 'claude-opus-5-5', u: { input: 100, read: 0, w5: 0, w1: 5000, output: 200 }, sidechain: true }),
+    ]),
+    '.claude/projects/-work-alpha/sess-a/subagents/agent-helper-01.meta.json': JSON.stringify({ agentType: 'general-purpose' }),
+    '.claude/projects/-work-beta/sess-b.jsonl': jsonl([
+      { type: 'permission-mode', permissionMode: 'default', sessionId: B },
+      assistant(B, cwdB, { id: 'msg-b1', at: '2026-12-12T02:00:00Z', model: 'claude-sonnet-5-5', u: { input: 1000, read: 160000, w5: 0, w1: 0, output: 1000 } }),
+      assistant(B, cwdB, { id: 'msg-b2', at: '2026-12-13T15:00:00Z', model: 'claude-haiku-5-5', u: { input: 200, read: 0, w5: 400, w1: 0, output: 100, legacy: true } }),
+    ]),
+    '.claude/projects/-work-beta/sess-b/tool-results/ignorado.txt': 'NUNCA-LIDO',
+    '.claude/history.jsonl': jsonl([{ display: 'NUNCA-LIDO' }]),
+  };
+}
+
+export function duplicates(): FixtureFiles {
+  const C = 'sess-c';
+  const D = 'sess-d';
+  const cwd = '/work/gamma';
+  const c1 = (output: number, tools: { id: string; name: string }[], at: string): Line =>
+    assistant(C, cwd, { id: 'msg-c1', at, model: 'claude-opus-5-5', u: { input: 10, read: 20000, w5: 2000, w1: 0, output }, tools });
+  const lines = [
+    userPrompt(C, cwd, '2026-12-11T10:00:00Z', filler(20)),
+    c1(10, [{ id: 'tool-c1', name: 'Read' }], '2026-12-11T10:00:05Z'),
+    c1(300, [{ id: 'tool-c2', name: 'Bash' }], '2026-12-11T10:00:06Z'),
+    c1(500, [], '2026-12-11T10:00:07Z'),
+    toolResult(C, cwd, '2026-12-11T10:00:09Z', 'tool-c1'),
+    toolResult(C, cwd, '2026-12-11T10:00:10Z', 'tool-c2', true),
+  ];
+  return {
+    '.claude/projects/-work-gamma/sess-c.jsonl': jsonl(lines),
+    // Conversa retomada: repete as linhas antigas e acrescenta uma chamada nova.
+    '.claude/projects/-work-gamma/sess-d.jsonl': jsonl([
+      ...lines.map((l) => ({ ...l, sessionId: D })),
+      assistant(D, cwd, { id: 'msg-d1', at: '2026-12-12T09:00:00Z', model: 'claude-opus-5-5', u: { input: 5, read: 22000, w5: 100, w1: 0, output: 50 } }),
+    ]),
+  };
+}
+
+export function chunks(): FixtureFiles {
+  const S = 'sess-acentos';
+  const cwd = '/trabalho/ação-çã';
+  const out: Line[] = [];
+  for (let i = 0; i < 12; i++) {
+    out.push(userPrompt(S, cwd, `2026-12-12T1${i % 10}:00:0${i % 10}Z`, `á${'é'.repeat(i)}ção 😀${'🎉'.repeat(i % 3)} ${filler(50 + i * 37)}`));
+    out.push(assistant(S, cwd, { id: `msg-k${i}`, at: `2026-12-12T1${i % 10}:00:1${i % 10}Z`, model: 'claude-opus-5-5', u: { input: 1 + i, read: 1000 * i, w5: 100, w1: 0, output: 10 + i }, text: `resposta ${'ü'.repeat(i * 3)} ${'😀'.repeat(i)}` }));
+  }
+  // Uma linha bem maior que um trecho de leitura.
+  out.push(assistant(S, cwd, { id: 'msg-kbig', at: '2026-12-12T20:00:00Z', model: 'claude-opus-5-5', u: { input: 7, read: 7000, w5: 70, w1: 0, output: 77 }, text: 'çã'.repeat(500) + '😀'.repeat(300) }));
+  return { '.claude/projects/-trabalho-a-o/sess-acentos.jsonl': jsonl(out) };
+}
+
+export function broken(): FixtureFiles {
+  const S = 'sess-broken';
+  const cwd = '/work/broken';
+  const ok = assistant(S, cwd, { id: 'msg-ok', at: '2026-12-13T08:00:00Z', model: 'claude-opus-5-5', u: { input: 1, read: 100, w5: 10, w1: 0, output: 5 } });
+  const half = JSON.stringify(assistant(S, cwd, { id: 'msg-cut', at: '2026-12-13T08:05:00Z', model: 'claude-opus-5-5', u: { input: 9, read: 900, w5: 90, w1: 0, output: 99 } }));
+  return {
+    '.claude/projects/-work-broken/sess-broken.jsonl':
+      jsonl([
+        '{isto não é json',
+        ok,
+        '[1,2,3',
+        { type: 'mystery-type', sessionId: S },
+        { type: 'attachment', sessionId: S, attachment: { type: 'file', text: filler(5 * 1024 * 1024, 'big') } },
+        { type: 'assistant', sessionId: S, timestamp: '2026-12-13T08:01:00Z', message: { id: 'msg-noUsage', model: 'claude-opus-5-5', content: [] } },
+        { type: 'assistant', sessionId: S, timestamp: '2026-12-13T08:02:00Z', isApiErrorMessage: true, message: { id: 'msg-err', model: '<synthetic>', usage: usage({ input: 0, read: 0, w5: 0, w1: 0, output: 0 }) } },
+      ]) + half.slice(0, Math.floor(half.length / 2)),
+    '.claude/projects/-work-broken/vazio.jsonl': '',
+  };
+}
+
+export function empty(): FixtureFiles {
+  return { '.claude/projects/.keep': '' };
+}
+
+export const FIXTURES: Record<string, () => FixtureFiles> = { single, duplicates, chunks, broken, empty };
+
+export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_DIR): string {
+  const home = join(root, name, 'home');
+  rmSync(join(root, name), { recursive: true, force: true });
+  for (const [rel, text] of Object.entries(files)) {
+    const p = join(home, rel);
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(p, text);
+    utimesSync(p, FILE_MTIME, FILE_MTIME);
+  }
+  return home;
+}
+
+export function writeAll(root = FIXTURES_DIR): Record<string, string> {
+  const homes: Record<string, string> = {};
+  for (const [name, make] of Object.entries(FIXTURES)) homes[name] = writeFixture(name, make(), root);
+  return homes;
+}
+
+/** Versão de `single` como módulo, para os testes do mod (que só enxergam arquivos do plugin). */
+export function renderModFixture(): string {
+  const files = single();
+  const entries = Object.entries(files).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
+  return `// GERADO por dev/scripts/gen-fixtures.ts. Histórico fabricado; nenhuma linha real. Não edite à mão.
+export const FIXTURE_NOW = ${FIXTURE_NOW};
+export const FIXTURE_MTIME = ${FILE_MTIME.getTime()};
+export const SINGLE: Record<string, string> = {
+${entries}
+};
+`;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const homes = writeAll();
+  mkdirSync(dirname(MOD_FIXTURE), { recursive: true });
+  writeFileSync(MOD_FIXTURE, renderModFixture());
+  console.log(Object.keys(homes).join(', '));
+}

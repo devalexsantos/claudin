@@ -59,6 +59,11 @@ describe('guardas do código do mod', () => {
     expect(bad).toEqual([]);
   });
 
+  test('nenhum separador de linha cru (U+2028, U+2029) no código: o analisador do mod recusa', () => {
+    const bad = files.filter((f) => /[\u2028\u2029]/.test(f.text));
+    expect(bad.map((f) => f.rel)).toEqual([]);
+  });
+
   test('não há package.json nem node_modules dentro do plugin', async () => {
     const { existsSync } = await import('node:fs');
     const { PLUGIN_DIR } = await import('./plugin-files');

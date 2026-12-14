@@ -30,7 +30,7 @@
       "models": [
         {
           "name": "Claude Fable 5.2",
-          "match": "^claude-fable-5-2",
+          "match": "^claude-fable-5-2(?!\\d)",
           "tier": "strongest",
           "idConfirmed": true,
           "input": 8,
@@ -45,7 +45,7 @@
         },
         {
           "name": "Claude Mythos 5.2",
-          "match": "^claude-mythos-5-2",
+          "match": "^claude-mythos-5-2(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 8,
@@ -60,7 +60,7 @@
         },
         {
           "name": "Claude Opus 5.5",
-          "match": "^claude-opus-5-5",
+          "match": "^claude-opus-5-5(?!\\d)",
           "tier": "strongest",
           "idConfirmed": true,
           "input": 4,
@@ -75,7 +75,7 @@
         },
         {
           "name": "Claude Sonnet 5.5",
-          "match": "^claude-sonnet-5-5",
+          "match": "^claude-sonnet-5-5(?!\\d)",
           "tier": "balanced",
           "idConfirmed": true,
           "input": 2,
@@ -86,7 +86,7 @@
         },
         {
           "name": "Claude Haiku 5.5",
-          "match": "^claude-haiku-5-5",
+          "match": "^claude-haiku-5-5(?!\\d)",
           "tier": "fastest",
           "idConfirmed": true,
           "input": 0.1,
@@ -106,7 +106,7 @@
         },
         {
           "name": "Claude Fable 5.1",
-          "match": "^claude-fable-5-1",
+          "match": "^claude-fable-5-1(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 10,
@@ -117,7 +117,7 @@
         },
         {
           "name": "Claude Mythos 5.1",
-          "match": "^claude-mythos-5-1",
+          "match": "^claude-mythos-5-1(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 10,
@@ -165,7 +165,7 @@
         },
         {
           "name": "Claude Opus 4.8",
-          "match": "^claude-opus-4-8",
+          "match": "^claude-opus-4-8(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 5,
@@ -176,7 +176,7 @@
         },
         {
           "name": "Claude Opus 4.7",
-          "match": "^claude-opus-4-7",
+          "match": "^claude-opus-4-7(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 5,
@@ -187,7 +187,7 @@
         },
         {
           "name": "Claude Opus 4.6",
-          "match": "^claude-opus-4-6",
+          "match": "^claude-opus-4-6(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 5,
@@ -198,7 +198,7 @@
         },
         {
           "name": "Claude Opus 4.5",
-          "match": "^claude-opus-4-5",
+          "match": "^claude-opus-4-5(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 5,
@@ -209,7 +209,7 @@
         },
         {
           "name": "Claude Opus 4.1",
-          "match": "^claude-opus-4-1",
+          "match": "^claude-opus-4-1(?!\\d)",
           "tier": "strongest",
           "idConfirmed": false,
           "input": 15,
@@ -242,7 +242,7 @@
         },
         {
           "name": "Claude Sonnet 4.6",
-          "match": "^claude-sonnet-4-6",
+          "match": "^claude-sonnet-4-6(?!\\d)",
           "tier": "balanced",
           "idConfirmed": false,
           "input": 3,
@@ -253,7 +253,7 @@
         },
         {
           "name": "Claude Sonnet 4.5",
-          "match": "^claude-sonnet-4-5",
+          "match": "^claude-sonnet-4-5(?!\\d)",
           "tier": "balanced",
           "idConfirmed": false,
           "input": 3,
@@ -275,7 +275,7 @@
         },
         {
           "name": "Claude Haiku 4.5",
-          "match": "^claude-haiku-4-5",
+          "match": "^claude-haiku-4-5(?!\\d)",
           "tier": "fastest",
           "idConfirmed": false,
           "input": 1,

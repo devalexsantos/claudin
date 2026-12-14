@@ -1,0 +1,6 @@
+{
+  "$comment": "gen-fixtures.ts (broken): 2 linhas inválidas, 1 tipo desconhecido, 1 linha de 5 MB válida, 1 linha sem usage, 1 erro sintético, última linha cortada ao meio e um arquivo vazio.",
+  "calls": 1,
+  "invalidLines": 2,
+  "unknownLineTypes": { "mystery-type": 1 }
+}

@@ -1,0 +1,42 @@
+// ReportBundle do Marco 1: só o que já existe (docs/02, seção 10). Os demais campos chegam nos marcos seguintes.
+import type { Diagnostics } from '../model/types';
+import type { PeriodId, TimeWindow } from '../model/window';
+import type { SpendMetrics } from '../metrics/spend';
+
+export interface PeriodReport {
+  id: PeriodId;
+  window: { from: string; to: string; days: number; activeDays: number };
+  sessions: number;
+  calls: number;
+  spend: SpendMetrics;
+}
+
+export interface ReportBundle {
+  schemaVersion: 1;
+  tool: { name: 'claudin'; version: string };
+  generatedAt: string;
+  locale: 'pt-BR';
+  anonymous: boolean;
+  /** Deslocamento usado para os dias locais, em minutos, no instante da medição. */
+  utcOffsetMinutes: number;
+  periods: PeriodReport[];
+  prices: { verifiedAt: string };
+  notVerified: string[];
+  diagnostics: Diagnostics;
+}
+
+export function isoOf(at: number): string {
+  return new Date(at).toISOString();
+}
+
+export function periodReport(id: PeriodId, w: TimeWindow, sessions: number, spend: SpendMetrics): PeriodReport {
+  const activeDays = spend.byDay.filter((d) => d.calls > 0).length;
+  const calls = spend.byDay.reduce((s, d) => s + d.calls, 0);
+  return {
+    id,
+    window: { from: isoOf(w.from), to: isoOf(w.to), days: spend.byDay.length, activeDays },
+    sessions,
+    calls,
+    spend,
+  };
+}

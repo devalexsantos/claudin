@@ -16,7 +16,7 @@ export function register(on: On) {
         argumentHint: MESSAGES['command.argumentHint'],
       });
     } catch {
-      // nome ocupado ou registro recusado: o comando não aparece
+      // nome ocupado ou registro recusado: o comando não aparece; nada mais a fazer aqui
     }
     return next(e);
   });

@@ -1,0 +1,24 @@
+{
+  "$comment": "Calculado à mão a partir de dev/scripts/gen-fixtures.ts (single), com agora = 2026-12-14T12:00Z e fuso -180 (Brasília). Preços de dev/data/prices.json (13/12/2026).",
+  "calls": 5,
+  "sessions": 2,
+  "activeDays": 3,
+  "tokens": { "input": 1500, "cacheWrite5m": 11400, "cacheWrite1h": 5000, "cacheRead": 170000, "output": 2800, "total": 190700 },
+  "perCall": {
+    "msg-a1": { "total": 11100, "context": 10100, "costUsd": 0.0704 },
+    "msg-a2": { "total": 11600, "context": 11100, "costUsd": 0.0174 },
+    "msg-s1": { "total": 5300, "context": 5100, "costUsd": 0.0444 },
+    "msg-b1": { "total": 162000, "context": 161000, "costUsd": 0.028 },
+    "msg-b2": { "total": 700, "context": 600, "costUsd": 0.00012 }
+  },
+  "costUsd": 0.16032,
+  "costByTokenTypeUsd": { "input": 0.00322, "cacheWrite": 0.09505, "cacheRead": 0.018, "output": 0.04405 },
+  "subagentShare": { "tokensPct": 2.8, "costPct": 27.7 },
+  "above150k": { "calls": 1, "tokensPct": 85.0 },
+  "above200k": { "calls": 0, "tokensPct": 0 },
+  "maxContextTokens": 161000,
+  "byDayLocalBrasilia": { "2026-12-10": 3, "2026-12-11": 1, "2026-12-13": 1 },
+  "byDayUtc": { "2026-12-10": 3, "2026-12-12": 1, "2026-12-13": 1 },
+  "contextBands": { "0-50k": 4, "150-200k": 1 },
+  "notes": ["cache-validity-unknown"]
+}

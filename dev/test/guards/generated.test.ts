@@ -1,20 +1,20 @@
-// Arquivos gerados em dia. No Marco 0 ainda não há gerador (o relatório nasce
-// no Marco 4); a guarda confere que nenhum *.generated.ts foi escrito à mão.
-import { readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// Arquivos gerados em dia com as fontes (docs/02, seção 4). Para atualizar: npm run build.
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { PLUGIN_DIR } from './plugin-files';
+import { PRICES_SOURCE, PRICES_TARGET, renderPrices } from '../../scripts/gen-prices';
+import { VERSION_TARGET, currentVersion, renderVersion } from '../../scripts/sync-version';
+import { MOD_FIXTURE, renderModFixture } from '../../scripts/gen-fixtures';
 
-function generated(dir: string, out: string[] = []): string[] {
-  for (const n of readdirSync(dir)) {
-    if (n === '.claude-plugin') continue;
-    const p = join(dir, n);
-    if (statSync(p).isDirectory()) generated(p, out);
-    else if (n.endsWith('.generated.ts') || n === 'version.ts') out.push(p);
-  }
-  return out;
-}
+test('prices.generated.ts em dia com dev/data/prices.json', () => {
+  expect(readFileSync(PRICES_TARGET, 'utf8')).toBe(renderPrices(readFileSync(PRICES_SOURCE, 'utf8')));
+});
 
-test('arquivos gerados: nenhum ainda, até existir `npm run build`', () => {
-  expect(generated(PLUGIN_DIR)).toEqual([]);
+test('version.ts em dia com dev/package.json e com o plugin.json', () => {
+  expect(readFileSync(VERSION_TARGET, 'utf8')).toBe(renderVersion(currentVersion()));
+  const plugin = JSON.parse(readFileSync(new URL('../../../plugins/claudin/.claude-plugin/plugin.json', import.meta.url), 'utf8')) as { version: string };
+  expect(plugin.version).toBe(currentVersion());
+});
+
+test('o histórico embutido dos testes do mod está em dia com o gerador', () => {
+  expect(readFileSync(MOD_FIXTURE, 'utf8')).toBe(renderModFixture());
 });

@@ -3,14 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ferramentas de desenvolvimento do ClaudIn. Não vai para o usuário.",
+  "description": "Ferramentas de desenvolvimento do ClaudIn. N\u00e3o vai para o usu\u00e1rio.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ../plugins/claudin/tsconfig.json",
     "test": "vitest run",
     "test:mod": "cd ../plugins/claudin && claude plugin test",
     "validate": "tsx scripts/check-mod.ts",
     "probe": "tsx node-host/main.ts probe",
-    "check": "npm run typecheck && npm test && npm run test:mod && npm run validate"
+    "check": "npm run typecheck && npm test && npm run test:mod && npm run validate",
+    "build": "tsx scripts/gen-prices.ts && tsx scripts/sync-version.ts && tsx scripts/gen-fixtures.ts",
+    "fixtures": "tsx scripts/gen-fixtures.ts",
+    "acceptance": "tsx scripts/acceptance.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

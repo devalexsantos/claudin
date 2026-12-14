@@ -1,0 +1,9 @@
+{
+  "$comment": "Calculado à mão a partir de gen-fixtures.ts (duplicates). msg-c1 aparece em 3 linhas e de novo no arquivo da conversa retomada.",
+  "calls": 2,
+  "sessions": 2,
+  "c1": { "session": "sess-c", "output": 500, "total": 22510, "tools": 2, "bashFailed": true, "readFailed": null },
+  "d1": { "session": "sess-d", "total": 22155 },
+  "totalTokens": 44665,
+  "crossFileDuplicates": 1
+}

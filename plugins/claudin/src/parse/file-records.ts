@@ -1,0 +1,289 @@
+// Linhas de um arquivo de conversa → FileRecords (docs/03, seção 1.4, com o que a sondagem do Marco 0 mostrou).
+// A linha é interpretada, os sinais são extraídos e a linha é descartada. Nenhum texto fica guardado.
+import type { CallAttribution, FileRecords, ModelCall, TimelineEvent, ToolUse } from '../model/types';
+import { mergeCall } from './merge';
+import { contextOf, normalizeUsage } from './session-line';
+
+/** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
+export const PARSER_VERSION = 1;
+
+/** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
+const KNOWN_LINE_TYPES = new Set([
+  'assistant', 'user', 'system', 'attachment', 'api-request', 'api-request-blob', 'api-request-route',
+  'api-request-shape', 'data-flow-records', 'data-flow-incomplete', 'last-prompt', 'mode', 'permission-mode',
+  'atis-latch', 'ai-title', 'session-owner', 'agent-name', 'queue-operation', 'pr-link', 'file-history-snapshot',
+  'file-history-delta', 'frame-link', 'artifact-autoreact-ledger', 'tools-used', 'artifact-comment-monitor',
+  'cost-state', 'derived-from', 'fork-context-ref', 'summary', 'custom-title', 'tag',
+]);
+
+const PERMISSION_MODES = new Set(['default', 'plan', 'acceptEdits', 'auto', 'dontAsk', 'bypassPermissions']);
+
+export interface FileMeta {
+  sessionId: string;
+  isSubagentFile: boolean;
+}
+
+interface ToolResultSeen { at: number; isError: boolean | null }
+
+export interface FileAccumulator {
+  meta: FileMeta;
+  calls: Map<string, ModelCall>;
+  results: Map<string, ToolResultSeen>;
+  timeline: TimelineEvent[];
+  permissionModes: Record<string, number>;
+  cwdCounts: Record<string, number>;
+  compactions: number;
+  invalidLines: number;
+  unknownLineTypes: Record<string, number>;
+  cacheSplitUnknown: boolean;
+}
+
+export function newAccumulator(meta: FileMeta): FileAccumulator {
+  return {
+    meta,
+    calls: new Map(),
+    results: new Map(),
+    timeline: [],
+    permissionModes: {},
+    cwdCounts: {},
+    compactions: 0,
+    invalidLines: 0,
+    unknownLineTypes: {},
+    cacheSplitUnknown: false,
+  };
+}
+
+type Obj = Record<string, unknown>;
+
+function isObj(v: unknown): v is Obj {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function num(v: unknown): number {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+function inc(rec: Record<string, number>, key: string): void {
+  rec[key] = (rec[key] ?? 0) + 1;
+}
+
+function timeOf(o: Obj): number | null {
+  const t = o['timestamp'];
+  if (typeof t !== 'string') return null;
+  const ms = Date.parse(t);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function shortName(v: unknown): string | null {
+  return typeof v === 'string' && v.length > 0 && v.length <= 120 ? v : null;
+}
+
+function attributionOf(o: Obj): CallAttribution | null {
+  const skill = shortName(o['attributionSkill']);
+  if (skill) return { kind: 'skill', name: skill };
+  const mcp = shortName(o['attributionMcpServer']);
+  if (mcp) return { kind: 'mcp-server', name: mcp };
+  const agent = shortName(o['attributionAgent']);
+  if (agent) return { kind: 'subagent-type', name: agent };
+  return null;
+}
+
+function addAssistant(acc: FileAccumulator, o: Obj): void {
+  const msg = o['message'];
+  if (!isObj(msg)) return;
+  const usage = msg['usage'];
+  if (!isObj(usage)) return; // sem usage: não é chamada (regra 2)
+  if (o['isApiErrorMessage'] === true || msg['model'] === '<synthetic>') return;
+  const callId = msg['id'];
+  if (typeof callId !== 'string' || callId.length === 0) return;
+  const at = timeOf(o);
+  if (at === null) return;
+  const { tokens, splitKnown } = normalizeUsage(usage);
+  if (!splitKnown) acc.cacheSplitUnknown = true;
+  const toolUses: ToolUse[] = [];
+  const content = msg['content'];
+  if (Array.isArray(content)) {
+    for (const b of content) {
+      if (!isObj(b) || b['type'] !== 'tool_use') continue;
+      const id = b['id'];
+      const name = b['name'];
+      if (typeof id !== 'string' || typeof name !== 'string') continue;
+      const input = b['input'];
+      const background = isObj(input) && input['run_in_background'] === true;
+      toolUses.push({ id, name, activity: 'other', startedAt: at, endedAt: null, background, failed: null, shell: null, sensitiveFile: null });
+    }
+  }
+  const speedRaw = usage['speed'];
+  const call: ModelCall = {
+    sessionId: acc.meta.sessionId,
+    callId,
+    at,
+    requestedAt: null,
+    trigger: 'unknown',
+    model: typeof msg['model'] === 'string' ? msg['model'] : 'unknown',
+    effort: typeof o['effort'] === 'string' ? o['effort'] : null,
+    tokens,
+    contextTokens: contextOf(tokens),
+    isSubagent: acc.meta.isSubagentFile || o['isSidechain'] === true,
+    attributedTo: attributionOf(o),
+    speed: speedRaw === 'fast' ? 'fast' : speedRaw === 'standard' ? 'standard' : 'unknown',
+    toolUses,
+  };
+  const prev = acc.calls.get(callId);
+  if (prev) acc.calls.set(callId, mergeCall(prev, call));
+  else {
+    acc.calls.set(callId, call);
+    acc.timeline.push({ at, kind: 'assistant' });
+  }
+}
+
+function textStartsWith(content: unknown, prefix: string): boolean {
+  if (typeof content === 'string') return content.startsWith(prefix);
+  if (Array.isArray(content)) {
+    for (const b of content) if (isObj(b) && b['type'] === 'text' && typeof b['text'] === 'string') return b['text'].startsWith(prefix);
+  }
+  return false;
+}
+
+/** Pedido digitado pela pessoa, só para saber o instante (o texto não é guardado). */
+function isUserPrompt(o: Obj, content: unknown): boolean {
+  if (o['isMeta'] === true || o['isCompactSummary'] === true) return false;
+  const origin = o['origin'];
+  if (isObj(origin)) return origin['kind'] === 'human';
+  // Versões sem `origin`: texto que não começa com marca de comando nem de sistema.
+  if (typeof content === 'string') return content.length > 0 && !content.startsWith('<') && !content.startsWith('[Request interrupted');
+  if (Array.isArray(content)) {
+    let hasText = false;
+    for (const b of content) {
+      if (!isObj(b)) continue;
+      if (b['type'] === 'tool_result') return false;
+      if (b['type'] === 'text' && typeof b['text'] === 'string' && !b['text'].startsWith('<')) hasText = true;
+    }
+    return hasText;
+  }
+  return false;
+}
+
+function addUser(acc: FileAccumulator, o: Obj): void {
+  const at = timeOf(o);
+  if (at === null) return;
+  const msg = o['message'];
+  const content = isObj(msg) ? msg['content'] : undefined;
+  const mode = o['permissionMode'];
+  if (typeof mode === 'string') inc(acc.permissionModes, PERMISSION_MODES.has(mode) ? mode : 'other');
+  let sawResult = false;
+  if (Array.isArray(content)) {
+    for (const b of content) {
+      if (!isObj(b) || b['type'] !== 'tool_result') continue;
+      const id = b['tool_use_id'];
+      if (typeof id !== 'string') continue;
+      sawResult = true;
+      const err = b['is_error'];
+      acc.results.set(id, { at, isError: typeof err === 'boolean' ? err : null });
+    }
+  }
+  if (sawResult) {
+    acc.timeline.push({ at, kind: 'tool-result' });
+    return;
+  }
+  if (textStartsWith(content, '[Request interrupted by user')) {
+    acc.timeline.push({ at, kind: 'interruption' });
+    return;
+  }
+  if (!acc.meta.isSubagentFile && isUserPrompt(o, content)) acc.timeline.push({ at, kind: 'user-prompt' });
+}
+
+/**
+ * Interpreta uma linha. `isLast` marca a sobra do fim do arquivo: se estiver pela metade,
+ * é ignorada sem contar como inválida (regra 9).
+ */
+export function addLine(acc: FileAccumulator, line: string, isLast = false): void {
+  if (line.length === 0 || line.trim().length === 0) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    if (!isLast) acc.invalidLines += 1;
+    return;
+  }
+  if (!isObj(parsed)) {
+    acc.invalidLines += 1;
+    return;
+  }
+  const o = parsed;
+  const type = o['type'];
+  if (typeof type !== 'string') {
+    inc(acc.unknownLineTypes, '(sem tipo)');
+    return;
+  }
+  if (!KNOWN_LINE_TYPES.has(type)) inc(acc.unknownLineTypes, type.length <= 40 ? type : '(nome longo)');
+  const cwd = o['cwd'];
+  if (typeof cwd === 'string' && cwd.length > 0 && (type === 'user' || type === 'assistant')) inc(acc.cwdCounts, cwd);
+  switch (type) {
+    case 'assistant':
+      addAssistant(acc, o);
+      return;
+    case 'user':
+      addUser(acc, o);
+      return;
+    case 'permission-mode': {
+      const m = o['permissionMode'];
+      if (typeof m === 'string') inc(acc.permissionModes, PERMISSION_MODES.has(m) ? m : 'other');
+      return;
+    }
+    case 'system': {
+      if (o['subtype'] === 'compact_boundary') {
+        acc.compactions += 1;
+        const at = timeOf(o);
+        if (at !== null) acc.timeline.push({ at, kind: 'compaction' });
+      }
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+/** Fecha o arquivo: pareia ferramentas com os resultados vistos nele. */
+export function finish(acc: FileAccumulator): FileRecords {
+  let unpaired = 0;
+  const calls: ModelCall[] = [];
+  for (const call of acc.calls.values()) {
+    for (const t of call.toolUses) {
+      const r = acc.results.get(t.id);
+      if (r) {
+        t.failed = r.isError;
+        if (!t.background) t.endedAt = r.at;
+      } else if (!t.background) {
+        unpaired += 1;
+      }
+    }
+    calls.push(call);
+  }
+  calls.sort((a, b) => a.at - b.at);
+  acc.timeline.sort((a, b) => a.at - b.at);
+  return {
+    schemaVersion: 1,
+    parserVersion: PARSER_VERSION,
+    sessionId: acc.meta.sessionId,
+    isSubagentFile: acc.meta.isSubagentFile,
+    calls,
+    timeline: acc.timeline,
+    permissionModes: acc.permissionModes,
+    cwdCounts: acc.cwdCounts,
+    compactions: acc.compactions,
+    secretsSeen: [],
+    counters: { invalidLines: acc.invalidLines, unknownLineTypes: acc.unknownLineTypes, unknownTools: {}, unpairedToolUses: unpaired },
+    cacheSplitUnknown: acc.cacheSplitUnknown,
+  };
+}
+
+/** Lê um arquivo inteiro já em memória (testes e casos pequenos). */
+export function recordsFromText(meta: FileMeta, text: string): FileRecords {
+  const acc = newAccumulator(meta);
+  const lines = text.split('\n');
+  const last = lines.pop() ?? '';
+  for (const l of lines) addLine(acc, l);
+  addLine(acc, last, true);
+  return finish(acc);
+}

@@ -13,7 +13,7 @@ Tudo é calculado **por período** (`PeriodReport` em `02-arquitetura.md`, seç�
 
 | Termo | Definição |
 | :- | :- |
-| Período | intervalo `[from, to)`. O relatório sempre traz os últimos 7 dias e os últimos 30 dias, contados até o instante da medição; um período personalizado é opcional |
+| Período | intervalo `[from, to)`. O relatório sempre traz os últimos 7 dias e os últimos 30 dias, contados até o instante da medição: começam à meia-noite local de hoje − 6 (ou − 29) e terminam agora. O período personalizado (`/claudin periodo A B`) vai da meia-noite local de A até o fim do dia B. É opcional |
 | Dia | dia do calendário no fuso do sistema |
 | Dia ativo | dia com pelo menos uma chamada |
 | Tokens de uma chamada | `input + cacheWrite5m + cacheWrite1h + cacheRead + output` |
