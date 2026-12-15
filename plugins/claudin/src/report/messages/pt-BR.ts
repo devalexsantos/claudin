@@ -58,6 +58,11 @@ export const PT_BR = {
   'license.pane.placeholder': 'cole e aperte Enter',
   'license.pane.submit': 'ativar',
   'license.pane.hint': 'Esc fecha sem ativar.',
+  'welcome.title': 'ClaudIn · primeiros passos',
+  'welcome.reply': 'Escolha o idioma e cole a chave da licença no painel que abriu. O relatório sai logo depois.',
+  'welcome.intro': 'Boas-vindas ao ClaudIn. São dois passos: o idioma e a chave da licença.',
+  'welcome.languageHint': 'Use as setas e aperte Enter. Dá para mudar depois com /claudin config.',
+  'welcome.keyIntro': 'Agora cole a chave que chegou no e-mail de compra e aperte Enter. Ela fica guardada neste computador e só vai para o serviço de licença. O relatório sai logo depois.',
   'license.pane.noField': 'Este lugar não tem campo de texto. Feche com Esc e digite /claudin activate seguido da chave.',
 
   'setup.reply': 'Escolha o idioma do ClaudIn no painel (setas e Enter). O relatório sai logo depois.',

@@ -60,6 +60,8 @@
 
 ### 3.3 Configuração inicial
 
+> **Decisão D37 (15/12/2026):** sem licença, a configuração inicial vira o primeiro passo do painel de ativação: idioma e, em seguida, a chave (`docs/10`, seção 2). Com a licença já ativa e o idioma ainda não escolhido, vale o que está abaixo.
+
 Na primeira execução **interativa** do `/claudin`, antes de ler o histórico:
 
 1. Painel com a lista de idiomas, a sugestão marcada (setas e Enter, o desenho conferido no Marco 0). O comando responde na hora ("Escolha o idioma do ClaudIn no painel…") e nada do histórico é lido antes da escolha. Escolhido o idioma, o painel fecha e o relatório pedido é gerado, com o aviso de pronto. Esc ou fechar: nada é gravado e nenhum relatório sai; o próximo `/claudin` pergunta de novo. Se o painel não abrir, segue com a sugestão, sem gravar, e o resumo começa avisando como mudar.

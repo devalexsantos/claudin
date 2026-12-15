@@ -31,18 +31,19 @@ export async function activateCommand(
   $: Host, paths: ProductPaths, M: Messages, rawKey: string | null, interactive: boolean, now: number,
   panel: { settings: Settings; suggested: Locale },
 ): Promise<string> {
-  if (rawKey !== null) return activateKey($, paths, M, rawKey, now);
+  if (rawKey !== null) return (await activateKey($, paths, M, rawKey, now)).text;
   if (!interactive) return M['license.needKey'];
-  if (await openActivate($, paths, panel.settings, panel.suggested)) return M['license.paneReply'];
+  if (await openActivate($, paths, panel.settings, panel.suggested, null, false)) return M['license.paneReply'];
   return `${M['license.paneFailed']}\n${M['license.needKey']}`;
 }
 
-/** Ativa com a chave dada. Só grava license.json quando o fornecedor aceita. */
-export async function activateKey($: Host, paths: ProductPaths, M: Messages, rawKey: string, now: number): Promise<string> {
+/** Ativa com a chave dada. Só grava license.json quando o fornecedor aceita. `isActive`: a licença vale ao fim. */
+export async function activateKey($: Host, paths: ProductPaths, M: Messages, rawKey: string, now: number): Promise<{ text: string; isActive: boolean }> {
+  const fail = (text: string) => ({ text, isActive: false });
   const key = cleanKey(rawKey);
-  if (key === null) return M['license.notFound'];
+  if (key === null) return fail(M['license.notFound']);
   const { file, state } = await currentLicense($, paths, now);
-  if (state.isLicensed && file?.key === key) return M['license.alreadyActive'];
+  if (state.isLicensed && file?.key === key) return { text: M['license.alreadyActive'], isActive: true };
   // A mesma instalação mantém o mesmo identificador: reativar não ocupa outra máquina.
   const instanceId = file?.instanceId ?? crypto.randomUUID();
   const provider = LICENSE_PROVIDER;
@@ -50,17 +51,17 @@ export async function activateKey($: Host, paths: ProductPaths, M: Messages, raw
   switch (answer.kind) {
     case 'valid':
       await saveLicense($, paths, activatedFile(provider.id, key, instanceId, answer, now));
-      return M['license.activated'];
+      return { text: M['license.activated'], isActive: true };
     case 'unreachable':
-      return M['license.offline'];
+      return fail(M['license.offline']);
     case 'wrong-product':
-      return M['license.wrongProduct'];
+      return fail(M['license.wrongProduct']);
     case 'limit-reached':
-      return answer.activationsLimit === 1 ? M['license.limit.one'] : fill(M['license.limit'], { n: answer.activationsLimit });
+      return fail(answer.activationsLimit === 1 ? M['license.limit.one'] : fill(M['license.limit'], { n: answer.activationsLimit }));
     case 'revoked':
-      return M['license.revoked'];
+      return fail(M['license.revoked']);
     case 'not-found':
-      return M['license.notFound'];
+      return fail(M['license.notFound']);
   }
 }
 

@@ -59,6 +59,11 @@ export const EN: Record<MessageId, string> = {
   'license.pane.placeholder': 'paste and press Enter',
   'license.pane.submit': 'activate',
   'license.pane.hint': 'Esc closes without activating.',
+  'welcome.title': 'ClaudIn · getting started',
+  'welcome.reply': 'Choose the language and paste the license key in the panel that opened. The report comes right after.',
+  'welcome.intro': 'Welcome to ClaudIn. Two steps: the language and the license key.',
+  'welcome.languageHint': 'Use the arrows and press Enter. You can change it later with /claudin config.',
+  'welcome.keyIntro': 'Now paste the key from your purchase email and press Enter. It is kept on this computer and only goes to the license service. The report comes right after.',
   'license.pane.noField': 'There is no text field here. Close with Esc and type /claudin activate followed by the key.',
 
   'setup.reply': 'Choose the ClaudIn language in the panel (arrows and Enter). The report comes right after.',

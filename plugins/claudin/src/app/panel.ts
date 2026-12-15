@@ -29,7 +29,7 @@ import { activateKey } from './license';
 
 export const PANEL_ID = 'claudin-panel';
 
-type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
+type ConfigView = 'list' | 'key' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
 
 interface PanelState {
   mode: 'setup' | 'config' | 'consent' | 'activate';
@@ -41,6 +41,8 @@ interface PanelState {
   pending: GenerateInput | null;
   /** Config: achados escondidos e o gasto do mês, lidos ao abrir. */
   hiddenCount: number;
+  /** Ativação: o que o fornecedor respondeu na última tentativa que não deu certo, mostrado acima do campo. */
+  error?: string;
   /** `plan`: a pessoa tem plano (D34) e o gasto do mês aparece em tokens. */
   month: { usd: number | null; tokens: number; calls: number; plan: boolean };
 }
@@ -83,28 +85,42 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   return ok;
 }
 
-/** /claudin activate sem chave: um campo para colar a chave, que não passa pela conversa (docs/10, seção 5). */
-export async function openActivate($: Host, paths: ProductPaths, settings: Settings, suggested: Locale): Promise<boolean> {
+/**
+ * Painel da chave (docs/10, seção 5): a chave colada no campo não passa pela conversa.
+ * `askLanguage`: primeiro uso sem licença (D37), o idioma vem antes da chave. `pending`: o relatório pedido, gerado logo depois da ativação.
+ */
+export async function openActivate($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput | null, askLanguage: boolean): Promise<boolean> {
   secret = '';
-  panel = { mode: 'activate', view: 'list', paths, settings, suggested, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
-  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['license.pane.title'], 8);
+  panel = { mode: 'activate', view: askLanguage ? 'language' : 'key', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
+  const M = messagesFor(askLanguage ? suggested : effectiveLocale(settings, suggested));
+  const ok = await openPanel($, M[askLanguage ? 'welcome.title' : 'license.pane.title'], 10);
   if (!ok) panel = null;
   return ok;
 }
 
-/** Enter no campo da chave: ativa, fecha e avisa. A chave sai da memória antes de qualquer resposta. */
+/**
+ * Enter no campo da chave: a chave sai da memória antes de qualquer resposta. Ativou: fecha, avisa e, no primeiro uso,
+ * gera o relatório pedido. Não ativou: o painel continua aberto com o motivo acima do campo, para tentar de novo.
+ */
 async function submitKey($: Host, p: PanelState): Promise<void> {
   const key = secret;
   secret = '';
   const M = messagesFor(effectiveLocale(p.settings, p.suggested));
-  let text: string;
+  let r: { text: string; isActive: boolean };
   try {
-    text = await activateKey($, p.paths, M, key, await $.clock.now());
+    r = await activateKey($, p.paths, M, key, await $.clock.now());
   } catch {
-    text = M['license.offline'];
+    r = { text: M['license.offline'], isActive: false };
   }
+  if (!r.isActive) {
+    p.error = r.text;
+    $.ui.invalidate('ui.render');
+    return;
+  }
+  const pending = p.pending;
   await close($);
-  await $.ui.toast(text);
+  await $.ui.toast(r.text);
+  if (pending) $.clock.after(0, () => afterSetup($, pending));
 }
 
 /** Depois do relatório, na primeira vez: posso usar o seu Claude? (docs/12, seção 3). */
@@ -192,6 +208,18 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
   }
 
   if (p.mode === 'activate') {
+    if (p.view === 'language') {
+      const langs = LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }));
+      return (h(Box, { flexDirection: 'column' },
+        h(Text, null, M['welcome.intro']),
+        h(Text, null, M['setup.question']),
+        pick('language', langs, p.suggested, (v: string) => {
+          if (!isLocale(v)) return;
+          void store($, p, { ...p.settings, language: v }).then(() => { p.view = 'key'; $.ui.invalidate('ui.render'); });
+        }),
+        h(Text, { dimColor: true }, M['welcome.languageHint']),
+      )) as RenderElement;
+    }
     const Input = els['Input'] as never | undefined;
     const field = Input
       ? h(Input, {
@@ -202,7 +230,8 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
         })
       : h(Text, null, M['license.pane.noField']);
     return (h(Box, { flexDirection: 'column' },
-      h(Text, null, M['license.pane.intro']),
+      h(Text, null, M[p.pending ? 'welcome.keyIntro' : 'license.pane.intro']),
+      ...(p.error ? [h(Text, { color: 'warning' }, p.error)] : []),
       field,
       h(Text, { dimColor: true }, M['license.pane.hint']),
     )) as RenderElement;

@@ -54,7 +54,7 @@ import type { Locale } from '../model/locale';
 import type { Settings } from '../model/settings';
 import { effectiveLocale } from '../model/settings';
 import { loadSettings, suggestedLocale } from '../io/settings-file';
-import { currentSettingsLine, openConfig, openSetup } from './panel';
+import { currentSettingsLine, openActivate, openConfig, openSetup } from './panel';
 import { fill, formatDay } from '../util/format';
 import { parseInstant } from '../util/time';
 import { parseArgs } from './args';
@@ -158,7 +158,15 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (cmd.kind === 'ai' && cmd.action === 'delete') return { text: await aiCommand($, paths, settings, cmd.action, cmd.analysis, M, clockNow), bundle: null };
     // A trava: antes de qualquer leitura do histórico, gravação, painel ou chamada ao modelo.
     const license = await currentLicense($, paths, clockNow);
-    if (!license.state.isLicensed) return { text: noLicenseText(M, license.state), bundle: null };
+    if (!license.state.isLicensed) {
+      // D37: numa conversa aberta, quem nunca ativou recebe um painel: o idioma (se ainda não escolheu) e a chave.
+      // Ativou, o relatório pedido sai em seguida. Nada do histórico é lido antes disso.
+      if (license.state.state === 'none' && input.isInteractive && dev.locale === undefined) {
+        const askLanguage = settings.language === null;
+        if (await openActivate($, paths, settings, suggested, input, askLanguage)) return { text: M[askLanguage ? 'welcome.reply' : 'license.paneReply'], bundle: null };
+      }
+      return { text: noLicenseText(M, license.state), bundle: null };
+    }
 
     if (cmd.kind === 'bad-period') return { text: M['summary.badPeriod'], bundle: null };
     if (cmd.kind === 'config') {

@@ -363,28 +363,60 @@ test('modelo bloqueado pela organização: uma tentativa, relatório normal e o 
 });
 
 // Marco 11: licença. Não há versão gratuita: sem licença, nada do histórico é lido, nada é gravado, nada vai ao modelo.
-test('sem licença: só a mensagem; nenhuma leitura do histórico, gravação, painel ou chamada ao modelo', async ($, on) => {
+test('sem licença: em claude -p só a mensagem; na conversa, o painel da chave; nenhuma leitura do histórico, gravação ou chamada ao modelo', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
-  const license: string | null = null;
-  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { license, settings: aiSettings('granted') });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { license: null, settings: aiSettings('granted') });
   let model = 0;
   let opened = 0;
   on('model.complete', () => { model += 1; return { value: { isAnswered: false, reason: 'api-error', usage: {} } } as never; });
   on('ui.open', () => { opened += 1; return { value: { isPlaced: true } } as never; });
+  on('ui.close', () => ({ value: undefined }) as never);
   on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
   on('command.register', () => ({ value: undefined }) as never);
-  for (const interactive of [false, true]) {
-    await $.session.start(start(interactive));
-    for (const args of ['', 'global', 'anon', 'done 1', 'ai on', 'config', 'hide H1', 'period 2026-12-01 2026-12-10']) {
-      const r = await $.command.run(run(args));
-      expect(r.text).toMatch(license === null ? /^O ClaudIn precisa de uma licença para gerar o seu relatório\./ : /^Essa licença foi cancelada\./);
-    }
-  }
+  const ARGS = ['', 'global', 'anon', 'done 1', 'ai on', 'config', 'hide H1', 'period 2026-12-01 2026-12-10'];
+  await $.session.start(start(false));
+  for (const args of ARGS) expect((await $.command.run(run(args))).text).toMatch(/^O ClaudIn precisa de uma licença para gerar o seu relatório\./);
+  expect(opened).toBe(0);
+  await $.session.start(start(true));
+  // O idioma já foi escolhido: o painel abre direto no campo da chave (D37).
+  for (const args of ARGS) expect((await $.command.run(run(args))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
+  expect(opened).toBe(ARGS.length);
   expect(disk.reads.filter((p) => p.includes('/.claude/'))).toEqual([]);
   expect([...disk.writes.keys()]).toEqual([]);
   expect(model).toBe(0);
-  expect(opened).toBe(0);
+});
+
+test('primeiro uso na conversa (D37): o painel pede o idioma e a chave; chave errada pede de novo; ativou, o relatório sai em seguida', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE, { license: null, settings: null });
+  const toasts: string[] = [];
+  on('settings.read', () => ({ value: { language: 'english' } }) as never);
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('ui.status', () => ({ value: undefined }) as never);
+  on('ui.log', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  const r = await $.command.run(run());
+  expect(r.text).toBe('Choose the language and paste the license key in the panel that opened. The report comes right after.');
+  const ui = await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  expect(JSON.stringify(await ui.find({ key: 'language' }))).toContain('English');
+  await ui.select({ key: 'language', value: 'pt-BR' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ language: 'pt-BR' });
+  await ui.input({ key: 'license-key', text: 'CLAUDIN-TESTE-OUTRO' });
+  expect(disk.writes.has(`${HOME}/.claudin/license.json`)).toBe(false);
+  expect(JSON.stringify(await ui.drawn())).toContain('Essa chave é de outro produto.');
+  await ui.input({ key: 'license-key', text: 'CLAUDIN-TESTE-0000' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/license.json`) ?? '{}')).toMatchObject({ key: 'CLAUDIN-TESTE-0000', lastAnswer: 'valid' });
+  expect(toasts).toContain('Licença ativa nesta máquina. Rode /claudin para ver o relatório completo.');
+  await clock.advance(10);
+  expect(disk.writes.has(`${HOME}/.claudin/report.html`)).toBe(true);
+  expect(toasts).toContain('ClaudIn: o relatório está pronto.');
+  expect([r.text, ...toasts].some((t) => (t ?? '').includes('CLAUDIN-TESTE'))).toBe(false);
 });
 
 test('com licença cancelada: só a mensagem; nenhuma leitura do histórico, gravação, painel ou chamada ao modelo', async ($, on) => {
