@@ -23,6 +23,8 @@ export interface FakeModelOptions {
   fail?: 'blocked' | 'api-error';
   /** Leitura da semana com um número que não foi enviado: 'once' na primeira, 'always' em todas. */
   inventNumber?: 'once' | 'always';
+  /** D34: a leitura da semana fala em dólar para quem tem plano. */
+  moneyOnPlan?: 'once' | 'always';
 }
 
 export interface FakeModel {
@@ -71,10 +73,16 @@ function labelsAnswer(dynamic: string, state: { badOnce: boolean }): string {
 
 function weekAnswer(dynamic: string, opts: FakeModelOptions, state: { invented: number }): string {
   const json = dynamic.slice(0, dynamic.lastIndexOf('}') + 1);
-  const input = JSON.parse(json) as { custo_usd: number | null; dias_de_trabalho: number };
+  const input = JSON.parse(json) as { forma_de_pagar?: string; custo_usd?: number | null; tokens?: string; limite_semana?: { usado_pct: number }; dias_de_trabalho: number };
   const invent = opts.inventNumber === 'always' || (opts.inventNumber === 'once' && state.invented === 0);
   if (invent) state.invented += 1;
-  const cost = input.custo_usd === null ? '' : `O gasto foi de US$ ${input.custo_usd}`;
+  // D34: quem tem plano não recebe dólar; `moneyOnPlan` simula a IA falando em dinheiro mesmo assim.
+  const plan = input.forma_de_pagar === 'plano';
+  const money = plan && (opts.moneyOnPlan === 'always' || (opts.moneyOnPlan === 'once' && state.invented === 0));
+  if (money) state.invented += 1;
+  const cost = plan
+    ? `${input.limite_semana ? `Você usou ${input.limite_semana.usado_pct}% do limite da semana e ` : 'Você usou '}${input.tokens ?? ''}${money ? ', cerca de US$ 7' : ''}`
+    : input.custo_usd == null ? '' : `O gasto foi de US$ ${input.custo_usd}`;
   return JSON.stringify({
     leitura: `${cost} em ${input.dias_de_trabalho} dias de trabalho.${invent ? ' Foram 987 pedidos.' : ''} RESPOSTA-SEMANA-MENTIRA`,
     destaque: `Semana com ${input.dias_de_trabalho} dias de trabalho.`,

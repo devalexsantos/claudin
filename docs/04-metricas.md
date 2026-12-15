@@ -21,11 +21,46 @@ Tudo é calculado **por período** (`PeriodReport` em `02-arquitetura.md`, seç�
 | Tokens de uma chamada | `input + cacheWrite5m + cacheWrite1h + cacheRead + output` |
 | Contexto de uma chamada | `contextTokens = input + cacheWrite5m + cacheWrite1h + cacheRead` |
 | Custo de uma chamada | soma de cada tipo de token × preço daquele tipo para o modelo, dividido por 1 milhão. `null` se o modelo não tem preço na tabela |
-| Custo equivalente | custo a preço de tabela da API. Não é a fatura de quem tem assinatura; é a régua comum para comparar tipos de token e modelos |
+| Custo equivalente | custo a preço de tabela da API. Não é a fatura de quem tem assinatura; é a régua comum para comparar tipos de token e modelos. Na tela, só para quem paga pelo uso (seção 0.1) |
 
-Por que custo e não tokens: no Teste 2, a escrita de cache foi 3,7% dos tokens e entre 39% e 50% do custo; a leitura de cache foi 95,7% dos tokens e entre 32% e 40% do custo. Contar tokens crus esconde onde o dinheiro vai. Toda manchete usa custo, exceto onde este documento disser o contrário.
+Por que as parcelas são pesadas por custo e não por tokens: no Teste 2, a escrita de cache foi 3,7% dos tokens e entre 39% e 50% do custo; a leitura de cache foi 95,7% dos tokens e entre 32% e 40% do custo. Contar tokens crus esconde onde o peso vai. Toda parcela usa custo. O valor absoluto mostrado depende da forma de pagar (seção 0.1).
 
 Percentuais: uma casa decimal no `ReportBundle`, inteiro na tela.
+
+### 0.1 Plano ou pagamento pelo uso (decisão D34, 15/12/2026)
+
+Quem paga plano mensal não paga por chamada: falar em dólar soa como gasto a mais. Por isso o relatório mostra números diferentes conforme a forma de pagar. **O cálculo não muda**: o custo equivalente continua sendo calculado e continua pesando as parcelas ("70% do gasto"). Muda o que vai para a tela, para a régua e para a Leitura da semana.
+
+```ts
+export interface Billing {
+  /** 'plan': o Claude Code informou limite de sessão ou de semana. 'usage': não informou. */
+  kind: 'plan' | 'usage';
+  /** 'now': limite lido nesta execução. 'days': lido num registro diário dos últimos 35 dias. 'none': nunca lido. */
+  source: 'now' | 'days' | 'none';
+}
+```
+
+Regra (`metrics/billing.ts`, pura):
+
+1. Se o limite lido agora (`claudeOwn.planLimits`) tem janela `five_hour` ou `seven_day`: `plan`, `now`.
+2. Senão, se algum registro diário dos últimos 35 dias tem limite com uma dessas janelas: `plan`, `days`. Cobre o `claude -p`, em que o limite vem vazio mesmo para quem tem plano.
+3. Senão: `usage`, `none`.
+
+A forma de pagar vale para a pessoa, e por isso também no escopo de projeto. Os números do limite continuam só no global (decisão 26).
+
+| | Quem tem plano (`plan`) | Quem paga pelo uso (`usage`) |
+| :- | :- | :- |
+| Número principal do Gasto | parte do limite da semana usada, quando volta a zero e a projeção (A4), se o limite foi lido nesta execução; senão, tokens do período | custo equivalente do período e por dia de trabalho, em dólar |
+| Volume | tokens do período e por dia de trabalho, com a explicação curta do glossário | custo equivalente |
+| Valores por conversa, por entrega, por hora, por assunto | tokens | dólar |
+| Parcelas ("70% do gasto") | iguais nas duas formas: pesadas pelo custo equivalente | iguais |
+| Dólar | só em "ver detalhes", como "preço de tabela, que você não paga no plano" | em todo lugar, com a ressalva de custo equivalente |
+| Gasto das análises com IA | tokens | dólar |
+
+Tokens na tela: `formatTokens` arredonda para "366 mil tokens" e "3,2 milhões de tokens" (em inglês, "366K tokens" e "3.2M tokens"). Número de tokens nunca sai sem a palavra "tokens", e a palavra é uma ligação para o glossário.
+
+O que o ClaudIn **não sabe**, e não afirma: qual é o plano, quanto custa, nem como o Claude converte uso em parte do limite. O histórico do limite só existe nos dias em que o `/claudin` rodou (registro diário). Nunca dizer "isso gastou X% do seu limite" para um pedaço do trabalho: o limite só aparece como o Claude Code informou, inteiro.
+
 
 Amostra pequena: toda métrica com mínimo de amostra informa `n`. Abaixo do mínimo, o valor sai `null` e a tela diz "sem dado suficiente". **Nunca mostrar zero no lugar de "não sei".**
 
@@ -81,7 +116,7 @@ Regras de preço (`pricing/cost.ts`; a tabela nasce em `dev/data/prices.json` e 
 2. Modelo com faixa de contexto longo (campo `longContext`): se `contextTokens` passar do limite, usar os preços da faixa longa para a chamada inteira.
 3. Chamada com `speed = 'fast'`: se o modelo tiver bloco `fast`, usar os preços de entrada e saída do bloco e os de cache normais, e anotar em `diagnostics.notes`. Sem bloco `fast`, a chamada conta como sem preço.
 4. Descontos de lote e multiplicador de região não são considerados.
-5. A tabela vai embutida, com a data em que foi conferida. A tela mostra essa data ao lado do aviso sobre o dólar.
+5. A tabela vai embutida, com a data em que foi conferida. A tela mostra essa data ao lado do aviso sobre o dólar (para quem tem plano, em "ver detalhes").
 
 ### G3 · Conversa principal × agentes auxiliares
 
@@ -329,7 +364,8 @@ O programa não consegue checar estes itens e tem de dizer isso em todo relatór
 | `managed-settings` | regras impostas pela organização (sai da lista quando a leitura de `03-fontes-de-dados.md`, seção 2.4, funciona) |
 | `code-vulnerabilities` | falhas no código do projeto. Para isso existe o comando `/security-review` do próprio Claude |
 | `plan-limits` | quanto do limite do seu plano já foi usado (só entra na lista quando o Claude Code não informou) |
-| `real-bill` | quanto você paga de verdade: os valores são custo equivalente, não a sua fatura |
+| `real-bill` | quanto você paga de verdade: os valores são custo equivalente, não a sua fatura (só para quem paga pelo uso; quem tem plano vê `plan-price`) |
+| `plan-price` | qual é o seu plano e quanto ele custa: o ClaudIn vê o limite, não o preço (só para quem tem plano) |
 
 ---
 
@@ -411,7 +447,7 @@ export interface PlanLimits {
 }
 ```
 
-`id` é o `kind` do Claude Code (`five_hour`, `seven_day`, `spend_limit`); fora dessa forma, `other`. Projeção para uma janela de tamanho conhecido (5 horas, 7 dias) com reinício conhecido: `usedPct ÷ fração da janela já decorrida`, arredondada, limitada a 999. Só com pelo menos 20% da janela decorrida; senão `null`. `spend_limit` não tem projeção. Frase sempre condicional ("nesse ritmo"). Vazio em `claude -p`: o bloco some e `plan-limits` entra em `notVerified`.
+`id` é o `kind` do Claude Code (`five_hour`, `seven_day`, `spend_limit`); fora dessa forma, `other`. Projeção para uma janela de tamanho conhecido (5 horas, 7 dias) com reinício conhecido: `usedPct ÷ fração da janela já decorrida`, arredondada, limitada a 999. Só com pelo menos 20% da janela decorrida; senão `null`. `spend_limit` não tem projeção. Frase sempre condicional ("nesse ritmo"). Vazio em `claude -p`: o bloco some e `plan-limits` entra em `notVerified`. Para quem tem plano, A4 é o número principal do Gasto (seção 0.1) e a régua usa a projeção da semana (`docs/05`, seção 2.1).
 
 **A5 e A6.** Forma dos dados (Marco 6):
 

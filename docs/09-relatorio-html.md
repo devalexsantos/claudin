@@ -90,14 +90,16 @@ O QUE NÃO FOI VERIFICADO
 cópia de segurança do banco · uso no chat e em outros aparelhos · falhas no código · ...
 ```
 
+**Plano ou pagamento pelo uso (decisão D34, 15/12/2026).** O desenho acima é o de quem paga pelo uso. Para quem tem plano (`bundle.billing.kind` igual a `plan`, `docs/04`, seção 0.1), o cartão de Gasto abre com a parte do limite da semana ("62% do limite da semana já usado, agora · volta a zero sex., 14h"), uma barra de progresso com a marca da projeção e, abaixo, os tokens do período ("41 milhões de tokens em 7 dias", com "tokens" ligado ao glossário). O mini-gráfico mostra tokens por dia. Sem limite lido nesta execução, o cartão abre com os tokens. Nenhum dólar na tela Início de quem tem plano; a Leitura da semana também não fala em dólar.
+
 Blocos: cabeçalho com período, dias de trabalho e a frase de origem; três cartões (nota, até duas frases, mini-gráfico do custo por dia no de Gasto, ligação para a seção); "Leitura da semana" (análise I1, bloco de IA); "Faça primeiro" (as três ações); "Em acompanhamento" (ações marcadas como feitas, com o estado do indicador); "O que não foi verificado"; avisos de estado (`05`, seção 8).
 
 ### 4.2 Gasto
 
 | Bloco | Conteúdo | Gráfico |
 | :- | :- | :- |
-| Quanto custou | custo do período, por dia de trabalho, por hora de trabalho (N17) | barras por dia |
-| Limite do plano | A4: quanto já foi usado, quando reinicia, projeção | barra de progresso com marca da projeção |
+| Quanto custou (quem paga pelo uso) · Quanto você usou (quem tem plano) | custo do período, por dia de trabalho, por hora de trabalho (N17); para quem tem plano, os mesmos números em tokens | barras por dia |
+| Limite do plano | A4: quanto já foi usado, quando reinicia, projeção. Para quem tem plano, é o primeiro bloco da seção; histórico do limite nos dias em que o `/claudin` rodou (registro diário), com a frase "o limite só fica guardado nos dias em que você gerou o relatório" | barra de progresso com marca da projeção; pontos por dia |
 | Para onde foi | A1 | uma barra dividida em quatro fatias, com os valores escritos |
 | Custo por assunto | I2 (bloco de IA) | barras horizontais: o nome do assunto vem da IA, o valor vem do programa |
 | Em que tipo de trabalho foi o gasto | I3 (bloco de IA) | uma barra dividida por tipo |
@@ -109,7 +111,7 @@ Blocos: cabeçalho com período, dias de trabalho e a frase de origem; três car
 | Modelo e esforço | N8 | barras por faixa de modelo |
 | Extensões que mais pesam | A2 | barras horizontais, cinco maiores |
 | Em que a IA gastou | G7 | barras horizontais por atividade, com nomes traduzidos |
-| Ver detalhes | tokens por tipo, por modelo, faixas de contexto, data da tabela de preços | tabelas |
+| Ver detalhes | tokens por tipo, por modelo, faixas de contexto, data da tabela de preços. Para quem tem plano, aqui fica o custo equivalente em dólar, com o título "preço de tabela, que você não paga no plano" | tabelas |
 
 ### 4.3 Ritmo
 
@@ -177,7 +179,7 @@ Os termos de `05`, seção 7, em lista com busca simples por texto. Cada termo u
 
 ### 4.9 Sobre
 
-Versão do ClaudIn, data e hora da medição, estado da licença, data da tabela de preços, aviso de custo equivalente, o estado das análises com IA (ligadas ou não, quantas conversas já foram lidas, quanto usaram do Claude nesta vez e no mês, e o comando `/claudin config` com botão de copiar), "este arquivo foi gerado na sua máquina e não foi enviado a lugar nenhum" (com as análises ligadas, acrescenta: "para as análises, o seu Claude leu o que você digitou nas conversas, pela sua conta"), como gerar a versão para compartilhar (`/claudin anon`), contagens de `diagnostics` em "ver detalhes" e como conferir o que o plugin faz.
+Versão do ClaudIn, data e hora da medição, estado da licença, data da tabela de preços, aviso de custo equivalente (para quem tem plano: "os valores em dólar, em 'ver detalhes', são preço de tabela, que você não paga no plano"), a forma de pagar que o ClaudIn deduziu e de onde (limite lido agora, num relatório anterior ou nunca), o estado das análises com IA (ligadas ou não, quantas conversas já foram lidas, quanto usaram do Claude nesta vez e no mês, e o comando `/claudin config` com botão de copiar), "este arquivo foi gerado na sua máquina e não foi enviado a lugar nenhum" (com as análises ligadas, acrescenta: "para as análises, o seu Claude leu o que você digitou nas conversas, pela sua conta"), como gerar a versão para compartilhar (`/claudin anon`), contagens de `diagnostics` em "ver detalhes" e como conferir o que o plugin faz.
 
 ### 4.10 O que existe por projeto
 
@@ -196,7 +198,7 @@ Todo conteúdo que vem de `12-analises-com-ia.md` aparece dentro de um component
 - **Sem achado, sem bloco.** Análise com estado `no-finding`, `off` ou `not-enough-data` não ocupa espaço.
 - **Período.** Os blocos que são soma de rótulos acompanham o período escolhido na barra. A Leitura da semana, as pendências, as regras repetidas e a tradução têm período próprio, escrito no bloco (`12-analises-com-ia.md`, seção 6).
 - **Estado geral.** Desligada, parcial, sem limite, bloqueada ou com falha: uma faixa só, no topo da primeira seção que teria bloco de IA, com a frase de `05`, seção 3.3.
-- **Gasto.** Abaixo da Leitura da semana, uma linha discreta com `ai.usage`.
+- **Gasto.** Abaixo da Leitura da semana, uma linha discreta com `ai.usage` (para quem tem plano, `ai.usage.plan`, em tokens).
 
 A recarga usa `location.reload()`, que relê o arquivo do disco e não faz pedido de rede. Como a gravação do arquivo não é atômica, o modelo termina com o marcador `<!--CLAUDIN_END-->`: um script curto no `<head>` confere, depois do carregamento, se o marcador existe; se não existir, o arquivo foi lido pela metade e a página se recarrega em 1 segundo.
 

@@ -27,6 +27,10 @@
     }
   },
   "anonymous": false,
+  "billing": {
+    "kind": "usage",
+    "source": "none"
+  },
   "claudeOwn": {
     "allTime": null,
     "insights": null,
@@ -113,7 +117,7 @@
       "sessionsStarted": 1,
       "snapshot": null,
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     },
     {
       "byProject": [
@@ -191,7 +195,7 @@
       "sessionsStarted": 1,
       "snapshot": null,
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     },
     {
       "byProject": [
@@ -269,7 +273,7 @@
       "sessionsStarted": 0,
       "snapshot": null,
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     },
     {
       "byProject": [],
@@ -288,10 +292,10 @@
         "guards": 0,
         "secretsLikely": 0,
         "thirdPartyExtensions": 0,
-        "thresholdsVersion": 1
+        "thresholdsVersion": 2
       },
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     }
   ],
   "defaultPeriod": "7d",
@@ -343,7 +347,7 @@
           "values": {
             "pct": 18,
             "sessions": 1,
-            "tokens": 161
+            "tokens": 161000
           }
         }
       ],
@@ -565,7 +569,7 @@
               "id": "performance.multi-day",
               "values": {
                 "sessions": 1,
-                "tokens": 161
+                "tokens": 161000
               }
             }
           ],
@@ -855,7 +859,7 @@
           "values": {
             "pct": 18,
             "sessions": 1,
-            "tokens": 161
+            "tokens": 161000
           }
         }
       ],
@@ -1077,7 +1081,7 @@
               "id": "performance.multi-day",
               "values": {
                 "sessions": 1,
-                "tokens": 161
+                "tokens": 161000
               }
             }
           ],

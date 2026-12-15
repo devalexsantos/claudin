@@ -12,7 +12,8 @@ import { messagesFor } from '../report/messages/index';
 import { actionTitle, headlineText } from '../report/text';
 import { debugHtml } from '../report/debug-html';
 import { checkOutput } from '../privacy/output-guard';
-import { fill, formatShortDay, formatUsd } from '../util/format';
+import { fill, formatShortDay, formatTokens, formatUsd, formatWhen } from '../util/format';
+import { localHourStamp, weekWindow } from '../metrics/billing';
 import { shortHash } from '../util/hash';
 import type { ProductPaths } from '../io/paths';
 import { writeAtomic, writeJsonAtomic } from '../io/data-dir';
@@ -44,7 +45,7 @@ import { canCall, newBudget, planTooHigh } from '../ai/budget';
 import type { CatalogPeriod, RuleGroup, Translation, WeekResult } from '../ai/catalog';
 import { assignCodes, buildAnalyses } from '../ai/catalog';
 import type { WeekInput } from '../ai/week-input';
-import { allowedNumbers } from '../ai/week-input';
+import { allowedNumbers, mentionsMoney } from '../ai/week-input';
 import { checkLabels, checkRuleGroups, checkTranslations, checkWeek, onlyKnownNumbers } from '../ai/validate';
 import { LABEL_VERSION } from '../ai/prompts/version';
 import { LABELS_SYSTEM, LABELS_TIMEOUT_MS, LABELS_TOKENS_PER_CONVERSATION, RETRY_SUFFIX, labelsDynamic, labelsStatic } from '../ai/prompts/labels';
@@ -233,7 +234,7 @@ export async function analysisStep($: Host): Promise<void> {
     analysis = null;
     const ai = await finishAnalyses($, job);
     await $.ui.status('');
-    await $.ui.toast(aiToast(M, job.locale, ai, job.settings.ai.monthlyWarnUsd));
+    await $.ui.toast(aiToast(M, job.locale, ai, job.settings.ai.monthlyWarnUsd, job.bundle.billing?.kind === 'plan'));
   } catch {
     analysis = null;
     await $.ui.status('');
@@ -242,10 +243,14 @@ export async function analysisStep($: Host): Promise<void> {
 }
 
 /** Aviso do fim: só textos do catálogo e números. */
-export function aiToast(M: Messages, locale: Locale, ai: AiBundle, monthlyWarnUsd: number): string {
+export function aiToast(M: Messages, locale: Locale, ai: AiBundle, monthlyWarnUsd: number, plan = false): string {
   const key = ai.state === 'ready' ? 'ai.toast.ready' : ai.state === 'partial' ? 'ai.toast.partial' : ai.state === 'blocked' ? 'ai.blocked' : ai.state === 'limit' ? 'ai.limit' : 'ai.failed';
   const month = ai.usage.thisMonth.costUsd;
-  const warn = month !== null && month >= monthlyWarnUsd ? ' ' + fill(M['ai.toast.monthWarn'], { usd: formatUsd(month, locale) }) : '';
+  // O limite do aviso continua em custo equivalente; para quem tem plano, o texto fala em tokens (D34).
+  const tokens = ai.usage.thisMonth.inputTokens + ai.usage.thisMonth.outputTokens;
+  const warn = month !== null && month >= monthlyWarnUsd
+    ? ' ' + (plan ? fill(M['ai.toast.monthWarn.plan'], { tokens: formatTokens(tokens, locale) }) : fill(M['ai.toast.monthWarn'], { usd: formatUsd(month, locale) }))
+    : '';
   return M[key] + warn;
 }
 
@@ -352,12 +357,14 @@ function isWeek(v: unknown): v is WeekResult {
   return typeof o === 'object' && o !== null && typeof o['reading'] === 'string' && typeof o['highlight'] === 'string' && typeof o['generatedAt'] === 'string';
 }
 
-/** Entrada da I1: só números e frases do catálogo; assuntos com o custo. */
+/** Entrada da I1: só números e frases do catálogo; assuntos com a parcela do gasto. Sem dólar para quem tem plano (D34). */
 export function weekInputOf(job: AnalysisJob): WeekInput {
   const M = messagesFor(job.locale);
+  const L = job.locale;
   const p = job.bundle.periods.find((x) => x.id === '7d');
   const w7 = job.periods.find((x) => x.id === '7d');
   const off = job.bundle.utcOffsetMinutes;
+  const plan = job.bundle.billing?.kind === 'plan';
   const day = (iso: string) => new Date(Date.parse(iso) + off * 60_000).toISOString().slice(0, 10);
   const topics = new Map<string, number>();
   let repeated = 0;
@@ -371,6 +378,7 @@ export function weekInputOf(job: AnalysisJob): WeekInput {
     corrections += l.corrections;
   }
   let previous: number | null = null;
+  let previousTokens: number | null = null;
   if (w7) {
     const span = w7.to - w7.from;
     const from = job.dayOf(w7.from - span);
@@ -378,24 +386,53 @@ export function weekInputOf(job: AnalysisJob): WeekInput {
     previous = 0;
     for (const f of job.facts) for (const [d, c] of Object.entries(f.costByDay)) if (d >= from && d < to) previous += c;
     previous = Math.round(previous * 100) / 100;
+    const days = job.bundle.days.filter((d) => d.origin === 'measured' && d.day >= from && d.day < to);
+    previousTokens = days.length === 0 ? null : days.reduce((a, d) => a + d.byProject.reduce((b, x) => b + x.tokens.input + x.tokens.cacheWrite5m + x.tokens.cacheWrite1h + x.tokens.cacheRead + x.tokens.output, 0), 0);
   }
   const r2 = (v: number | null) => (v === null ? null : Math.round(v * 100) / 100);
-  return {
-    periodo: p ? `${formatShortDay(day(p.window.from), job.locale)} - ${formatShortDay(day(new Date(Date.parse(p.window.to) - 1).toISOString()), job.locale)}` : '',
-    custo_usd: r2(p?.spend.costUsd.total ?? null),
-    custo_por_dia_usd: r2(p?.spend.costUsd.perActiveDay ?? null),
+  const total = p?.spend.costUsd.total ?? null;
+  const share = (c: number) => (total !== null && total > 0 ? Math.round((1000 * c) / total) / 10 : 0);
+  const ranked = [...topics.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+  const common = {
+    periodo: p ? `${formatShortDay(day(p.window.from), L)} - ${formatShortDay(day(new Date(Date.parse(p.window.to) - 1).toISOString()), L)}` : '',
     dias_de_trabalho: p?.window.activeDays ?? 0,
     notas: {
       gasto: p ? M[`rating.${p.ratings.spend.rating}`] : '',
       ritmo: p ? M[`rating.${p.ratings.performance.rating}`] : '',
       seguranca: p ? M[`rating.${p.ratings.safety.rating}`] : '',
     },
-    achados: p ? [...p.ratings.spend.headlines, ...p.ratings.performance.headlines, ...p.ratings.safety.headlines].map((h) => headlineText(M, job.locale, h)) : [],
-    assuntos: [...topics.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([assunto, c]) => ({ assunto, custo_usd: Math.round(c * 100) / 100 })),
+    achados: p ? [...p.ratings.spend.headlines, ...p.ratings.performance.headlines, ...p.ratings.safety.headlines].map((h) => headlineText(M, L, h)) : [],
+  };
+  const tail = {
     pedidos_repetidos: repeated,
     nao_era_isso: corrections,
+  };
+  const acoes = p ? p.actions.filter((a) => !a.following).slice(0, 3).map((a) => actionTitle(M, a.id)) : [];
+  if (plan) {
+    const week = job.bundle.scope.kind === 'global' ? weekWindow(job.bundle.claudeOwn?.planLimits ?? null) : null;
+    const tokens = p?.spend.tokens.total ?? 0;
+    const active = p?.window.activeDays ?? 0;
+    return {
+      forma_de_pagar: 'plano',
+      ...(week ? { limite_semana: { usado_pct: Math.round(week.usedPct), projecao_pct: week.projectedPct, volta_a_zero: week.resetsAt ? formatWhen(localHourStamp(week.resetsAt, off), L) : null } } : {}),
+      tokens: formatTokens(tokens, L),
+      tokens_por_dia: active > 0 ? formatTokens(tokens / active, L) : null,
+      ...common,
+      assuntos: ranked.map(([assunto, c]) => ({ assunto, parte_do_gasto_pct: share(c) })),
+      ...tail,
+      periodo_anterior_tokens: previousTokens === null ? null : formatTokens(previousTokens, L),
+      acoes,
+    };
+  }
+  return {
+    forma_de_pagar: 'uso',
+    custo_usd: r2(total),
+    custo_por_dia_usd: r2(p?.spend.costUsd.perActiveDay ?? null),
+    ...common,
+    assuntos: ranked.map(([assunto, c]) => ({ assunto, custo_usd: Math.round(c * 100) / 100, parte_do_gasto_pct: share(c) })),
+    ...tail,
     periodo_anterior_custo_usd: previous,
-    acoes: p ? p.actions.filter((a) => !a.following).slice(0, 3).map((a) => actionTitle(M, a.id)) : [],
+    acoes,
   };
 }
 
@@ -415,6 +452,7 @@ export async function weekStep($: Host, job: AnalysisJob): Promise<void> {
   const good = (r: ModelAnswer | null) => {
     if (!r || !r.ok) return null;
     const w = checkWeek(r.text);
+    if (w && input.forma_de_pagar === 'plano' && mentionsMoney(`${w.reading} ${w.highlight}`)) return null;
     return w && onlyKnownNumbers(`${w.reading} ${w.highlight}`, allowed) ? w : null;
   };
   let r = await callModel($, job, req);

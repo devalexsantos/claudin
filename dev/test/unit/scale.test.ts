@@ -80,7 +80,7 @@ describe('régua do ritmo (docs/05, seção 2.2)', () => {
     expect(ratePerformance(input({ performance: { deliveries: 4 }, publishes: 5 })).rating).toBe('green');
     expect(ratePerformance(input({ performance: { split: null } })).rating).toBe('unrated');
     expect(ratePerformance(input({ performance: { deliveries: 0, multiDaySessions: 2, maxContextTokens: 290_000 }, publishes: 0 })).headlines).toEqual([
-      { id: 'performance.unrated', values: {} }, { id: 'performance.multi-day', values: { sessions: 2, tokens: 290 } },
+      { id: 'performance.unrated', values: {} }, { id: 'performance.multi-day', values: { sessions: 2, tokens: 290_000 } },
     ]);
   });
   test('retrabalho, espera e publicação sem teste', () => {
@@ -175,7 +175,7 @@ describe('ações (docs/05, seção 5)', () => {
     const c = ctx(i, ['long-contexts'], { spend: 'yellow', performance: 'green', safety: 'green' });
     const [a] = selectActions(c, new Map(), '2026-12-14');
     const pt = actionText(PT_BR, 'pt-BR', a!);
-    expect(pt.split('\n').slice(0, 5)).toEqual(['AÇÃO 1 · Uma conversa por tarefa', 'Risco: baixo · Ganho estimado: pelo menos 7% do gasto', '', 'O QUE ACHAMOS', 'Gasto em conversas com mais de 150 mil de contexto: 70%. Conversas abertas por vários dias: 2. Maior contexto: 290 mil.']);
+    expect(pt.split('\n').slice(0, 5)).toEqual(['AÇÃO 1 · Uma conversa por tarefa', 'Risco: baixo · Ganho estimado: pelo menos 7% do gasto', '', 'O QUE ACHAMOS', 'Gasto em conversas com mais de 150 mil tokens de contexto: 70%. Conversas abertas por vários dias: 2. Maior contexto: 290 mil tokens.']);
     expect(pt).toContain('/claudin done 1');
     expect(actionText(EN, 'en', a!)).toContain('Estimated gain: at least 7% of spending');
     // Cada variante de achado também tem texto completo.

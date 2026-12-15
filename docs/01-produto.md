@@ -64,7 +64,7 @@ O ClaudIn é só pago, com licença vitalícia: **não há versão gratuita**. S
 1. **Releitura, não reinvenção.** Onde o Claude já calcula algo, o ClaudIn mostra o mesmo assunto de um jeito que leigo entende. Não disputa precisão de token com a tela nativa.
 2. **Quem nunca viu código entende.** Regras de texto em `05-regua-frases-acoes.md`, seção 1. Nenhuma tela mostra código, JSON ou caminho longo.
 3. **O visual é o produto.** Um relatório bonito, claro e navegável vale mais que dez métricas a mais. `09-relatorio-html.md` é tão obrigatório quanto as contas.
-4. **Dinheiro e tempo, não tokens.** Tokens crus enganam; custo equivalente e minutos permitem comparar.
+4. **O que pesa no bolso da pessoa, e tempo.** Quem tem plano mensal vê quanto do limite do plano usou e, depois, quanto usou em tokens, com explicação curta; dólar, para essa pessoa, parece gasto a mais e fica só em "ver detalhes". Quem paga pelo uso vê o custo em dólar a preço de tabela. Em todo caso, as parcelas ("70% do gasto") são pesadas pelo custo equivalente, porque token cru esconde onde o peso vai (decisão D34, 15/12/2026).
 5. **Poucas ações, em ordem.** Três primeiro. Cada uma com risco declarado e jeito de desfazer.
 6. **Provar a melhora.** O Claude apaga o próprio histórico em cerca de 30 dias; o ClaudIn guarda o resumo de cada dia e mostra a evolução.
 7. **Dizer o que não sabe.** Toda tela lista o que não foi verificado. Nunca "está seguro".

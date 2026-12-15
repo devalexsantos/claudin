@@ -79,7 +79,7 @@ export const CATALOG: readonly ActionDefinition[] = [
   {
     id: 'one-task-per-conversation', pillar: 'spend', scope: 'claude-code', group: 'long-contexts', risk: 'low', redFindings: [], indicator: 'long-context-cost-pct',
     trigger: (c) => (has(c, 'long-contexts') || (c.performance.multiDaySessions > 0 && c.spend.maxContextTokens > 150_000)
-      ? { pct: r(c.spend.above150k.costPct ?? 0), sessions: c.performance.multiDaySessions, tokens: r(c.spend.maxContextTokens / 1000) } : null),
+      ? { pct: r(c.spend.above150k.costPct ?? 0), sessions: c.performance.multiDaySessions, tokens: r(c.spend.maxContextTokens) } : null),
     gain: (c) => { const p = pctOf(c.gains.longExcessUsd, c); return p !== null && p > 0 ? { kind: 'at-least', pct: p } : null; },
   },
   {
@@ -89,7 +89,7 @@ export const CATALOG: readonly ActionDefinition[] = [
   },
   {
     id: 'trim-base-context', pillar: 'spend', scope: 'claude-code', group: 'base', risk: 'low', redFindings: [], indicator: 'starting-weight',
-    trigger: (c) => (has(c, 'heavy-base') ? { tokens: r((c.spend.baseContext.medianTokens ?? 0) / 1000) } : null),
+    trigger: (c) => (has(c, 'heavy-base') ? { tokens: r(c.spend.baseContext.medianTokens ?? 0) } : null),
     gain: (c) => { const p = pctOf(c.gains.tenKBaseUsd, c); return p !== null && p > 0 ? { kind: 'per-10k-base', pct: p } : null; },
   },
   {

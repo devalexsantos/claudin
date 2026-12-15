@@ -13,6 +13,8 @@ import { compareAround, measureDays, mergeDays, snapshotOf, statsDayRecord } fro
 import { CATALOG } from '../scale/actions/catalog';
 import type { RatingInput, RatingResult, Pillar } from '../scale/ratings';
 import { PILLARS, projectSafety, ratePerformance, rateSpend, ratingsOf } from '../scale/ratings';
+import type { Billing } from '../metrics/billing';
+import { billingOf, weekWindow } from '../metrics/billing';
 import { THRESHOLDS } from '../scale/thresholds';
 import type { ActionContext } from '../scale/actions/catalog';
 import { selectActions } from '../scale/actions/select';
@@ -320,6 +322,8 @@ export interface BundleExtras {
   claudeOwn?: ClaudeOwnData | null;
   /** Ações marcadas como feitas: id → último dia marcado. */
   doneOn?: ReadonlyMap<string, string>;
+  /** Forma de pagar (D34). Ausente: deduzida só do limite lido agora. */
+  billing?: Billing;
 }
 
 /** N7: notas de um projeto com 20 chamadas ou mais (docs/05, seção 2.4). */
@@ -332,7 +336,8 @@ function projectRatings(pr: ProjectReport, sessions: Session[], w: TimeWindow, o
   const part = mergeParts((group?.dirs ?? []).map((d) => cfg.projects[d]).filter((x): x is NonNullable<typeof x> => x !== undefined));
   const safety = safetyOf(sessions, part, [...cfg.user.rules, ...part.rules]);
   const performance = { ...perf.metrics, deliveries: pr.git.deliveries, reworkPct: pr.git.reworkPct };
-  const input: RatingInput = { calls: calls.length, spend: { ...base, ...spendDetails(sessions, priced) }, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects: [pr] };
+  // Projeto: sem limite (o limite é da máquina inteira); quem tem plano recebe nota só pelos achados.
+  const input: RatingInput = { calls: calls.length, spend: { ...base, ...spendDetails(sessions, priced) }, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects: [pr], ...(general.billing ? { billing: general.billing } : {}), planWeek: null };
   return { spend: rateSpend(input), performance: ratePerformance(input), safety: projectSafety(input, general) };
 }
 
@@ -342,6 +347,9 @@ const NO_PROJECTS: ProjectsRead = { groups: [], scans: new Map() };
 export function buildBundle(records: FileRecords[], periods: Period[], offsetAt: (at: number) => number, now: number, extra: { filesRead: number; filesFromCache: number; filesSkipped: number; syncIncomplete: boolean; excludeSession: string | null }, scope: Scope = GLOBAL, view: { locale: Locale; defaultPeriod: '7d' | '30d' } = { locale: 'pt-BR', defaultPeriod: '7d' }, safetyConfig: SafetyConfig = NO_CONFIG, projectsRead: ProjectsRead = NO_PROJECTS, more: BundleExtras = {}): ReportBundle {
   const claudeOwn = more.claudeOwn ?? null;
   const today = localDayOf(now, offsetAt);
+  const billing = more.billing ?? billingOf(claudeOwn?.planLimits ?? null, [], today);
+  // O limite é da máquina inteira: só entra na régua no relatório de tudo (decisão 26).
+  const planWeek = scope.kind === 'global' ? weekWindow(claudeOwn?.planLimits ?? null) : null;
   const all = assemble(records);
   const scoped = (w: TimeWindow, dayOf?: (at: number) => string) => sessionsIn(all, w, extra.excludeSession, dayOf).filter((s) => inScope(s.projectPath, scope));
   const diagnostics: Diagnostics = {
@@ -383,7 +391,7 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     const performance = totals ? { ...perf.metrics, deliveries: totals.deliveries, reworkPct: totals.reworkPct } : perf.metrics;
     const spend = { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null };
     // Régua (Marco 7): notas, frases e ações. Nenhum número vem da IA.
-    const input: RatingInput = { calls: calls.length, spend, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects };
+    const input: RatingInput = { calls: calls.length, spend, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects, billing, planWeek, utcOffsetMinutes: offsetAt(now) };
     const ratings = ratingsOf(input);
     const byGroup = sessionsByGroup(sessions, projectsRead.groups);
     const rated = projects.map((pr) => ({ ...pr, ratings: pr.calls >= THRESHOLDS.minCalls ? projectRatings(pr, byGroup.get(pr.id) ?? [], p.window, offsetAt, safetyConfig, projectsRead, input) : null }));
@@ -418,6 +426,7 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     anonymous: false,
     scope: scopeInfo(scope),
     utcOffsetMinutes: offsetAt(now),
+    billing,
     periods: reports,
     prices: { verifiedAt: PRICES_VERIFIED_AT },
     notVerified: notVerifiedOf(claudeOwn),
@@ -460,13 +469,15 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const claudeOwn = await readClaudeOwn($, job.paths, { ...ownScope(records, state.scope, state.offsetAt), now: state.now });
   const actionsLog = await loadActionsLog($, job.paths);
   const doneOn = lastDoneOn(actionsLog);
+  // D34: com o limite vazio (claude -p), a forma de pagar vem do último limite guardado no registro diário.
+  const billing = billingOf(claudeOwn.planLimits, await loadDays($, job.paths), localDayOf(state.now, state.offsetAt));
   const bundle = buildBundle(records, state.periods, state.offsetAt, state.now, {
     filesRead: job.fresh.size,
     filesFromCache: fromCache,
     filesSkipped: 0,
     syncIncomplete: !isSyncDone(job),
     excludeSession: state.dev.excludeSession ?? null,
-  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead, { claudeOwn, doneOn });
+  }, state.scope, { locale: state.locale, defaultPeriod: state.settings.defaultPeriod }, safetyConfig, projectsRead, { claudeOwn, doneOn, billing });
   if (state.scope.kind === 'project' && bundle.periods.every((p) => p.calls === 0)) return { text: messagesFor(state.locale)['summary.projectEmpty'], bundle: null };
   const days = await updateDays($, state, records, bundle, safetyConfig, projectsRead, claudeOwn);
   const today = localDayOf(state.now, state.offsetAt);

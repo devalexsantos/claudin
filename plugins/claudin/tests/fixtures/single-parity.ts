@@ -27,7 +27,7 @@ export const SINGLE_PARITY = [
             "id": "performance.multi-day",
             "values": {
               "sessions": 1,
-              "tokens": 161
+              "tokens": 161000
             }
           }
         ],
@@ -72,7 +72,7 @@ export const SINGLE_PARITY = [
         "values": {
           "pct": 18,
           "sessions": 1,
-          "tokens": 161
+          "tokens": 161000
         },
         "following": false
       }
@@ -105,7 +105,7 @@ export const SINGLE_PARITY = [
             "id": "performance.multi-day",
             "values": {
               "sessions": 1,
-              "tokens": 161
+              "tokens": 161000
             }
           }
         ],
@@ -150,7 +150,7 @@ export const SINGLE_PARITY = [
         "values": {
           "pct": 18,
           "sessions": 1,
-          "tokens": 161
+          "tokens": 161000
         },
         "following": false
       }

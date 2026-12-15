@@ -192,6 +192,42 @@ describe('orçamento, limite, bloqueio e falhas', () => {
   });
 });
 
+describe('quem tem plano (D34)', () => {
+  const plan = [{ kind: 'five_hour', percentUsed: 20, resetsAt: '2026-12-14T18:00:00.000Z' }, { kind: 'seven_day', percentUsed: 40, resetsAt: '2026-12-18T17:00:00.000Z' }];
+  test('a leitura da semana recebe limite e tokens, nenhum dólar', async () => {
+    const m = fake();
+    const r = await runAi(aiHome(), m, { rateLimits: plan });
+    expect(r.bundle?.billing).toEqual({ kind: 'plan', source: 'now' });
+    const sent = m.calls.find((c) => c.system === WEEK_SYSTEM);
+    expect(sent).toBeDefined();
+    const dyn = sent!.dynamic;
+    expect(dyn).toContain('"forma_de_pagar": "plano"');
+    expect(dyn).toContain('"usado_pct": 40');
+    expect(dyn).toMatch(/"tokens": "[\d,]+ (mil|milhão|milhões) (de )?tokens"/);
+    expect(dyn).not.toMatch(/custo_usd|US\$|dólar/);
+    expect(ana(r.bundle?.ai, 'i1')?.state).toBe('ready');
+    expect(ana(r.bundle?.ai, 'i1')?.body).not.toContain('US$');
+    expect(r.bundle?.periods.find((p) => p.id === '7d')?.ratings.spend.headlines[0]?.id).toBe('spend.plan-week');
+  });
+  test('resposta que fala em dólar: nova tentativa; se repetir, a análise não aparece', async () => {
+    const once = fake({ moneyOnPlan: 'once' });
+    const r1 = await runAi(aiHome(), once, { rateLimits: plan });
+    expect(once.calls.filter((c) => c.system === WEEK_SYSTEM).length).toBe(2);
+    expect(ana(r1.bundle?.ai, 'i1')?.state).toBe('ready');
+    const always = fake({ moneyOnPlan: 'always' });
+    const r2 = await runAi(aiHome(), always, { rateLimits: plan });
+    expect(always.calls.filter((c) => c.system === WEEK_SYSTEM).length).toBe(2);
+    expect(ana(r2.bundle?.ai, 'i1')?.state).toBe('no-finding');
+  });
+  test('sem limite nesta execução (claude -p), o registro diário diz que tem plano', async () => {
+    const home = aiHome('declined');
+    await runAi(home, fake(), { rateLimits: plan });
+    const r = await runAi(home, fake());
+    expect(r.bundle?.billing).toEqual({ kind: 'plan', source: 'days' });
+    expect(r.bundle?.periods.find((p) => p.id === '7d')?.ratings.spend.headlines[0]?.id).toBe('spend.period-tokens');
+  });
+});
+
 describe('desligar e apagar', () => {
   test('tipo desligado não gera chamada própria nem aparece; I2 desligada deixa a Evolução por assunto vazia', async () => {
     const home = aiHome('granted', { disabled: ['i1', 'i2', 'i10'] });

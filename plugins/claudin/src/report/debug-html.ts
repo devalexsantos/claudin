@@ -1,6 +1,6 @@
 // Página provisória (só até o Marco 9): lista os números do pacote de dados. Sem script, sem pedido externo.
 // O pacote vai embutido com o mesmo escape de docs/09, seção 9.2.
-import { fill, formatDay, formatDecimal, formatInt, formatPct, formatUsd } from '../util/format';
+import { fill, formatDay, formatDecimal, formatInt, formatPct, formatTokens, formatUsd } from '../util/format';
 import { messagesFor } from './messages/index';
 import type { MessageId } from './messages/index';
 import type { PeriodReport, ReportBundle } from './bundle';
@@ -106,15 +106,19 @@ function aiValues(a: AiAnalysis, it: AiAnalysis['items'][number], t: Texts): Rec
 }
 
 /** Análises com IA (docs/09, seção 4.11, em versão provisória): selo, estado, itens e códigos. */
-function aiSection(ai: AiBundle | undefined, t: Texts): string {
+function aiSection(ai: AiBundle | undefined, t: Texts, plan = false): string {
   if (!ai) return '';
   const { M, m, L } = t;
   const stateLine = ai.state === 'off' ? m('ai.off')
     : ai.state === 'limit' ? m('ai.limit') : ai.state === 'blocked' ? m('ai.blocked') : ai.state === 'failed' ? m('ai.failed')
       : ai.state === 'running' ? m('ai.running')
         : escapeHtml(fill(M['debug.aiState'], { state: M[`ai.state.${ai.state}` as MessageId], labeled: formatInt(ai.coverage.labeled, L), pending: formatInt(ai.coverage.pending, L) }));
-  const usage = ai.consent === 'granted' && ai.usage.thisRun.costUsd !== null && ai.usage.thisMonth.costUsd !== null
-    ? `<p>${escapeHtml(fill(M['ai.usage'], { usd: formatUsd(ai.usage.thisRun.costUsd, L), usdMonth: formatUsd(ai.usage.thisMonth.costUsd, L) }))}</p>` : '';
+  // D34: quem tem plano vê o gasto das análises em tokens, e os assuntos só com a parcela do gasto.
+  const tok = (u: AiBundle['usage']['thisRun']) => formatTokens(u.inputTokens + u.outputTokens, L);
+  const usage = ai.consent !== 'granted' ? ''
+    : plan ? `<p>${escapeHtml(fill(M['ai.usage.plan'], { tokens: tok(ai.usage.thisRun), monthTokens: tok(ai.usage.thisMonth) }))}</p>`
+      : ai.usage.thisRun.costUsd !== null && ai.usage.thisMonth.costUsd !== null
+        ? `<p>${escapeHtml(fill(M['ai.usage'], { usd: formatUsd(ai.usage.thisRun.costUsd, L), usdMonth: formatUsd(ai.usage.thisMonth.costUsd, L) }))}</p>` : '';
   const blocks = ai.analyses.filter((a) => a.state === 'ready' || a.state === 'pending').map((a) => {
     const period = a.period ? ` · ${m(`ai.period.${a.period}` as MessageId)}` : '';
     const head = `<h3>${m(`ai.${a.id}.title` as MessageId)}${period} <small>[${m('ai.badge')}]</small></h3>`;
@@ -124,7 +128,7 @@ function aiSection(ai: AiBundle | undefined, t: Texts): string {
       : a.id === 'i5' && typeof a.values['count'] === 'number' ? `<p>${escapeHtml(fill(M['ai.i5.line'], { count: formatInt(a.values['count'], L) }))}</p>` : '';
     const items = a.items.map((it) => {
       const v = aiValues(a, it, t);
-      const line = a.id === 'i2' ? fill(M['ai.i2.line'], v) : a.id === 'i3' ? fill(M['ai.i3.line'], v) : a.id === 'i4' ? fill(M['ai.i4.line'], v)
+      const line = a.id === 'i2' ? fill(M[plan ? 'ai.i2.line.plan' : 'ai.i2.line'], v) : a.id === 'i3' ? fill(M[plan ? 'ai.i3.line.plan' : 'ai.i3.line'], v) : a.id === 'i4' ? fill(M['ai.i4.line'], v)
         : a.id === 'i5' ? fill(M['ai.i5.item'], v) : a.id === 'i8' ? fill(M['ai.i8.line'], v) : a.id === 'i9' ? fill(M['ai.i9.line'], v)
           : a.id === 'i7' ? `${M['ai.i7.original']}: ${it.label}\n${M['ai.i7.better']}: ${it.detail ?? ''}\n${M['ai.i7.why']}: ${v['why'] ?? ''}`
             : it.detail ? `${it.label} (${it.detail})` : it.label;
@@ -164,7 +168,7 @@ export function debugHtml(b: ReportBundle): string {
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">` +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' + refresh +
     `<title>${m('debug.title')}</title><style>${STYLE}</style></head><body>` +
-    `<h1>${m('debug.title')}</h1><p><strong>${escapeHtml(b.scope.kind === 'project' ? fill(M['debug.scopeProject'], { name: b.scope.name }) : M['debug.scopeGlobal'])}</strong></p><p>${m('debug.intro')}</p>${warn}${aiSection(b.ai, t)}${sections}` +
+    `<h1>${m('debug.title')}</h1><p><strong>${escapeHtml(b.scope.kind === 'project' ? fill(M['debug.scopeProject'], { name: b.scope.name }) : M['debug.scopeGlobal'])}</strong></p><p>${m('debug.intro')}</p>${warn}${aiSection(b.ai, t, b.billing?.kind === 'plan')}${sections}` +
     `<section><h2>${m('debug.diagnostics')}</h2><table>${diag}</table><p>${escapeHtml(fill(M['debug.pricesAt'], { date: day(b.prices.verifiedAt) }))}</p></section>` +
     `<script type="application/json" id="claudin-data">${data}</script>` +
     '</body></html>\n<!--CLAUDIN_END-->';

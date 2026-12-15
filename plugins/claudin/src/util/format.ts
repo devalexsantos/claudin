@@ -1,5 +1,5 @@
 // Números e datas por idioma, sem Intl (docs/14, seção 3.2): 1.234,5 e 14/12/2026 em pt-BR;
-// 1,234.5 e 12/14/2026 em inglês. A moeda é sempre dólar (D13).
+// 1,234.5 e 12/14/2026 em inglês. Dólar só para quem paga pelo uso; quem tem plano vê tokens (D34).
 import type { Locale } from '../model/locale';
 
 function seps(locale: Locale): { group: string; decimal: string } {
@@ -36,6 +36,30 @@ export function formatUsd(n: number, locale: Locale = 'pt-BR'): string {
   return (locale === 'en' ? '$' : 'US$ ') + formatDecimal(n, 2, locale);
 }
 
+/**
+ * Tokens sempre com a unidade (D34; docs/04, seção 0.1). pt-BR: '850 tokens', '366 mil tokens', '3,2 milhões de tokens',
+ * '1 milhão de tokens', '1,4 bilhão de tokens'. en: '850 tokens', '366K tokens', '3.2M tokens', '1.4B tokens'.
+ */
+export function formatTokens(n: number, locale: Locale = 'pt-BR'): string {
+  const v = Math.max(0, Math.round(n));
+  const one = (x: number) => (x >= 100 ? formatInt(x, locale) : trim1(x, locale));
+  if (v < 1000) return `${formatInt(v, locale)} tokens`;
+  if (v < 999_500) return locale === 'en' ? `${formatInt(v / 1000, locale)}K tokens` : `${formatInt(v / 1000, locale)} mil tokens`;
+  if (v < 999_950_000) {
+    const m = Math.round(v / 100_000) / 10;
+    if (locale === 'en') return `${one(m)}M tokens`;
+    return m < 2 ? `${one(m)} milhão de tokens` : `${one(m)} milhões de tokens`;
+  }
+  const b = Math.round(v / 100_000_000) / 10;
+  if (locale === 'en') return `${one(b)}B tokens`;
+  return b < 2 ? `${one(b)} bilhão de tokens` : `${one(b)} bilhões de tokens`;
+}
+
+/** 3.0 → '3'; 3.2 → '3,2' (pt-BR) ou '3.2' (en). */
+function trim1(x: number, locale: Locale): string {
+  return Number.isInteger(x) ? formatInt(x, locale) : formatDecimal(x, 1, locale);
+}
+
 /** 70.14 → '70%'; com casas: '70,1%' (pt-BR) ou '70.1%' (en). */
 export function formatPct(n: number, digits = 0, locale: Locale = 'pt-BR'): string {
   return formatDecimal(n, digits, locale) + '%';
@@ -57,4 +81,12 @@ export function formatShortDay(day: string, locale: Locale = 'pt-BR'): string {
 /** Preenche {chave} com valores. Chave sem valor fica como está, para o teste pegar. */
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+}
+
+/** '2026-12-18T14' (hora local) → '18/12, 14h' (pt-BR) ou '12/18, 2 PM' (en). */
+export function formatWhen(stamp: string, locale: Locale = 'pt-BR'): string {
+  const day = formatShortDay(stamp.slice(0, 10), locale);
+  const h = Number(stamp.slice(11, 13));
+  if (locale === 'en') return `${day}, ${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${day}, ${h}h`;
 }

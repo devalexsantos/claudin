@@ -15,6 +15,7 @@ import type { ClaudeOwnData } from '../model/claude-own';
 import type { Pillar, RatingResult } from '../scale/ratings';
 import type { SelectedAction } from '../scale/actions/select';
 import type { Comparison, DayRecord } from '../store/days';
+import type { Billing } from '../metrics/billing';
 
 /** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null };
@@ -54,6 +55,8 @@ export interface ReportBundle {
   scope: ScopeInfo;
   /** Deslocamento usado para os dias locais, em minutos, no instante da medição. */
   utcOffsetMinutes: number;
+  /** Plano ou pagamento pelo uso (D34; docs/04, seção 0.1): decide se a tela mostra limite e tokens ou dólar. */
+  billing: Billing;
   periods: PeriodReport[];
   prices: { verifiedAt: string };
   notVerified: string[];

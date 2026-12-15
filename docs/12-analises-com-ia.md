@@ -276,7 +276,17 @@ A análise I2 alimenta também o bloco "Assuntos ao longo do tempo", da seção 
 
 ### 6.1 I1 · Leitura da semana
 
-Entrada (JSON montado pelo programa, sem nenhum texto de conversa): período, custo, custo por dia de trabalho, as três notas em palavras, as frases dos achados **já resolvidas pelo catálogo**, até 5 assuntos com o custo, contagens de I4 e I5, e a comparação com o período anterior de mesmo tamanho.
+Entrada (JSON montado pelo programa, sem nenhum texto de conversa): período, dias de trabalho, as três notas em palavras, as frases dos achados **já resolvidas pelo catálogo**, até 5 assuntos com a parcela do gasto, contagens de I4 e I5, as ações e a comparação com o período anterior de mesmo tamanho. O que muda com a forma de pagar (decisão D34, `docs/04`, seção 0.1):
+
+| Campo | Quem tem plano | Quem paga pelo uso |
+| :- | :- | :- |
+| `forma_de_pagar` | `"plano"` | `"uso"` |
+| `limite_semana` | `{ "usado_pct", "projecao_pct", "volta_a_zero" }`, só se lido nesta execução | ausente |
+| volume | `tokens`, `tokens_por_dia`, já escritos com a unidade ("41 milhões de tokens"), para a IA copiar e a conferência de números aceitar | `custo_usd`, `custo_por_dia_usd` |
+| assuntos | `{ assunto, parte_do_gasto_pct }` | `{ assunto, custo_usd, parte_do_gasto_pct }` |
+| período anterior | `periodo_anterior_tokens` (texto com unidade, do registro diário) | `periodo_anterior_custo_usd` |
+
+As frases dos achados já vêm na versão da forma de pagar (`.plan` quando existe) e com a unidade escrita ("366 mil tokens"), para que a IA não receba número sem unidade.
 
 Parte fixa do `prompt` (rascunho):
 
@@ -290,13 +300,17 @@ atento explicaria.
 Regras:
 - Use SOMENTE os fatos e os números do JSON. Não acrescente número nenhum.
 - Não explique causas. Diga o que aconteceu, não por quê.
-- Não use as palavras: token, cache, contexto, commit, subagente, MCP, prompt.
+- Não use as palavras: cache, contexto, commit, subagente, MCP, prompt.
+- Se "forma_de_pagar" for "plano", não fale em dinheiro nem em dólar: a pessoa paga um plano
+  fixo. Fale da parte do limite e do volume em tokens, sempre com a palavra "tokens".
 - Não dê conselho novo. Se quiser indicar um próximo passo, cite pelo nome uma das ações de
   "acoes".
 - Sem elogio, sem bronca, sem exclamação.
 
 Responda só com JSON: {"leitura": "...", "destaque": "uma frase de até 20 palavras"}
 ```
+
+A instrução de verdade mora em `src/ai/prompts/week.ts` e sobe de versão a cada mudança (a da D34 é a versão 2). A conferência recusa, para quem tem plano, resposta com "US$", "dólar" ou "dollar", com uma nova tentativa, como a de números.
 
 **Conferência de números**: todo número que aparecer em `leitura` ou em `destaque` tem de existir na entrada (com vírgula ou ponto, com ou sem "US$" e "%", arredondado como foi enviado). Se aparecer um número que não foi enviado: uma nova tentativa; se repetir, a análise não é mostrada.
 
@@ -327,7 +341,7 @@ Cada resultado da etapa 2 é guardado com a chave `resumo(entrada + versão das 
 | Chamadas ao modelo | 12 | `settings.json` |
 | Tempo total das análises | 90 segundos | fixo |
 | Uso do plano acima do qual a IA não roda | 85% da sessão ou da semana | `settings.json` |
-| Aviso de gasto no mês | US$ 1,00 em custo equivalente | `settings.json` |
+| Aviso de gasto no mês | US$ 1,00 em custo equivalente (para quem tem plano, o aviso fala em tokens; o limite por dentro continua em custo equivalente) | `settings.json` |
 
 Os três valores que mudam são padrões da decisão D18.
 
@@ -343,7 +357,7 @@ Cada chamada devolve a contagem de tokens. O programa converte em custo equivale
 
 **Visto no Marco 0 (Q33): não ficam no `.jsonl` da conversa.** Ficam em `<sessao>/subagents/model-calls/calls.jsonl.record`, linhas `attachment` do tipo `model_call` com `source`, nome do plugin, modelo e `usage`, **sem o texto do pedido**. O leitor lê esse arquivo e separa essas chamadas no medidor; elas entram no gasto total sem risco de contar duas vezes. O parágrafo seguinte fica como regra para o caso de isso mudar.
 
-Se a sondagem mostrar que esses pedidos também ficam gravados no histórico da conversa (Q33), o leitor os reconhece: entram no gasto total do período, aparecem separados no medidor ("das quais, análises do ClaudIn"), não contam como pedido do usuário e nunca são rotulados. Se não ficam gravados, o medidor é a única conta deles, e o relatório diz que esse valor não está somado ao gasto do período. O relatório mostra, na seção Sobre e em uma linha no fim da Leitura da semana: "As análises desta vez usaram o seu Claude: cerca de US$ 0,01. No mês: US$ 0,07."
+Se a sondagem mostrar que esses pedidos também ficam gravados no histórico da conversa (Q33), o leitor os reconhece: entram no gasto total do período, aparecem separados no medidor ("das quais, análises do ClaudIn"), não contam como pedido do usuário e nunca são rotulados. Se não ficam gravados, o medidor é a única conta deles, e o relatório diz que esse valor não está somado ao gasto do período. O relatório mostra, na seção Sobre e em uma linha no fim da Leitura da semana: "As análises desta vez usaram o seu Claude: cerca de US$ 0,01. No mês: US$ 0,07." Para quem tem plano (decisão D34), em tokens: "As análises desta vez usaram cerca de 38 mil tokens do seu Claude. No mês: 210 mil tokens."
 
 **Feito no Marco 8:** o medidor (`ai/usage.json`) é a conta das análises, e o relatório diz que esse valor não está somado ao gasto do período. Ler `model-calls/*.jsonl.record` e somar ao gasto, com as partes do custo e a contagem de pedidos, fica para o Marco 9, junto com a seção de gasto do relatório de verdade. A forma foi conferida no perfil de teste: duas linhas `attachment` por chamada, a de envio (`attachment.sent.model`, `attachment.plugin`) e a de resposta (`attachment.came.usage`, `isAnswered`, `requestId`), ligadas por `parentUuid`.
 

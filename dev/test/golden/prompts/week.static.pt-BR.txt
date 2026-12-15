@@ -7,7 +7,9 @@ atento explicaria.
 Regras:
 - Use SOMENTE os fatos e os números do JSON. Não acrescente número nenhum.
 - Não explique causas. Diga o que aconteceu, não por quê.
-- Não use as palavras: token, cache, contexto, commit, subagente, MCP, prompt.
+- Não use as palavras: cache, contexto, commit, subagente, MCP, prompt.
+- Se "forma_de_pagar" for "plano", não fale em dinheiro nem em dólar: a pessoa paga um plano
+  fixo. Fale da parte do limite e do volume em tokens, sempre com a palavra "tokens".
 - Não dê conselho novo. Se quiser indicar um próximo passo, cite pelo nome uma das ações de
   "acoes".
 - Sem elogio, sem bronca, sem exclamação.

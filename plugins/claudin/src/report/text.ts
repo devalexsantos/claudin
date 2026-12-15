@@ -3,16 +3,22 @@
 import type { Locale } from '../model/locale';
 import type { Headline, Values } from '../scale/ratings';
 import type { SelectedAction } from '../scale/actions/select';
-import { fill, formatDay, formatDecimal, formatInt, formatUsd } from '../util/format';
+import { fill, formatDay, formatDecimal, formatInt, formatTokens, formatUsd, formatWhen } from '../util/format';
 import type { Messages, MessageId } from './messages/index';
 
 /** Chaves cujo valor é dinheiro. */
 const MONEY = new Set(['usd', 'usdPerDay', 'usdMonth', 'long', 'pause', 'helpers', 'rest', 'reread', 'new']);
 
+/** Chaves cujo valor é contagem de tokens: sempre escritas com a unidade (D34). */
+function isTokens(k: string): boolean {
+  return k === 'tokens' || k.endsWith('Tokens') || k === 'tokensPerDay';
+}
+
 export function formatValues(values: Values, locale: Locale): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(values)) {
-    if (typeof v === 'string') out[k] = v;
+    if (typeof v === 'string') out[k] = k === 'when' && /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v) ? formatWhen(v, locale) : v;
+    else if (isTokens(k)) out[k] = formatTokens(v, locale);
     else if (MONEY.has(k)) out[k] = formatUsd(v, locale);
     else if (k.toLowerCase().endsWith('pct')) out[k] = Number.isInteger(v) ? formatInt(v, locale) : formatDecimal(v, 1, locale);
     else out[k] = Number.isInteger(v) ? formatInt(v, locale) : formatDecimal(v, 1, locale);

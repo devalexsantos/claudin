@@ -25,11 +25,15 @@ describe('catálogos (docs/14, seção 3.2)', () => {
 
   test('sem jargão na tela, nos dois idiomas (docs/05, seção 1)', () => {
     const jargon = /\b(tokens?|cache|commits?|terminal|prompt|API)\b/i;
-    // Exceções do docs/05, seção 7: o glossário explica a palavra "token"; marcadores como {tokens} não aparecem na tela.
+    const jargonButTokens = /\b(cache|commits?|terminal|prompt|API)\b/i;
+    // Exceções do docs/05, seção 7: o glossário explica a palavra "token"; marcadores como {tokens} não aparecem na tela
+    // (o formatador escreve a unidade). D34 (15/12/2026): "tokens" escrito por extenso só nestas frases, que falam
+    // do limite de 150 mil tokens de uma conversa longa.
+    const tokensAllowed = new Set(['glossary.long-conversation.text', 'action.one-task-per-conversation.found']);
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       if (k.startsWith('glossary.token.')) continue;
       const shown = v.replace(/\{\w+\}/g, '');
-      expect(jargon.test(shown), `${k}: ${v}`).toBe(false);
+      expect((tokensAllowed.has(k) ? jargonButTokens : jargon).test(shown), `${k}: ${v}`).toBe(false);
     }
   });
 

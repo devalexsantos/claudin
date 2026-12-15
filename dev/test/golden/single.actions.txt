@@ -26,7 +26,7 @@ AÇÃO 2 · Uma conversa por tarefa
 Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
 
 O QUE ACHAMOS
-Gasto em conversas com mais de 150 mil de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil.
+Gasto em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
 
 POR QUE IMPORTA
 A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
@@ -71,7 +71,7 @@ ACTION 2 · One conversation per task
 Risk: low · Estimated gain: at least 0.7% of spending
 
 WHAT WE FOUND
-Spending in conversations with more than 150 thousand of context: 18%. Conversations open for several days: 1. Largest context: 161 thousand.
+Spending in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
 
 WHY IT MATTERS
 On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.
@@ -116,7 +116,7 @@ AÇÃO 2 · Uma conversa por tarefa
 Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
 
 O QUE ACHAMOS
-Gasto em conversas com mais de 150 mil de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil.
+Gasto em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
 
 POR QUE IMPORTA
 A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
@@ -161,7 +161,7 @@ ACTION 2 · One conversation per task
 Risk: low · Estimated gain: at least 0.7% of spending
 
 WHAT WE FOUND
-Spending in conversations with more than 150 thousand of context: 18%. Conversations open for several days: 1. Largest context: 161 thousand.
+Spending in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
 
 WHY IT MATTERS
 On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.

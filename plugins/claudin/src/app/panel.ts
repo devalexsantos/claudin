@@ -21,7 +21,9 @@ import { loadHidden, loadUsage } from '../io/ai-files';
 import { monthUsage } from '../ai/usage';
 import type { AiAnalysisId } from '../ai/types';
 import { AI_ANALYSES, isAiAnalysisId } from '../ai/types';
-import { formatInt, formatUsd } from '../util/format';
+import { formatInt, formatTokens, formatUsd } from '../util/format';
+import { loadDays } from '../io/days-files';
+import { billingOf } from '../metrics/billing';
 
 export const PANEL_ID = 'claudin-panel';
 
@@ -37,7 +39,8 @@ interface PanelState {
   pending: GenerateInput | null;
   /** Config: achados escondidos e o gasto do mês, lidos ao abrir. */
   hiddenCount: number;
-  month: { usd: number | null; calls: number };
+  /** `plan`: a pessoa tem plano (D34) e o gasto do mês aparece em tokens. */
+  month: { usd: number | null; tokens: number; calls: number; plan: boolean };
 }
 
 let panel: PanelState | null = null;
@@ -57,7 +60,7 @@ async function openPanel($: Host, title: string, rows: number): Promise<boolean>
 
 /** Primeira execução interativa: pergunta o idioma, com a sugestão marcada. */
 export async function openSetup($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput): Promise<boolean> {
-  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, calls: 0 } };
+  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   const ok = await openPanel($, messagesFor(suggested)['setup.title'], 8);
   if (!ok) panel = null;
   return ok;
@@ -67,7 +70,9 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   const hiddenCount = (await loadHidden($, paths)).hidden.length;
   const now = await $.clock.now();
   const usage = monthUsage(await loadUsage($, paths), new Date(now).toISOString().slice(0, 7));
-  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, calls: usage.calls } };
+  // D34: sem ler o limite aqui, a forma de pagar vem do último limite guardado no registro diário.
+  const plan = billingOf(null, await loadDays($, paths), new Date(now).toISOString().slice(0, 10)).kind === 'plan';
+  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, tokens: usage.inputTokens + usage.outputTokens, calls: usage.calls, plan } };
   const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
   if (!ok) panel = null;
   return ok;
@@ -75,7 +80,7 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
 
 /** Depois do relatório, na primeira vez: posso usar o seu Claude? (docs/12, seção 3). */
 export async function openConsent($: Host, paths: ProductPaths, locale: Locale, input: AnalysisInput): Promise<boolean> {
-  panel = { mode: 'consent', view: 'list', paths, settings: input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, calls: 0 } };
+  panel = { mode: 'consent', view: 'list', paths, settings: input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   setAwaitingConsent(input);
   const ok = await openPanel($, messagesFor(locale)['consent.title'], 12);
   if (!ok) { panel = null; setAwaitingConsent(null); }
@@ -191,7 +196,9 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       if (v === 'aiShowHidden') { void showHiddenAgain($, p.paths).then(() => { p.hiddenCount = 0; void $.ui.toast(M['config.saved']); $.ui.invalidate('ui.render'); }); return; }
       if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
     });
-    const month = fill(M['config.aiMonth'], { usd: p.month.usd === null ? '-' : formatUsd(p.month.usd, locale), calls: formatInt(p.month.calls, locale) });
+    const month = p.month.plan
+      ? fill(M['config.aiMonth.plan'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) })
+      : fill(M['config.aiMonth'], { usd: p.month.usd === null ? '-' : formatUsd(p.month.usd, locale), calls: formatInt(p.month.calls, locale) });
     body = h(Box, { flexDirection: 'column' }, body, h(Text, { dimColor: true }, month));
   } else if (p.view === 'ai') {
     body = pick('ai', [{ value: 'on', label: M['config.aiOn'] }, { value: 'off', label: M['config.aiOff'] }, back], s.ai.consent === 'granted' ? 'on' : 'off', (v: string) => {

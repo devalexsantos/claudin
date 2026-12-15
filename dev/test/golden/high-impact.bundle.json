@@ -27,6 +27,10 @@
     }
   },
   "anonymous": false,
+  "billing": {
+    "kind": "usage",
+    "source": "none"
+  },
   "claudeOwn": {
     "allTime": null,
     "insights": null,
@@ -114,7 +118,7 @@
       "sessionsStarted": 2,
       "snapshot": null,
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     },
     {
       "byProject": [],
@@ -133,10 +137,10 @@
         "guards": 0,
         "secretsLikely": 0,
         "thirdPartyExtensions": 0,
-        "thresholdsVersion": 1
+        "thresholdsVersion": 2
       },
       "startingWeightMedian": null,
-      "thresholdsVersion": 1
+      "thresholdsVersion": 2
     }
   ],
   "defaultPeriod": "7d",

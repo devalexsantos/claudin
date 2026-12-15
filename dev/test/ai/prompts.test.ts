@@ -39,7 +39,7 @@ describe('instruções guardadas', () => {
   test('mudar uma instrução sobe LABEL_VERSION', () => {
     const hash = createHash('sha256').update(Object.entries(texts).map(([k, v]) => `${k}\n${v}`).join('\n\n')).digest('hex').slice(0, 16);
     // Se este teste falhar: a instrução mudou. Suba LABEL_VERSION em src/ai/prompts/version.ts e troque a linha abaixo.
-    expect({ version: LABEL_VERSION, hash }).toEqual({ version: 1, hash: 'c2936efd32d67e6c' });
+    expect({ version: LABEL_VERSION, hash }).toEqual({ version: 2, hash: '0472f89da240db32' });
   });
   test('a leitura da semana proíbe número que não veio no pedido e pede o idioma do relatório', () => {
     expect(weekStatic('pt-BR')).toContain('Não acrescente número nenhum.');

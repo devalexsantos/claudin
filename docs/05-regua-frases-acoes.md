@@ -12,14 +12,14 @@ O leitor **nunca viu um código**. Ele constrói com IA, sabe o que quer do prod
 
 1. **Uma ideia por linha.** Frase curta, verbo no começo quando for instrução.
 2. **Número antes de adjetivo**: "70% do gasto" em vez de "gasto muito alto".
-3. **Número com unidade que ele entende**: dinheiro, tempo, quantidade de conversas. Token só aparece no glossário e em "ver detalhes".
+3. **Número com unidade que ele entende**: parte do limite do plano, tempo, quantidade de conversas; dinheiro só para quem paga pelo uso. Token só aparece com a palavra "tokens" escrita, ligada ao glossário, e só onde a seção 0.1 de `docs/04` manda (decisão D34). Número nunca sai sem unidade: "366 mil" sozinho não pode; "366 mil tokens" pode.
 4. **Palavras do dia a dia dele.** Lista na seção 7. Termo novo entra primeiro no glossário.
 5. **Nunca mostrar** código, JSON, caminho de arquivo longo ou nome de modelo cru. Modelo vira "modelo mais forte", "modelo equilibrado", "modelo mais rápido", com o nome real em letra menor.
 6. **Toda tela responde a três perguntas, nesta ordem**: como estou, por que, o que eu faço.
 7. **Toda instrução é um passo que ele consegue executar**: um comando curto para copiar ou uma frase pronta para colar na conversa.
 8. **Nunca escrever que algo "está seguro".** O máximo é "nada encontrado nos itens verificados", seguido do que não foi verificado.
 9. **Toda recomendação diz o risco e como desfazer.**
-10. **Valor em dólar sempre com a ressalva** de que é custo a preço de tabela, não a fatura.
+10. **Dólar só para quem paga pelo uso, e sempre com a ressalva** de que é custo a preço de tabela, não a fatura. Para quem tem plano, dólar só em "ver detalhes", escrito como "preço de tabela, que você não paga no plano" (decisão D34). Nunca dizer quanto do limite um pedaço do trabalho usou: o limite só aparece inteiro, como o Claude Code informou.
 11. **Nunca dizer por quê.** O relatório diz o que aconteceu. "70% do gasto veio de conversas longas" pode. "Você gasta muito porque não limpa a conversa" não pode.
 12. Sem emoji, sem exclamação, sem tom de bronca. O relatório descreve; quem decide é o usuário.
 13. **O que a IA escreve vem marcado.** Texto de IA nunca aparece sem a marca "escrito por IA", nunca dentro de um cartão de nota e nunca com número que o programa não calculou. As regras 5, 8, 11 e 12 valem para ele também, e estão nas instruções que a IA recebe.
@@ -32,12 +32,27 @@ A régua é aplicada a cada período (7 dias, 30 dias, personalizado) com os mes
 
 ### 2.1 Gasto
 
+A régua depende da forma de pagar (`docs/04`, seção 0.1; decisão D34, a partir da versão 2 da régua).
+
+**Quem paga pelo uso (`usage`):**
+
 | Nota | Regra |
 | :- | :- |
 | Sem nota | menos de 20 chamadas no período, ou custo não calculado (modelos sem preço) |
 | Vermelho | custo equivalente acima de US$ 30 por dia ativo |
 | Amarelo | custo entre US$ 13 e US$ 30 por dia ativo, **ou** qualquer achado da tabela abaixo |
 | Verde | nenhuma das anteriores |
+
+**Quem tem plano (`plan`):** o dólar por dia não entra. O que pesa para essa pessoa é chegar ao limite antes de ele voltar a zero.
+
+| Nota | Regra |
+| :- | :- |
+| Sem nota | menos de 20 chamadas no período, ou custo não calculado (modelos sem preço) |
+| Vermelho | limite da semana lido nesta execução com projeção de 100% ou mais (`plan-pace`) |
+| Amarelo | limite da semana lido nesta execução com uso ou projeção de 80% ou mais (`plan-pace`), **ou** qualquer achado da tabela abaixo |
+| Verde | nenhuma das anteriores |
+
+Sem limite lido nesta execução (escopo de projeto, `claude -p` ou limite que não veio), a nota de quem tem plano sai só dos achados: amarelo ou verde. A régua é do período escolhido, mas o limite é o do momento da medição: o bloco diz isso ("agora").
 
 | Id do achado | Dispara quando |
 | :- | :- |
@@ -104,14 +119,18 @@ Projeto com menos de 20 chamadas: "sem nota".
 
 ### 3.1 Frase de cada pilar
 
-Cada pilar mostra até duas frases: a do achado disparado de maior prioridade, na ordem das tabelas da seção 2, e a do segundo. Se nada disparou, a frase padrão. No gasto, a primeira é sempre o custo do período e por dia de trabalho, e os achados vêm depois.
+Cada pilar mostra até duas frases: a do achado disparado de maior prioridade, na ordem das tabelas da seção 2, e a do segundo. Se nada disparou, a frase padrão. No gasto, a primeira é sempre o número principal da forma de pagar (`docs/04`, seção 0.1) e os achados vêm depois: para quem paga pelo uso, o custo do período e por dia de trabalho; para quem tem plano, a parte do limite da semana (`spend.plan-week`) ou, sem limite lido, os tokens do período (`spend.period-tokens`); a projeção (`spend.plan-pace`), quando dispara, vem antes dos outros achados.
 
 | Id da frase | Texto (valores entre chaves) |
 | :- | :- |
 | `spend.period-cost` | `US$ {usd} em {days} dias · US$ {usdPerDay} por dia de trabalho` |
 | `spend.long-contexts` | `{pct}% do gasto em conversas que ficaram longas demais` |
 | `spend.cold-resumes` | `{pct}% do gasto com a IA relendo tudo depois de uma pausa` |
-| `spend.heavy-base` | `cada conversa nova já começa pesada: {tokens} mil de contexto` |
+| `spend.plan-week` | `{pct}% do limite da semana já usado, agora · volta a zero {when}` |
+| `spend.plan-week-noreset` | `{pct}% do limite da semana já usado, agora` (o Claude não informou quando volta a zero) |
+| `spend.plan-pace` | `nesse ritmo, a semana chega a {pct}% do limite antes de voltar a zero` |
+| `spend.period-tokens` | `{tokens} em {days} dias · {tokensPerDay} por dia de trabalho` |
+| `spend.heavy-base` | `cada conversa nova já começa pesada: {tokens} de contexto` |
 | `spend.subagents` | `{pct}% do gasto em agentes auxiliares` |
 | `spend.high-daily` | `US$ {usd} por dia de trabalho` |
 | `spend.default` | `sem achado relevante no gasto` |
@@ -120,7 +139,7 @@ Cada pilar mostra até duas frases: a do achado disparado de maior prioridade, n
 | `performance.rework` | `{pct}% das entregas foram correção de entrega recente` |
 | `performance.waiting` | `{min} min por dia esperando teste ou comando demorado` |
 | `performance.no-check` | `{pct}% das publicações saíram sem teste antes` |
-| `performance.multi-day` | `{sessions} conversas usadas por vários dias, até {tokens} mil de contexto` |
+| `performance.multi-day` | `{sessions} conversas usadas por vários dias, até {tokens} de contexto` |
 | `performance.default` | `sem achado relevante no ritmo` |
 | `performance.unrated` | `poucas entregas no período para dar nota` |
 | `safety.bypass-mode` | `{sessions} conversas com todas as confirmações desligadas` |
@@ -143,11 +162,12 @@ Cada pilar mostra até duas frases: a do achado disparado de maior prioridade, n
 
 ### 3.2 Frases dos insights
 
-Uma frase principal por insight; os demais números aparecem no bloco.
+Uma frase principal por insight; os demais números aparecem no bloco. Valor com a chave `tokens` (ou terminada em `Tokens`) é escrito com `formatTokens`, com a unidade ("366 mil tokens"). Frase com dólar tem versão `.plan` para quem tem plano, com tokens ou parcela no lugar (decisão D34); `n8.repriced` não aparece para quem tem plano, porque só faz sentido em dinheiro.
 
 | Id | Texto |
 | :- | :- |
 | `a1.where-it-went` | `De cada US$ 10: US$ {long} em conversas longas, US$ {pause} relendo depois de pausa, US$ {helpers} em agentes auxiliares e US$ {rest} no resto` |
+| `a1.where-it-went.plan` | `{longPct}% do gasto em conversas longas, {pausePct}% relendo depois de pausa, {helpersPct}% em agentes auxiliares e {restPct}% no resto` |
 | `a2.extensions` | `{name} foi a extensão mais usada: {pct}% do gasto passou por ela` |
 | `a4.plan-limit` | `Você usou {pct}% do limite da semana. Reinicia {when}` |
 | `a4.plan-pace` | `Nesse ritmo, você chega a {pct}% antes do reinício` |
@@ -158,8 +178,11 @@ Uma frase principal por insight; os demais números aparecem no bloco.
 | `a6.friction` | `Onde mais travou: {top1}` |
 | `a6.none` | `O Claude ainda não gerou o relatório dele nesta máquina` |
 | `n1.cost-per-delivery` | `Cada entrega saiu por cerca de US$ {usd}` |
-| `n2.top-session` | `A conversa mais cara custou US$ {usd}, ficou aberta {days} dias e chegou a {tokens} mil de contexto` |
+| `n1.cost-per-delivery.plan` | `Cada entrega usou cerca de {tokens}` |
+| `n2.top-session` | `A conversa mais cara custou US$ {usd}, ficou aberta {days} dias e chegou a {contextTokens} de contexto` |
+| `n2.top-session.plan` | `A conversa que mais pesou usou {tokens}, ficou aberta {days} dias e chegou a {contextTokens} de contexto` |
 | `n3.reread` | `De cada US$ 10, US$ {reread} foram para a IA reler o que já estava na conversa e US$ {new} para trabalho novo` |
+| `n3.reread.plan` | `{rereadPct}% do gasto foi a IA relendo o que já estava na conversa e {newPct}% trabalho novo` |
 | `n4.week-map` | `{weekday} à {part} foi o período mais caro` |
 | `n5.back-and-forth` | `Em média {n} pedidos seus para cada entrega` |
 | `n6.unattended` | `A IA chegou a trabalhar {min} minutos seguidos sem você, em {day}` |
@@ -171,9 +194,10 @@ Uma frase principal por insight; os demais números aparecem no bloco.
 | `n11.high-impact` | `A IA fez {count} ações difíceis de desfazer: {publish} publicações, {remote} alterações em servidor, {destructive} comandos de apagar, {db} mudanças no banco` |
 | `n12.sensitive-files` | `A IA alterou {count} vezes arquivos sensíveis` |
 | `n13.parallel` | `Até {n} conversas trabalhando ao mesmo tempo; {pct}% do gasto foi em momentos assim` |
-| `n15.starting-weight` | `Cada conversa nova começa com {tokens} mil de contexto. Carregar isso em todo pedido é cerca de {pct}% do gasto` |
+| `n15.starting-weight` | `Cada conversa nova começa com {tokens} de contexto. Carregar isso em todo pedido é cerca de {pct}% do gasto` |
 | `n16.busiest-day` | `{day} concentrou {pct}% do gasto do período` |
 | `n17.cost-per-hour` | `Cada hora de trabalho com a IA saiu por cerca de US$ {usd}` |
+| `n17.cost-per-hour.plan` | `Cada hora de trabalho com a IA usou cerca de {tokens}` |
 
 Toda frase tem versão para valor ausente ("sem dado suficiente") e nenhuma é montada colando pedaços no código: o catálogo recebe os valores e devolve o texto pronto, para poder ser traduzido.
 
@@ -192,11 +216,13 @@ O assunto, o pedido repetido, a regra, a leitura da semana e a tradução são e
 | `ai.blocked` | `As análises com IA não estão disponíveis nesta conta.` |
 | `ai.failed` | `Não deu para analisar desta vez. Tento de novo no próximo relatório.` |
 | `ai.usage` | `As análises desta vez usaram o seu Claude: cerca de US$ {usd}. No mês: US$ {usdMonth}.` |
+| `ai.usage.plan` | `As análises desta vez usaram cerca de {tokens} do seu Claude. No mês: {monthTokens}. Isso não está somado ao uso acima.` |
 | `ai.returned` | `voltou a acontecer` |
 | `ai.hide` | `não mostrar mais` |
 | `ai.type-off` | `desligar este tipo de análise` |
 | `i1.title` | `Leitura da semana` |
 | `i2.title`, `i2.line` | `Custo por assunto` · `{topic}: US$ {usd} · {pct}% do gasto · {sessions} conversas` |
+| `i2.line.plan`, `i3.line.plan` | `{topic}: {pct}% do gasto · {sessions} conversas` (o título, para quem tem plano: `Gasto por assunto`) |
 | `i3.title` | `Em que tipo de trabalho foi o gasto` |
 | `i4.title`, `i4.line` | `Pedidos que você precisou repetir` · `"{gist}": pedido {times} vezes na conversa de {day}` |
 | `i5.title`, `i5.line` | `"Não era isso"` · `Em {count} momentos você disse que o resultado não era o que queria` |
@@ -433,12 +459,13 @@ Regras:
 | conversa | cada bate-papo com a IA. Começa quando você abre o Claude ou digita /clear | conversation | each chat with the AI. It starts when you open Claude or type /clear |
 | pedido | cada mensagem que você manda para a IA | request | each message you send to the AI |
 | contexto | tudo que a IA relê a cada pedido: a conversa, os arquivos que ela abriu e as instruções | context | everything the AI rereads on each request: the conversation, the files it opened and the instructions |
-| conversa longa | conversa com mais de 150 mil de contexto. Cada pedido nela custa mais e demora mais | long conversation | a conversation with more than 150 thousand of context. Each request in it costs more and takes longer |
+| conversa longa | conversa com mais de 150 mil tokens de contexto. Cada pedido nela pesa mais e demora mais | long conversation | a conversation with more than 150 thousand tokens of context. Each request in it weighs more and takes longer |
 | peso de partida | o contexto que uma conversa nova já carrega antes de você digitar: instruções, extensões e ferramentas | starting weight | the context a new conversation already carries before you type: instructions, extensions and tools |
 | reler | a IA ler de novo o que já estava na conversa. É barato por pedido, mas acontece em todo pedido | reread | the AI reading again what was already in the conversation. Cheap per request, but it happens on every request |
 | regravar | depois de uma pausa de alguns minutos, a memória de curto prazo da IA vence e ela precisa guardar tudo de novo, o que custa bem mais que reler | store again | after a pause of a few minutes, the AI's short-term memory expires and it has to store everything again, which costs much more than rereading |
-| custo equivalente | quanto o uso custaria a preço de tabela, em dólar. Serve para comparar; não é a sua fatura | equivalent cost | what the use would cost at list price, in dollars. It is for comparing; it is not your bill |
-| limite do plano | quanto o seu plano deixa usar por sessão e por semana | plan limit | how much your plan lets you use per session and per week |
+| custo equivalente | quanto o uso custaria a preço de tabela, em dólar. Serve para comparar; não é a sua fatura. Quem tem plano não paga por isso | equivalent cost | what the use would cost at list price, in dollars. It is for comparing; it is not your bill. If you have a plan, you do not pay this |
+| gasto | o quanto você usou a IA. Para quem tem plano, é o que vai enchendo o limite; para quem paga pelo uso, é o que vira conta | spending | how much you used the AI. With a plan, it is what fills up your limit; if you pay per use, it is what becomes your bill |
+| limite do plano | quanto o seu plano deixa usar por sessão e por semana. Quando chega a 100%, você espera ele voltar a zero. O ClaudIn mostra o que o Claude informou no momento em que o relatório foi gerado | plan limit | how much your plan lets you use per session and per week. When it reaches 100%, you wait for it to reset. ClaudIn shows what Claude reported when the report was made |
 | dia de trabalho | dia em que você usou a IA pelo menos uma vez | work day | a day you used the AI at least once |
 | agente auxiliar | outra IA que a IA principal chama para ajudar em uma parte da tarefa | helper agent | another AI that the main AI calls to help with part of the task |
 | modelo mais forte, equilibrado, mais rápido | as três faixas de IA do Claude: a mais capaz e mais cara, a do meio e a mais barata | strongest, balanced, fastest model | Claude's three AI tiers: the most capable and most expensive, the middle one and the cheapest |
@@ -452,7 +479,7 @@ Regras:
 | arquivo .env | arquivo onde ficam as senhas e chaves do projeto | .env file | the file where the project's passwords and keys live |
 | chave | senha que um serviço (pagamento, banco de dados, e-mail) dá para o seu sistema se identificar | key | a password that a service (payments, database, email) gives your system so it can identify itself |
 | ação difícil de desfazer | publicar, apagar, mexer em servidor ou mudar a estrutura do banco de dados | hard-to-undo action | publishing, deleting, touching a server or changing the database structure |
-| token | a unidade em que a IA conta texto. Cerca de 4 letras. O relatório converte para dinheiro | token | the unit the AI counts text in. About 4 letters. The report converts it to money |
+| token | a unidade em que a IA conta o texto que lê e escreve, cerca de 4 letras. Como a IA relê a conversa a cada pedido, os números ficam grandes rápido. Com plano, aparece só para dar ideia do volume: o plano não cobra por token. Quem paga pelo uso paga por token, e o relatório converte para dólar | token | the unit the AI counts the text it reads and writes in, about 4 letters. Since the AI rereads the conversation on each request, the numbers grow fast. With a plan, it is shown only to give an idea of volume: the plan does not charge per token. If you pay per use, you pay per token, and the report converts it to dollars |
 | análise com IA | leitura feita pelo seu próprio Claude a partir do que você digitou. Usa um pouco do seu plano e pode errar | AI analysis | a reading done by your own Claude from what you typed. It uses a little of your plan and can be wrong |
 | assunto | a parte do seu produto em que uma conversa trabalhou, segundo a IA: login, cobrança, relatórios | topic | the part of your product a conversation worked on, according to the AI: login, billing, reports |
 | pedido vago | pedido que não diz o quê, onde ou como conferir se ficou certo | vague request | a request that does not say what, where or how to check that it came out right |
