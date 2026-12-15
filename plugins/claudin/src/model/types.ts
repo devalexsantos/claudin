@@ -55,6 +55,13 @@ export interface ToolUse {
 
 export type CallAttribution = { kind: 'skill' | 'plugin' | 'mcp-server' | 'subagent-type'; name: string };
 
+/**
+ * Chamada feita fora da conversa, gravada em `subagents/model-calls/` (Q33): análise do ClaudIn,
+ * compactação do próprio Claude ou chamada de outro plugin. Entra no gasto; não entra nas medidas
+ * de conversa (contexto, ritmo, pedidos da pessoa). Decisão D35.
+ */
+export type SideCallSource = 'claudin' | 'compaction' | 'plugin';
+
 export interface ModelCall {
   sessionId: string;
   callId: string;
@@ -69,6 +76,8 @@ export interface ModelCall {
   attributedTo: CallAttribution | null;
   speed: 'standard' | 'fast' | 'unknown';
   toolUses: ToolUse[];
+  /** Só nas chamadas de fora da conversa. */
+  side?: SideCallSource;
 }
 
 export type TimelineEventKind = 'user-prompt' | 'assistant' | 'tool-result' | 'compaction' | 'interruption';

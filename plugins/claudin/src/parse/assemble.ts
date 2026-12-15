@@ -86,7 +86,7 @@ export function assemble(records: readonly FileRecords[]): Assembled {
       } else {
         byId.set(c.callId, { ...c, sessionId: r.sessionId });
       }
-      if (c.at < s.startedAt) s.startedAt = c.at;
+      if (c.side === undefined && c.at < s.startedAt) s.startedAt = c.at;
     }
     const firstEvent = r.timeline[0];
     if (firstEvent && firstEvent.at < s.startedAt) s.startedAt = firstEvent.at;
@@ -100,6 +100,13 @@ export function assemble(records: readonly FileRecords[]): Assembled {
   return { calls, sessions, crossFileDuplicates };
 }
 
+/** Chamadas de fora da conversa no período (D35), com a pasta da conversa de onde saíram, para o escopo. */
+export function sideCallsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null): { call: ModelCall; projectPath: string }[] {
+  return a.calls
+    .filter((c) => c.side !== undefined && inWindow(c.at, w) && c.sessionId !== excludeSession)
+    .map((call) => ({ call, projectPath: a.sessions.get(call.sessionId)?.projectPath ?? '' }));
+}
+
 /** As conversas do período: as que têm ao menos uma chamada nele, com só as chamadas dele. */
 export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null, dayOf: (at: number) => string = (at) => new Date(at).toISOString().slice(0, 10)): Session[] {
   const bySession = new Map<string, ModelCall[]>();
@@ -107,6 +114,7 @@ export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string |
   const priorMain = new Map<string, number>();
   const days = new Map<string, Set<string>>();
   for (const c of a.calls) {
+    if (c.side !== undefined) continue; // fora da conversa: só no gasto (sideCallsIn)
     if (!c.isSubagent) {
       if (!firstMain.has(c.sessionId)) firstMain.set(c.sessionId, c.callId);
       if (c.at < w.from) priorMain.set(c.sessionId, c.at);

@@ -40,7 +40,7 @@ export function isSyncDone(job: SyncJob): boolean {
 
 /** Lê um arquivo de conversa inteiro e devolve só os registros. */
 export async function readFileRecords($: Host, f: HistoryFile, chunkSize: number): Promise<FileRecords> {
-  const acc = newAccumulator({ sessionId: f.sessionId, isSubagentFile: f.isSubagentFile });
+  const acc = newAccumulator({ sessionId: f.sessionId, isSubagentFile: f.isSubagentFile, ...(f.isModelCallsFile ? { isModelCallsFile: true } : {}) });
   await readLines($, f.path, f.size, (line, isLast) => addLine(acc, line, isLast), chunkSize);
   return finish(acc);
 }

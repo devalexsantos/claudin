@@ -888,6 +888,23 @@
           "unpricedCalls": 0
         },
         "maxContextTokens": 20510,
+        "sideCalls": {
+          "claudin": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          "compaction": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          "plugin": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          }
+        },
         "subagentShare": {
           "costPct": 0,
           "tokensPct": 0
@@ -1713,6 +1730,23 @@
           "unpricedCalls": 0
         },
         "maxContextTokens": 20510,
+        "sideCalls": {
+          "claudin": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          "compaction": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          },
+          "plugin": {
+            "calls": 0,
+            "costUsd": 0,
+            "tokens": 0
+          }
+        },
         "subagentShare": {
           "costPct": 0,
           "tokensPct": 0

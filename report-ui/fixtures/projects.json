@@ -153,6 +153,23 @@
      "costPct": 0
     },
     "maxContextTokens": 1000,
+    "sideCalls": {
+     "claudin": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     "compaction": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     "plugin": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    },
     "baseContext": {
      "sessions": 5,
      "medianTokens": 1000,
@@ -855,6 +872,23 @@
      "costPct": 0
     },
     "maxContextTokens": 1000,
+    "sideCalls": {
+     "claudin": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     "compaction": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     "plugin": {
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    },
     "baseContext": {
      "sessions": 5,
      "medianTokens": 1000,

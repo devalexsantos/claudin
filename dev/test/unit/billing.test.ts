@@ -62,6 +62,7 @@ function spendInput(over: Partial<RatingInput> = {}, spend: object = {}): Rating
       byModel: [], costUsd: { total: 100, perActiveDay: 50, byTokenType: null, unpricedCalls: 0 },
       subagentShare: { tokensPct: 0, costPct: 0 }, contextBands: [], above150k: { calls: 0, tokensPct: 0, costPct: 0 }, above200k: { calls: 0, tokensPct: 0, costPct: 0 },
       maxContextTokens: 0, baseContext: { sessions: 5, medianTokens: 20_000, maxTokens: 30_000 },
+      sideCalls: { claudin: { calls: 0, tokens: 0, costUsd: 0 }, compaction: { calls: 0, tokens: 0, costUsd: 0 }, plugin: { calls: 0, tokens: 0, costUsd: 0 } },
       coldResumes: { count: 0, extraCostUsd: 0, extraCostPct: 0, byCause: { afterPause: 0, afterCompaction: 0, other: 0 } }, byActivity: [], whereItWent: null,
       ...spend,
     } as RatingInput['spend'],

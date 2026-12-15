@@ -9,6 +9,8 @@ export interface HistoryFile {
   /** Conversa: nome do arquivo principal, ou a pasta acima de subagents/. */
   sessionId: string;
   isSubagentFile: boolean;
+  /** `subagents/model-calls/*.jsonl.record`: chamadas feitas fora da conversa (Q33; D35). */
+  isModelCallsFile?: boolean;
 }
 
 /** Pastas que nunca são abertas: sem contagem de tokens e com conteúdo. */
@@ -47,6 +49,8 @@ export async function collectSubagents($: Host, dir: string, sessionId: string, 
     const p = joinPath(dir, e.name);
     if (e.kind === 'file' && isConversationFile(e.name)) {
       out.push({ path: p, size: e.size, mtimeMs: e.mtimeMs, sessionId, isSubagentFile: true });
+    } else if (e.kind === 'file' && e.name.endsWith('.jsonl.record') && /(^|\/)model-calls$/.test(dir)) {
+      out.push({ path: p, size: e.size, mtimeMs: e.mtimeMs, sessionId, isSubagentFile: true, isModelCallsFile: true });
     } else if (e.kind === 'dir' && !SKIP_DIRS.has(e.name)) {
       await collectSubagents($, p, sessionId, out, depth + 1);
     }

@@ -96,6 +96,25 @@ describe('Início', () => {
   });
 });
 
+describe('Sobre', () => {
+  test('uso fora das conversas (D35): três linhas, em tokens para quem tem plano e em dólar para quem paga pelo uso', async () => {
+    const plan = await open(writeReport(dir, 'full'), 'about');
+    const t = await plan.page.locator('#about-side').innerText();
+    expect(t).toContain(PT_BR['ui.about.side.claudin']);
+    expect(t).toContain(PT_BR['ui.about.side.compaction']);
+    expect(t).toContain(PT_BR['ui.about.side.plugin']);
+    expect(t).toContain('tokens');
+    expect(t).not.toMatch(/US\$/);
+    await plan.close();
+    const usage = await open(writeReport(dir, 'full-usage'), 'about');
+    expect(await usage.page.locator('#about-side').innerText()).toMatch(/US\$/);
+    await usage.close();
+    const none = await open(writeReport(dir, 'red'), 'about');
+    expect(await none.page.locator('#about-side').count()).toBe(0);
+    await none.close();
+  });
+});
+
 describe('blocos de IA', () => {
   test('todo texto vindo de ai fica dentro de um bloco com o selo; nenhum bloco de IA tem nota', async () => {
     const b = load('full');

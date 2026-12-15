@@ -11,6 +11,7 @@ import { writeAiSettings } from '../test/ai/helpers';
 import { runNode } from '../node-host/run';
 import type { NodeRunOptions } from '../node-host/run';
 import { createFakeModel } from '../node-host/fake-model';
+import { addModelCalls } from './model-calls-fixture';
 import type { ReportBundle } from '../../plugins/claudin/src/report/bundle';
 
 const OUT = fileURLToPath(new URL('../../report-ui/fixtures/', import.meta.url));
@@ -21,9 +22,10 @@ export const PLAN = [
   { kind: 'seven_day', percentUsed: 62, resetsAt: new Date(NOW + 2.5 * DAY).toISOString() },
 ];
 
-async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null; plan?: boolean; locale?: 'pt-BR' | 'en'; extra?: Partial<NodeRunOptions> } = {}): Promise<ReportBundle> {
+async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null; plan?: boolean; side?: boolean; locale?: 'pt-BR' | 'en'; extra?: Partial<NodeRunOptions> } = {}): Promise<ReportBundle> {
   const home = fixtureHome(fixture);
   writeAiSettings(home, { consent: o.ai ?? 'declined' }, { language: o.locale ?? 'pt-BR' });
+  if (o.side) addModelCalls(home, NOW - DAY);
   const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, model: createFakeModel(), ...(o.plan ? { rateLimits: PLAN } : {}), ...(o.locale ? { locale: o.locale } : {}), ...o.extra });
   rmSync(home, { recursive: true, force: true });
   if (!r.bundle) throw new Error(`sem pacote: ${fixture}`);
@@ -32,14 +34,14 @@ async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null
 }
 
 export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
-  const full = await bundleOf('ai-prompts', { ai: 'granted', plan: true });
-  const usage = await bundleOf('ai-prompts', { ai: 'granted' });
+  const full = await bundleOf('ai-prompts', { ai: 'granted', plan: true, side: true });
+  const usage = await bundleOf('ai-prompts', { ai: 'granted', side: true });
   const running: ReportBundle = { ...full, ai: { ...full.ai, state: 'running', analyses: full.ai.analyses.map((a) => (a.id === 'i1' ? { ...a, state: 'pending', headline: null, body: null } : a)) } };
   const syncing: ReportBundle = { ...full, diagnostics: { ...full.diagnostics, syncIncomplete: true } };
   return {
     full,
     'full-usage': usage,
-    'full-en': await bundleOf('ai-prompts', { ai: 'granted', plan: true, locale: 'en' }),
+    'full-en': await bundleOf('ai-prompts', { ai: 'granted', plan: true, locale: 'en', side: true }),
     'first-run': await bundleOf('single'),
     'few-calls': await bundleOf('chunks'),
     syncing,

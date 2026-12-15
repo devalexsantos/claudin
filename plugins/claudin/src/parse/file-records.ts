@@ -1,13 +1,13 @@
 // Linhas de um arquivo de conversa → FileRecords (docs/03, seção 1.4, com o que a sondagem do Marco 0 mostrou).
 // A linha é interpretada, os sinais são extraídos e a linha é descartada. Nenhum texto fica guardado.
 import { findSecrets } from '../project/secrets';
-import type { CallAttribution, FileRecords, ModelCall, SecretSeen, TimelineEvent, ToolUse } from '../model/types';
+import type { CallAttribution, FileRecords, ModelCall, SecretSeen, SideCallSource, TimelineEvent, ToolUse } from '../model/types';
 import { mergeCall } from './merge';
 import { contextOf, normalizeUsage } from './session-line';
 import { classifyTool, diagnosticToolName } from '../classify/activity';
 
 /** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
-export const PARSER_VERSION = 5;
+export const PARSER_VERSION = 6;
 
 /** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
 const KNOWN_LINE_TYPES = new Set([
@@ -23,6 +23,8 @@ const PERMISSION_MODES = new Set(['default', 'plan', 'acceptEdits', 'auto', 'don
 export interface FileMeta {
   sessionId: string;
   isSubagentFile: boolean;
+  /** `subagents/model-calls/*.jsonl.record` (D35): só as linhas `attachment` do tipo `model_call` contam. */
+  isModelCallsFile?: boolean;
 }
 
 interface ToolResultSeen { at: number; isError: boolean | null }
@@ -44,6 +46,8 @@ export interface FileAccumulator {
   /** Segredos vistos (S8). O conjunto `secretKeys` evita contar o mesmo valor duas vezes e nunca sai da memória. */
   secrets: SecretSeen[];
   secretKeys: Set<string>;
+  /** Envio de cada chamada de fora da conversa, pelo uuid da linha: modelo e origem. Não vai para o cache. */
+  sideSent: Map<string, { model: string; source: SideCallSource }>;
 }
 
 export function newAccumulator(meta: FileMeta): FileAccumulator {
@@ -62,6 +66,7 @@ export function newAccumulator(meta: FileMeta): FileAccumulator {
     cacheSplitUnknown: false,
     secrets: [],
     secretKeys: new Set(),
+    sideSent: new Map(),
   };
 }
 
@@ -229,6 +234,10 @@ export function addLine(acc: FileAccumulator, line: string, isLast = false): voi
     return;
   }
   const o = parsed;
+  if (acc.meta.isModelCallsFile) {
+    addModelCallLine(acc, o);
+    return;
+  }
   const type = o['type'];
   if (typeof type !== 'string') {
     inc(acc.unknownLineTypes, '(sem tipo)');
@@ -267,6 +276,58 @@ export function addLine(acc: FileAccumulator, line: string, isLast = false): voi
   }
 }
 
+function sideSourceOf(a: Obj): SideCallSource {
+  if (a['source'] === 'compact') return 'compaction';
+  return a['plugin'] === 'claudin' ? 'claudin' : 'plugin';
+}
+
+/**
+ * Registro de `model-calls` (Q33; D35): duas linhas `attachment` do tipo `model_call` por chamada, o envio
+ * (`sent.model`) e a resposta (`came.usage`, `came.requestId`), ligadas por `parentUuid`. Não há texto do
+ * pedido; o resto da linha é ignorado. As outras linhas do arquivo são marcas internas, sem tokens.
+ */
+function addModelCallLine(acc: FileAccumulator, o: Obj): void {
+  if (o['type'] !== 'attachment') return;
+  const a = o['attachment'];
+  if (!isObj(a) || a['type'] !== 'model_call') return;
+  const uuid = o['uuid'];
+  const sent = a['sent'];
+  if (isObj(sent) && typeof uuid === 'string') {
+    const model = typeof sent['model'] === 'string' ? sent['model'] : 'unknown';
+    acc.sideSent.set(uuid, { model, source: sideSourceOf(a) });
+    return;
+  }
+  const came = a['came'];
+  if (!isObj(came)) return;
+  const usage = came['usage'];
+  const requestId = came['requestId'];
+  const at = timeOf(o);
+  if (!isObj(usage) || typeof requestId !== 'string' || requestId.length === 0 || at === null) return;
+  const cwd = o['cwd'];
+  if (typeof cwd === 'string' && cwd.length > 0) inc(acc.cwdCounts, cwd);
+  const parent = o['parentUuid'];
+  const s = typeof parent === 'string' ? acc.sideSent.get(parent) : undefined;
+  const { tokens, splitKnown } = normalizeUsage(usage);
+  if (!splitKnown) acc.cacheSplitUnknown = true;
+  const speedRaw = usage['speed'];
+  acc.calls.set(`model-call:${requestId}`, {
+    sessionId: acc.meta.sessionId,
+    callId: `model-call:${requestId}`,
+    at,
+    requestedAt: null,
+    trigger: 'background',
+    model: s?.model ?? 'unknown',
+    effort: null,
+    tokens,
+    contextTokens: contextOf(tokens),
+    isSubagent: false,
+    attributedTo: null,
+    speed: speedRaw === 'fast' ? 'fast' : speedRaw === 'standard' ? 'standard' : 'unknown',
+    toolUses: [],
+    side: s?.source ?? sideSourceOf(a),
+  });
+}
+
 /** Fecha o arquivo: pareia ferramentas com os resultados vistos nele. */
 export function finish(acc: FileAccumulator): FileRecords {
   let unpaired = 0;
@@ -285,7 +346,7 @@ export function finish(acc: FileAccumulator): FileRecords {
   }
   calls.sort((a, b) => a.at - b.at);
   acc.timeline.sort((a, b) => a.at - b.at);
-  linkRequests(calls, acc.timeline, acc.firstLineAt);
+  linkRequests(calls.filter((c) => c.side === undefined), acc.timeline, acc.firstLineAt);
   return {
     schemaVersion: 1,
     parserVersion: PARSER_VERSION,

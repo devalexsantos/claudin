@@ -27,7 +27,7 @@ import type { Host } from '../host/types';
 import type { Diagnostics, FileRecords } from '../model/types';
 import type { Period, TimeWindow } from '../model/window';
 import { dayRangeWindow, daysOf, lastDays, localDayOf } from '../model/window';
-import { assemble, sessionsIn } from '../parse/assemble';
+import { assemble, sessionsIn, sideCallsIn } from '../parse/assemble';
 import { spendMetrics } from '../metrics/spend';
 import { baseContextOf, spendDetails } from '../metrics/spend-details';
 import { periodCounters, spendInsights } from '../metrics/insights';
@@ -378,7 +378,9 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
   const reports = periods.map((p) => {
     const sessions = scoped(p.window, dayOf);
     const calls = sessions.flatMap((s) => s.calls).sort((a, b) => a.at - b.at);
-    const base = spendMetrics(calls, p.window, offsetAt);
+    // D35: análises do ClaudIn, compactação e outros plugins entram no gasto do período, não nas conversas.
+    const side = sideCallsIn(all, p.window, extra.excludeSession).filter((x) => inScope(x.projectPath, scope)).map((x) => x.call);
+    const base = spendMetrics([...calls, ...side].sort((a, b) => a.at - b.at), p.window, offsetAt);
     const priced = base.costUsd.total !== null;
     const details = spendDetails(sessions, priced);
     const span = p.window.to - p.window.from;

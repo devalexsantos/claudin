@@ -216,7 +216,7 @@ O assunto, o pedido repetido, a regra, a leitura da semana e a tradução são e
 | `ai.blocked` | `As análises com IA não estão disponíveis nesta conta.` |
 | `ai.failed` | `Não deu para analisar desta vez. Tento de novo no próximo relatório.` |
 | `ai.usage` | `As análises desta vez usaram o seu Claude: cerca de US$ {usd}. No mês: US$ {usdMonth}.` |
-| `ai.usage.plan` | `As análises desta vez usaram cerca de {tokens} do seu Claude. No mês: {monthTokens}. Isso não está somado ao uso acima.` |
+| `ai.usage.plan` | `As análises desta vez usaram cerca de {tokens} do seu Claude. No mês: {monthTokens}. Isso entra no uso do relatório a partir da próxima vez.` |
 | `ai.returned` | `voltou a acontecer` |
 | `ai.hide` | `não mostrar mais` |
 | `ai.type-off` | `desligar este tipo de análise` |

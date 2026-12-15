@@ -68,6 +68,8 @@ Amostra pequena: toda métrica com mínimo de amostra informa `n`. Abaixo do mí
 
 ## 1. Gasto
 
+**Chamadas fora da conversa (decisão D35, 15/12/2026).** As chamadas gravadas em `<conversa>/subagents/model-calls/*.jsonl.record` (Q33) entram no gasto do período: tokens, custo, gasto por dia e por modelo. São três origens, separadas em `spend.sideCalls`: análises do ClaudIn (`source: 'complete'`, `plugin: 'claudin'`), resumos automáticos do Claude (`source: 'compact'`) e outros plugins. Na sondagem de 15/12/2026 nesta máquina: 26 análises e 7 compactações, nenhuma também presente nas conversas (os `requestId` não aparecem em nenhum `.jsonl`). Elas não contam como pedido à IA, não fazem dia de trabalho, não criam conversa e ficam fora das faixas de contexto, do maior contexto e da parte dos auxiliares: uma compactação lê a conversa inteira e viraria "conversa longa" sem ser. As demais linhas do arquivo são marcas internas, sem tokens. O registro diário (`days/`) continua só com as conversas.
+
 ```ts
 export interface SpendMetrics {
   tokens: TokenCounts & { total: number };

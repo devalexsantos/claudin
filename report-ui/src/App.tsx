@@ -84,7 +84,7 @@ export function App({ b }: { b: ReportBundle }) {
             : route.section === 'home' ? <Home key={`${route.period}-${route.project}`} b={b} period={period} route={route} ai={ai} />
               : route.section === 'actions' ? <Actions b={b} period={period} anchor={route.anchor} />
                 : route.section === 'glossary' ? <Glossary />
-                  : <About b={b} />}
+                  : <About b={b} period={period} />}
         </main>
       </div>
     </TextsContext.Provider>

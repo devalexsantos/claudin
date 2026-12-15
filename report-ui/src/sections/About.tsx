@@ -1,11 +1,11 @@
 // Sobre (docs/09, seção 4.9): versão, medição, preços, forma de pagar, estado e gasto das análises, e onde o arquivo ficou.
 import { useTexts } from '../context';
-import type { ReportBundle } from '../data';
+import type { PeriodReport, ReportBundle } from '../data';
 import { localDay } from '../data';
 import { Block, Details, Paste } from '../components/basics';
 import type { MessageId } from '../i18n';
 
-export function About(p: { b: ReportBundle }) {
+export function About(p: { b: ReportBundle; period: PeriodReport }) {
   const T = useTexts();
   const { b } = p;
   const plan = b.billing?.kind === 'plan';
@@ -32,6 +32,7 @@ export function About(p: { b: ReportBundle }) {
         <Paste text="/claudin anon" />
         <p class="muted">{T.M['ui.about.pdf']}</p>
       </Block>
+      <SideCalls period={p.period} plan={plan} />
       <Block id="about-ai" title={T.M['ui.about.ai']}>
         <p>{T.t('ui.about.aiState', { state: T.M[`ai.state.${b.ai.consent === 'granted' ? b.ai.state : 'off'}` as MessageId], labeled: b.ai.coverage.labeled, pending: b.ai.coverage.pending })}</p>
         {granted ? <p class="muted">{plan ? T.t('config.aiMonth.plan', { tokens: u.inputTokens + u.outputTokens, calls: u.calls }) : T.t('config.aiMonth', { usd: u.costUsd ?? 0, calls: u.calls })}</p> : null}
@@ -47,5 +48,25 @@ export function About(p: { b: ReportBundle }) {
         </dl>
       </Details>
     </div>
+  );
+}
+
+/** Do uso do período, o que foi feito fora das conversas (D35): números do núcleo, só escolhidos aqui. */
+function SideCalls(p: { period: PeriodReport; plan: boolean }) {
+  const T = useTexts();
+  const s = p.period.spend.sideCalls;
+  const rows = (['claudin', 'compaction', 'plugin'] as const).filter((k) => s[k].calls > 0);
+  if (rows.length === 0) return null;
+  const amount = (k: (typeof rows)[number]) => {
+    const usd = s[k].costUsd;
+    return p.plan || usd === null ? T.tokens(s[k].tokens) : T.usd(usd);
+  };
+  return (
+    <Block id="about-side" title={T.M['ui.about.side']}>
+      <p class="muted">{T.M['ui.about.side.lead']}</p>
+      <dl class="facts">
+        {rows.map((k) => [<dt key={`${k}-t`}>{T.M[`ui.about.side.${k}` as MessageId]}</dt>, <dd key={`${k}-d`} class="num">{amount(k)}</dd>])}
+      </dl>
+    </Block>
   );
 }

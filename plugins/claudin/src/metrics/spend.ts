@@ -1,5 +1,5 @@
 // Gasto (docs/04, seção 1): G1 a G4. G5 a G8 chegam no Marco 2.
-import type { ModelCall, TokenCounts } from '../model/types';
+import type { ModelCall, SideCallSource, TokenCounts } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { daysOf, localDayOf } from '../model/window';
 import { callCost, priceRowFor } from '../pricing/cost';
@@ -24,6 +24,11 @@ export interface SpendMetrics {
   above200k: { calls: number; tokensPct: number; costPct: number | null };
   /** Maior contexto de uma chamada no período. */
   maxContextTokens: number;
+  /**
+   * Das chamadas acima, as feitas fora da conversa (D35): análises do ClaudIn, compactação do Claude e
+   * outros plugins. Já estão nos totais; não entram em faixas de contexto nem na parte dos auxiliares.
+   */
+  sideCalls: Record<SideCallSource, { calls: number; tokens: number; costUsd: number | null }>;
 }
 
 /** Limites superiores, inclusivos: 150.000 exatos ficam em 100-150k. */
@@ -68,6 +73,7 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
   let subCost = 0;
   const above = { t150: { calls: 0, tokens: 0, cost: 0 }, t200: { calls: 0, tokens: 0, cost: 0 } };
   let maxContext = 0;
+  const side = { claudin: { calls: 0, tokens: 0, cost: 0 }, compaction: { calls: 0, tokens: 0, cost: 0 }, plugin: { calls: 0, tokens: 0, cost: 0 } };
 
   for (const c of calls) {
     const t = totalTokens(c.tokens);
@@ -89,7 +95,8 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
     }
     const day = localDayOf(c.at, offsetAt);
     const d = days.get(day) ?? { calls: 0, tokens: 0, cost: 0 };
-    d.calls += 1;
+    // Chamada de fora da conversa soma tokens e custo do dia, mas não faz dele dia de trabalho nem conta como pedido (D35).
+    if (c.side === undefined) d.calls += 1;
     d.tokens += t;
     d.cost += costValue;
     days.set(day, d);
@@ -99,6 +106,13 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
     m.cost += costValue;
     if (!cost) m.unpriced += 1;
     models.set(c.model, m);
+    if (c.side !== undefined) {
+      const sd = side[c.side];
+      sd.calls += 1;
+      sd.tokens += t;
+      sd.cost += costValue;
+      continue;
+    }
     const b = bands.get(bandOf(c.contextTokens));
     if (b) {
       b.calls += 1;
@@ -149,6 +163,11 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
     above150k: { calls: above.t150.calls, tokensPct: pct(above.t150.tokens, tokens.total), costPct: costPct(above.t150.cost) },
     above200k: { calls: above.t200.calls, tokensPct: pct(above.t200.tokens, tokens.total), costPct: costPct(above.t200.cost) },
     maxContextTokens: maxContext,
+    sideCalls: {
+      claudin: { calls: side.claudin.calls, tokens: side.claudin.tokens, costUsd: priced ? side.claudin.cost : null },
+      compaction: { calls: side.compaction.calls, tokens: side.compaction.tokens, costUsd: priced ? side.compaction.cost : null },
+      plugin: { calls: side.plugin.calls, tokens: side.plugin.tokens, costUsd: priced ? side.plugin.cost : null },
+    },
   };
 }
 
