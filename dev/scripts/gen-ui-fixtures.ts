@@ -1,0 +1,64 @@
+// docs/09, seção 9.5: um ReportBundle por estado, para desenvolver e testar a interface sem medir nada.
+// Tudo sintético: os históricos de gen-fixtures.ts, rodados pelo substituto em Node, com o modelo de mentira.
+// Alguns estados (análises em andamento, leitura incompleta, formato novo) são o pacote real com um campo trocado.
+//
+//   npx tsx scripts/gen-ui-fixtures.ts
+import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fixtureHome, NOW, BRT } from '../test/unit/helpers';
+import { writeAiSettings } from '../test/ai/helpers';
+import { runNode } from '../node-host/run';
+import type { NodeRunOptions } from '../node-host/run';
+import { createFakeModel } from '../node-host/fake-model';
+import type { ReportBundle } from '../../plugins/claudin/src/report/bundle';
+
+const OUT = fileURLToPath(new URL('../../report-ui/fixtures/', import.meta.url));
+const DAY = 86_400_000;
+/** Limite do plano como o Claude Code devolve: semana em 62%, projeção acima de 80%. */
+export const PLAN = [
+  { kind: 'five_hour', percentUsed: 34, resetsAt: new Date(NOW + 2 * 3_600_000).toISOString() },
+  { kind: 'seven_day', percentUsed: 62, resetsAt: new Date(NOW + 2.5 * DAY).toISOString() },
+];
+
+async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null; plan?: boolean; locale?: 'pt-BR' | 'en'; extra?: Partial<NodeRunOptions> } = {}): Promise<ReportBundle> {
+  const home = fixtureHome(fixture);
+  writeAiSettings(home, { consent: o.ai ?? 'declined' }, { language: o.locale ?? 'pt-BR' });
+  const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, model: createFakeModel(), ...(o.plan ? { rateLimits: PLAN } : {}), ...(o.locale ? { locale: o.locale } : {}), ...o.extra });
+  rmSync(home, { recursive: true, force: true });
+  if (!r.bundle) throw new Error(`sem pacote: ${fixture}`);
+  // Sem caminho da máquina de quem gerou.
+  return JSON.parse(JSON.stringify(r.bundle).split(home).join('/home/exemplo')) as ReportBundle;
+}
+
+export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
+  const full = await bundleOf('ai-prompts', { ai: 'granted', plan: true });
+  const usage = await bundleOf('ai-prompts', { ai: 'granted' });
+  const running: ReportBundle = { ...full, ai: { ...full.ai, state: 'running', analyses: full.ai.analyses.map((a) => (a.id === 'i1' ? { ...a, state: 'pending', headline: null, body: null } : a)) } };
+  const syncing: ReportBundle = { ...full, diagnostics: { ...full.diagnostics, syncIncomplete: true } };
+  return {
+    full,
+    'full-usage': usage,
+    'full-en': await bundleOf('ai-prompts', { ai: 'granted', plan: true, locale: 'en' }),
+    'first-run': await bundleOf('single'),
+    'few-calls': await bundleOf('chunks'),
+    syncing,
+    red: await bundleOf('unsafe', { plan: true }),
+    'long-history': await bundleOf('ninety-days', { plan: true }),
+    projects: await bundleOf('projects', { plan: true }),
+    anonymous: await bundleOf('ai-prompts', { ai: 'granted', plan: true, extra: { args: 'anon' } }),
+    'ai-running': running,
+    'ai-off': await bundleOf('ai-prompts', { ai: 'declined', plan: true }),
+    'ai-blocked': await bundleOf('ai-prompts', { ai: 'granted', plan: true, extra: { model: createFakeModel({ fail: 'blocked' }) } }),
+  };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  mkdirSync(OUT, { recursive: true });
+  const all = await uiFixtures();
+  for (const [name, b] of Object.entries(all)) {
+    writeFileSync(join(OUT, `${name}.json`), JSON.stringify(b, null, 1) + '\n');
+    const p = b.periods[0];
+    console.log(name.padEnd(14), `calls=${p?.calls ?? 0}`, `ai=${b.ai.state}`, `billing=${b.billing.kind}`, `actions=${p?.actions.length ?? 0}`, `spend=${p?.ratings.spend.rating}`);
+  }
+}

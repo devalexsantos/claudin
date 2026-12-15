@@ -4,7 +4,7 @@ import type { Host } from '../host/types';
 import type { Settings } from '../model/settings';
 import type { Messages } from '../report/messages/index';
 import type { ReportBundle } from '../report/bundle';
-import { debugHtml } from '../report/debug-html';
+import { reportHtml } from '../report/html';
 import { fill } from '../util/format';
 import type { AiAnalysisId } from '../ai/types';
 import { emptyAiBundle } from '../ai/types';
@@ -60,7 +60,7 @@ export async function deleteAi($: Host, paths: ProductPaths, settings: Settings,
     const clean: ReportBundle = { ...raw, ai: emptyAiBundle('declined', settings.ai.tier) };
     try {
       await writeJsonAtomic($, paths.dataDir, f, clean);
-      await writeAtomic($, paths.dataDir, f.replace(/last\.json(?![\s\S])/, 'report.html'), debugHtml(clean));
+      await writeAtomic($, paths.dataDir, f.replace(/last\.json(?![\s\S])/, 'report.html'), reportHtml(clean));
     } catch {
       // pacote de versão antiga que a página provisória não sabe desenhar: o last.json já saiu limpo
     }

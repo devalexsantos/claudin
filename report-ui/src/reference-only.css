@@ -1,0 +1,11 @@
+/* Só a página de referência: duas pranchas lado a lado, uma em cada tema. */
+.ref-root { display: grid; grid-template-columns: 1fr 1fr; }
+.ref-sheet { padding: 32px; background: var(--bg); color: var(--ink); min-width: 0; }
+.ref-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ref-swatch { display: flex; gap: 8px; align-items: center; }
+.ref-chip { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); }
+.ref--bg { background: var(--bg); } .ref--surface { background: var(--surface); } .ref--surface-2 { background: var(--surface-2); }
+.ref--ink { background: var(--ink); } .ref--ink-2 { background: var(--ink-2); } .ref--line { background: var(--line); }
+.ref--accent { background: var(--accent); } .ref--data-1 { background: var(--data-1); } .ref--data-2 { background: var(--data-2); }
+.ref--data-3 { background: var(--data-3); } .ref--data-4 { background: var(--data-4); } .ref--green { background: var(--green); }
+.ref--yellow { background: var(--yellow); } .ref--red { background: var(--red); } .ref--unrated { background: var(--unrated); } .ref--ai { background: var(--ai); }

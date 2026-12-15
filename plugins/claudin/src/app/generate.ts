@@ -45,7 +45,7 @@ import type { Scope } from '../model/scope';
 import { GLOBAL, inScope, projectScope, scopeInfo } from '../model/scope';
 import { resolveProject } from '../io/project-root';
 import type { ReportBundle } from '../report/bundle';
-import { debugHtml } from '../report/debug-html';
+import { reportHtml } from '../report/html';
 import { reportSummary } from '../report/summary';
 import { messagesFor } from '../report/messages/index';
 import type { Messages } from '../report/messages/index';
@@ -311,10 +311,12 @@ export function ownScope(records: FileRecords[], scope: Scope, offsetAt: (at: nu
 }
 
 /** Itens que o relatório não conseguiu conferir (docs/03, seções 2.3 e 2.4). */
-function notVerifiedOf(own: ClaudeOwnData | null): string[] {
-  const out: string[] = [];
+/** O que não é verificado (docs/04, seção 4): a lista fixa, o que depende da leitura e a ressalva da forma de pagar (D34). */
+function notVerifiedOf(own: ClaudeOwnData | null, billing: Billing): string[] {
+  const out: string[] = ['usage-outside-this-machine', 'backup-and-restore', 'production-separation', 'code-vulnerabilities'];
   if (own?.planLimits == null) out.push('plan-limits');
   if (own?.managedSettings == null) out.push('managed-settings');
+  out.push(billing.kind === 'plan' ? 'plan-price' : 'real-bill');
   return out;
 }
 
@@ -429,7 +431,7 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     billing,
     periods: reports,
     prices: { verifiedAt: PRICES_VERIFIED_AT },
-    notVerified: notVerifiedOf(claudeOwn),
+    notVerified: notVerifiedOf(claudeOwn, billing),
     claudeOwn,
     days: [],
     actionsLog: [],
@@ -492,7 +494,7 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     const anon = anonymize(bundle, messagesFor(state.locale));
     checkOutput(anon);
     const anonPath = reportFile(job.paths, state.scope, 'report-anonimo.html');
-    await writeAtomic($, job.paths.dataDir, anonPath, debugHtml(anon));
+    await writeAtomic($, job.paths.dataDir, anonPath, reportHtml(anon));
     const openedAnon = (state.dev.open ?? state.settings.openReport) ? await openReport($, state.platform, anonPath) : false;
     return { text: reportSummary(anon, openedAnon, displayPath(anonPath, job.paths.home)), bundle: anon };
   }
@@ -506,7 +508,7 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const prepared = await prepareAnalyses($, aiInput);
   bundle.ai = askedOut ? emptyAiBundle('declined', settings.ai.tier) : prepared.ai;
   checkOutput(bundle);
-  await writeAtomic($, job.paths.dataDir, reportPath, debugHtml(bundle));
+  await writeAtomic($, job.paths.dataDir, reportPath, reportHtml(bundle));
   await writeJsonAtomic($, job.paths.dataDir, lastPath, bundle);
   const shouldOpen = state.dev.open ?? state.settings.openReport;
   const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;

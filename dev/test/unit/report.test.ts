@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { parseArgs } from '../../../plugins/claudin/src/app/args';
-import { escapeJsonForHtml, debugHtml } from '../../../plugins/claudin/src/report/debug-html';
+import { embedJson, reportHtml } from '../../../plugins/claudin/src/report/html';
 import { clampSummary } from '../../../plugins/claudin/src/report/summary';
 import { formatInt, formatUsd, formatPct, formatDecimal } from '../../../plugins/claudin/src/util/format';
 import { asciiJson } from '../../../plugins/claudin/src/io/data-dir';
@@ -54,20 +54,24 @@ describe('argumentos (docs/14, seção 3.1)', () => {
 describe('escape e formatação', () => {
   test('bundle com </script>, <!--, & e U+2028 gera JSON íntegro e seguro', () => {
     const nasty = { a: '</script><!--x-->&\u2028\u2029' };
-    const out = escapeJsonForHtml(JSON.stringify(nasty));
+    const out = embedJson(nasty);
     expect(out).not.toMatch(/[<>&\u2028\u2029]/);
     expect(JSON.parse(out)).toEqual(nasty);
   });
 
-  test('HTML com nome de modelo hostil continua íntegro', async () => {
+  test('HTML com nome de modelo hostil continua íntegro: só dentro do bloco de dados, escapado', async () => {
     const r = await runFixture('single');
     const b = structuredClone(r.bundle);
     if (!b) throw new Error('sem pacote');
     const p = b.periods[0];
-    if (p) p.spend.byModel.push({ model: '<img src=x onerror=1>', tier: 'unknown', calls: 1, tokens: 1, costUsd: null });
-    const html = debugHtml(b);
+    if (p) p.spend.byModel.push({ model: '</script><img src=x onerror=1><!--', tier: 'unknown', calls: 1, tokens: 1, costUsd: null });
+    const html = reportHtml(b);
     expect(html).not.toContain('<img');
-    expect(html).toContain('&lt;img');
+    expect(html).not.toContain('</script><img');
+    const data = /<script type="application\/json" id="claudin-data">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
+    expect(JSON.parse(data).periods[0].spend.byModel.at(-1).model).toBe('</script><img src=x onerror=1><!--');
+    expect(html.endsWith('<!--CLAUDIN_END-->')).toBe(true);
+    expect(reportHtml({ ...b, locale: 'en' })).toContain('<html lang="en">');
   });
 
   test('padrão brasileiro sem Intl', () => {

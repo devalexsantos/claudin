@@ -8,3 +8,4 @@ aceite-*-resultado*
 .DS_Store
 ._*
 /app/
+dist-reference/

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { existsSync, readFileSync, statSync, utimesSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,11 +15,16 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(r.writes.some((w) => w.endsWith('/.claudin/index.json'))).toBe(true);
   });
 
-  test('a página provisória termina com o marcador, não tem script executável nem endereço externo', async () => {
+  test('o relatório termina com o marcador, só tem os scripts com resumo na política e nenhum endereço externo', async () => {
     const r = await runFixture('single');
     const html = readFileSync(join(r.home, '.claudin', 'report.html'), 'utf8');
     expect(html.endsWith('<!--CLAUDIN_END-->')).toBe(true);
-    expect(html).not.toMatch(/<script(?![^>]*application\/json)/);
+    const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
+    const hashes = [...csp.matchAll(/'sha256-([^']+)'/g)].map((m) => m[1]);
+    const scripts = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)].map((m) => createHash('sha256').update(m[1] ?? '').digest('base64'));
+    expect(scripts.length).toBe(2);
+    for (const h of scripts) expect(hashes).toContain(h);
+    expect(csp).toContain("connect-src 'none'");
     expect(html).not.toMatch(/(src|href)=["']?https?:/);
     expect(html).toContain("default-src 'none'");
   });

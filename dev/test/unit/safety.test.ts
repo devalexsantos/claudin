@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import expected from '../fixtures/expected/unsafe.json';
-import { fixtureHome, runFixture, NOW, BRT } from './helpers';
+import { fixtureHome, reportDataOf, runFixture, NOW, BRT } from './helpers';
 import { runNode } from '../../node-host/run';
 import { hookGroupName, ruleOf } from '../../../plugins/claudin/src/parse/safety-config';
 import { sanitizeText } from '../../../plugins/claudin/src/privacy/sanitize';
@@ -109,7 +109,7 @@ describe('segurança no histórico unsafe (valores calculados à mão)', async (
     const files: string[] = [];
     const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else files.push(p); } };
     walk(join(home, '.claudin'));
-    const outs = [...files.map((f) => readFileSync(f, 'utf8')), glob.text, proj.text, JSON.stringify(glob.bundle), JSON.stringify(proj.bundle)];
+    const outs = [...files.map((f) => (f.endsWith('.html') ? reportDataOf(readFileSync(f, 'utf8')) : readFileSync(f, 'utf8'))), glob.text, proj.text, JSON.stringify(glob.bundle), JSON.stringify(proj.bundle)];
     expect(files.length).toBeGreaterThan(0);
     for (const o of outs) {
       expect(o).not.toMatch(/acme|cliente|SEGREDO|display notification|osascript|example\.test|localhost|deploy\.yml|\/work\/app\/|\/other\/|gh-mcp|API_KEY|TOKEN|community-market|--token/);

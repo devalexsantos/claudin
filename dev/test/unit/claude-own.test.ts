@@ -109,7 +109,8 @@ describe('histórico claude-own', async () => {
   test('limite do plano e configuração da organização', () => {
     expect(own?.planLimits?.windows.map((w) => [w.id, w.usedPct, w.projectedPct])).toEqual([['five_hour', 30, 50]]);
     expect(own?.managedSettings).toEqual({ present: true });
-    expect(glob.bundle?.notVerified).toEqual([]);
+    expect(glob.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual([]);
+    expect(glob.bundle?.notVerified).toEqual(expect.arrayContaining(['usage-outside-this-machine', 'backup-and-restore', 'production-separation', 'code-vulnerabilities']));
   });
   test('texto livre, categoria aberta e primeiro pedido não chegam a saída nenhuma', () => {
     const files = filesUnder(join(home, '.claudin'));
@@ -125,12 +126,12 @@ describe('histórico claude-own', async () => {
     const i = proj.bundle?.claudeOwn?.insights;
     expect(i?.sessionsAnalyzed).toBe(1);
     expect(i?.outcomes).toEqual([{ id: 'fully_achieved', count: 1 }]);
-    expect(proj.bundle?.notVerified).toEqual(['plan-limits']);
+    expect(proj.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual(['plan-limits']);
     expect(proj.bundle?.claudeOwn?.managedSettings).toEqual({ present: false });
   });
   test('sem os arquivos do /insights nem stats-cache: nulo, e nada quebra', async () => {
     const r = await runNode({ home: fixtureHome('single'), now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'global' });
     expect(r.bundle?.claudeOwn).toEqual({ planLimits: null, allTime: null, statsDays: [], insights: null, managedSettings: { present: false } });
-    expect(r.bundle?.notVerified).toEqual(['plan-limits']);
+    expect(r.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual(['plan-limits']);
   });
 });

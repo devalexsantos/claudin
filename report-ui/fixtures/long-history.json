@@ -1,0 +1,6514 @@
+{
+ "schemaVersion": 1,
+ "tool": {
+  "name": "claudin",
+  "version": "0.1.0"
+ },
+ "generatedAt": "2026-12-14T12:00:00.000Z",
+ "locale": "pt-BR",
+ "defaultPeriod": "7d",
+ "anonymous": false,
+ "scope": {
+  "kind": "global"
+ },
+ "utcOffsetMinutes": -180,
+ "billing": {
+  "kind": "plan",
+  "source": "now"
+ },
+ "periods": [
+  {
+   "id": "7d",
+   "window": {
+    "from": "2026-12-08T03:00:00.000Z",
+    "to": "2026-12-14T12:00:00.000Z",
+    "days": 7,
+    "activeDays": 7
+   },
+   "sessions": 7,
+   "calls": 14,
+   "spend": {
+    "tokens": {
+     "input": 28000,
+     "cacheWrite5m": 14000,
+     "cacheWrite1h": 0,
+     "cacheRead": 280000,
+     "output": 5600,
+     "total": 327600
+    },
+    "byDay": [
+     {
+      "day": "2026-12-08",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-09",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-10",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-11",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-12",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-13",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-14",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     }
+    ],
+    "byModel": [
+     {
+      "model": "claude-opus-5-5",
+      "tier": "strongest",
+      "calls": 14,
+      "tokens": 327600,
+      "costUsd": 0.35000000000000003
+     }
+    ],
+    "costUsd": {
+     "total": 0.35000000000000003,
+     "perActiveDay": 0.05,
+     "byTokenType": {
+      "input": 32,
+      "cacheWrite": 20,
+      "cacheRead": 16,
+      "output": 32
+     },
+     "unpricedCalls": 0
+    },
+    "subagentShare": {
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "contextBands": [
+     {
+      "band": "0-50k",
+      "calls": 14,
+      "tokens": 327600,
+      "costUsd": 0.35000000000000003
+     },
+     {
+      "band": "50-100k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "100-150k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "150-200k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "200-300k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "300k+",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "above150k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "above200k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "maxContextTokens": 23000,
+    "baseContext": {
+     "sessions": 7,
+     "medianTokens": 23000,
+     "maxTokens": 23000
+    },
+    "coldResumes": {
+     "count": 0,
+     "extraCostUsd": 0,
+     "extraCostPct": 0,
+     "byCause": {
+      "afterPause": 0,
+      "afterCompaction": 0,
+      "other": 0
+     }
+    },
+    "byActivity": [
+     {
+      "activity": "conversation",
+      "calls": 14,
+      "tokensPct": 100,
+      "costPct": 100
+     }
+    ],
+    "whereItWent": {
+     "rereadAfterPausePct": 0,
+     "helpersPct": 0,
+     "longConversationsPct": 0,
+     "restPct": 100
+    },
+    "costPerDelivery": null
+   },
+   "performance": {
+    "activeMinutes": 2.3,
+    "activeMinutesByDay": [
+     {
+      "day": "2026-12-08",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-09",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-10",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-11",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-12",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-13",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-14",
+      "minutes": 0.3
+     }
+    ],
+    "split": null,
+    "toolMinutesByActivity": [],
+    "modelSecondsByBand": [],
+    "slowestPrograms": [],
+    "multiDaySessions": 0,
+    "longPauses": 0,
+    "compactions": 0,
+    "maxContextTokens": 23000,
+    "checksPerActiveDay": 0,
+    "publishesPerActiveDay": 0,
+    "publishesWithoutCheckPct": null,
+    "deliveries": 0,
+    "reworkPct": null
+   },
+   "safety": {
+    "permissionModes": {
+     "unknown": 7
+    },
+    "unattendedSessionsPct": 0,
+    "rules": {
+     "allow": 0,
+     "ask": 0,
+     "deny": 0,
+     "broad": [],
+     "broadRules": 0,
+     "risky": [],
+     "riskyRules": 0
+    },
+    "guards": 0,
+    "sandbox": false,
+    "defaultMode": null,
+    "remote": {
+     "read": 0,
+     "change": 0,
+     "unknown": 0
+    },
+    "dataSendingRequests": 0,
+    "webRequests": 0,
+    "destructiveCommands": {
+     "total": 0,
+     "byProgram": {}
+    },
+    "thirdPartyExtensions": {
+     "total": 0,
+     "byKind": {
+      "mcp-server": 0,
+      "plugin": 0,
+      "skill": 0,
+      "hook": 0
+     },
+     "seeingToolData": 0,
+     "names": []
+    },
+    "selfListed": false,
+    "configFiles": 0,
+    "historySecrets": {
+     "likely": 0,
+     "dismissed": 0,
+     "byType": {}
+    }
+   },
+   "projects": [
+    {
+     "id": "11a4b918",
+     "name": "app",
+     "costUsd": 0.35,
+     "costPct": 100,
+     "calls": 14,
+     "sessions": 7,
+     "git": {
+      "available": false,
+      "deliveries": 0,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": null
+    }
+   ],
+   "insights": {
+    "topSessions": [
+     {
+      "rank": 1,
+      "day": "2026-12-08",
+      "projectId": "11a4b918",
+      "costUsd": 0.05,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 23000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     },
+     {
+      "rank": 2,
+      "day": "2026-12-09",
+      "projectId": "11a4b918",
+      "costUsd": 0.05,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 23000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     },
+     {
+      "rank": 3,
+      "day": "2026-12-10",
+      "projectId": "11a4b918",
+      "costUsd": 0.05,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 23000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     }
+    ],
+    "newVsReread": null,
+    "weekMap": [
+     {
+      "weekday": 0,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 1,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 2,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 3,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 4,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 5,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     },
+     {
+      "weekday": 6,
+      "part": "morning",
+      "costUsd": 0.05,
+      "calls": 2
+     }
+    ],
+    "modelMix": null,
+    "startingWeight": {
+     "medianTokens": 23000,
+     "estimatedCostPct": 18.4,
+     "trend": "flat"
+    },
+    "consistency": {
+     "activeDays": 7,
+     "days": 7,
+     "longestStreak": 7,
+     "busiestDay": "2026-12-08",
+     "busiestDayCostPct": 14.3
+    },
+    "unattended": {
+     "longestMinutes": 0.3,
+     "longestDay": "2026-12-08",
+     "stretchesOver20min": 0,
+     "minutesPerActiveDay": 0.3
+    },
+    "toolFailures": null,
+    "waiting": null,
+    "parallel": {
+     "maxSimultaneous": 1,
+     "costInParallelPct": 0,
+     "helperCalls": 0,
+     "overlappingPublishes": 0
+    },
+    "costPerActiveHour": null,
+    "publishes": {
+     "events": 0,
+     "withoutCheck": 0,
+     "overlapping": 0
+    },
+    "highImpact": {
+     "total": 0,
+     "byKind": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      }
+     ]
+    },
+    "sensitiveFiles": {
+     "total": 0,
+     "byKind": [
+      {
+       "kind": "env",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ai-permissions",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ai-hooks",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ci-pipeline",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "deploy-script",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "database-migration",
+       "edits": 0,
+       "sessions": 0
+      }
+     ]
+    }
+   },
+   "counters": {
+    "compactions": 0,
+    "multiDaySessions": 0,
+    "unpairedToolUses": 0,
+    "toolUses": 0
+   },
+   "ratings": {
+    "spend": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "spend.unrated-few",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "performance": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "performance.unrated",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "safety": {
+     "rating": "green",
+     "headlines": [
+      {
+       "id": "safety.default",
+       "values": {}
+      }
+     ],
+     "findings": []
+    }
+   },
+   "actions": []
+  },
+  {
+   "id": "30d",
+   "window": {
+    "from": "2026-11-15T03:00:00.000Z",
+    "to": "2026-12-14T12:00:00.000Z",
+    "days": 30,
+    "activeDays": 30
+   },
+   "sessions": 30,
+   "calls": 60,
+   "spend": {
+    "tokens": {
+     "input": 120000,
+     "cacheWrite5m": 60000,
+     "cacheWrite1h": 0,
+     "cacheRead": 7280000,
+     "output": 24000,
+     "total": 7484000
+    },
+    "byDay": [
+     {
+      "day": "2026-11-15",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-16",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-17",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-18",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-19",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-20",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-21",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-22",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-23",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-24",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-25",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-26",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-27",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-28",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-29",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-11-30",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-12-01",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-12-02",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-12-03",
+      "calls": 2,
+      "tokens": 366800,
+      "costUsd": 0.114
+     },
+     {
+      "day": "2026-12-04",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-05",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-06",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-07",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-08",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-09",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-10",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-11",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-12",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-13",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     },
+     {
+      "day": "2026-12-14",
+      "calls": 2,
+      "tokens": 46800,
+      "costUsd": 0.05
+     }
+    ],
+    "byModel": [
+     {
+      "model": "claude-opus-5-5",
+      "tier": "strongest",
+      "calls": 60,
+      "tokens": 7484000,
+      "costUsd": 2.7159999999999975
+     }
+    ],
+    "costUsd": {
+     "total": 2.7159999999999975,
+     "perActiveDay": 0.09053333333333326,
+     "byTokenType": {
+      "input": 17.7,
+      "cacheWrite": 11,
+      "cacheRead": 53.6,
+      "output": 17.7
+     },
+     "unpricedCalls": 0
+    },
+    "subagentShare": {
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "contextBands": [
+     {
+      "band": "0-50k",
+      "calls": 22,
+      "tokens": 514800,
+      "costUsd": 0.5500000000000002
+     },
+     {
+      "band": "50-100k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "100-150k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "150-200k",
+      "calls": 38,
+      "tokens": 6969200,
+      "costUsd": 2.1659999999999995
+     },
+     {
+      "band": "200-300k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "300k+",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "above150k": {
+     "calls": 38,
+     "tokensPct": 93.1,
+     "costPct": 79.7
+    },
+    "above200k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "maxContextTokens": 183000,
+    "baseContext": {
+     "sessions": 30,
+     "medianTokens": 183000,
+     "maxTokens": 183000
+    },
+    "coldResumes": {
+     "count": 0,
+     "extraCostUsd": 0,
+     "extraCostPct": 0,
+     "byCause": {
+      "afterPause": 0,
+      "afterCompaction": 0,
+      "other": 0
+     }
+    },
+    "byActivity": [
+     {
+      "activity": "conversation",
+      "calls": 60,
+      "tokensPct": 100,
+      "costPct": 100
+     }
+    ],
+    "whereItWent": {
+     "rereadAfterPausePct": 0,
+     "helpersPct": 0,
+     "longConversationsPct": 79.7,
+     "restPct": 20.3
+    },
+    "costPerDelivery": null
+   },
+   "performance": {
+    "activeMinutes": 10,
+    "activeMinutesByDay": [
+     {
+      "day": "2026-11-15",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-16",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-17",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-18",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-19",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-20",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-21",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-22",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-23",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-24",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-25",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-26",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-27",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-28",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-29",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-11-30",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-01",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-02",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-03",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-04",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-05",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-06",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-07",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-08",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-09",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-10",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-11",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-12",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-13",
+      "minutes": 0.3
+     },
+     {
+      "day": "2026-12-14",
+      "minutes": 0.3
+     }
+    ],
+    "split": null,
+    "toolMinutesByActivity": [],
+    "modelSecondsByBand": [
+     {
+      "band": "0-50k",
+      "calls": 11,
+      "medianSeconds": 10
+     },
+     {
+      "band": "150-200k",
+      "calls": 19,
+      "medianSeconds": 10
+     }
+    ],
+    "slowestPrograms": [],
+    "multiDaySessions": 0,
+    "longPauses": 0,
+    "compactions": 0,
+    "maxContextTokens": 183000,
+    "checksPerActiveDay": 0,
+    "publishesPerActiveDay": 0,
+    "publishesWithoutCheckPct": null,
+    "deliveries": 0,
+    "reworkPct": null
+   },
+   "safety": {
+    "permissionModes": {
+     "unknown": 30
+    },
+    "unattendedSessionsPct": 0,
+    "rules": {
+     "allow": 0,
+     "ask": 0,
+     "deny": 0,
+     "broad": [],
+     "broadRules": 0,
+     "risky": [],
+     "riskyRules": 0
+    },
+    "guards": 0,
+    "sandbox": false,
+    "defaultMode": null,
+    "remote": {
+     "read": 0,
+     "change": 0,
+     "unknown": 0
+    },
+    "dataSendingRequests": 0,
+    "webRequests": 0,
+    "destructiveCommands": {
+     "total": 0,
+     "byProgram": {}
+    },
+    "thirdPartyExtensions": {
+     "total": 0,
+     "byKind": {
+      "mcp-server": 0,
+      "plugin": 0,
+      "skill": 0,
+      "hook": 0
+     },
+     "seeingToolData": 0,
+     "names": []
+    },
+    "selfListed": false,
+    "configFiles": 0,
+    "historySecrets": {
+     "likely": 0,
+     "dismissed": 0,
+     "byType": {}
+    }
+   },
+   "projects": [
+    {
+     "id": "11a4b918",
+     "name": "app",
+     "costUsd": 2.72,
+     "costPct": 100,
+     "calls": 60,
+     "sessions": 30,
+     "git": {
+      "available": false,
+      "deliveries": 0,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": {
+      "spend": {
+       "rating": "yellow",
+       "headlines": [
+        {
+         "id": "spend.period-tokens",
+         "values": {
+          "tokens": 7484000,
+          "days": 30,
+          "tokensPerDay": 249467
+         }
+        },
+        {
+         "id": "spend.long-contexts",
+         "values": {
+          "pct": 80
+         }
+        }
+       ],
+       "findings": [
+        "long-contexts",
+        "heavy-base"
+       ]
+      },
+      "performance": {
+       "rating": "unrated",
+       "headlines": [
+        {
+         "id": "performance.unrated",
+         "values": {}
+        }
+       ],
+       "findings": []
+      },
+      "safety": {
+       "rating": "green",
+       "headlines": [
+        {
+         "id": "safety.default",
+         "values": {}
+        }
+       ],
+       "findings": []
+      }
+     }
+    }
+   ],
+   "insights": {
+    "topSessions": [
+     {
+      "rank": 1,
+      "day": "2026-11-15",
+      "projectId": "11a4b918",
+      "costUsd": 0.114,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 183000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     },
+     {
+      "rank": 2,
+      "day": "2026-11-16",
+      "projectId": "11a4b918",
+      "costUsd": 0.114,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 183000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     },
+     {
+      "rank": 3,
+      "day": "2026-11-17",
+      "projectId": "11a4b918",
+      "costUsd": 0.114,
+      "activeMinutes": 0.3,
+      "maxContextTokens": 183000,
+      "calls": 2,
+      "userPrompts": 1,
+      "days": 1
+     }
+    ],
+    "newVsReread": {
+     "newWorkPct": 35.3,
+     "rereadPct": 53.6,
+     "rewritePct": 11
+    },
+    "weekMap": [
+     {
+      "weekday": 0,
+      "part": "morning",
+      "costUsd": 0.4420000000000001,
+      "calls": 10
+     },
+     {
+      "weekday": 1,
+      "part": "morning",
+      "costUsd": 0.4420000000000001,
+      "calls": 10
+     },
+     {
+      "weekday": 2,
+      "part": "morning",
+      "costUsd": 0.39200000000000007,
+      "calls": 8
+     },
+     {
+      "weekday": 3,
+      "part": "morning",
+      "costUsd": 0.39200000000000007,
+      "calls": 8
+     },
+     {
+      "weekday": 4,
+      "part": "morning",
+      "costUsd": 0.39200000000000007,
+      "calls": 8
+     },
+     {
+      "weekday": 5,
+      "part": "morning",
+      "costUsd": 0.32800000000000007,
+      "calls": 8
+     },
+     {
+      "weekday": 6,
+      "part": "morning",
+      "costUsd": 0.32800000000000007,
+      "calls": 8
+     }
+    ],
+    "modelMix": {
+     "byTier": [
+      {
+       "tier": "strongest",
+       "costPct": 100,
+       "callsPct": 100
+      }
+     ],
+     "byEffort": [
+      {
+       "effort": "high",
+       "costPct": 100,
+       "callsPct": 100
+      }
+     ],
+     "smallOnStrongestPct": 36.7,
+     "repricedOnBalancedUsd": null
+    },
+    "startingWeight": {
+     "medianTokens": 183000,
+     "estimatedCostPct": 54.9,
+     "trend": null
+    },
+    "consistency": {
+     "activeDays": 30,
+     "days": 30,
+     "longestStreak": 30,
+     "busiestDay": "2026-11-15",
+     "busiestDayCostPct": 4.2
+    },
+    "unattended": {
+     "longestMinutes": 0.3,
+     "longestDay": "2026-11-15",
+     "stretchesOver20min": 0,
+     "minutesPerActiveDay": 0.3
+    },
+    "toolFailures": null,
+    "waiting": null,
+    "parallel": {
+     "maxSimultaneous": 1,
+     "costInParallelPct": 0,
+     "helperCalls": 0,
+     "overlappingPublishes": 0
+    },
+    "costPerActiveHour": null,
+    "publishes": {
+     "events": 0,
+     "withoutCheck": 0,
+     "overlapping": 0
+    },
+    "highImpact": {
+     "total": 0,
+     "byKind": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 0
+      }
+     ]
+    },
+    "sensitiveFiles": {
+     "total": 0,
+     "byKind": [
+      {
+       "kind": "env",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ai-permissions",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ai-hooks",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ci-pipeline",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "deploy-script",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "database-migration",
+       "edits": 0,
+       "sessions": 0
+      }
+     ]
+    }
+   },
+   "counters": {
+    "compactions": 0,
+    "multiDaySessions": 0,
+    "unpairedToolUses": 0,
+    "toolUses": 0
+   },
+   "ratings": {
+    "spend": {
+     "rating": "yellow",
+     "headlines": [
+      {
+       "id": "spend.plan-week",
+       "values": {
+        "pct": 62,
+        "when": "2026-12-16T21"
+       }
+      },
+      {
+       "id": "spend.plan-pace",
+       "values": {
+        "pct": 96
+       }
+      }
+     ],
+     "findings": [
+      "plan-pace",
+      "long-contexts",
+      "heavy-base"
+     ]
+    },
+    "performance": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "performance.unrated",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "safety": {
+     "rating": "green",
+     "headlines": [
+      {
+       "id": "safety.default",
+       "values": {}
+      }
+     ],
+     "findings": []
+    }
+   },
+   "actions": [
+    {
+     "n": 1,
+     "id": "trim-base-context",
+     "pillar": "spend",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": {
+      "kind": "per-10k-base",
+      "pct": 4.4
+     },
+     "values": {
+      "tokens": 183000
+     },
+     "following": false
+    },
+    {
+     "n": 2,
+     "id": "right-size-model",
+     "pillar": "spend",
+     "scope": "claude-code",
+     "risk": "medium",
+     "gain": null,
+     "values": {
+      "pct": 37
+     },
+     "following": false
+    },
+    {
+     "n": 0,
+     "id": "one-task-per-conversation",
+     "pillar": "spend",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": {
+      "kind": "at-least",
+      "pct": 9.2
+     },
+     "values": {
+      "pct": 80,
+      "sessions": 0,
+      "tokens": 183000
+     },
+     "following": true
+    }
+   ]
+  }
+ ],
+ "prices": {
+  "verifiedAt": "2026-12-13"
+ },
+ "notVerified": [
+  "usage-outside-this-machine",
+  "backup-and-restore",
+  "production-separation",
+  "code-vulnerabilities",
+  "plan-price"
+ ],
+ "claudeOwn": {
+  "planLimits": {
+   "readAt": "2026-12-14T12:00:00.000Z",
+   "windows": [
+    {
+     "id": "five_hour",
+     "usedPct": 34,
+     "resetsAt": "2026-12-14T14:00:00.000Z",
+     "projectedPct": 57
+    },
+    {
+     "id": "seven_day",
+     "usedPct": 62,
+     "resetsAt": "2026-12-17T00:00:00.000Z",
+     "projectedPct": 96
+    }
+   ]
+  },
+  "allTime": null,
+  "statsDays": [],
+  "insights": null,
+  "managedSettings": {
+   "present": false
+  }
+ },
+ "days": [
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-16",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-17",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-18",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-19",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-20",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-21",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-22",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-23",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-24",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-25",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-26",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-27",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-28",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-29",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-09-30",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-01",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-02",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-03",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-04",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-05",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-06",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-07",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-08",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-09",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-10",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-11",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-12",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-13",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-14",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-15",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-16",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-17",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-18",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-19",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-20",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-21",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-22",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-23",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-24",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-25",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-26",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-27",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-28",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-29",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-30",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-10-31",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-01",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-02",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-03",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-04",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-05",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-06",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-07",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-08",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-09",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-10",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-11",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-12",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-13",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-14",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "antigo",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 99,
+     "tokens": {
+      "input": 1,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 1
+     },
+     "byModel": [],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 5,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 1
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-15",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-16",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-17",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-18",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-19",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-20",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-21",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-22",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-23",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-24",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-25",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-26",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-27",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-28",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-29",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-11-30",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-01",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-02",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-03",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.11,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 360000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.11
+      }
+     ],
+     "longContextCostUsd": 0.11,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-04",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-05",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-06",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-07",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-08",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-09",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-10",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-11",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-12",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-13",
+   "closed": false,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-14",
+   "closed": false,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "11a4b918",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.05,
+     "tokens": {
+      "input": 4000,
+      "cacheWrite5m": 2000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.05
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.3,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "unknown": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": {
+    "guards": 0,
+    "broadRules": 0,
+    "thirdPartyExtensions": 0,
+    "envFilesTracked": 0,
+    "secretsLikely": 0,
+    "thresholdsVersion": 2
+   },
+   "planLimits": {
+    "readAt": "2026-12-14T12:00:00.000Z",
+    "windows": [
+     {
+      "id": "five_hour",
+      "usedPct": 34,
+      "resetsAt": "2026-12-14T14:00:00.000Z",
+      "projectedPct": 57
+     },
+     {
+      "id": "seven_day",
+      "usedPct": 62,
+      "resetsAt": "2026-12-17T00:00:00.000Z",
+      "projectedPct": 96
+     }
+    ]
+   },
+   "thresholdsVersion": 2
+  }
+ ],
+ "actionsLog": [
+  {
+   "id": "one-task-per-conversation",
+   "markedDoneOn": "2026-12-04",
+   "comparison": {
+    "state": "compared",
+    "before": 100,
+    "after": 0,
+    "direction": "better",
+    "thresholdsChanged": false
+   }
+  }
+ ],
+ "ai": {
+  "consent": "declined",
+  "state": "off",
+  "tier": "fast",
+  "coverage": {
+   "labeled": 0,
+   "pending": 0
+  },
+  "analyses": [],
+  "topicTrend": [],
+  "codes": {},
+  "usage": {
+   "thisRun": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   },
+   "thisMonth": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   }
+  }
+ },
+ "diagnostics": {
+  "filesRead": 30,
+  "filesSkipped": 0,
+  "filesFromCache": 0,
+  "invalidLines": 0,
+  "unknownLineTypes": {},
+  "unknownTools": {},
+  "unpairedToolUses": 0,
+  "unpricedCalls": 0,
+  "syncIncomplete": false,
+  "notes": []
+ }
+}

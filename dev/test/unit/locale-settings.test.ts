@@ -10,7 +10,7 @@ import { formatDay, formatDecimal, formatInt, formatPct, formatShortDay, formatU
 import { isInsideDataDir } from '../../../plugins/claudin/src/io/data-dir';
 import { ARGUMENT_HINT } from '../../../plugins/claudin/src/app/args';
 import { runNode } from '../../node-host/run';
-import { BRT, NOW, fixtureHome, runFixture } from './helpers';
+import { BRT, NOW, fixtureHome, reportDataOf, runFixture } from './helpers';
 
 const placeholders = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -139,8 +139,7 @@ describe('relatório nos dois idiomas', () => {
     expect(r.bundle?.locale).toBe('en');
     const html = readFileSync(join(r.home, '.claudin', 'report.html'), 'utf8');
     expect(html).toContain('<html lang="en">');
-    expect(html).toContain('Requests to the AI');
-    expect(html).not.toContain('Pedidos à IA');
+    expect(JSON.parse(reportDataOf(html)).locale).toBe('en');
   });
 
   test('o idioma não muda nenhum número: pacotes iguais, fora o idioma', async () => {
@@ -166,7 +165,7 @@ describe('relatório nos dois idiomas', () => {
     expect(r.bundle?.defaultPeriod).toBe('30d');
     expect(r.bundle?.locale).toBe('en');
     const html = readFileSync(join(home, '.claudin', 'report.html'), 'utf8');
-    expect(html.indexOf('Last 30 days')).toBeLessThan(html.indexOf('Last 7 days'));
+    expect(JSON.parse(reportDataOf(html)).defaultPeriod).toBe('30d');
     const forced = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'project', projectRoots: ['/work/shop'] });
     expect(forced.bundle?.scope).toMatchObject({ kind: 'project', name: 'shop' });
   });

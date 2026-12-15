@@ -21,3 +21,10 @@ export async function runFixture(name: string, extra: Partial<NodeRunOptions> = 
   const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, ...extra });
   return { ...r, home };
 }
+
+/** O que o report.html traz além do modelo fixo da interface: só o bloco de dados (docs/09, seção 9.2). */
+export function reportDataOf(html: string): string {
+  const m = /<script type="application\/json" id="claudin-data">([\s\S]*?)<\/script>/.exec(html);
+  if (!m) throw new Error('report.html sem bloco de dados');
+  return m[1] ?? '';
+}

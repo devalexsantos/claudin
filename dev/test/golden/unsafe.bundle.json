@@ -219,7 +219,12 @@
   "generatedAt": "2026-12-14T12:00:00.000Z",
   "locale": "pt-BR",
   "notVerified": [
-    "plan-limits"
+    "usage-outside-this-machine",
+    "backup-and-restore",
+    "production-separation",
+    "code-vulnerabilities",
+    "plan-limits",
+    "real-bill"
   ],
   "periods": [
     {

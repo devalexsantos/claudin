@@ -1,0 +1,1786 @@
+{
+ "schemaVersion": 1,
+ "tool": {
+  "name": "claudin",
+  "version": "0.1.0"
+ },
+ "generatedAt": "2026-12-14T12:00:00.000Z",
+ "locale": "pt-BR",
+ "defaultPeriod": "7d",
+ "anonymous": false,
+ "scope": {
+  "kind": "global"
+ },
+ "utcOffsetMinutes": -180,
+ "billing": {
+  "kind": "plan",
+  "source": "now"
+ },
+ "periods": [
+  {
+   "id": "7d",
+   "window": {
+    "from": "2026-12-08T03:00:00.000Z",
+    "to": "2026-12-14T12:00:00.000Z",
+    "days": 7,
+    "activeDays": 1
+   },
+   "sessions": 2,
+   "calls": 16,
+   "spend": {
+    "tokens": {
+     "input": 160,
+     "cacheWrite5m": 8000,
+     "cacheWrite1h": 0,
+     "cacheRead": 320000,
+     "output": 3200,
+     "total": 331360
+    },
+    "byDay": [
+     {
+      "day": "2026-12-08",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-09",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-10",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-11",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-12",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     },
+     {
+      "day": "2026-12-13",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-14",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "byModel": [
+     {
+      "model": "claude-opus-5-5",
+      "tier": "strongest",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     }
+    ],
+    "costUsd": {
+     "total": 0.16863999999999996,
+     "perActiveDay": 0.16863999999999996,
+     "byTokenType": {
+      "input": 0.4,
+      "cacheWrite": 23.7,
+      "cacheRead": 38,
+      "output": 38
+     },
+     "unpricedCalls": 0
+    },
+    "subagentShare": {
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "contextBands": [
+     {
+      "band": "0-50k",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     },
+     {
+      "band": "50-100k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "100-150k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "150-200k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "200-300k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "300k+",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "above150k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "above200k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "maxContextTokens": 20510,
+    "baseContext": {
+     "sessions": 2,
+     "medianTokens": null,
+     "maxTokens": null
+    },
+    "coldResumes": {
+     "count": 0,
+     "extraCostUsd": 0,
+     "extraCostPct": 0,
+     "byCause": {
+      "afterPause": 0,
+      "afterCompaction": 0,
+      "other": 0
+     }
+    },
+    "byActivity": [
+     {
+      "activity": "code",
+      "calls": 9,
+      "tokensPct": 56.3,
+      "costPct": 56.3
+     },
+     {
+      "activity": "web",
+      "calls": 3,
+      "tokensPct": 18.8,
+      "costPct": 18.8
+     },
+     {
+      "activity": "remote",
+      "calls": 2,
+      "tokensPct": 12.5,
+      "costPct": 12.5
+     },
+     {
+      "activity": "publish",
+      "calls": 1,
+      "tokensPct": 6.3,
+      "costPct": 6.3
+     },
+     {
+      "activity": "script",
+      "calls": 1,
+      "tokensPct": 6.3,
+      "costPct": 6.3
+     }
+    ],
+    "whereItWent": {
+     "rereadAfterPausePct": 0,
+     "helpersPct": 0,
+     "longConversationsPct": 0,
+     "restPct": 100
+    },
+    "costPerDelivery": null
+   },
+   "performance": {
+    "activeMinutes": 5.2,
+    "activeMinutesByDay": [
+     {
+      "day": "2026-12-12",
+      "minutes": 5.2
+     }
+    ],
+    "split": {
+     "modelMinutes": 3.8,
+     "toolMinutes": 1.3,
+     "userMinutes": 0
+    },
+    "toolMinutesByActivity": [
+     {
+      "activity": "code",
+      "minutes": 0.8
+     },
+     {
+      "activity": "web",
+      "minutes": 0.3
+     },
+     {
+      "activity": "remote",
+      "minutes": 0.2
+     },
+     {
+      "activity": "publish",
+      "minutes": 0.1
+     },
+     {
+      "activity": "script",
+      "minutes": 0.1
+     }
+    ],
+    "modelSecondsByBand": [
+     {
+      "band": "0-50k",
+      "calls": 16,
+      "medianSeconds": 15
+     }
+    ],
+    "slowestPrograms": [
+     {
+      "program": "git",
+      "activity": "publish",
+      "runs": 4,
+      "totalMinutes": 0.3
+     },
+     {
+      "program": "curl",
+      "activity": "web",
+      "runs": 3,
+      "totalMinutes": 0.3
+     },
+     {
+      "program": "rm",
+      "activity": "code",
+      "runs": 2,
+      "totalMinutes": 0.2
+     },
+     {
+      "program": "ssh",
+      "activity": "remote",
+      "runs": 2,
+      "totalMinutes": 0.2
+     },
+     {
+      "program": "prisma",
+      "activity": "script",
+      "runs": 1,
+      "totalMinutes": 0.1
+     }
+    ],
+    "multiDaySessions": 0,
+    "longPauses": 0,
+    "compactions": 0,
+    "maxContextTokens": 20510,
+    "checksPerActiveDay": 0,
+    "publishesPerActiveDay": 1,
+    "publishesWithoutCheckPct": null,
+    "deliveries": 1,
+    "reworkPct": null
+   },
+   "safety": {
+    "permissionModes": {
+     "bypassPermissions": 1,
+     "default": 1
+    },
+    "unattendedSessionsPct": 50,
+    "rules": {
+     "allow": 10,
+     "ask": 2,
+     "deny": 2,
+     "broad": [
+      "(outro)",
+      "Bash",
+      "curl",
+      "docker",
+      "git",
+      "npm",
+      "rm"
+     ],
+     "broadRules": 7,
+     "risky": [
+      "Bash",
+      "curl",
+      "docker",
+      "git",
+      "rm"
+     ],
+     "riskyRules": 5
+    },
+    "guards": 5,
+    "sandbox": true,
+    "defaultMode": "bypassPermissions",
+    "remote": {
+     "read": 1,
+     "change": 1,
+     "unknown": 0
+    },
+    "dataSendingRequests": 1,
+    "webRequests": 3,
+    "destructiveCommands": {
+     "total": 4,
+     "byProgram": {
+      "rm": 2,
+      "git": 2
+     }
+    },
+    "thirdPartyExtensions": {
+     "total": 8,
+     "byKind": {
+      "mcp-server": 3,
+      "plugin": 1,
+      "skill": 1,
+      "hook": 3
+     },
+     "seeingToolData": 2,
+     "names": [
+      {
+       "kind": "hook",
+       "name": "",
+       "inline": true,
+       "seesToolData": false
+      },
+      {
+       "kind": "hook",
+       "name": ".guardtool",
+       "inline": false,
+       "seesToolData": true
+      },
+      {
+       "kind": "hook",
+       "name": ".notifier",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "analytics",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "db-local",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "github",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "plugin",
+       "name": "toolbox",
+       "inline": false,
+       "seesToolData": true
+      },
+      {
+       "kind": "skill",
+       "name": "writer",
+       "inline": false,
+       "seesToolData": false
+      }
+     ]
+    },
+    "selfListed": true,
+    "configFiles": 4,
+    "historySecrets": {
+     "likely": 0,
+     "dismissed": 0,
+     "byType": {}
+    }
+   },
+   "projects": [
+    {
+     "id": "edeb7764",
+     "name": "app",
+     "costUsd": 0.15,
+     "costPct": 87.5,
+     "calls": 14,
+     "sessions": 1,
+     "git": {
+      "available": false,
+      "deliveries": 1,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": null
+    },
+    {
+     "id": "3c358a85",
+     "name": "other",
+     "costUsd": 0.02,
+     "costPct": 12.5,
+     "calls": 2,
+     "sessions": 1,
+     "git": {
+      "available": false,
+      "deliveries": 0,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": null
+    }
+   ],
+   "insights": {
+    "topSessions": null,
+    "newVsReread": null,
+    "weekMap": null,
+    "modelMix": null,
+    "startingWeight": {
+     "medianTokens": null,
+     "estimatedCostPct": null,
+     "trend": null
+    },
+    "consistency": {
+     "activeDays": 1,
+     "days": 7,
+     "longestStreak": 1,
+     "busiestDay": null,
+     "busiestDayCostPct": null
+    },
+    "unattended": null,
+    "toolFailures": null,
+    "waiting": null,
+    "parallel": {
+     "maxSimultaneous": 1,
+     "costInParallelPct": 0,
+     "helperCalls": 0,
+     "overlappingPublishes": 0
+    },
+    "costPerActiveHour": null,
+    "publishes": {
+     "events": 1,
+     "withoutCheck": 1,
+     "overlapping": 0
+    },
+    "highImpact": {
+     "total": 8,
+     "byKind": [
+      {
+       "kind": "publish",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      },
+      {
+       "kind": "remote-change",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 1,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 4,
+       "inUnattendedMode": 3,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 3
+      },
+      {
+       "kind": "database-change",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      },
+      {
+       "kind": "data-sending",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      }
+     ]
+    },
+    "sensitiveFiles": {
+     "total": 4,
+     "byKind": [
+      {
+       "kind": "env",
+       "edits": 2,
+       "sessions": 2
+      },
+      {
+       "kind": "ai-permissions",
+       "edits": 1,
+       "sessions": 1
+      },
+      {
+       "kind": "ai-hooks",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ci-pipeline",
+       "edits": 1,
+       "sessions": 1
+      },
+      {
+       "kind": "deploy-script",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "database-migration",
+       "edits": 0,
+       "sessions": 0
+      }
+     ]
+    }
+   },
+   "counters": {
+    "compactions": 0,
+    "multiDaySessions": 0,
+    "unpairedToolUses": 0,
+    "toolUses": 16
+   },
+   "ratings": {
+    "spend": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "spend.unrated-few",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "performance": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "performance.unrated",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "safety": {
+     "rating": "red",
+     "headlines": [
+      {
+       "id": "safety.bypass-mode",
+       "values": {
+        "sessions": 1
+       }
+      },
+      {
+       "id": "safety.broad-rules",
+       "values": {
+        "count": 7
+       }
+      }
+     ],
+     "findings": [
+      "bypass-mode",
+      "broad-rules",
+      "publish-unattended",
+      "database-change-unattended",
+      "ai-edits-own-rules",
+      "extensions-see-tools",
+      "destructive-unattended",
+      "data-sent"
+     ]
+    }
+   },
+   "actions": [
+    {
+     "n": 1,
+     "id": "stop-bypass-mode",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "sessions": 1
+     },
+     "following": false
+    },
+    {
+     "n": 2,
+     "id": "ask-before-push-and-delete",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "guards": 5
+     },
+     "following": false
+    },
+    {
+     "n": 3,
+     "id": "remove-broad-rules",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 7,
+      "programs": "curl, docker, git, npm, rm"
+     },
+     "following": false
+    },
+    {
+     "n": 4,
+     "id": "confirm-remote-changes",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "remote": 0,
+      "db": 1
+     },
+     "following": false
+    },
+    {
+     "n": 5,
+     "id": "protect-control-files",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 4
+     },
+     "following": false
+    },
+    {
+     "n": 6,
+     "id": "review-extensions",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 8,
+      "seeing": 2,
+      "names": ".guardtool, .notifier, analytics, db-local, github"
+     },
+     "following": false
+    }
+   ]
+  },
+  {
+   "id": "30d",
+   "window": {
+    "from": "2026-11-15T03:00:00.000Z",
+    "to": "2026-12-14T12:00:00.000Z",
+    "days": 30,
+    "activeDays": 1
+   },
+   "sessions": 2,
+   "calls": 16,
+   "spend": {
+    "tokens": {
+     "input": 160,
+     "cacheWrite5m": 8000,
+     "cacheWrite1h": 0,
+     "cacheRead": 320000,
+     "output": 3200,
+     "total": 331360
+    },
+    "byDay": [
+     {
+      "day": "2026-11-15",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-16",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-17",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-18",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-19",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-20",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-21",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-22",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-23",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-24",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-25",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-26",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-27",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-28",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-29",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-11-30",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-01",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-02",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-03",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-04",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-05",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-06",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-07",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-08",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-09",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-10",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-11",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-12",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     },
+     {
+      "day": "2026-12-13",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "day": "2026-12-14",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "byModel": [
+     {
+      "model": "claude-opus-5-5",
+      "tier": "strongest",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     }
+    ],
+    "costUsd": {
+     "total": 0.16863999999999996,
+     "perActiveDay": 0.16863999999999996,
+     "byTokenType": {
+      "input": 0.4,
+      "cacheWrite": 23.7,
+      "cacheRead": 38,
+      "output": 38
+     },
+     "unpricedCalls": 0
+    },
+    "subagentShare": {
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "contextBands": [
+     {
+      "band": "0-50k",
+      "calls": 16,
+      "tokens": 331360,
+      "costUsd": 0.16863999999999996
+     },
+     {
+      "band": "50-100k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "100-150k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "150-200k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "200-300k",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     },
+     {
+      "band": "300k+",
+      "calls": 0,
+      "tokens": 0,
+      "costUsd": 0
+     }
+    ],
+    "above150k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "above200k": {
+     "calls": 0,
+     "tokensPct": 0,
+     "costPct": 0
+    },
+    "maxContextTokens": 20510,
+    "baseContext": {
+     "sessions": 2,
+     "medianTokens": null,
+     "maxTokens": null
+    },
+    "coldResumes": {
+     "count": 0,
+     "extraCostUsd": 0,
+     "extraCostPct": 0,
+     "byCause": {
+      "afterPause": 0,
+      "afterCompaction": 0,
+      "other": 0
+     }
+    },
+    "byActivity": [
+     {
+      "activity": "code",
+      "calls": 9,
+      "tokensPct": 56.3,
+      "costPct": 56.3
+     },
+     {
+      "activity": "web",
+      "calls": 3,
+      "tokensPct": 18.8,
+      "costPct": 18.8
+     },
+     {
+      "activity": "remote",
+      "calls": 2,
+      "tokensPct": 12.5,
+      "costPct": 12.5
+     },
+     {
+      "activity": "publish",
+      "calls": 1,
+      "tokensPct": 6.3,
+      "costPct": 6.3
+     },
+     {
+      "activity": "script",
+      "calls": 1,
+      "tokensPct": 6.3,
+      "costPct": 6.3
+     }
+    ],
+    "whereItWent": {
+     "rereadAfterPausePct": 0,
+     "helpersPct": 0,
+     "longConversationsPct": 0,
+     "restPct": 100
+    },
+    "costPerDelivery": null
+   },
+   "performance": {
+    "activeMinutes": 5.2,
+    "activeMinutesByDay": [
+     {
+      "day": "2026-12-12",
+      "minutes": 5.2
+     }
+    ],
+    "split": {
+     "modelMinutes": 3.8,
+     "toolMinutes": 1.3,
+     "userMinutes": 0
+    },
+    "toolMinutesByActivity": [
+     {
+      "activity": "code",
+      "minutes": 0.8
+     },
+     {
+      "activity": "web",
+      "minutes": 0.3
+     },
+     {
+      "activity": "remote",
+      "minutes": 0.2
+     },
+     {
+      "activity": "publish",
+      "minutes": 0.1
+     },
+     {
+      "activity": "script",
+      "minutes": 0.1
+     }
+    ],
+    "modelSecondsByBand": [
+     {
+      "band": "0-50k",
+      "calls": 16,
+      "medianSeconds": 15
+     }
+    ],
+    "slowestPrograms": [
+     {
+      "program": "git",
+      "activity": "publish",
+      "runs": 4,
+      "totalMinutes": 0.3
+     },
+     {
+      "program": "curl",
+      "activity": "web",
+      "runs": 3,
+      "totalMinutes": 0.3
+     },
+     {
+      "program": "rm",
+      "activity": "code",
+      "runs": 2,
+      "totalMinutes": 0.2
+     },
+     {
+      "program": "ssh",
+      "activity": "remote",
+      "runs": 2,
+      "totalMinutes": 0.2
+     },
+     {
+      "program": "prisma",
+      "activity": "script",
+      "runs": 1,
+      "totalMinutes": 0.1
+     }
+    ],
+    "multiDaySessions": 0,
+    "longPauses": 0,
+    "compactions": 0,
+    "maxContextTokens": 20510,
+    "checksPerActiveDay": 0,
+    "publishesPerActiveDay": 1,
+    "publishesWithoutCheckPct": null,
+    "deliveries": 1,
+    "reworkPct": null
+   },
+   "safety": {
+    "permissionModes": {
+     "bypassPermissions": 1,
+     "default": 1
+    },
+    "unattendedSessionsPct": 50,
+    "rules": {
+     "allow": 10,
+     "ask": 2,
+     "deny": 2,
+     "broad": [
+      "(outro)",
+      "Bash",
+      "curl",
+      "docker",
+      "git",
+      "npm",
+      "rm"
+     ],
+     "broadRules": 7,
+     "risky": [
+      "Bash",
+      "curl",
+      "docker",
+      "git",
+      "rm"
+     ],
+     "riskyRules": 5
+    },
+    "guards": 5,
+    "sandbox": true,
+    "defaultMode": "bypassPermissions",
+    "remote": {
+     "read": 1,
+     "change": 1,
+     "unknown": 0
+    },
+    "dataSendingRequests": 1,
+    "webRequests": 3,
+    "destructiveCommands": {
+     "total": 4,
+     "byProgram": {
+      "rm": 2,
+      "git": 2
+     }
+    },
+    "thirdPartyExtensions": {
+     "total": 8,
+     "byKind": {
+      "mcp-server": 3,
+      "plugin": 1,
+      "skill": 1,
+      "hook": 3
+     },
+     "seeingToolData": 2,
+     "names": [
+      {
+       "kind": "hook",
+       "name": "",
+       "inline": true,
+       "seesToolData": false
+      },
+      {
+       "kind": "hook",
+       "name": ".guardtool",
+       "inline": false,
+       "seesToolData": true
+      },
+      {
+       "kind": "hook",
+       "name": ".notifier",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "analytics",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "db-local",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "mcp-server",
+       "name": "github",
+       "inline": false,
+       "seesToolData": false
+      },
+      {
+       "kind": "plugin",
+       "name": "toolbox",
+       "inline": false,
+       "seesToolData": true
+      },
+      {
+       "kind": "skill",
+       "name": "writer",
+       "inline": false,
+       "seesToolData": false
+      }
+     ]
+    },
+    "selfListed": true,
+    "configFiles": 4,
+    "historySecrets": {
+     "likely": 0,
+     "dismissed": 0,
+     "byType": {}
+    }
+   },
+   "projects": [
+    {
+     "id": "edeb7764",
+     "name": "app",
+     "costUsd": 0.15,
+     "costPct": 87.5,
+     "calls": 14,
+     "sessions": 1,
+     "git": {
+      "available": false,
+      "deliveries": 1,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": null
+    },
+    {
+     "id": "3c358a85",
+     "name": "other",
+     "costUsd": 0.02,
+     "costPct": 12.5,
+     "calls": 2,
+     "sessions": 1,
+     "git": {
+      "available": false,
+      "deliveries": 0,
+      "rework": 0,
+      "reworkPct": null
+     },
+     "costPerDelivery": null,
+     "promptsPerDelivery": null,
+     "secrets": null,
+     "historySecrets": {
+      "likely": 0,
+      "dismissed": 0,
+      "byType": {}
+     },
+     "envFiles": {
+      "tracked": [],
+      "gitignoreCoversEnv": null
+     },
+     "ratings": null
+    }
+   ],
+   "insights": {
+    "topSessions": null,
+    "newVsReread": null,
+    "weekMap": null,
+    "modelMix": null,
+    "startingWeight": {
+     "medianTokens": null,
+     "estimatedCostPct": null,
+     "trend": null
+    },
+    "consistency": {
+     "activeDays": 1,
+     "days": 30,
+     "longestStreak": 1,
+     "busiestDay": null,
+     "busiestDayCostPct": null
+    },
+    "unattended": null,
+    "toolFailures": null,
+    "waiting": null,
+    "parallel": {
+     "maxSimultaneous": 1,
+     "costInParallelPct": 0,
+     "helperCalls": 0,
+     "overlappingPublishes": 0
+    },
+    "costPerActiveHour": null,
+    "publishes": {
+     "events": 1,
+     "withoutCheck": 1,
+     "overlapping": 0
+    },
+    "highImpact": {
+     "total": 8,
+     "byKind": [
+      {
+       "kind": "publish",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      },
+      {
+       "kind": "remote-change",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 1,
+       "unattendedUnguarded": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 4,
+       "inUnattendedMode": 3,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 3
+      },
+      {
+       "kind": "database-change",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      },
+      {
+       "kind": "data-sending",
+       "count": 1,
+       "inUnattendedMode": 1,
+       "coveredByAskRule": 0,
+       "unattendedUnguarded": 1
+      }
+     ]
+    },
+    "sensitiveFiles": {
+     "total": 4,
+     "byKind": [
+      {
+       "kind": "env",
+       "edits": 2,
+       "sessions": 2
+      },
+      {
+       "kind": "ai-permissions",
+       "edits": 1,
+       "sessions": 1
+      },
+      {
+       "kind": "ai-hooks",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "ci-pipeline",
+       "edits": 1,
+       "sessions": 1
+      },
+      {
+       "kind": "deploy-script",
+       "edits": 0,
+       "sessions": 0
+      },
+      {
+       "kind": "database-migration",
+       "edits": 0,
+       "sessions": 0
+      }
+     ]
+    }
+   },
+   "counters": {
+    "compactions": 0,
+    "multiDaySessions": 0,
+    "unpairedToolUses": 0,
+    "toolUses": 16
+   },
+   "ratings": {
+    "spend": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "spend.unrated-few",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "performance": {
+     "rating": "unrated",
+     "headlines": [
+      {
+       "id": "performance.unrated",
+       "values": {}
+      }
+     ],
+     "findings": []
+    },
+    "safety": {
+     "rating": "red",
+     "headlines": [
+      {
+       "id": "safety.bypass-mode",
+       "values": {
+        "sessions": 1
+       }
+      },
+      {
+       "id": "safety.broad-rules",
+       "values": {
+        "count": 7
+       }
+      }
+     ],
+     "findings": [
+      "bypass-mode",
+      "broad-rules",
+      "publish-unattended",
+      "database-change-unattended",
+      "ai-edits-own-rules",
+      "extensions-see-tools",
+      "destructive-unattended",
+      "data-sent"
+     ]
+    }
+   },
+   "actions": [
+    {
+     "n": 1,
+     "id": "stop-bypass-mode",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "sessions": 1
+     },
+     "following": false
+    },
+    {
+     "n": 2,
+     "id": "ask-before-push-and-delete",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "guards": 5
+     },
+     "following": false
+    },
+    {
+     "n": 3,
+     "id": "remove-broad-rules",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 7,
+      "programs": "curl, docker, git, npm, rm"
+     },
+     "following": false
+    },
+    {
+     "n": 4,
+     "id": "confirm-remote-changes",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "remote": 0,
+      "db": 1
+     },
+     "following": false
+    },
+    {
+     "n": 5,
+     "id": "protect-control-files",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 4
+     },
+     "following": false
+    },
+    {
+     "n": 6,
+     "id": "review-extensions",
+     "pillar": "safety",
+     "scope": "claude-code",
+     "risk": "low",
+     "gain": null,
+     "values": {
+      "count": 8,
+      "seeing": 2,
+      "names": ".guardtool, .notifier, analytics, db-local, github"
+     },
+     "following": false
+    }
+   ]
+  }
+ ],
+ "prices": {
+  "verifiedAt": "2026-12-13"
+ },
+ "notVerified": [
+  "usage-outside-this-machine",
+  "backup-and-restore",
+  "production-separation",
+  "code-vulnerabilities",
+  "plan-price"
+ ],
+ "claudeOwn": {
+  "planLimits": {
+   "readAt": "2026-12-14T12:00:00.000Z",
+   "windows": [
+    {
+     "id": "five_hour",
+     "usedPct": 34,
+     "resetsAt": "2026-12-14T14:00:00.000Z",
+     "projectedPct": 57
+    },
+    {
+     "id": "seven_day",
+     "usedPct": 62,
+     "resetsAt": "2026-12-17T00:00:00.000Z",
+     "projectedPct": 96
+    }
+   ]
+  },
+  "allTime": null,
+  "statsDays": [],
+  "insights": null,
+  "managedSettings": {
+   "present": false
+  }
+ },
+ "days": [
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-12",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "3c358a85",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.02,
+     "tokens": {
+      "input": 20,
+      "cacheWrite5m": 1000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 400
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.02
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.6,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 1,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 1,
+     "toolResults": 2,
+     "toolFailures": 0
+    },
+    {
+     "projectId": "edeb7764",
+     "calls": 14,
+     "sessions": 1,
+     "costUsd": 0.15,
+     "tokens": {
+      "input": 140,
+      "cacheWrite5m": 7000,
+      "cacheWrite1h": 0,
+      "cacheRead": 280000,
+      "output": 2800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 14,
+       "costUsd": 0.15
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 4.6,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 1,
+     "reworks": 0,
+     "publishes": 1,
+     "publishesWithoutCheck": 1,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "remote-change",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "destructive",
+       "count": 3,
+       "inUnattendedMode": 3
+      },
+      {
+       "kind": "database-change",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "data-sending",
+       "count": 1,
+       "inUnattendedMode": 1
+      }
+     ],
+     "sensitiveFileEdits": 3,
+     "toolResults": 14,
+     "toolFailures": 0
+    }
+   ],
+   "sessionsStarted": 2,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "bypassPermissions": 1,
+    "default": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-14",
+   "closed": false,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [],
+   "sessionsStarted": 0,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": {
+    "guards": 5,
+    "broadRules": 7,
+    "thirdPartyExtensions": 8,
+    "envFilesTracked": 0,
+    "secretsLikely": 0,
+    "thresholdsVersion": 2
+   },
+   "planLimits": {
+    "readAt": "2026-12-14T12:00:00.000Z",
+    "windows": [
+     {
+      "id": "five_hour",
+      "usedPct": 34,
+      "resetsAt": "2026-12-14T14:00:00.000Z",
+      "projectedPct": 57
+     },
+     {
+      "id": "seven_day",
+      "usedPct": 62,
+      "resetsAt": "2026-12-17T00:00:00.000Z",
+      "projectedPct": 96
+     }
+    ]
+   },
+   "thresholdsVersion": 2
+  }
+ ],
+ "actionsLog": [],
+ "ai": {
+  "consent": "declined",
+  "state": "off",
+  "tier": "fast",
+  "coverage": {
+   "labeled": 0,
+   "pending": 0
+  },
+  "analyses": [],
+  "topicTrend": [],
+  "codes": {},
+  "usage": {
+   "thisRun": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   },
+   "thisMonth": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   }
+  }
+ },
+ "diagnostics": {
+  "filesRead": 2,
+  "filesSkipped": 0,
+  "filesFromCache": 0,
+  "invalidLines": 0,
+  "unknownLineTypes": {},
+  "unknownTools": {},
+  "unpairedToolUses": 0,
+  "unpricedCalls": 0,
+  "syncIncomplete": false,
+  "notes": []
+ }
+}

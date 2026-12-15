@@ -22,3 +22,10 @@ test('o histórico embutido dos testes do mod está em dia com o gerador', () =>
 test('a paridade dos testes do mod está em dia com o substituto em Node', async () => {
   expect(readFileSync(MOD_PARITY, 'utf8')).toBe(await renderModParity());
 });
+
+test('template.generated.ts em dia com report-ui/ (docs/09, seção 9.2) e dentro do limite', async () => {
+  const { uiSourceHash, TEMPLATE_MAX_BYTES } = await import('../../scripts/embed-template');
+  const { TEMPLATE, TEMPLATE_SOURCE_HASH } = await import('../../../plugins/claudin/src/report/template.generated');
+  expect(TEMPLATE_SOURCE_HASH, 'rode npm run build').toBe(uiSourceHash());
+  expect(Buffer.byteLength(TEMPLATE, 'utf8')).toBeLessThanOrEqual(TEMPLATE_MAX_BYTES);
+});

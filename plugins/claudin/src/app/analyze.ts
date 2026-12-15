@@ -10,7 +10,7 @@ import type { ReportBundle } from '../report/bundle';
 import type { Messages } from '../report/messages/index';
 import { messagesFor } from '../report/messages/index';
 import { actionTitle, headlineText } from '../report/text';
-import { debugHtml } from '../report/debug-html';
+import { reportHtml } from '../report/html';
 import { checkOutput } from '../privacy/output-guard';
 import { fill, formatShortDay, formatTokens, formatUsd, formatWhen } from '../util/format';
 import { localHourStamp, weekWindow } from '../metrics/billing';
@@ -621,7 +621,7 @@ export async function finishAnalyses($: Host, job: AnalysisJob): Promise<AiBundl
   const ai = buildAiBundle(job, state);
   const bundle: ReportBundle = { ...job.bundle, ai };
   checkOutput(bundle);
-  await writeAtomic($, job.paths.dataDir, job.reportPath, debugHtml(bundle));
+  await writeAtomic($, job.paths.dataDir, job.reportPath, reportHtml(bundle));
   await writeJsonAtomic($, job.paths.dataDir, job.lastPath, bundle);
   return ai;
 }
