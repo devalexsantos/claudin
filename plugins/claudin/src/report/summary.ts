@@ -1,5 +1,6 @@
 // Resumo devolvido na conversa (docs/05, seção 4): até 8 linhas e 400 caracteres. Só números e textos do catálogo.
-import { fill, formatInt, formatShortDay, formatUsd } from '../util/format';
+import { fill, formatInt, formatShortDay, formatTokens, formatUsd } from '../util/format';
+import { weekWindow } from '../metrics/billing';
 import { messagesFor } from './messages/index';
 import type { ReportBundle } from './bundle';
 import { actionTitle } from './text';
@@ -23,13 +24,18 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     const to = formatShortDay(lastDay(p7.window.to), L);
     lines.push(b.scope.kind === 'project' ? fill(M['summary.headerProject'], { from, to, name: b.scope.name }) : fill(M['summary.header'], { from, to }));
   }
+  // Quem tem plano vê tokens e a parte do limite da semana, nunca dólar (D34; docs/05, seção 4).
+  const plan = b.billing.kind === 'plan';
+  const week = plan && b.scope.kind === 'global' && b.billing.source === 'now' ? weekWindow(b.claudeOwn?.planLimits ?? null) : null;
   for (const p of b.periods) {
     const cost = p.spend.costUsd.total;
-    const values = { days: p.window.days, calls: formatInt(p.calls, L), cost: cost === null ? '' : formatUsd(cost, L) };
+    const values = { days: p.window.days, calls: formatInt(p.calls, L), cost: cost === null ? '' : formatUsd(cost, L), tokens: formatTokens(p.spend.tokens.total, L) };
     if (p.id === 'custom') {
       const from = formatShortDay(localDayOfIso(p.window.from, off), L);
       const to = formatShortDay(lastDay(p.window.to), L);
-      lines.push(fill(M[cost === null ? 'summary.customNoCost' : 'summary.custom'], { ...values, from, to }));
+      lines.push(fill(M[plan ? 'summary.custom.plan' : cost === null ? 'summary.customNoCost' : 'summary.custom'], { ...values, from, to }));
+    } else if (plan) {
+      lines.push(p.id === '7d' && week ? fill(M['summary.period.planWeek'], { ...values, pct: Math.round(week.usedPct) }) : fill(M['summary.period.plan'], values));
     } else {
       lines.push(fill(M[cost === null ? 'summary.periodNoCost' : 'summary.period'], values));
     }

@@ -118,3 +118,35 @@ describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
     expect(mentionsMoney('Você usou 62% do limite da semana e 41 milhões de tokens.')).toBe(false);
   });
 });
+
+describe('resumo no terminal (docs/05, seção 4)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { reportSummary } = await import('../../../plugins/claudin/src/report/summary');
+  const { runFixture } = await import('./helpers');
+  const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../../../report-ui/fixtures/${name}.json`, import.meta.url), 'utf8'));
+
+  test('quem tem plano: tokens e o limite da semana, nenhum dólar', () => {
+    const b = fixture('full');
+    expect(b.billing).toEqual({ kind: 'plan', source: 'now' });
+    const text = reportSummary(b, false, '/r.html');
+    expect(text).not.toMatch(/US\$|\$\s?\d|dólar|custo/);
+    expect(text).toMatch(/Últimos 7 dias: 47 pedidos à IA · .* tokens · 62% do limite da semana/);
+    expect(text).toMatch(/Últimos 30 dias: 47 pedidos à IA · .* tokens$/m);
+    const en = reportSummary({ ...b, locale: 'en' }, false, '/r.html');
+    expect(en).not.toMatch(/\$|equivalent cost/);
+    expect(en).toContain('% of the weekly limit');
+  });
+
+  test('quem tem plano, limite só do registro diário: tokens sem a parte do limite', () => {
+    const b = fixture('full');
+    const text = reportSummary({ ...b, billing: { kind: 'plan', source: 'days' } }, false, '/r.html');
+    expect(text).not.toMatch(/US\$|limite da semana/);
+    expect(text).toContain('tokens');
+  });
+
+  test('quem paga pelo uso: continua o custo em dólar', async () => {
+    const r = await runFixture('single');
+    expect(r.bundle?.billing.kind).toBe('usage');
+    expect(r.text).toContain('custo equivalente US$');
+  });
+});

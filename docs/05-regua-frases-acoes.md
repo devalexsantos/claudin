@@ -271,6 +271,8 @@ Variações:
 | Sem licença (não há versão gratuita) | só esta mensagem, nada é lido nem gerado: `O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin activate e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}` |
 | Licença cancelada | `Essa licença foi cancelada. O ClaudIn parou de gerar o relatório nesta máquina. O último relatório continua no seu computador.` |
 | Navegador não abriu | só o caminho do arquivo |
+| Linha de cada período, quem paga pelo uso | `Últimos {days} dias: {calls} pedidos à IA · custo equivalente {cost}` |
+| Linha de cada período, quem tem plano (D34, `04`, seção 0.1) | `Últimos {days} dias: {calls} pedidos à IA · {tokens}`, sem dólar. No período de 7 dias, com o limite da semana lido nesta execução, mais `· {pct}% do limite da semana` |
 | Erro | `O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.` |
 
 As palavras VERDE, AMARELO, VERMELHO e SEM NOTA sempre aparecem escritas.
