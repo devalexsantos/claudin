@@ -35,7 +35,7 @@ export function Spark(p: { title: string; head: [string, string]; points: Point[
 }
 
 /** Barras por dia: o dia de hoje e os dias sem uso visíveis; valor escrito na barra mais alta. Eixo começa em zero. */
-export function DayBars(p: { title: string; head: [string, string]; points: Point[]; todayLabel?: string | null }) {
+export function DayBars(p: { title: string; head: [string, string]; points: Point[]; todayLabel?: string | null; neutral?: boolean }) {
   const n = Math.max(1, p.points.length);
   const w = 640, h = 160, top = 22, bottom = 24, gap = n > 20 ? 3 : 8;
   const bw = (w - gap * (n - 1)) / n;
@@ -48,7 +48,7 @@ export function DayBars(p: { title: string; head: [string, string]; points: Poin
         {p.points.map((x, i) => {
           const bh = x.value > 0 ? Math.max(3, (x.value / max) * (h - top - bottom)) : 3;
           const xx = i * (bw + gap);
-          const cls = x.value <= 0 ? 'bar zero' : x.label === p.todayLabel ? 'bar today' : 'bar';
+          const cls = x.value <= 0 ? 'bar zero' : p.neutral ? 'bar neutral' : x.label === p.todayLabel ? 'bar today' : 'bar';
           return (
             <g key={x.label}>
               <title>{`${x.label}: ${x.shown}`}</title>
@@ -64,26 +64,20 @@ export function DayBars(p: { title: string; head: [string, string]; points: Poin
   );
 }
 
-/** Barras horizontais ordenadas: rótulo à esquerda, valor à direita. */
+/** Barras horizontais ordenadas: rótulo à esquerda, valor à direita. Em caixas, para o texto não encolher no celular. */
 export function HBars(p: { title: string; head: [string, string]; points: Point[] }) {
   const max = Math.max(1, ...p.points.map((x) => x.value));
-  const row = 30, w = 640, labelW = 200, valueW = 110;
-  const h = row * p.points.length;
   return (
     <figure aria-label={p.title}>
-      <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title}>
-        {p.points.map((x, i) => {
-          const bw = Math.max(2, (x.value / max) * (w - labelW - valueW));
-          return (
-            <g key={x.label}>
-              <text x={0} y={i * row + 19}>{x.label}</text>
-              <rect class="hbar-track" x={labelW} y={i * row + 8} width={w - labelW - valueW} height={14} rx={4} />
-              <rect class="hbar" x={labelW} y={i * row + 8} width={bw} height={14} rx={4} style={{ animationDelay: `${i * 40}ms` }} />
-              <text x={w} y={i * row + 19} text-anchor="end">{x.shown}</text>
-            </g>
-          );
-        })}
-      </svg>
+      <div class="hbars" role="img" aria-label={p.title}>
+        {p.points.map((x, i) => (
+          <div key={x.label} class="hbars-row" title={`${x.label}: ${x.shown}`}>
+            <span class="hbars-label">{x.label}</span>
+            <span class="hbars-track"><span style={{ '--w': `${Math.max(1, (100 * Math.max(0, x.value)) / max)}%`, animationDelay: `${i * 40}ms` }} /></span>
+            <span class="hbars-value num">{x.shown}</span>
+          </div>
+        ))}
+      </div>
       <ChartTable caption={p.title} head={p.head} rows={p.points} />
     </figure>
   );
@@ -119,5 +113,135 @@ export function Progress(p: { title: string; usedPct: number; projectedPct: numb
       </div>
       <div class="progress-labels"><span>{p.left}</span><span>{p.right}</span></div>
     </div>
+  );
+}
+
+export interface GridCell { row: number; col: number; value: number; shown: string; label: string }
+
+/**
+ * Grade de intensidade (7 dias por 4 partes do dia). Tons de uma cor só, em cinco degraus; o valor aparece ao passar o
+ * cursor e ao focar com o teclado. Células vazias ficam no tom de fundo.
+ */
+export function WeekGrid(p: { title: string; head: [string, string]; rows: string[]; cols: string[]; cells: GridCell[] }) {
+  const max = Math.max(0, ...p.cells.map((c) => c.value));
+  const at = new Map(p.cells.map((c) => [`${c.row}:${c.col}`, c]));
+  const level = (v: number) => (v <= 0 || max <= 0 ? 0 : Math.min(4, 1 + Math.floor((3.999 * v) / max)));
+  return (
+    <figure aria-label={p.title}>
+      <div class="week-grid" style={{ '--cols': String(p.cols.length) }}>
+        <span aria-hidden="true" />
+        {p.cols.map((c) => <span key={c} class="wg-col" aria-hidden="true">{c}</span>)}
+        {p.rows.map((r, ri) => (
+          <>
+            <span key={`r${ri}`} class="wg-row" aria-hidden="true">{r}</span>
+            {p.cols.map((_, ci) => {
+              const c = at.get(`${ri}:${ci}`);
+              return c && c.value > 0
+                ? <span key={`${ri}:${ci}`} class="wg-cell" data-level={level(c.value)} tabIndex={0} role="img" aria-label={c.label} title={c.label} />
+                : <span key={`${ri}:${ci}`} class="wg-cell" data-level={0} aria-hidden="true" />;
+            })}
+          </>
+        ))}
+      </div>
+      <ChartTable caption={p.title} head={p.head} rows={p.cells.filter((c) => c.value > 0).map((c) => ({ label: c.label.split(':')[0] ?? c.label, value: c.value, shown: c.shown }))} />
+    </figure>
+  );
+}
+
+/**
+ * Linha ou degraus ao longo do tempo, com marcador em cada ponto e marcas verticais nas ações feitas. Eixo começa em
+ * zero; valor escrito no último ponto e no maior.
+ */
+export function Trend(p: { title: string; head: [string, string]; points: Point[]; step?: boolean; marks?: { index: number; label: string }[]; max?: number }) {
+  const w = 640, h = 170, top = 22, bottom = 24, left = 6, right = 6;
+  const n = p.points.length;
+  const max = p.max ?? Math.max(1, ...p.points.map((x) => x.value));
+  const x = (i: number) => (n <= 1 ? w / 2 : left + (i * (w - left - right)) / (n - 1));
+  const y = (v: number) => h - bottom - (Math.max(0, v) / max) * (h - top - bottom);
+  let d = '';
+  p.points.forEach((pt, i) => {
+    if (i === 0) d = `M${x(0).toFixed(1)},${y(pt.value).toFixed(1)}`;
+    else if (p.step) d += ` H${x(i).toFixed(1)} V${y(pt.value).toFixed(1)}`;
+    else d += ` L${x(i).toFixed(1)},${y(pt.value).toFixed(1)}`;
+  });
+  const peak = p.points.reduce((a, pt, i) => (pt.value > (p.points[a]?.value ?? -1) ? i : a), 0);
+  const every = n > 8 ? Math.ceil(n / 6) : 1;
+  return (
+    <figure aria-label={p.title}>
+      <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title}>
+        <line class="axis" x1={0} x2={w} y1={h - bottom} y2={h - bottom} />
+        {(p.marks ?? []).filter((m) => m.index >= 0 && m.index < n).map((m) => (
+          <g key={`m${m.index}${m.label}`}><title>{m.label}</title><line class="trend-mark" x1={x(m.index)} x2={x(m.index)} y1={top - 8} y2={h - bottom} /></g>
+        ))}
+        {n > 1 ? <path class="trend-line" d={d} pathLength={1} /> : null}
+        {p.points.map((pt, i) => (
+          <g key={pt.label}>
+            <title>{`${pt.label}: ${pt.shown}`}</title>
+            <circle class="trend-dot" cx={x(i)} cy={y(pt.value)} r={n > 40 ? 2.5 : 4} />
+            {(i === peak || i === n - 1) && pt.value > 0 ? <text x={x(i)} y={y(pt.value) - 9} text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{pt.shown}</text> : null}
+            {(i % every === 0 && n - 1 - i >= Math.ceil(every / 2)) || i === n - 1 ? <text class="tick" x={x(i)} y={h - 6} text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{pt.label}</text> : null}
+          </g>
+        ))}
+      </svg>
+      <ChartTable caption={p.title} head={p.head} rows={p.points} />
+    </figure>
+  );
+}
+
+/** Quadradinhos de dias, uma linha por semana (domingo a sábado); dia com uso em tom cheio, sem uso em tom de fundo. */
+export function DayCalendar(p: { title: string; head: [string, string]; weekdays: string[]; days: { label: string; weekday: number; active: boolean; shown: string }[] }) {
+  const first = p.days[0]?.weekday ?? 0;
+  return (
+    <figure aria-label={p.title}>
+      <div class="day-cal" aria-hidden="true">
+        {p.weekdays.map((w) => <span key={`h${w}`} class="dc-head">{w}</span>)}
+        {Array.from({ length: first }, (_, i) => <span key={`pad${i}`} class="dc-pad" />)}
+        {p.days.map((d) => <span key={d.label} class="dc-day" data-on={d.active ? 'true' : 'false'} title={`${d.label}: ${d.shown}`} />)}
+      </div>
+      <ChartTable caption={p.title} head={p.head} rows={p.days.map((d) => ({ label: d.label, value: d.active ? 1 : 0, shown: d.shown }))} />
+    </figure>
+  );
+}
+
+/** Números grandes lado a lado, cada um com o que ele conta escrito embaixo. */
+export function Stats(p: { items: { value: string; label: string }[] }) {
+  return (
+    <dl class="stats">
+      {p.items.map((s) => <div key={s.label} class="stat"><dt class="sr-only">{s.label}</dt><dd><b class="num">{s.value}</b><span>{s.label}</span></dd></div>)}
+    </dl>
+  );
+}
+
+/** Tabela visível (blocos "ver detalhes"): primeira coluna é o nome da linha; as demais, números alinhados. */
+export function Table(p: { caption: string; head: string[]; rows: string[][] }) {
+  return (
+    <table class="chart-table">
+      <caption>{p.caption}</caption>
+      <thead><tr>{p.head.map((x, i) => <th key={i} scope="col" class={i > 0 ? 'n' : undefined}>{x}</th>)}</tr></thead>
+      <tbody>{p.rows.map((r, ri) => <tr key={ri}>{r.map((x, i) => (i === 0 ? <th key={i} scope="row">{x}</th> : <td key={i} class="n">{x}</td>))}</tr>)}</tbody>
+    </table>
+  );
+}
+
+const STACK_COLORS = ['var(--data-1)', 'var(--data-2)', 'var(--data-3)', 'var(--data-4)', 'var(--data-track)'];
+
+/**
+ * Barras empilhadas de 100%, uma por linha (mês). A cor segue o nome (mesma posição na legenda em todas as linhas),
+ * nunca a ordem do tamanho; a legenda escreve os nomes e a tabela traz os valores.
+ */
+export function StackRows(p: { title: string; names: string[]; rows: { label: string; parts: { value: number; shown: string }[] }[]; head: [string, string] }) {
+  return (
+    <figure aria-label={p.title}>
+      <ul class="split-legend" aria-hidden="true">{p.names.map((n, i) => <li key={n} style={{ '--c': STACK_COLORS[i] }}><i />{n}</li>)}</ul>
+      <div class="stack-rows" aria-hidden="true">
+        {p.rows.map((r) => (
+          <div key={r.label} class="stack-row">
+            <span class="muted small">{r.label}</span>
+            <div class="split">{r.parts.map((x, i) => (x.value > 0 ? <span key={i} title={`${p.names[i]}: ${x.shown}`} style={{ '--w': `${x.value}%`, '--c': STACK_COLORS[i] }} /> : null))}</div>
+          </div>
+        ))}
+      </div>
+      <ChartTable caption={p.title} head={p.head} rows={p.rows.flatMap((r) => r.parts.map((x, i) => ({ label: `${r.label} · ${p.names[i]}`, value: x.value, shown: x.shown })))} />
+    </figure>
   );
 }

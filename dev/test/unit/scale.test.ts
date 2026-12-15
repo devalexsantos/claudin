@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fixtureHome, NOW, BRT } from './helpers';
+import { fixtureHome, NOW, BRT, reportDataOf } from './helpers';
 import { runNode } from '../../node-host/run';
 import { ratePerformance, rateSafety, rateSpend } from '../../../plugins/claudin/src/scale/ratings';
 import type { RatingInput } from '../../../plugins/claudin/src/scale/ratings';
@@ -303,7 +303,12 @@ describe('comandos done e anon, de ponta a ponta', async () => {
     expect(anon.bundle?.anonymous).toBe(true);
     const html = readFileSync(join(home, '.claudin', 'report-anonimo.html'), 'utf8');
     for (const p of first.bundle?.periods ?? []) for (const pr of p.projects) expect(html.includes(`"name":"${pr.name}"`)).toBe(false);
-    for (const n of p7?.safety.thirdPartyExtensions.names.filter((x) => !x.inline) ?? []) expect(html).not.toContain(n.name);
+    // O catálogo fixo da página traz as chaves dos tipos de senha (`ui.secret.github-token`), que não são dado da pessoa:
+    // só elas são descontadas. O nome da extensão não pode aparecer em mais nada, nem no bloco de dados (Segurança e A2).
+    const outsideCatalog = html.replace(/ui\.secret\.[a-z0-9-]+/g, '');
+    const data = reportDataOf(html);
+    for (const n of p7?.safety.thirdPartyExtensions.names.filter((x) => !x.inline) ?? []) { expect(outsideCatalog).not.toContain(n.name); expect(data).not.toContain(n.name); }
+    for (const per of anon.bundle?.periods ?? []) for (const e of per.spend.extensions) expect(e.name).toMatch(/^extensão \d+$/);
     expect(html).not.toContain(home);
     expect(html).toContain('Versão para compartilhar');
     expect(readFileSync(join(home, '.claudin', 'report.html'), 'utf8')).toBe(before);

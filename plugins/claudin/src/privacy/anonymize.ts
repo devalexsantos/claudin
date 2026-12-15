@@ -25,6 +25,8 @@ export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
     const names = per.safety.thirdPartyExtensions.names.map((n) => ({ ...n, name: n.inline ? n.name : extName(n.kind, n.name) }));
     return {
       ...per,
+      // A2: o mesmo número da extensão que aparece em Segurança, pelo tipo e nome.
+      spend: { ...per.spend, extensions: per.spend.extensions.map((e) => ({ ...e, name: extName(e.kind, e.name) })) },
       safety: { ...per.safety, thirdPartyExtensions: { ...per.safety.thirdPartyExtensions, names } },
       projects: per.projects.map((p) => ({
         ...p,

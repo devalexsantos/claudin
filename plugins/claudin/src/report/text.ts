@@ -17,7 +17,7 @@ function isTokens(k: string): boolean {
 export function formatValues(values: Values, locale: Locale): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(values)) {
-    if (typeof v === 'string') out[k] = k === 'when' && /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v) ? formatWhen(v, locale) : v;
+    if (typeof v === 'string') out[k] = k === 'when' && /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(v) ? formatWhen(v, locale) : k === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDay(v, locale) : v;
     else if (isTokens(k)) out[k] = formatTokens(v, locale);
     else if (MONEY.has(k)) out[k] = formatUsd(v, locale);
     else if (k.toLowerCase().endsWith('pct')) out[k] = Number.isInteger(v) ? formatInt(v, locale) : formatDecimal(v, 1, locale);
@@ -28,7 +28,7 @@ export function formatValues(values: Values, locale: Locale): Record<string, str
 
 /** Versão no singular (`<id>.one`) quando a contagem principal é 1 e o catálogo tem essa versão. */
 function idFor(M: Messages, id: string, values: Values): MessageId {
-  const main = values['count'] ?? values['sessions'];
+  const main = values['count'] ?? values['sessions'] ?? values['days'];
   const one = `${id}.one`;
   if (main === 1 && one in M) return one as MessageId;
   if (!(id in M)) throw new Error(`frase sem texto no catálogo: ${id}`);

@@ -1,6 +1,6 @@
 // Endereço (docs/09, seção 3): seção, período e projeto ficam no `#`, nada no navegador.
 // `#inicio?p=30d&proj=ab12`. Valor desconhecido volta ao padrão, sem erro.
-export const SECTIONS = ['home', 'actions', 'glossary', 'about'] as const;
+export const SECTIONS = ['home', 'spend', 'performance', 'safety', 'asks', 'evolution', 'actions', 'claude', 'glossary', 'about'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
 export interface Route {

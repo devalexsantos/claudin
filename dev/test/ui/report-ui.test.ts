@@ -12,6 +12,7 @@ import { chromiumPath, writeReport } from '../../scripts/shot-report';
 import { reportHtml } from '../../../plugins/claudin/src/report/html';
 import type { ReportBundle } from '../../../plugins/claudin/src/report/bundle';
 import { PT_BR } from '../../../plugins/claudin/src/report/messages/pt-BR';
+import { SECTIONS } from '../../../report-ui/src/route';
 
 const FIX = fileURLToPath(new URL('../../../report-ui/fixtures/', import.meta.url));
 const SRC = fileURLToPath(new URL('../../../report-ui/src/', import.meta.url));
@@ -42,15 +43,20 @@ describe('cada estado renderiza sem erro, sem rede e sem violar a política', ()
   for (const name of fixtures) {
     test(name, async () => {
       const file = writeReport(dir, name);
-      for (const hash of ['', 'actions', 'glossary', 'about']) {
-        for (const scheme of ['light', 'dark'] as const) {
-          const o = await open(file, hash, { scheme, width: scheme === 'dark' ? 390 : 1280 });
+      for (const scheme of ['light', 'dark'] as const) {
+        const o = await open(file, '', { scheme, width: scheme === 'dark' ? 390 : 1280 });
+        for (const hash of SECTIONS) {
+          await o.page.evaluate((h) => { location.hash = h; }, hash);
+          await o.page.waitForFunction((h) => document.querySelector('main .section, main .empty') !== null && location.hash.startsWith(`#${h}`), hash);
           expect(await o.page.locator('main h1').count(), `${name} #${hash}`).toBe(1);
-          expect(o.problems, `${name} #${hash} ${scheme}`).toEqual([]);
-          await o.close();
+          // Todo gráfico tem nome e tabela equivalente (docs/09, seção 5, regra 3).
+          expect(await o.page.locator('main figure:not([aria-label])').count(), `${name} #${hash} figura sem nome`).toBe(0);
+          expect(await o.page.locator('main figure').count(), `${name} #${hash}`).toBe(await o.page.locator('main figure:has(table)').count());
         }
+        expect(o.problems, `${name} ${scheme}`).toEqual([]);
+        await o.close();
       }
-    }, 30_000);
+    }, 60_000);
   }
 });
 
@@ -233,3 +239,127 @@ describe('arquivo e isolamento', () => {
     await o.close();
   });
 });
+
+describe('seções do Marco 10', () => {
+  /** Troca a área de transferência por um registro, para ler o que o botão copiou. */
+  async function copied(page: Page, button: ReturnType<Page['locator']>): Promise<string> {
+    await page.evaluate(() => { (window as unknown as { __c: string }).__c = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t: string) => { (window as unknown as { __c: string }).__c = t; return Promise.resolve(); } } }); });
+    await button.click();
+    return page.evaluate(() => (window as unknown as { __c: string }).__c);
+  }
+
+  test('menu: Gasto, Ritmo e Segurança com a palavra da nota, igual à do cartão', async () => {
+    const b = load('red');
+    const o = await open(writeReport(dir, 'red'));
+    for (const [sec, pillar] of [['spend', 'spend'], ['performance', 'performance'], ['safety', 'safety']] as const) {
+      const word = PT_BR[`rating.${b.periods[0]!.ratings[pillar].rating}`];
+      expect(await o.page.locator(`.nav a[href^="#${sec}"] .rword`).innerText()).toBe(word);
+    }
+    await o.close();
+  });
+
+  test('quem tem plano: Gasto em tokens, dólar só em "ver detalhes"; quem paga pelo uso: dólar', async () => {
+    const o = await open(writeReport(dir, 'full'), 'spend');
+    const outside = await o.page.evaluate(() => { const c = document.querySelector('main')!.cloneNode(true) as HTMLElement; c.querySelector('#spend-details')?.remove(); return c.innerText; });
+    expect(outside).not.toMatch(/US\$/);
+    expect(outside).toContain('tokens');
+    await o.close();
+    const u = await open(writeReport(dir, 'full-usage'), 'spend');
+    expect(await u.page.locator('#spend-total').innerText()).toMatch(/US\$/);
+    await u.close();
+  });
+
+  test('texto da IA só dentro de bloco com selo em todas as seções; "não mostrar mais" e "desligar" copiam o comando certo', async () => {
+    const b = load('full');
+    const i4 = b.ai.analyses.find((a) => a.id === 'i4' && a.period === b.defaultPeriod)!;
+    const i8 = b.ai.analyses.find((a) => a.id === 'i8')!;
+    const o = await open(writeReport(dir, 'full'), 'performance');
+    for (const [hash, text] of [['performance', i4.items[0]!.label], ['asks', i8.items[0]!.label]] as const) {
+      await o.page.evaluate((h) => { location.hash = h; }, hash);
+      await o.page.waitForFunction((h) => location.hash === `#${h}`, hash);
+      await o.page.waitForSelector('[data-ai="true"]');
+      expect((await o.page.locator('[data-ai="true"]').allInnerTexts()).join('\n')).toContain(text);
+      const outside = await o.page.evaluate(() => { const c = document.querySelector('main')!.cloneNode(true) as HTMLElement; c.querySelectorAll('[data-ai="true"]').forEach((x) => x.remove()); return c.innerText; });
+      expect(outside).not.toContain(text);
+      for (const blk of await o.page.locator('[data-ai="true"]').all()) expect(await blk.locator('.ai-badge').count()).toBe(1);
+    }
+    await o.page.evaluate(() => { location.hash = 'performance'; });
+    await o.page.waitForSelector('#ai-i4');
+    expect(await copied(o.page, o.page.locator('#ai-i4 .ai-item .btn').first())).toBe(`/claudin hide ${i4.items[0]!.code}`);
+    expect(await copied(o.page, o.page.locator('#ai-i4 > .copy-row .btn'))).toBe('/claudin ai off I4');
+    await o.close();
+  });
+
+  test('versão para compartilhar e IA desligada: nenhum bloco de IA nas seções; Seus pedidos explica como ligar', async () => {
+    for (const name of ['anonymous', 'ai-off']) {
+      const o = await open(writeReport(dir, name));
+      for (const hash of ['spend', 'performance', 'safety', 'asks', 'evolution', 'claude']) {
+        await o.page.evaluate((h) => { location.hash = h; }, hash);
+        await o.page.waitForFunction((h) => location.hash === `#${h}`, hash);
+        expect(await o.page.locator('[data-ai="true"]').count(), `${name} #${hash}`).toBe(0);
+      }
+      await o.close();
+    }
+    const off = await open(writeReport(dir, 'ai-off'), 'asks');
+    expect(await off.page.locator('main .paste').innerText()).toBe('/claudin ai on');
+    await off.close();
+  });
+
+  test('com um projeto escolhido, bloco que só existe para todos avisa', async () => {
+    const b = load('projects');
+    const id = b.periods.find((p) => p.id === b.defaultPeriod)!.projects[0]!.id;
+    const o = await open(writeReport(dir, 'projects'), `spend?proj=${id}`);
+    expect(await o.page.locator('#spend-where').innerText()).toContain(PT_BR['ui.allProjects']);
+    expect(await o.page.locator('#spend-total').count()).toBe(1);
+    await o.close();
+  });
+
+  test('Segurança: rodapé fixo e nenhum valor de chave', async () => {
+    const o = await open(writeReport(dir, 'red'), 'safety');
+    expect(await o.page.locator('.footnote').innerText()).toBe(PT_BR['ui.safety.footer']);
+    await o.close();
+  });
+
+  test('Evolução: escala própria troca as séries sem erro', async () => {
+    const o = await open(writeReport(dir, 'long-history'), 'evolution');
+    for (const label of ['6 meses', 'tudo', '3 meses']) {
+      await o.page.getByRole('button', { name: label }).click();
+      expect(await o.page.getByRole('button', { name: label }).getAttribute('aria-pressed')).toBe('true');
+    }
+    expect(await o.page.locator('#evo-cost figure').count()).toBe(1);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  });
+
+  test('impressão: todas as seções em sequência, sem botões; a captura em PDF sai', async () => {
+    const o = await open(writeReport(dir, 'full'), 'spend');
+    await o.page.emulateMedia({ media: 'print' });
+    await o.page.waitForFunction(() => document.querySelectorAll('main .section').length > 5);
+    const heads = await o.page.locator('main h1').allInnerTexts();
+    for (const t of [PT_BR['ui.home.title'], PT_BR['ui.spend.title'], PT_BR['ui.perf.title'], PT_BR['ui.safety.title'], PT_BR['ui.evo.title'], PT_BR['ui.about.title']]) expect(heads).toContain(t);
+    expect(await o.page.locator('main .btn:visible').count()).toBe(0);
+    const pdf = await o.page.pdf({ format: 'A4' });
+    expect(pdf.byteLength).toBeGreaterThan(10_000);
+    writeFileSync(join(dir, 'full-print.pdf'), pdf);
+    await o.page.emulateMedia({ media: 'screen' });
+    await o.page.waitForFunction(() => document.querySelectorAll('main .section').length === 1);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  }, 30_000);
+
+  test('estados especiais da leitura (docs/05, seção 8): uma faixa para cada um', async () => {
+    const r = await open(writeReport(dir, 'reading-issues'));
+    const t = await r.page.locator('main .banner').allInnerTexts();
+    expect(t.join('\n')).toContain('8 arquivos ou linhas não foram lidos');
+    expect(t.join('\n')).toContain('claude-futuro-9');
+    await r.close();
+    const u = await open(writeReport(dir, 'unknown-format'));
+    expect(await u.page.locator('main').innerText()).toContain(PT_BR['state.unknownFormat']);
+    await u.close();
+    const e = await open(writeReport(dir, 'no-conversations'));
+    expect(await e.page.locator('main').innerText()).toContain(PT_BR['state.noConversations']);
+    expect(await e.page.locator('main .banner').count()).toBe(0);
+    await e.close();
+  });
+});
+

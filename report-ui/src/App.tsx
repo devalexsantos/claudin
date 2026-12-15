@@ -13,8 +13,23 @@ import { Home } from './sections/Home';
 import { Actions } from './sections/Actions';
 import { Glossary } from './sections/Glossary';
 import { About } from './sections/About';
+import { Spend } from './sections/Spend';
+import type { Pillar, RatingResult } from '../../plugins/claudin/src/scale/ratings';
+import { Performance } from './sections/Performance';
+import { Safety } from './sections/Safety';
+import { Asks } from './sections/Asks';
+import { Evolution } from './sections/Evolution';
+import { ClaudeSays } from './sections/ClaudeSays';
+import { useTexts as useContextTexts } from './context';
+import { Banner } from './components/basics';
+import { readingStates } from '../../plugins/claudin/src/report/states';
+import type { PeriodReport } from './data';
 
-const NAV: Record<SectionId, MessageId> = { home: 'ui.nav.home', actions: 'ui.nav.actions', glossary: 'ui.nav.glossary', about: 'ui.nav.about' };
+const NAV: Record<SectionId, MessageId> = {
+  home: 'ui.nav.home', spend: 'ui.nav.spend', performance: 'ui.nav.performance', safety: 'ui.nav.safety', asks: 'ui.nav.asks',
+  evolution: 'ui.nav.evolution', actions: 'ui.nav.actions', claude: 'ui.nav.claude', glossary: 'ui.nav.glossary', about: 'ui.nav.about',
+};
+const PILLAR_OF: Partial<Record<SectionId, Pillar>> = { spend: 'spend', performance: 'performance', safety: 'safety' };
 
 export function App({ b }: { b: ReportBundle }) {
   const T = useMemo(() => textsFor(b.locale), [b.locale]);
@@ -23,6 +38,7 @@ export function App({ b }: { b: ReportBundle }) {
   const read = () => parseRoute(location.hash, { period: b.defaultPeriod, periods, projects });
   const [route, setRoute] = useState<Route>(read);
   const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
+  const printing = usePrinting();
   const running = b.ai.state === 'running' && b.ai.consent === 'granted' && !b.anonymous;
   const ai = { running, ...useAutoReload(running) };
 
@@ -45,6 +61,8 @@ export function App({ b }: { b: ReportBundle }) {
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   const open = period ? period.actions.filter((a) => !a.following).length : 0;
   const projectList = period?.projects ?? [];
+  const chosen = route.project ? projectList.find((x) => x.id === route.project) ?? null : null;
+  const ratings = chosen ? chosen.ratings : period?.ratings ?? null;
 
   return (
     <TextsContext.Provider value={T}>
@@ -75,18 +93,55 @@ export function App({ b }: { b: ReportBundle }) {
               {s === 'about' ? <span class="sep" aria-hidden="true" /> : null}
               <a key={s} href={routeHash({ ...route, section: s, anchor: null }, b.defaultPeriod)} aria-current={route.section === s ? 'page' : undefined}>
                 {T.M[NAV[s]]}{s === 'actions' && open > 0 ? <span class="count" aria-label={T.t('ui.nav.openActions', { count: open })}>{open}</span> : null}
+                {PILLAR_OF[s] && ratings ? <RatingDot rating={ratings[PILLAR_OF[s]!]?.rating ?? 'unrated'} /> : null}
               </a>
             </>
           ))}
         </nav>
         <main id="main" tabIndex={-1}>
-          {!period ? <p class="empty">{T.M['state.noConversations']}</p>
-            : route.section === 'home' ? <Home key={`${route.period}-${route.project}`} b={b} period={period} route={route} ai={ai} />
-              : route.section === 'actions' ? <Actions b={b} period={period} anchor={route.anchor} />
-                : route.section === 'glossary' ? <Glossary />
-                  : <About b={b} period={period} />}
+          {!period ? <div class="section"><h1>{T.M['ui.home.title']}</h1>{readingStates(b).map((h) => <Banner key={h.id} kind="warn">{T.headline(h)}</Banner>)}<p class="empty">{T.M['state.noConversations']}</p></div>
+            : printing
+              ? SECTIONS.filter((s) => s !== 'glossary').map((s) => <Section key={`print-${s}`} b={b} period={period} route={{ ...route, section: s, anchor: null }} ai={ai} />)
+              : <Section key={`${route.section}-${route.period}-${route.project}`} b={b} period={period} route={route} ai={ai} />}
         </main>
       </div>
     </TextsContext.Provider>
   );
+}
+
+function Section(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+  switch (p.route.section) {
+    case 'home': return <Home b={p.b} period={p.period} route={p.route} ai={p.ai} />;
+    case 'spend': return <Spend b={p.b} period={p.period} route={p.route} ai={p.ai} />;
+    case 'performance': return <Performance b={p.b} period={p.period} route={p.route} ai={p.ai} />;
+    case 'safety': return <Safety b={p.b} period={p.period} route={p.route} ai={p.ai} />;
+    case 'asks': return <Asks b={p.b} period={p.period} ai={p.ai} />;
+    case 'evolution': return <Evolution b={p.b} route={p.route} ai={p.ai} />;
+    case 'actions': return <Actions b={p.b} period={p.period} anchor={p.route.anchor} />;
+    case 'claude': return <ClaudeSays b={p.b} ai={p.ai} />;
+    case 'glossary': return <Glossary />;
+    default: return <About b={p.b} period={p.period} />;
+  }
+}
+
+/** Ponto colorido e a palavra da nota ao lado de Gasto, Ritmo e Segurança: a cor nunca sozinha. */
+function RatingDot({ rating }: { rating: RatingResult['rating'] }) {
+  const T = useContextTexts();
+  return <><span class="rword">{T.M[`rating.${rating}`]}</span><span class="dot" data-r={rating} aria-hidden="true" /></>;
+}
+
+/** Impressão (docs/09, seção 11): as seções saem em sequência, cada uma em página nova. */
+function usePrinting(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia('print');
+    const sync = () => setOn(mq.matches);
+    const before = () => setOn(true);
+    const after = () => setOn(false);
+    mq.addEventListener('change', sync);
+    addEventListener('beforeprint', before);
+    addEventListener('afterprint', after);
+    return () => { mq.removeEventListener('change', sync); removeEventListener('beforeprint', before); removeEventListener('afterprint', after); };
+  }, []);
+  return on;
 }

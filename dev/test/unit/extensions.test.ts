@@ -26,3 +26,20 @@ test('atribuída vai inteira; sem atribuição, a parte de cada ferramenta de se
   ]);
   expect(d.extensions[0]?.costPct).toBe(25);
 });
+
+test('versão para compartilhar troca o nome da extensão em A2 pelo mesmo número de Segurança', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { anonymize } = await import('../../../plugins/claudin/src/privacy/anonymize');
+  const { PT_BR } = await import('../../../plugins/claudin/src/report/messages/pt-BR');
+  const b = JSON.parse(readFileSync(new URL('../../../report-ui/fixtures/red.json', import.meta.url), 'utf8'));
+  for (const p of b.periods) p.spend.extensions = [{ kind: 'mcp-server', name: 'github', calls: 3, tokensPct: 10, costPct: 10 }, { kind: 'skill', name: 'segredo-do-cliente', calls: 1, tokensPct: 1, costPct: 1 }];
+  const a = anonymize(b, PT_BR);
+  const text = JSON.stringify(a);
+  expect(text).not.toContain('github');
+  expect(text).not.toContain('segredo-do-cliente');
+  // red.json tem a extensão github em Segurança: o mesmo número nos dois lugares.
+  const idx = b.periods[0].safety.thirdPartyExtensions.names.findIndex((o: { kind: string; name: string }) => o.kind === 'mcp-server' && o.name === 'github');
+  expect(a.periods[0]!.spend.extensions[0]!.name).toBe(a.periods[0]!.safety.thirdPartyExtensions.names[idx]!.name);
+  expect(a.periods[0]!.spend.extensions[0]!.name).toMatch(/^extensão \d+$/);
+  expect(a.periods.map((p) => p.spend.extensions[0]!.name)).toEqual(a.periods.map(() => a.periods[0]!.spend.extensions[0]!.name));
+});

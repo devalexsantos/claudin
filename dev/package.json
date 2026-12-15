@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ferramentas de desenvolvimento do ClaudIn. N\u00e3o vai para o usu\u00e1rio.",
+  "description": "Ferramentas de desenvolvimento do ClaudIn. Não vai para o usuário.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ../plugins/claudin/tsconfig.json && tsc --noEmit -p ../report-ui/tsconfig.json",
     "test": "vitest run",
@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
     "playwright-core": "1.66.0",
     "tsx": "4.23.16",
     "typescript": "7.0.2",

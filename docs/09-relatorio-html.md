@@ -243,6 +243,8 @@ Regras:
 5. Paleta com contraste suficiente em claro e escuro e distinguível para daltônicos. As três cores de nota **só** aparecem em notas e achados; gráficos de quantidade usam tons de uma cor neutra.
 6. Datas, moeda e separador decimal no padrão brasileiro (`Intl.NumberFormat('pt-BR')` e `Intl.DateTimeFormat('pt-BR')`, que existem no navegador).
 
+**Como ficou no Marco 10.** Além dos oito componentes, `StackRows` (barras empilhadas de 100%, uma por mês, para os assuntos ao longo do tempo: 4 assuntos e "outros") e `Stats` (números grandes com o que contam escrito embaixo). `HBars` é feito em caixas, não em SVG, para o texto não encolher no celular. Frases, totais, séries da Evolução e faixas de estado vêm de funções puras do núcleo (`report/insight-lines.ts`, `report/evolution.ts`, `report/states.ts`). Na impressão, a página monta todas as seções em sequência (menos o Glossário) e esconde botões e seletores. Com um projeto escolhido, os blocos com IA não aparecem: os itens das análises ainda não guardam o projeto (`PROGRESSO.md`, divergências).
+
 ## 6. Aparência
 
 A sessão de construção define a direção visual no Marco 9 e **mostra ao dono antes de construir as seções** (decisão D3): uma página de referência em `report-ui` com cores, tipos, cartão de nota, um bloco com gráfico e uma ação aberta.

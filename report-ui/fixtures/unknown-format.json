@@ -1,0 +1,341 @@
+{
+ "schemaVersion": 1,
+ "tool": {
+  "name": "claudin",
+  "version": "0.1.0"
+ },
+ "generatedAt": "2026-12-14T12:00:00.000Z",
+ "locale": "pt-BR",
+ "defaultPeriod": "7d",
+ "anonymous": false,
+ "scope": {
+  "kind": "global"
+ },
+ "utcOffsetMinutes": -180,
+ "billing": {
+  "kind": "usage",
+  "source": "none"
+ },
+ "periods": [],
+ "prices": {
+  "verifiedAt": "2026-12-13"
+ },
+ "notVerified": [
+  "usage-outside-this-machine",
+  "backup-and-restore",
+  "production-separation",
+  "code-vulnerabilities",
+  "plan-limits",
+  "real-bill"
+ ],
+ "claudeOwn": {
+  "planLimits": null,
+  "allTime": null,
+  "statsDays": [],
+  "insights": null,
+  "managedSettings": {
+   "present": false
+  }
+ },
+ "days": [
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-10",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "d3ec0138",
+     "calls": 3,
+     "sessions": 1,
+     "costUsd": 0.13,
+     "tokens": {
+      "input": 300,
+      "cacheWrite5m": 11000,
+      "cacheWrite1h": 5000,
+      "cacheRead": 10000,
+      "output": 1700
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 3,
+       "costUsd": 0.13
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0.04,
+     "activeMinutes": 1,
+     "waitingMinutes": null,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 1,
+     "toolFailures": 0
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "auto": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-11",
+   "closed": true,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "096dfa96",
+     "calls": 1,
+     "sessions": 1,
+     "costUsd": 0.03,
+     "tokens": {
+      "input": 1000,
+      "cacheWrite5m": 0,
+      "cacheWrite1h": 0,
+      "cacheRead": 160000,
+      "output": 1000
+     },
+     "byModel": [
+      {
+       "model": "claude-sonnet-5-5",
+       "calls": 1,
+       "costUsd": 0.03
+      }
+     ],
+     "longContextCostUsd": 0.03,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0,
+     "waitingMinutes": null,
+     "userPrompts": 0,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 1,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "default": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-13",
+   "closed": false,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [
+    {
+     "projectId": "096dfa96",
+     "calls": 1,
+     "sessions": 1,
+     "costUsd": 0,
+     "tokens": {
+      "input": 200,
+      "cacheWrite5m": 400,
+      "cacheWrite1h": 0,
+      "cacheRead": 0,
+      "output": 100
+     },
+     "byModel": [
+      {
+       "model": "claude-haiku-5-5",
+       "calls": 1,
+       "costUsd": 0
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0,
+     "waitingMinutes": null,
+     "userPrompts": 0,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 0,
+     "toolResults": 0,
+     "toolFailures": null
+    }
+   ],
+   "sessionsStarted": 0,
+   "startingWeightMedian": null,
+   "sessionsByMode": {
+    "default": 1
+   },
+   "overlappingPublishes": 0,
+   "snapshot": null,
+   "planLimits": null,
+   "thresholdsVersion": 2
+  },
+  {
+   "schemaVersion": 1,
+   "day": "2026-12-14",
+   "closed": false,
+   "origin": "measured",
+   "claudeStats": null,
+   "byProject": [],
+   "sessionsStarted": 0,
+   "startingWeightMedian": null,
+   "sessionsByMode": {},
+   "overlappingPublishes": 0,
+   "snapshot": {
+    "guards": 0,
+    "broadRules": 0,
+    "thirdPartyExtensions": 0,
+    "envFilesTracked": 0,
+    "secretsLikely": 0,
+    "thresholdsVersion": 2
+   },
+   "planLimits": null,
+   "thresholdsVersion": 2
+  }
+ ],
+ "actionsLog": [],
+ "ai": {
+  "consent": "declined",
+  "state": "off",
+  "tier": "fast",
+  "coverage": {
+   "labeled": 0,
+   "pending": 0
+  },
+  "analyses": [],
+  "topicTrend": [],
+  "codes": {},
+  "usage": {
+   "thisRun": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   },
+   "thisMonth": {
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "costUsd": 0
+   }
+  }
+ },
+ "diagnostics": {
+  "filesRead": 3,
+  "filesSkipped": 0,
+  "filesFromCache": 0,
+  "invalidLines": 0,
+  "unknownLineTypes": {
+   "tipo-novo": 12
+  },
+  "unknownTools": {},
+  "unpairedToolUses": 0,
+  "unpricedCalls": 0,
+  "syncIncomplete": false,
+  "notes": [
+   "cache-validity-unknown"
+  ]
+ }
+}

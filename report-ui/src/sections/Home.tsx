@@ -16,6 +16,7 @@ import { PILLARS } from '../../../plugins/claudin/src/scale/ratings';
 import { weekWindow, localHourStamp } from '../../../plugins/claudin/src/metrics/billing';
 import { formatWhen } from '../../../plugins/claudin/src/util/format';
 import { actionTitle } from '../../../plugins/claudin/src/report/text';
+import { readingStates } from '../../../plugins/claudin/src/report/states';
 
 export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
   const T = useTexts();
@@ -35,6 +36,7 @@ export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; a
       </header>
       {b.anonymous ? <Banner>{T.M['ui.anon']}</Banner> : null}
       {b.diagnostics.syncIncomplete ? <Banner kind="warn">{T.M['state.syncIncomplete']}</Banner> : null}
+      {readingStates(b).map((h) => <Banner key={h.id} kind="warn">{T.headline(h)}</Banner>)}
       {period.calls < 20 && period.calls > 0 ? <Banner>{T.M['state.fewCalls']}</Banner> : null}
 
       <div class="grid-3">

@@ -38,11 +38,23 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
   const usage = await bundleOf('ai-prompts', { ai: 'granted', side: true });
   const running: ReportBundle = { ...full, ai: { ...full.ai, state: 'running', analyses: full.ai.analyses.map((a) => (a.id === 'i1' ? { ...a, state: 'pending', headline: null, body: null } : a)) } };
   const syncing: ReportBundle = { ...full, diagnostics: { ...full.diagnostics, syncIncomplete: true } };
+  // Estados especiais (docs/05, seção 8) que só dependem da leitura: derivados do pacote completo.
+  const reading: ReportBundle = {
+    ...usage,
+    diagnostics: { ...usage.diagnostics, filesRead: 40, filesSkipped: 5, invalidLines: 3 },
+    periods: usage.periods.map((p) => ({ ...p, spend: { ...p.spend, byModel: [...p.spend.byModel, { model: 'claude-futuro-9', tier: 'unknown', calls: 2, tokens: 3000, costUsd: null }] } })),
+  };
+  const first = await bundleOf('single');
+  const empty: ReportBundle = { ...first, periods: [] };
+  const unknown: ReportBundle = { ...first, periods: [], diagnostics: { ...first.diagnostics, filesRead: 3, unknownLineTypes: { 'tipo-novo': 12 } } };
   return {
     full,
     'full-usage': usage,
     'full-en': await bundleOf('ai-prompts', { ai: 'granted', plan: true, locale: 'en', side: true }),
-    'first-run': await bundleOf('single'),
+    'first-run': first,
+    'reading-issues': reading,
+    'no-conversations': empty,
+    'unknown-format': unknown,
     'few-calls': await bundleOf('chunks'),
     syncing,
     red: await bundleOf('unsafe', { plan: true }),
@@ -61,6 +73,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const [name, b] of Object.entries(all)) {
     writeFileSync(join(OUT, `${name}.json`), JSON.stringify(b, null, 1) + '\n');
     const p = b.periods[0];
-    console.log(name.padEnd(14), `calls=${p?.calls ?? 0}`, `ai=${b.ai.state}`, `billing=${b.billing.kind}`, `actions=${p?.actions.length ?? 0}`, `spend=${p?.ratings.spend.rating}`);
+    console.log(name.padEnd(16), `calls=${p?.calls ?? 0}`, `ai=${b.ai.state}`, `billing=${b.billing.kind}`, `actions=${p?.actions.length ?? 0}`, `spend=${p?.ratings.spend.rating}`);
   }
 }
