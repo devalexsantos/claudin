@@ -101,6 +101,11 @@ export interface GenerateInput {
   args: string;
   surface: string;
   isInteractive: boolean;
+  /**
+   * Sem tela conhecida, mas talvez haja uma: o app de computador e a extensão rodam pelo SDK e só entram na lista
+   * de telas quando algo pede para desenhar. Com isto, o painel é tentado; não desenhado, vale a mensagem de texto.
+   */
+  mayAsk?: boolean;
   dev?: DevOptions;
 }
 
@@ -153,7 +158,8 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     // Funcionam sem licença: a ajuda, os três comandos da licença e apagar o que a IA escreveu (docs/10, seção 2).
     if (cmd.kind === 'help') return { text: M['help.text'], bundle: null };
     const clockNow = dev.now ?? (await $.clock.now());
-    if (cmd.kind === 'activate') return { text: await activateCommand($, paths, M, cmd.key, input.isInteractive, clockNow, { settings, suggested }), bundle: null };
+    const canAsk = input.isInteractive || input.mayAsk === true;
+    if (cmd.kind === 'activate') return { text: await activateCommand($, paths, M, cmd.key, { interactive: input.isInteractive, canAsk }, clockNow, { settings, suggested }), bundle: null };
     if (cmd.kind === 'deactivate') return { text: await deactivateCommand($, paths, M), bundle: null };
     if (cmd.kind === 'license') return { text: await licenseCommand($, paths, M, locale, clockNow), bundle: null };
     if (cmd.kind === 'ai' && cmd.action === 'delete') return { text: await aiCommand($, paths, settings, cmd.action, cmd.analysis, M, clockNow), bundle: null };
@@ -162,7 +168,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (!license.state.isLicensed) {
       // D37: numa conversa aberta, quem nunca ativou recebe um painel: o idioma (se ainda não escolheu) e a chave.
       // Ativou, o relatório pedido sai em seguida. Nada do histórico é lido antes disso.
-      if (license.state.state === 'none' && input.isInteractive && dev.locale === undefined) {
+      if (license.state.state === 'none' && canAsk && dev.locale === undefined) {
         const askLanguage = settings.language === null;
         if (await openActivate($, paths, settings, suggested, input, askLanguage)) return { text: M[askLanguage ? 'welcome.reply' : 'license.paneReply'], bundle: null };
       }
@@ -172,8 +178,9 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (cmd.kind === 'bad-period') return { text: M['summary.badPeriod'], bundle: null };
     if (cmd.kind === 'config') {
       const line = currentSettingsLine(settings, locale);
-      if (!input.isInteractive) return { text: `${line}\n${M['config.nonInteractive']}`, bundle: null };
+      if (!canAsk) return { text: `${line}\n${M['config.nonInteractive']}`, bundle: null };
       if (await openConfig($, paths, settings, suggested)) return { text: M['config.reply'], bundle: null };
+      if (!input.isInteractive) return { text: `${line}\n${M['config.nonInteractive']}`, bundle: null };
       return { text: `${M['config.paneFailed']}\n${line}`, bundle: null };
     }
     if (cmd.kind === 'done') return { text: await markActionDone($, paths, cmd.target, dev, M, locale), bundle: null };
@@ -184,10 +191,10 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
 
     // Primeira execução interativa: o idioma vem antes de qualquer leitura (docs/14, seção 3.3).
     let prefix = '';
-    if (settings.language === null && input.isInteractive && dev.locale === undefined) {
+    if (settings.language === null && canAsk && dev.locale === undefined) {
       const opened = await openSetup($, paths, settings, suggested, input);
       if (opened) return { text: M['setup.reply'], bundle: null };
-      prefix = fill(M['setup.paneFailed'], { language: suggested === 'en' ? 'English' : 'Português (Brasil)' }) + '\n';
+      if (input.isInteractive) prefix = fill(M['setup.paneFailed'], { language: suggested === 'en' ? 'English' : 'Português (Brasil)' }) + '\n';
     }
 
     const now = dev.now ?? (await $.clock.now());

@@ -59,6 +59,10 @@ export function isClaudinPanel(requestId: unknown): boolean {
 async function openPanel($: Host, title: string, rows: number): Promise<boolean> {
   try {
     const r = await $.ui.open({ id: PANEL_ID, title, focus: true, closeOnEscape: true, holdToasts: true, rows });
+    if (!r.isPlaced) {
+      // Sem tela que desenhe: o painel ficaria aberto à espera de uma. Fecha, e quem chamou usa o texto.
+      try { await $.ui.close({ id: PANEL_ID }); } catch { /* já fechado */ }
+    }
     return r.isPlaced;
   } catch {
     return false;
@@ -70,6 +74,7 @@ export async function openSetup($: Host, paths: ProductPaths, settings: Settings
   panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   const ok = await openPanel($, messagesFor(suggested)['setup.title'], 8);
   if (!ok) panel = null;
+  else if (panel.pending) panel.pending = { ...panel.pending, isInteractive: true, mayAsk: false };
   return ok;
 }
 
@@ -95,6 +100,7 @@ export async function openActivate($: Host, paths: ProductPaths, settings: Setti
   const M = messagesFor(askLanguage ? suggested : effectiveLocale(settings, suggested));
   const ok = await openPanel($, M[askLanguage ? 'welcome.title' : 'license.pane.title'], 10);
   if (!ok) panel = null;
+  else if (panel.pending) panel.pending = { ...panel.pending, isInteractive: true, mayAsk: false };
   return ok;
 }
 

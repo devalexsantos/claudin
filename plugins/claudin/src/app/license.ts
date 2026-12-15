@@ -28,12 +28,13 @@ export function noLicenseText(M: Messages, state: LicenseState): string {
 
 /** /claudin activate [chave]. Sem chave: o painel com o campo, ou a explicação de como passar a chave. */
 export async function activateCommand(
-  $: Host, paths: ProductPaths, M: Messages, rawKey: string | null, interactive: boolean, now: number,
+  $: Host, paths: ProductPaths, M: Messages, rawKey: string | null, screen: { interactive: boolean; canAsk: boolean }, now: number,
   panel: { settings: Settings; suggested: Locale },
 ): Promise<string> {
   if (rawKey !== null) return (await activateKey($, paths, M, rawKey, now)).text;
-  if (!interactive) return M['license.needKey'];
+  if (!screen.canAsk) return M['license.needKey'];
   if (await openActivate($, paths, panel.settings, panel.suggested, null, false)) return M['license.paneReply'];
+  if (!screen.interactive) return M['license.needKey'];
   return `${M['license.paneFailed']}\n${M['license.needKey']}`;
 }
 

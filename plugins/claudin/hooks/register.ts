@@ -33,7 +33,8 @@ export function register(on: On) {
       // versão do Claude Code sem a lista: fica o que o session.start disse
     }
     const here = surfaces[0] ?? surface;
-    const text = await generate($, { args: e.args ?? '', surface: here, isInteractive: isInteractive || surfaces.length > 0 });
+    const screen = isInteractive || surfaces.length > 0;
+    const text = await generate($, { args: e.args ?? '', surface: here, isInteractive: screen, mayAsk: !screen });
     return { text, isTextDisplayOnly: true };
   });
 
