@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 // Gráficos (docs/09, seção 5), sem biblioteca. SVG e CSS; cada um tem nome acessível igual à frase do título e uma
 // tabela equivalente para leitor de tela e impressão. Quantidade usa tons de uma cor só; nota nunca aparece aqui.
 
@@ -26,7 +27,7 @@ export function Spark(p: { title: string; head: [string, string]; points: Point[
     <figure class="spark" aria-label={p.title}>
       <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title} preserveAspectRatio="none">
         <path class="spark-area" d={area} />
-        <path class="spark-line" d={line} />
+        <path class="spark-line" d={line} pathLength={1} />
       </svg>
       <ChartTable caption={p.title} head={p.head} rows={p.points} />
     </figure>
@@ -107,7 +108,7 @@ export function SplitBar(p: { title: string; head: [string, string]; parts: Poin
 }
 
 /** Barra de limite com a marca da projeção. A cor só reforça o texto que vem junto. */
-export function Progress(p: { title: string; usedPct: number; projectedPct: number | null; level: 'normal' | 'yellow' | 'red'; left: string; right: string }) {
+export function Progress(p: { title: string; usedPct: number; projectedPct: number | null; level: 'normal' | 'yellow' | 'red'; left: ComponentChildren; right: ComponentChildren }) {
   const used = Math.max(0, Math.min(100, p.usedPct));
   const mark = p.projectedPct === null ? null : Math.max(0, Math.min(100, p.projectedPct));
   return (

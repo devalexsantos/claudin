@@ -330,7 +330,7 @@
    },
    "projects": [
     {
-     "id": "fa956e8d",
+     "id": "3cfd93db",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -408,7 +408,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.8700000000000006,
       "activeMinutes": 89,
       "maxContextTokens": 24000,
@@ -419,7 +419,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.17400000000000002,
       "activeMinutes": 16,
       "maxContextTokens": 24000,
@@ -430,7 +430,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.116,
       "activeMinutes": 11,
       "maxContextTokens": 24000,
@@ -1115,7 +1115,7 @@
    },
    "projects": [
     {
-     "id": "fa956e8d",
+     "id": "3cfd93db",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -1193,7 +1193,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.8700000000000006,
       "activeMinutes": 89,
       "maxContextTokens": 24000,
@@ -1204,7 +1204,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.17400000000000002,
       "activeMinutes": 16,
       "maxContextTokens": 24000,
@@ -1215,7 +1215,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "fa956e8d",
+      "projectId": "3cfd93db",
       "costUsd": 0.116,
       "activeMinutes": 11,
       "maxContextTokens": 24000,
@@ -1515,7 +1515,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 6,
      "sessions": 1,
      "costUsd": 0.17,
@@ -1593,7 +1593,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 4,
      "sessions": 1,
      "costUsd": 0.12,
@@ -1671,7 +1671,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1749,7 +1749,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1827,7 +1827,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 30,
      "sessions": 1,
      "costUsd": 0.87,
@@ -1905,7 +1905,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "fa956e8d",
+     "projectId": "3cfd93db",
      "calls": 1,
      "sessions": 1,
      "costUsd": 0.03,
@@ -2526,25 +2526,25 @@
   "topicTrend": [
    {
     "month": "2026-12",
-    "projectId": "fa956e8d",
+    "projectId": "3cfd93db",
     "topic": "dados",
     "costUsd": 0.87
    },
    {
     "month": "2026-12",
-    "projectId": "fa956e8d",
+    "projectId": "3cfd93db",
     "topic": "login",
     "costUsd": 0.26
    },
    {
     "month": "2026-12",
-    "projectId": "fa956e8d",
+    "projectId": "3cfd93db",
     "topic": "tela de relatórios",
     "costUsd": 0.12
    },
    {
     "month": "2026-12",
-    "projectId": "fa956e8d",
+    "projectId": "3cfd93db",
     "topic": "cobrança",
     "costUsd": 0.09
    }
@@ -2552,7 +2552,7 @@
   "codes": {
    "H1": "i4:sess-ai-login:0",
    "H2": "i7:sess-ai-relatorios",
-   "H3": "i9:fa956e8d:publish-unchecked",
+   "H3": "i9:3cfd93db:publish-unchecked",
    "H4": "i6:sess-ai-relatorios",
    "H5": "i8:f103e2932159954d"
   },

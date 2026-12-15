@@ -118,8 +118,8 @@ main { min-width: 0; }
 
 /* Cartão de nota */
 .rating-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
-  border-top: 4px solid var(--rc, var(--unrated)); transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
-.rating-card:hover { transform: translateY(-1px); }
+  border-top: 4px solid var(--rc, var(--unrated)); transition: box-shadow .15s var(--ease); }
+.rating-card:hover { box-shadow: var(--shadow), 0 0 0 1px var(--rc, var(--line)); }
 .rating-card[data-rating="green"] { --rc: var(--green); --rcb: var(--green-bg); }
 .rating-card[data-rating="yellow"] { --rc: var(--yellow); --rcb: var(--yellow-bg); }
 .rating-card[data-rating="red"] { --rc: var(--red); --rcb: var(--red-bg); }
@@ -200,7 +200,10 @@ main { min-width: 0; }
 .bar.today { fill: var(--accent); }
 .hbar-track { fill: var(--data-track); }
 .hbar { fill: var(--data-2); transform-box: fill-box; transform-origin: left; animation: growx .4s var(--ease) both; }
-.spark-line { fill: none; stroke: var(--data-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark-line { fill: none; stroke: var(--data-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .6s var(--ease) both; }
+.spark-area { animation: fade .6s var(--ease) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes fade { from { opacity: 0; } }
 .spark-area { fill: var(--data-4); opacity: .55; }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes growx { from { transform: scaleX(0); } }
@@ -210,7 +213,7 @@ main { min-width: 0; }
 .split-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
 .split-legend b { color: var(--ink); font-weight: 600; }
 .progress { position: relative; height: 12px; border-radius: 999px; background: var(--data-track); }
-.progress > .fill { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: var(--data-1); animation: growx .6s var(--ease) both; transform-origin: left; }
+.progress > .fill { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: var(--data-1); animation: growx .4s var(--ease) both; transform-origin: left; }
 .progress > .mark { position: absolute; top: -5px; bottom: -5px; left: var(--m); width: 2px; background: var(--ink); border-radius: 1px; }
 .progress[data-level="yellow"] > .fill { background: var(--yellow); }
 .progress[data-level="red"] > .fill { background: var(--red); }

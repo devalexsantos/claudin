@@ -80,10 +80,11 @@ describe('Início', () => {
   });
   test('troca de período e de projeto: o endereço acompanha e a tela muda', async () => {
     const o = await open(writeReport(dir, 'projects'));
-    const before = await o.page.locator('main').innerText();
+    const before = await o.page.locator('main .lede').first().innerText();
     await o.page.getByRole('button', { name: PT_BR['ui.period.30d'] }).click();
     await o.page.waitForFunction(() => location.hash.includes('p=30d'));
-    await expect.poll(() => o.page.locator('main').innerText()).not.toBe(before);
+    await expect.poll(() => o.page.locator('main .lede').first().innerText()).not.toBe(before);
+    await expect.poll(() => o.page.getByRole('button', { name: PT_BR['ui.period.30d'] }).getAttribute('aria-pressed')).toBe('true');
     const select = o.page.locator('select.select');
     const values = await select.locator('option').evaluateAll((os) => os.map((x) => (x as HTMLOptionElement).value).filter(Boolean));
     expect(values.length).toBeGreaterThan(1);
@@ -112,6 +113,33 @@ describe('Sobre', () => {
     const none = await open(writeReport(dir, 'red'), 'about');
     expect(await none.page.locator('#about-side').count()).toBe(0);
     await none.close();
+  });
+});
+
+describe('movimento (docs/09, seção 7)', () => {
+  test('com menos movimento, nada anima e o número aparece pronto', async () => {
+    const ctx = await browser.newContext({ offline: true, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(`file://${writeReport(dir, 'full')}`);
+    await page.waitForSelector('main h1');
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(await page.locator('.progress-labels span[aria-hidden="true"]').first().innerText()).toContain('62%');
+    await ctx.close();
+  });
+  test('sem preferência: tudo termina em até 1 s, nada em laço, número final escrito e o cartão não muda de lugar', async () => {
+    const o = await open(writeReport(dir, 'full'));
+    const card = o.page.locator('.rating-card').first();
+    await card.scrollIntoViewIfNeeded();
+    await o.page.waitForTimeout(700);
+    const before = await card.boundingBox();
+    await card.hover();
+    await o.page.waitForTimeout(1000);
+    expect(await card.boundingBox()).toEqual(before);
+    const left = await o.page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => (a as CSSAnimation).animationName ?? 'x'));
+    expect(left).toEqual([]);
+    expect(await o.page.locator('.progress-labels span[aria-hidden="true"]').first().innerText()).toContain('62%');
+    expect(await o.page.locator('.progress-labels .sr-only').first().innerText()).toContain('62%');
+    await o.close();
   });
 });
 

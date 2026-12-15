@@ -296,7 +296,7 @@
    },
    "projects": [
     {
-     "id": "bf376f29",
+     "id": "82f77115",
      "name": "app",
      "costUsd": 0.35,
      "costPct": 100,
@@ -328,7 +328,7 @@
      {
       "rank": 1,
       "day": "2026-12-08",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.05,
       "activeMinutes": 0.3,
       "maxContextTokens": 23000,
@@ -339,7 +339,7 @@
      {
       "rank": 2,
       "day": "2026-12-09",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.05,
       "activeMinutes": 0.3,
       "maxContextTokens": 23000,
@@ -350,7 +350,7 @@
      {
       "rank": 3,
       "day": "2026-12-10",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.05,
       "activeMinutes": 0.3,
       "maxContextTokens": 23000,
@@ -1073,7 +1073,7 @@
    },
    "projects": [
     {
-     "id": "bf376f29",
+     "id": "82f77115",
      "name": "app",
      "costUsd": 2.72,
      "costPct": 100,
@@ -1149,7 +1149,7 @@
      {
       "rank": 1,
       "day": "2026-11-15",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.114,
       "activeMinutes": 0.3,
       "maxContextTokens": 183000,
@@ -1160,7 +1160,7 @@
      {
       "rank": 2,
       "day": "2026-11-16",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.114,
       "activeMinutes": 0.3,
       "maxContextTokens": 183000,
@@ -1171,7 +1171,7 @@
      {
       "rank": 3,
       "day": "2026-11-17",
-      "projectId": "bf376f29",
+      "projectId": "82f77115",
       "costUsd": 0.114,
       "activeMinutes": 0.3,
       "maxContextTokens": 183000,
@@ -4138,7 +4138,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4216,7 +4216,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4294,7 +4294,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4372,7 +4372,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4450,7 +4450,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4528,7 +4528,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4606,7 +4606,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4684,7 +4684,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4762,7 +4762,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4840,7 +4840,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4918,7 +4918,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -4996,7 +4996,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5074,7 +5074,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5152,7 +5152,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5230,7 +5230,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5308,7 +5308,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5386,7 +5386,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5464,7 +5464,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5542,7 +5542,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.11,
@@ -5620,7 +5620,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -5698,7 +5698,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -5776,7 +5776,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -5854,7 +5854,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -5932,7 +5932,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6010,7 +6010,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6088,7 +6088,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6166,7 +6166,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6244,7 +6244,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6322,7 +6322,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,
@@ -6400,7 +6400,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bf376f29",
+     "projectId": "82f77115",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.05,

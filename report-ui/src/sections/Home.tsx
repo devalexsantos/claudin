@@ -9,6 +9,7 @@ import { routeHash } from '../route';
 import { Banner, Block } from '../components/basics';
 import { ActionCard, RatingCard, comparisonText } from '../components/cards';
 import { AiBlock, aiStateLine } from '../components/ai';
+import { CountUp } from '../components/CountUp';
 import { Progress, Spark } from '../charts/charts';
 import type { Point } from '../charts/charts';
 import { PILLARS } from '../../../plugins/claudin/src/scale/ratings';
@@ -88,7 +89,7 @@ function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }
     <>
       {week ? (
         <Progress title={T.M['ui.plan.title']} usedPct={week.usedPct} projectedPct={week.projectedPct} level={level}
-          left={T.t('ui.plan.used', { pct: Math.round(week.usedPct) })}
+          left={<CountUp id={`plan-used-${p.period.id}`} value={Math.round(week.usedPct)} render={(v) => T.t('ui.plan.used', { pct: v })} />}
           right={week.projectedPct !== null && week.projectedPct > week.usedPct ? T.t('ui.plan.pace', { pct: week.projectedPct }) : week.resetsAt ? T.t('ui.plan.resets', { when: formatWhen(localHourStamp(week.resetsAt, p.b.utcOffsetMinutes), T.L) }) : ''} />
       ) : null}
       <div class="spark">
