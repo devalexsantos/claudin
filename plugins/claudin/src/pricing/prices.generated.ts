@@ -2,7 +2,7 @@
 import type { PriceTable } from './types';
 
 export const PRICES: PriceTable = {
-  verifiedAt: "2026-12-13",
+  verifiedAt: "2026-12-15",
   models: [
     {"name":"Claude Fable 5.2","match":"^claude-fable-5-2(?!\\d)","tier":"strongest","input":8,"output":40,"cacheWrite5m":10,"cacheWrite1h":16,"cacheRead":0.2,"fast":{"input":16,"output":80}},
     {"name":"Claude Mythos 5.2","match":"^claude-mythos-5-2(?!\\d)","tier":"strongest","input":8,"output":40,"cacheWrite5m":10,"cacheWrite1h":16,"cacheRead":0.2,"fast":{"input":16,"output":80}},

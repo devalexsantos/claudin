@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "currency": "USD",
   "unit": "per-million-tokens",
-  "verifiedAt": "2026-12-13",
+  "verifiedAt": "2026-12-15",
   "howToUse": [
     "Os modelos são avaliados na ordem em que aparecem; a primeira expressão em 'match' que casar com o identificador do modelo vale.",
     "Se nenhum casar, a chamada fica sem preço (unpricedCalls). Nunca estimar.",
@@ -14,7 +14,7 @@
   "providers": {
     "anthropic": {
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "verifiedAt": "2026-12-13",
+      "verifiedAt": "2026-12-15",
       "verification": "Valores lidos da página em 13/12/2026. A linha do Opus 5.5 foi conferida duas vezes e usada no cálculo do Teste 2. As demais vieram de uma leitura só: conferir antes do lançamento.",
       "idsConfirmed": [
         "claude-fable-5-2",
