@@ -1,5 +1,5 @@
 // Resumo devolvido na conversa (docs/05, seção 4): até 8 linhas e 400 caracteres. Só números e textos do catálogo.
-import { fill, formatInt, formatShortDay, formatTokens, formatUsd } from '../util/format';
+import { fill, formatInt, formatShortDay, formatTokens } from '../util/format';
 import { weekWindow } from '../metrics/billing';
 import { messagesFor } from './messages/index';
 import type { ReportBundle } from './bundle';
@@ -24,20 +24,17 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     const to = formatShortDay(lastDay(p7.window.to), L);
     lines.push(b.scope.kind === 'project' ? fill(M['summary.headerProject'], { from, to, name: b.scope.name }) : fill(M['summary.header'], { from, to }));
   }
-  // Quem tem plano vê tokens e a parte do limite da semana, nunca dólar (D34; docs/05, seção 4).
+  // D36: todos veem tokens; quem tem plano vê também a parte do limite da semana. Dólar nunca no resumo.
   const plan = b.billing.kind === 'plan';
   const week = plan && b.scope.kind === 'global' && b.billing.source === 'now' ? weekWindow(b.claudeOwn?.planLimits ?? null) : null;
   for (const p of b.periods) {
-    const cost = p.spend.costUsd.total;
-    const values = { days: p.window.days, calls: formatInt(p.calls, L), cost: cost === null ? '' : formatUsd(cost, L), tokens: formatTokens(p.spend.tokens.total, L) };
+    const values = { days: p.window.days, calls: formatInt(p.calls, L), tokens: formatTokens(p.spend.tokens.total, L) };
     if (p.id === 'custom') {
       const from = formatShortDay(localDayOfIso(p.window.from, off), L);
       const to = formatShortDay(lastDay(p.window.to), L);
-      lines.push(fill(M[plan ? 'summary.custom.plan' : cost === null ? 'summary.customNoCost' : 'summary.custom'], { ...values, from, to }));
-    } else if (plan) {
-      lines.push(p.id === '7d' && week ? fill(M['summary.period.planWeek'], { ...values, pct: Math.round(week.usedPct) }) : fill(M['summary.period.plan'], values));
+      lines.push(fill(M['summary.custom'], { ...values, from, to }));
     } else {
-      lines.push(fill(M[cost === null ? 'summary.periodNoCost' : 'summary.period'], values));
+      lines.push(p.id === '7d' && week ? fill(M['summary.period.planWeek'], { ...values, pct: Math.round(week.usedPct) }) : fill(M['summary.period'], values));
     }
   }
   const main = b.periods.find((p) => p.id === b.defaultPeriod) ?? p7;
@@ -45,6 +42,11 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     lines.splice(1, 0, fill(M['summary.ratings'], { spend: M[`rating.${main.ratings.spend.rating}`], performance: M[`rating.${main.ratings.performance.rating}`], safety: M[`rating.${main.ratings.safety.rating}`] }));
     const first = main.actions.find((a) => !a.following);
     if (first) lines.splice(2, 0, fill(M['summary.firstAction'], { title: actionTitle(M, first.id) }));
+    // D36: a economia de tokens logo depois das notas.
+    const s = main.savings;
+    const saved = s?.achieved?.state === 'compared' && s.achieved.pct > 0 ? fill(M['summary.saved'], { pct: formatInt(s.achieved.pct, L) }) : null;
+    const possible = s?.possible ? fill(M[`summary.savings.${s.possible.kind}`], { pct: formatInt(s.possible.pct, L) }) : null;
+    for (const line of [saved, possible].reverse()) if (line) lines.splice(2, 0, line);
   }
   lines.push(...extra);
   if (opened) {

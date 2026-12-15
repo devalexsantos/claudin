@@ -13,6 +13,7 @@ import type { NodeRunOptions } from '../node-host/run';
 import { createFakeModel } from '../node-host/fake-model';
 import { addModelCalls } from './model-calls-fixture';
 import type { ReportBundle } from '../../plugins/claudin/src/report/bundle';
+import { savingsOf } from '../../plugins/claudin/src/report/savings';
 
 const OUT = fileURLToPath(new URL('../../report-ui/fixtures/', import.meta.url));
 const DAY = 86_400_000;
@@ -44,6 +45,15 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
     diagnostics: { ...usage.diagnostics, filesRead: 40, filesSkipped: 5, invalidLines: 3 },
     periods: usage.periods.map((p) => ({ ...p, spend: { ...p.spend, byModel: [...p.spend.byModel, { model: 'claude-futuro-9', tier: 'unknown', calls: 2, tokens: 3000, costUsd: null }] } })),
   };
+  // Economia de tokens (D36): nenhum histórico de teste chega a 5% de economia possível. Derivado do completo: uma
+  // ação de uso com economia estimada na frente; a economia é recalculada pela mesma função do núcleo.
+  const savings: ReportBundle = {
+    ...full,
+    periods: full.periods.map((p) => {
+      const actions = [{ n: 1, id: 'one-task-per-conversation', pillar: 'spend' as const, scope: 'claude-code' as const, risk: 'low' as const, gain: { kind: 'at-least' as const, pct: 32 }, values: { pct: 48, sessions: 3, tokens: 290_000 }, following: false }, ...p.actions.map((a) => ({ ...a, n: a.following ? 0 : a.n + 1 }))];
+      return { ...p, actions, savings: savingsOf({ actions, days: full.days, marks: full.actionsLog, today: full.generatedAt.slice(0, 10) }) };
+    }),
+  };
   const first = await bundleOf('single');
   const empty: ReportBundle = { ...first, periods: [] };
   const unknown: ReportBundle = { ...first, periods: [], diagnostics: { ...first.diagnostics, filesRead: 3, unknownLineTypes: { 'tipo-novo': 12 } } };
@@ -53,6 +63,7 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
     'full-en': await bundleOf('ai-prompts', { ai: 'granted', plan: true, locale: 'en', side: true }),
     'first-run': first,
     'reading-issues': reading,
+    savings,
     'no-conversations': empty,
     'unknown-format': unknown,
     'few-calls': await bundleOf('chunks'),

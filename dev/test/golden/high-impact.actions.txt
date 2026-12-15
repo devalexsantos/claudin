@@ -1,6 +1,6 @@
 === 7d · pt-BR · confirm-remote-changes
 AÇÃO 1 · Confirmar antes de mexer em servidor
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Comandos que mexeram em servidor sem confirmação: 1. Mudanças na estrutura do banco de dados sem confirmação: 1.
@@ -22,7 +22,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · stop-bypass-mode
 AÇÃO 2 · Parar de desligar todas as confirmações
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Conversas com todas as confirmações desligadas: 1.
@@ -43,7 +43,7 @@ Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm
 
 === 7d · pt-BR · ask-before-push-and-delete
 AÇÃO 3 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -66,7 +66,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · protect-control-files
 AÇÃO 4 · Proteger os arquivos que controlam a IA
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 3.
@@ -87,7 +87,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · one-production-operation-at-a-time
 AÇÃO 5 · Uma publicação por vez
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que duas conversas publicaram no mesmo projeto com menos de 10 minutos de diferença: 2.
@@ -108,7 +108,7 @@ Daqui a 7 dias rode /claudin. As publicações ao mesmo tempo têm de cair.
 
 === 7d · en · confirm-remote-changes
 ACTION 1 · Confirm before changing a server
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Commands that changed a server without confirmation: 1. Changes to the database structure without confirmation: 1.
@@ -130,7 +130,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · stop-bypass-mode
 ACTION 2 · Stop turning off every confirmation
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Conversations with every confirmation turned off: 1.
@@ -151,7 +151,7 @@ Run /claudin again in 7 days. Conversations with confirmations turned off should
 
 === 7d · en · ask-before-push-and-delete
 ACTION 3 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -174,7 +174,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · protect-control-files
 ACTION 4 · Protect the files that control the AI
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times the AI changed files that control what it can do or how the project is published: 3.
@@ -195,7 +195,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · one-production-operation-at-a-time
 ACTION 5 · One publish at a time
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times two conversations published the same project less than 10 minutes apart: 2.
@@ -216,7 +216,7 @@ Run /claudin again in 7 days. Simultaneous publishes should drop.
 
 === 30d · pt-BR · confirm-remote-changes
 AÇÃO 1 · Confirmar antes de mexer em servidor
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Comandos que mexeram em servidor sem confirmação: 1. Mudanças na estrutura do banco de dados sem confirmação: 1.
@@ -238,7 +238,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · stop-bypass-mode
 AÇÃO 2 · Parar de desligar todas as confirmações
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Conversas com todas as confirmações desligadas: 1.
@@ -259,7 +259,7 @@ Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm
 
 === 30d · pt-BR · ask-before-push-and-delete
 AÇÃO 3 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -282,7 +282,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · protect-control-files
 AÇÃO 4 · Proteger os arquivos que controlam a IA
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 3.
@@ -303,7 +303,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · one-production-operation-at-a-time
 AÇÃO 5 · Uma publicação por vez
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que duas conversas publicaram no mesmo projeto com menos de 10 minutos de diferença: 2.
@@ -324,7 +324,7 @@ Daqui a 7 dias rode /claudin. As publicações ao mesmo tempo têm de cair.
 
 === 30d · en · confirm-remote-changes
 ACTION 1 · Confirm before changing a server
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Commands that changed a server without confirmation: 1. Changes to the database structure without confirmation: 1.
@@ -346,7 +346,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · stop-bypass-mode
 ACTION 2 · Stop turning off every confirmation
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Conversations with every confirmation turned off: 1.
@@ -367,7 +367,7 @@ Run /claudin again in 7 days. Conversations with confirmations turned off should
 
 === 30d · en · ask-before-push-and-delete
 ACTION 3 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -390,7 +390,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · protect-control-files
 ACTION 4 · Protect the files that control the AI
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times the AI changed files that control what it can do or how the project is published: 3.
@@ -411,7 +411,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · one-production-operation-at-a-time
 ACTION 5 · One publish at a time
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times two conversations published the same project less than 10 minutes apart: 2.

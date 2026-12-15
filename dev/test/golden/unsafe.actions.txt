@@ -1,6 +1,6 @@
 === 7d · pt-BR · stop-bypass-mode
 AÇÃO 1 · Parar de desligar todas as confirmações
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Conversas com todas as confirmações desligadas: 1.
@@ -21,7 +21,7 @@ Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm
 
 === 7d · pt-BR · ask-before-push-and-delete
 AÇÃO 2 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 5. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -44,7 +44,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · remove-broad-rules
 AÇÃO 3 · Tirar as regras amplas
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Regras que liberam programas inteiros sem pergunta: 7. Programas: curl, docker, git, npm, rm.
@@ -66,7 +66,7 @@ Daqui a 7 dias rode /claudin. O número de regras amplas tem de cair.
 
 === 7d · pt-BR · confirm-remote-changes
 AÇÃO 4 · Confirmar antes de mexer em servidor
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Comandos que mexeram em servidor sem confirmação: 0. Mudanças na estrutura do banco de dados sem confirmação: 1.
@@ -88,7 +88,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · protect-control-files
 AÇÃO 5 · Proteger os arquivos que controlam a IA
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 4.
@@ -109,7 +109,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · review-extensions
 AÇÃO 6 · Revisar as extensões
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Extensões de terceiros instaladas: 8. Extensões que veem cada comando da IA: 2. Entre elas: .guardtool, .notifier, analytics, db-local, github.
@@ -132,7 +132,7 @@ Daqui a 7 dias rode /claudin. O número de extensões de terceiros tem de cair.
 
 === 7d · en · stop-bypass-mode
 ACTION 1 · Stop turning off every confirmation
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Conversations with every confirmation turned off: 1.
@@ -153,7 +153,7 @@ Run /claudin again in 7 days. Conversations with confirmations turned off should
 
 === 7d · en · ask-before-push-and-delete
 ACTION 2 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 5. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -176,7 +176,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · remove-broad-rules
 ACTION 3 · Remove the broad rules
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Rules that allow whole programs without asking: 7. Programs: curl, docker, git, npm, rm.
@@ -198,7 +198,7 @@ Run /claudin again in 7 days. The number of broad rules should drop.
 
 === 7d · en · confirm-remote-changes
 ACTION 4 · Confirm before changing a server
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Commands that changed a server without confirmation: 0. Changes to the database structure without confirmation: 1.
@@ -220,7 +220,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · protect-control-files
 ACTION 5 · Protect the files that control the AI
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times the AI changed files that control what it can do or how the project is published: 4.
@@ -241,7 +241,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · review-extensions
 ACTION 6 · Review the extensions
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Third-party extensions installed: 8. Extensions that see every AI command: 2. Among them: .guardtool, .notifier, analytics, db-local, github.
@@ -264,7 +264,7 @@ Run /claudin again in 7 days. The number of third-party extensions should drop.
 
 === 30d · pt-BR · stop-bypass-mode
 AÇÃO 1 · Parar de desligar todas as confirmações
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Conversas com todas as confirmações desligadas: 1.
@@ -285,7 +285,7 @@ Daqui a 7 dias rode /claudin. As conversas com as confirmações desligadas têm
 
 === 30d · pt-BR · ask-before-push-and-delete
 AÇÃO 2 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 5. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -308,7 +308,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · remove-broad-rules
 AÇÃO 3 · Tirar as regras amplas
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Regras que liberam programas inteiros sem pergunta: 7. Programas: curl, docker, git, npm, rm.
@@ -330,7 +330,7 @@ Daqui a 7 dias rode /claudin. O número de regras amplas tem de cair.
 
 === 30d · pt-BR · confirm-remote-changes
 AÇÃO 4 · Confirmar antes de mexer em servidor
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Comandos que mexeram em servidor sem confirmação: 0. Mudanças na estrutura do banco de dados sem confirmação: 1.
@@ -352,7 +352,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · protect-control-files
 AÇÃO 5 · Proteger os arquivos que controlam a IA
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Vezes em que a IA alterou arquivos que controlam o que ela mesma pode fazer ou como o projeto é publicado: 4.
@@ -373,7 +373,7 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · review-extensions
 AÇÃO 6 · Revisar as extensões
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Extensões de terceiros instaladas: 8. Extensões que veem cada comando da IA: 2. Entre elas: .guardtool, .notifier, analytics, db-local, github.
@@ -396,7 +396,7 @@ Daqui a 7 dias rode /claudin. O número de extensões de terceiros tem de cair.
 
 === 30d · en · stop-bypass-mode
 ACTION 1 · Stop turning off every confirmation
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Conversations with every confirmation turned off: 1.
@@ -417,7 +417,7 @@ Run /claudin again in 7 days. Conversations with confirmations turned off should
 
 === 30d · en · ask-before-push-and-delete
 ACTION 2 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 5. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -440,7 +440,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · remove-broad-rules
 ACTION 3 · Remove the broad rules
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Rules that allow whole programs without asking: 7. Programs: curl, docker, git, npm, rm.
@@ -462,7 +462,7 @@ Run /claudin again in 7 days. The number of broad rules should drop.
 
 === 30d · en · confirm-remote-changes
 ACTION 4 · Confirm before changing a server
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Commands that changed a server without confirmation: 0. Changes to the database structure without confirmation: 1.
@@ -484,7 +484,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · protect-control-files
 ACTION 5 · Protect the files that control the AI
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Times the AI changed files that control what it can do or how the project is published: 4.
@@ -505,7 +505,7 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · review-extensions
 ACTION 6 · Review the extensions
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Third-party extensions installed: 8. Extensions that see every AI command: 2. Among them: .guardtool, .notifier, analytics, db-local, github.

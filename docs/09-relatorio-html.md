@@ -63,6 +63,8 @@ Para cada bloco: o que mostra, de onde vem (id em `04-metricas.md`) e o gráfico
 
 A tela que responde tudo em uma olhada.
 
+**Decisão D36 (15/12/2026):** o topo do Início é o bloco **"Economia de tokens"**, antes dos três cartões: em letra grande, "Dá para economizar até X% do seu uso" (da ação em aberto que mais economiza, de 5% para cima, com o link "ver a ação"); embaixo, depois da primeira ação de uso marcada como feita, "Desde a primeira ação marcada como feita, o uso por dia de trabalho caiu Y%: de A para B tokens" (ou que não caiu, ou que o resultado aparece 5 dias depois). Os números vêm de `report/savings.ts`. O pilar "Gasto" passou a se chamar **"Uso de tokens"**, e todos os números do relatório estão em tokens e porcentagens, para todos; o dólar fica só em "ver detalhes" do Uso de tokens e no Sobre. Onde o desenho abaixo mostra dólar, leia tokens.
+
 ```text
 7 a 13 de dezembro · 5 dias de trabalho · números medidos nesta máquina
 
@@ -94,7 +96,7 @@ cópia de segurança do banco · uso no chat e em outros aparelhos · falhas no 
 
 Blocos: cabeçalho com período, dias de trabalho e a frase de origem; três cartões (nota, até duas frases, mini-gráfico do custo por dia no de Gasto, ligação para a seção); "Leitura da semana" (análise I1, bloco de IA); "Faça primeiro" (as três ações); "Em acompanhamento" (ações marcadas como feitas, com o estado do indicador); "O que não foi verificado"; avisos de estado (`05`, seção 8).
 
-### 4.2 Gasto
+### 4.2 Uso de tokens (antes "Gasto")
 
 | Bloco | Conteúdo | Gráfico |
 | :- | :- | :- |

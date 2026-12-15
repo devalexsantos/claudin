@@ -31,7 +31,7 @@ test('/claudin com o histórico single: resumo com os números, relatório e pac
   const disk = fakeDisk(on, SINGLE);
   const r = await $.command.run(run());
   expect(r.isTextDisplayOnly).toBe(true);
-  expect(r.text).toContain('Últimos 7 dias: 5 pedidos à IA · custo equivalente US$ 0,16');
+  expect(r.text).toContain('Últimos 7 dias: 5 pedidos à IA · 191 mil tokens');
   expect(r.text).toContain('O relatório abriu no seu navegador.');
   expect([...disk.writes.keys()].every((p) => p.startsWith(`${HOME}/.claudin/`))).toBe(true);
   expect(disk.writes.has(`${HOME}/.claudin/report.html`)).toBe(true);
@@ -40,7 +40,7 @@ test('/claudin com o histórico single: resumo com os números, relatório e pac
   expect(disk.calls).toContain(`xdg-open ${HOME}/.claudin/report.html`);
   expect(disk.reads.some((p) => p.includes('tool-results') || p.endsWith('history.jsonl'))).toBe(false);
   // Marco 7: as três notas no resumo, os registros diários gravados e o mesmo resultado do substituto em Node (paridade).
-  expect(r.text).toMatch(/Gasto (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)/);
+  expect(r.text).toMatch(/Uso de tokens (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)/);
   expect([...disk.writes.keys()].some((p) => /\/\.claudin\/days\/\d{4}-\d{2}-\d{2}\.json/.test(p))).toBe(true);
   const full = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { periods: { id: string; calls: number; sessions: number; spend: { costUsd: { total: number | null } }; ratings: unknown; actions: unknown }[] };
   expect(full.periods.map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }))).toEqual(SINGLE_PARITY);
@@ -189,7 +189,7 @@ test('primeira vez em claude -p: não pergunta, usa a sugestão e não grava aju
   on('command.register', () => ({ value: undefined }) as never);
   await $.session.start(start(false));
   const r = await $.command.run(run());
-  expect(r.text).toContain('Last 7 days: 5 requests to the AI · equivalent cost $0.16');
+  expect(r.text).toContain('Last 7 days: 5 requests to the AI · 191K tokens');
   expect(disk.writes.has(`${HOME}/.claudin/settings.json`)).toBe(false);
 });
 

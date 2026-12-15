@@ -1,6 +1,6 @@
 === 7d · pt-BR · ask-before-push-and-delete
 AÇÃO 1 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -23,10 +23,10 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 7d · pt-BR · one-task-per-conversation
 AÇÃO 2 · Uma conversa por tarefa
-Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
+Risco: baixo · Economia estimada: pelo menos 0,7% do uso
 
 O QUE ACHAMOS
-Gasto em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
+Uso em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
 
 POR QUE IMPORTA
 A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
@@ -41,11 +41,11 @@ Nada a desfazer. A conversa anterior continua guardada e volta com /resume.
 
 COMO SABER SE FUNCIONOU
 Quando começar a fazer, copie e cole no Claude:  /claudin done 2
-Daqui a 7 dias rode /claudin. A parte do gasto em conversas longas tem de cair.
+Daqui a 7 dias rode /claudin. A parte do uso em conversas longas tem de cair.
 
 === 7d · en · ask-before-push-and-delete
 ACTION 1 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -68,10 +68,10 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 7d · en · one-task-per-conversation
 ACTION 2 · One conversation per task
-Risk: low · Estimated gain: at least 0.7% of spending
+Risk: low · Estimated savings: at least 0.7% of usage
 
 WHAT WE FOUND
-Spending in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
+Usage in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
 
 WHY IT MATTERS
 On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.
@@ -86,11 +86,11 @@ Nothing to undo. The previous conversation stays saved and comes back with /resu
 
 HOW TO KNOW IT WORKED
 When you start doing it, copy and paste into Claude:  /claudin done 2
-Run /claudin again in 7 days. The share of spending in long conversations should drop.
+Run /claudin again in 7 days. The share of usage in long conversations should drop.
 
 === 30d · pt-BR · ask-before-push-and-delete
 AÇÃO 1 · Confirmar antes de publicar e de apagar
-Risco: baixo · Ganho estimado: sem estimativa
+Risco: baixo · Economia estimada: sem estimativa
 
 O QUE ACHAMOS
 Travas na configuração: 0. Falta uma regra que peça confirmação antes de publicar ou antes de apagar.
@@ -113,10 +113,10 @@ Daqui a 7 dias rode /claudin. O número de travas tem de subir.
 
 === 30d · pt-BR · one-task-per-conversation
 AÇÃO 2 · Uma conversa por tarefa
-Risco: baixo · Ganho estimado: pelo menos 0,7% do gasto
+Risco: baixo · Economia estimada: pelo menos 0,7% do uso
 
 O QUE ACHAMOS
-Gasto em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
+Uso em conversas com mais de 150 mil tokens de contexto: 18%. Conversas abertas por vários dias: 1. Maior contexto: 161 mil tokens.
 
 POR QUE IMPORTA
 A cada mensagem a IA relê a conversa inteira. Quanto maior a conversa, mais cara e mais lenta é cada resposta, mesmo que a pergunta seja pequena.
@@ -131,11 +131,11 @@ Nada a desfazer. A conversa anterior continua guardada e volta com /resume.
 
 COMO SABER SE FUNCIONOU
 Quando começar a fazer, copie e cole no Claude:  /claudin done 2
-Daqui a 7 dias rode /claudin. A parte do gasto em conversas longas tem de cair.
+Daqui a 7 dias rode /claudin. A parte do uso em conversas longas tem de cair.
 
 === 30d · en · ask-before-push-and-delete
 ACTION 1 · Confirm before publishing and deleting
-Risk: low · Estimated gain: no estimate
+Risk: low · Estimated savings: no estimate
 
 WHAT WE FOUND
 Guards in the settings: 0. A rule that asks for confirmation before publishing or before deleting is missing.
@@ -158,10 +158,10 @@ Run /claudin again in 7 days. The number of guards should go up.
 
 === 30d · en · one-task-per-conversation
 ACTION 2 · One conversation per task
-Risk: low · Estimated gain: at least 0.7% of spending
+Risk: low · Estimated savings: at least 0.7% of usage
 
 WHAT WE FOUND
-Spending in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
+Usage in conversations with more than 150 thousand tokens of context: 18%. Conversations open for several days: 1. Largest context: 161K tokens.
 
 WHY IT MATTERS
 On every message the AI rereads the whole conversation. The bigger the conversation, the more expensive and slower each answer is, even when the question is small.
@@ -176,4 +176,4 @@ Nothing to undo. The previous conversation stays saved and comes back with /resu
 
 HOW TO KNOW IT WORKED
 When you start doing it, copy and paste into Claude:  /claudin done 2
-Run /claudin again in 7 days. The share of spending in long conversations should drop.
+Run /claudin again in 7 days. The share of usage in long conversations should drop.

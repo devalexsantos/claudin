@@ -79,10 +79,30 @@ describe('Início', () => {
     expect(await o.page.locator('.progress[role="meter"]').count()).toBe(1);
     await o.close();
   });
-  test('quem paga pelo uso: dólar no cartão de Gasto', async () => {
+  test('quem paga pelo uso: tokens no cartão de Uso de tokens, sem dólar (D36)', async () => {
     const o = await open(writeReport(dir, 'full-usage'));
-    expect(await o.page.locator('.rating-card').first().innerText()).toMatch(/US\$/);
+    const card = await o.page.locator('.rating-card').first().innerText();
+    expect(card).toContain(PT_BR['pillar.spend'].toUpperCase());
+    expect(card).not.toMatch(/US\$/);
     await o.close();
+  });
+  test('economia de tokens (D36): possível no topo do Início, com o link da ação; conquistada com antes e depois', async () => {
+    const o = await open(writeReport(dir, 'savings'));
+    const hero = o.page.locator('#savings');
+    await expect.poll(() => hero.innerText()).toContain('Dá para economizar pelo menos 32% do seu uso');
+    expect(await hero.innerText()).toContain('Uma conversa por tarefa');
+    await hero.getByRole('link').click();
+    await o.page.waitForFunction(() => location.hash.startsWith('#actions'));
+    expect(o.problems).toEqual([]);
+    await o.close();
+    const l = await open(writeReport(dir, 'long-history'));
+    const t = await l.page.locator('#savings').innerText();
+    expect(t).toContain(PT_BR['ui.save.none']);
+    expect(t).toMatch(/o uso por dia de trabalho caiu 87%: de .+ tokens para .+ tokens/);
+    await l.close();
+    const n = await open(writeReport(dir, 'full'));
+    expect(await n.page.locator('#savings').innerText()).toContain(PT_BR['ui.save.none']);
+    await n.close();
   });
   test('troca de período e de projeto: o endereço acompanha e a tela muda', async () => {
     const o = await open(writeReport(dir, 'projects'));
@@ -104,7 +124,7 @@ describe('Início', () => {
 });
 
 describe('Sobre', () => {
-  test('uso fora das conversas (D35): três linhas, em tokens para quem tem plano e em dólar para quem paga pelo uso', async () => {
+  test('uso fora das conversas (D35): três linhas, em tokens para todos (D36)', async () => {
     const plan = await open(writeReport(dir, 'full'), 'about');
     const t = await plan.page.locator('#about-side').innerText();
     expect(t).toContain(PT_BR['ui.about.side.claudin']);
@@ -114,7 +134,7 @@ describe('Sobre', () => {
     expect(t).not.toMatch(/US\$/);
     await plan.close();
     const usage = await open(writeReport(dir, 'full-usage'), 'about');
-    expect(await usage.page.locator('#about-side').innerText()).toMatch(/US\$/);
+    expect(await usage.page.locator('#about-side').innerText()).not.toMatch(/US\$/);
     await usage.close();
     const none = await open(writeReport(dir, 'red'), 'about');
     expect(await none.page.locator('#about-side').count()).toBe(0);
@@ -258,15 +278,22 @@ describe('seções do Marco 10', () => {
     await o.close();
   });
 
-  test('quem tem plano: Gasto em tokens, dólar só em "ver detalhes"; quem paga pelo uso: dólar', async () => {
-    const o = await open(writeReport(dir, 'full'), 'spend');
-    const outside = await o.page.evaluate(() => { const c = document.querySelector('main')!.cloneNode(true) as HTMLElement; c.querySelector('#spend-details')?.remove(); return c.innerText; });
-    expect(outside).not.toMatch(/US\$/);
-    expect(outside).toContain('tokens');
-    await o.close();
-    const u = await open(writeReport(dir, 'full-usage'), 'spend');
-    expect(await u.page.locator('#spend-total').innerText()).toMatch(/US\$/);
-    await u.close();
+  test('D36: tokens para todos; dólar só em "ver detalhes" do Uso de tokens e no Sobre, em todas as seções', async () => {
+    for (const name of ['full', 'full-usage', 'savings']) {
+      const o = await open(writeReport(dir, name), 'home');
+      for (const hash of SECTIONS) {
+        if (hash === 'about' || hash === 'glossary') continue;
+        await o.page.evaluate((h) => { location.hash = h; }, hash);
+        await o.page.waitForFunction((h) => location.hash.startsWith(`#${h}`) && document.querySelector('main h1') !== null, hash);
+        const outside = await o.page.evaluate(() => { const c = document.querySelector('main')!.cloneNode(true) as HTMLElement; c.querySelector('#spend-details')?.remove(); return c.innerText; });
+        expect(outside, `${name} #${hash}`).not.toMatch(/US\$|\$\d/);
+      }
+      await o.page.evaluate(() => { location.hash = 'spend'; });
+      await o.page.waitForSelector('#spend-total');
+      expect(await o.page.locator('#spend-total').innerText(), name).toContain('tokens');
+      expect(await o.page.locator('#spend-details').evaluate((e) => e.textContent ?? ''), name).toMatch(/US\$/);
+      await o.close();
+    }
   });
 
   test('texto da IA só dentro de bloco com selo em todas as seções; "não mostrar mais" e "desligar" copiam o comando certo', async () => {

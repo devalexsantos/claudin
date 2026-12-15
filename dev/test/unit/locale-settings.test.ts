@@ -24,16 +24,13 @@ describe('catálogos (docs/14, seção 3.2)', () => {
   });
 
   test('sem jargão na tela, nos dois idiomas (docs/05, seção 1)', () => {
-    const jargon = /\b(tokens?|cache|commits?|terminal|prompt|API)\b/i;
-    const jargonButTokens = /\b(cache|commits?|terminal|prompt|API)\b/i;
-    // Exceções do docs/05, seção 7: o glossário explica a palavra "token"; marcadores como {tokens} não aparecem na tela
-    // (o formatador escreve a unidade). D34 (15/12/2026): "tokens" escrito por extenso só nestas frases, que falam
-    // do limite de 150 mil tokens de uma conversa longa.
-    const tokensAllowed = new Set(['glossary.long-conversation.text', 'action.one-task-per-conversation.found']);
+    // D36 (15/12/2026, decisão do dono): "tokens" virou palavra do produto (o argumento é a economia de tokens) e
+    // pode aparecer em qualquer frase; o glossário a explica. As outras palavras técnicas continuam fora da tela.
+    const jargon = /\b(cache|commits?|terminal|prompt|API)\b/i;
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       if (k.startsWith('glossary.token.')) continue;
       const shown = v.replace(/\{\w+\}/g, '');
-      expect((tokensAllowed.has(k) ? jargonButTokens : jargon).test(shown), `${k}: ${v}`).toBe(false);
+      expect(jargon.test(shown), `${k}: ${v}`).toBe(false);
     }
   });
 
@@ -135,7 +132,8 @@ describe('trava de caminho para renomear e apagar (docs/14, seção 3.5)', () =>
 describe('relatório nos dois idiomas', () => {
   test('em inglês: resumo, página e pacote', async () => {
     const r = await runFixture('single', { locale: 'en' });
-    expect(r.text).toContain('Last 7 days: 5 requests to the AI · equivalent cost $0.16');
+    expect(r.text).toMatch(/Last 7 days: 5 requests to the AI · \S+ tokens/);
+    expect(r.text).not.toContain('$');
     expect(r.bundle?.locale).toBe('en');
     const html = readFileSync(join(r.home, '.claudin', 'report.html'), 'utf8');
     expect(html).toContain('<html lang="en">');
@@ -152,7 +150,8 @@ describe('relatório nos dois idiomas', () => {
 
   test('em português, os mesmos números', async () => {
     const r = await runFixture('single');
-    expect(r.text).toContain('Últimos 7 dias: 5 pedidos à IA · custo equivalente US$ 0,16');
+    expect(r.text).toMatch(/Últimos 7 dias: 5 pedidos à IA · .+ tokens/);
+    expect(r.text).not.toContain('US$');
     expect(r.bundle?.locale).toBe('pt-BR');
   });
 

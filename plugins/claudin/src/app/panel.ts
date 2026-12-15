@@ -196,9 +196,8 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       if (v === 'aiShowHidden') { void showHiddenAgain($, p.paths).then(() => { p.hiddenCount = 0; void $.ui.toast(M['config.saved']); $.ui.invalidate('ui.render'); }); return; }
       if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
     });
-    const month = p.month.plan
-      ? fill(M['config.aiMonth.plan'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) })
-      : fill(M['config.aiMonth'], { usd: p.month.usd === null ? '-' : formatUsd(p.month.usd, locale), calls: formatInt(p.month.calls, locale) });
+    // D36: o uso do mês em tokens para todos.
+    const month = fill(M['config.aiMonth'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) });
     body = h(Box, { flexDirection: 'column' }, body, h(Text, { dimColor: true }, month));
   } else if (p.view === 'ai') {
     body = pick('ai', [{ value: 'on', label: M['config.aiOn'] }, { value: 'off', label: M['config.aiOff'] }, back], s.ai.consent === 'granted' ? 'on' : 'off', (v: string) => {

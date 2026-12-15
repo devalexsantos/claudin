@@ -1,0 +1,30 @@
+// As frases que a página monta pelo núcleo existem no catálogo, nos dois idiomas, e não falam em dinheiro (D36).
+import { describe, expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { insightLines } from '../../../plugins/claudin/src/report/insight-lines';
+import { headlineText } from '../../../plugins/claudin/src/report/text';
+import { PT_BR } from '../../../plugins/claudin/src/report/messages/pt-BR';
+import { EN } from '../../../plugins/claudin/src/report/messages/en';
+import type { ReportBundle } from '../../../plugins/claudin/src/report/bundle';
+
+const fixture = (name: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../report-ui/fixtures/${name}.json`, import.meta.url)), 'utf8')) as ReportBundle;
+
+describe('frases dos insights (D36)', () => {
+  test.each(['full', 'full-usage', 'red', 'long-history'])('%s: toda frase existe e nenhuma fala em dólar, fora o "ver detalhes"', (name) => {
+    const b = fixture(name);
+    let seen = 0;
+    for (const p of b.periods) {
+      for (const [M, L] of [[PT_BR, 'pt-BR'], [EN, 'en']] as const) {
+        for (const [key, h] of Object.entries(insightLines(M, p))) {
+          if (h === null) continue;
+          seen++;
+          const text = headlineText(M, L, h);
+          expect(text, `${name} ${key}`).not.toMatch(/\{\w+\}/);
+          if (key !== 'n8repriced') expect(text, `${name} ${key}`).not.toMatch(/US\$|\$/);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});

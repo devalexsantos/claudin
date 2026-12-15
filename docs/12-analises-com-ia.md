@@ -276,17 +276,17 @@ A análise I2 alimenta também o bloco "Assuntos ao longo do tempo", da seção 
 
 ### 6.1 I1 · Leitura da semana
 
-Entrada (JSON montado pelo programa, sem nenhum texto de conversa): período, dias de trabalho, as três notas em palavras, as frases dos achados **já resolvidas pelo catálogo**, até 5 assuntos com a parcela do gasto, contagens de I4 e I5, as ações e a comparação com o período anterior de mesmo tamanho. O que muda com a forma de pagar (decisão D34, `docs/04`, seção 0.1):
+Entrada (JSON montado pelo programa, sem nenhum texto de conversa): período, dias de trabalho, as três notas em palavras, as frases dos achados **já resolvidas pelo catálogo**, até 5 assuntos com a parcela do gasto, contagens de I4 e I5, as ações e a comparação com o período anterior de mesmo tamanho. Desde a decisão D36 (15/12/2026), **ninguém recebe dólar**: a entrada é a mesma para as duas formas de pagar, só muda `forma_de_pagar` e, para quem tem plano, o limite.
 
 | Campo | Quem tem plano | Quem paga pelo uso |
 | :- | :- | :- |
 | `forma_de_pagar` | `"plano"` | `"uso"` |
 | `limite_semana` | `{ "usado_pct", "projecao_pct", "volta_a_zero" }`, só se lido nesta execução | ausente |
-| volume | `tokens`, `tokens_por_dia`, já escritos com a unidade ("41 milhões de tokens"), para a IA copiar e a conferência de números aceitar | `custo_usd`, `custo_por_dia_usd` |
-| assuntos | `{ assunto, parte_do_gasto_pct }` | `{ assunto, custo_usd, parte_do_gasto_pct }` |
-| período anterior | `periodo_anterior_tokens` (texto com unidade, do registro diário) | `periodo_anterior_custo_usd` |
+| volume | `tokens`, `tokens_por_dia`, já escritos com a unidade ("41 milhões de tokens"), para a IA copiar e a conferência de números aceitar | o mesmo |
+| assuntos | `{ assunto, parte_do_gasto_pct }` | o mesmo |
+| período anterior | `periodo_anterior_tokens` (texto com unidade, do registro diário) | o mesmo |
 
-As frases dos achados já vêm na versão da forma de pagar (`.plan` quando existe) e com a unidade escrita ("366 mil tokens"), para que a IA não receba número sem unidade.
+As frases dos achados vêm com a unidade escrita ("366 mil tokens"), para que a IA não receba número sem unidade. A conferência recusa resposta que fale em dinheiro, para todos (pede de novo uma vez e depois descarta). A instrução não mudou (a regra de não falar em dinheiro continua escrita para "plano"; sem dólar na entrada, a IA de quem paga pelo uso não tem dinheiro a citar), então `LABEL_VERSION` continua 2.
 
 Parte fixa do `prompt` (rascunho):
 

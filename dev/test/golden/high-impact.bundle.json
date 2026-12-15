@@ -559,11 +559,11 @@
               "findings": [],
               "headlines": [
                 {
-                  "id": "spend.period-cost",
+                  "id": "spend.period-tokens",
                   "values": {
                     "days": 7,
-                    "usd": 1.44,
-                    "usdPerDay": 1.44
+                    "tokens": 3443400,
+                    "tokensPerDay": 3443400
                   }
                 },
                 {
@@ -623,11 +623,11 @@
           "findings": [],
           "headlines": [
             {
-              "id": "spend.period-cost",
+              "id": "spend.period-tokens",
               "values": {
                 "days": 7,
-                "usd": 1.44,
-                "usdPerDay": 1.44
+                "tokens": 3443400,
+                "tokensPerDay": 3443400
               }
             },
             {
@@ -687,6 +687,10 @@
         },
         "unattendedSessionsPct": 50,
         "webRequests": 1
+      },
+      "savings": {
+        "achieved": null,
+        "possible": null
       },
       "sessions": 2,
       "spend": {
@@ -1306,11 +1310,11 @@
               "findings": [],
               "headlines": [
                 {
-                  "id": "spend.period-cost",
+                  "id": "spend.period-tokens",
                   "values": {
                     "days": 30,
-                    "usd": 1.44,
-                    "usdPerDay": 1.44
+                    "tokens": 3443400,
+                    "tokensPerDay": 3443400
                   }
                 },
                 {
@@ -1370,11 +1374,11 @@
           "findings": [],
           "headlines": [
             {
-              "id": "spend.period-cost",
+              "id": "spend.period-tokens",
               "values": {
                 "days": 30,
-                "usd": 1.44,
-                "usdPerDay": 1.44
+                "tokens": 3443400,
+                "tokensPerDay": 3443400
               }
             },
             {
@@ -1434,6 +1438,10 @@
         },
         "unattendedSessionsPct": 50,
         "webRequests": 1
+      },
+      "savings": {
+        "achieved": null,
+        "possible": null
       },
       "sessions": 2,
       "spend": {

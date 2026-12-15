@@ -1,5 +1,6 @@
 // Caso de uso de /claudin (docs/02, seção 8). Marco 1: sincroniza, mede o gasto básico e grava a página provisória.
 // A trava da licença entra no Marco 11, antes de qualquer leitura.
+import { savingsOf } from '../report/savings';
 import { anonymize } from '../privacy/anonymize';
 import { checkOutput } from '../privacy/output-guard';
 import { saveActionsLog } from '../io/actions-file';
@@ -491,6 +492,8 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     const def = CATALOG.find((a) => a.id === m.id);
     return { ...m, comparison: def ? compareAround(days, def.indicator, m.markedDoneOn, today) : { state: 'early' as const, daysLeft: 7 } };
   });
+  // D36: economia de tokens, possível (ações do período) e conquistada (registro diário), por período.
+  for (const p of bundle.periods) p.savings = savingsOf({ actions: p.actions, days: bundle.days, marks: actionsLog.done, today });
   if (state.anon) {
     // Versão para compartilhar: só o arquivo anônimo; o relatório e o last.json de sempre ficam como estão.
     const anon = anonymize(bundle, messagesFor(state.locale));

@@ -32,10 +32,10 @@ export function About(p: { b: ReportBundle; period: PeriodReport }) {
         <Paste text="/claudin anon" />
         <p class="muted">{T.M['ui.about.pdf']}</p>
       </Block>
-      <SideCalls period={p.period} plan={plan} />
+      <SideCalls period={p.period} />
       <Block id="about-ai" title={T.M['ui.about.ai']}>
         <p>{T.t('ui.about.aiState', { state: T.M[`ai.state.${b.ai.consent === 'granted' ? b.ai.state : 'off'}` as MessageId], labeled: b.ai.coverage.labeled, pending: b.ai.coverage.pending })}</p>
-        {granted ? <p class="muted">{plan ? T.t('config.aiMonth.plan', { tokens: u.inputTokens + u.outputTokens, calls: u.calls }) : T.t('config.aiMonth', { usd: u.costUsd ?? 0, calls: u.calls })}</p> : null}
+        {granted ? <p class="muted">{T.t('config.aiMonth', { tokens: u.inputTokens + u.outputTokens, calls: u.calls })}</p> : null}
         <p class="muted">{T.M['ui.about.aiConfig']}</p>
         <Paste text="/claudin config" />
       </Block>
@@ -52,15 +52,12 @@ export function About(p: { b: ReportBundle; period: PeriodReport }) {
 }
 
 /** Do uso do período, o que foi feito fora das conversas (D35): números do núcleo, só escolhidos aqui. */
-function SideCalls(p: { period: PeriodReport; plan: boolean }) {
+function SideCalls(p: { period: PeriodReport }) {
   const T = useTexts();
   const s = p.period.spend.sideCalls;
   const rows = (['claudin', 'compaction', 'plugin'] as const).filter((k) => s[k].calls > 0);
   if (rows.length === 0) return null;
-  const amount = (k: (typeof rows)[number]) => {
-    const usd = s[k].costUsd;
-    return p.plan || usd === null ? T.tokens(s[k].tokens) : T.usd(usd);
-  };
+  const amount = (k: (typeof rows)[number]) => T.tokens(s[k].tokens);
   return (
     <Block id="about-side" title={T.M['ui.about.side']}>
       <p class="muted">{T.M['ui.about.side.lead']}</p>

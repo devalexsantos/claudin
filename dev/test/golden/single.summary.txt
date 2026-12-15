@@ -1,7 +1,7 @@
 08/12 a 14/12 · todos os projetos desta máquina
-Gasto SEM NOTA · Ritmo SEM NOTA · Segurança AMARELO
+Uso de tokens SEM NOTA · Ritmo SEM NOTA · Segurança AMARELO
 Faça primeiro: Confirmar antes de publicar e de apagar
-Últimos 7 dias: 5 pedidos à IA · custo equivalente US$ 0,16
-Últimos 30 dias: 5 pedidos à IA · custo equivalente US$ 0,16
+Últimos 7 dias: 5 pedidos à IA · 191 mil tokens
+Últimos 30 dias: 5 pedidos à IA · 191 mil tokens
 Para ligar as análises com IA: /claudin ai on
 Relatório: ~/.claudin/report.html

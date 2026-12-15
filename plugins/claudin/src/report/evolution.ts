@@ -1,5 +1,5 @@
 // Séries da seção Evolução (docs/09, seção 4.5), montadas a partir do registro diário. Função pura: a página só desenha.
-// Semana começa na segunda. Quem tem plano vê volume em tokens; quem paga pelo uso, dólar a preço de tabela (D34).
+// Semana começa na segunda. Volume em tokens para todos (D34, D36).
 import type { DayRecord } from '../store/days';
 import { weekWindow } from '../metrics/billing';
 
@@ -46,7 +46,6 @@ export function evolutionSeries(input: {
   days: readonly DayRecord[];
   range: EvolutionRange;
   today: string;
-  plan: boolean;
   projectId: string | null;
   marks: readonly { id: string; markedDoneOn: string }[];
   topicTrend: readonly { month: string; projectId: string | null; topic: string; costUsd: number }[];
@@ -60,7 +59,7 @@ export function evolutionSeries(input: {
     const calls = parts.reduce((a, x) => a + x.calls, 0);
     const k = weekKey(d.day);
     const w = weeks.get(k) ?? { value: 0, active: 0, cost: 0, long: 0, deliveries: 0 };
-    w.value += parts.reduce((a, x) => a + (input.plan ? tokensOf(x.tokens) : x.costUsd ?? 0), 0);
+    w.value += parts.reduce((a, x) => a + tokensOf(x.tokens), 0);
     w.cost += parts.reduce((a, x) => a + (x.costUsd ?? 0), 0);
     w.long += parts.reduce((a, x) => a + (x.longContextCostUsd ?? 0), 0);
     w.deliveries += parts.reduce((a, x) => a + x.deliveries, 0);
@@ -88,7 +87,7 @@ export function evolutionSeries(input: {
 
   return {
     measuredDays: measured.length,
-    perActiveDay: ordered.filter(([, w]) => w.active > 0).map(([key, w]) => ({ key, value: input.plan ? Math.round(w.value / w.active) : round(w.value / w.active) })),
+    perActiveDay: ordered.filter(([, w]) => w.active > 0).map(([key, w]) => ({ key, value: Math.round(w.value / w.active) })),
     longShare: ordered.filter(([, w]) => w.cost > 0).map(([key, w]) => ({ key, value: round((100 * w.long) / w.cost, 1) })),
     guards: measured.filter((d) => d.snapshot !== null).map((d) => ({ key: d.day, value: d.snapshot!.guards })),
     broadRules: measured.filter((d) => d.snapshot !== null).map((d) => ({ key: d.day, value: d.snapshot!.broadRules })),

@@ -332,7 +332,7 @@
    },
    "projects": [
     {
-     "id": "b943df37",
+     "id": "98634a21",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -366,11 +366,11 @@
        "rating": "green",
        "headlines": [
         {
-         "id": "spend.period-cost",
+         "id": "spend.period-tokens",
          "values": {
-          "usd": 1.36,
+          "tokens": 1146800,
           "days": 7,
-          "usdPerDay": 0.23
+          "tokensPerDay": 191133
          }
         },
         {
@@ -412,7 +412,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.8700000000000006,
       "tokens": 732000,
       "activeMinutes": 89,
@@ -424,7 +424,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.17400000000000002,
       "tokens": 146400,
       "activeMinutes": 16,
@@ -436,7 +436,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.116,
       "tokens": 97600,
       "activeMinutes": 11,
@@ -620,11 +620,11 @@
      "rating": "green",
      "headlines": [
       {
-       "id": "spend.period-cost",
+       "id": "spend.period-tokens",
        "values": {
-        "usd": 1.49,
+        "tokens": 1347400,
         "days": 7,
-        "usdPerDay": 0.25
+        "tokensPerDay": 224567
        }
       },
       {
@@ -673,7 +673,11 @@
      },
      "following": false
     }
-   ]
+   ],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   },
   {
    "id": "30d",
@@ -1128,7 +1132,7 @@
    },
    "projects": [
     {
-     "id": "b943df37",
+     "id": "98634a21",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -1162,11 +1166,11 @@
        "rating": "green",
        "headlines": [
         {
-         "id": "spend.period-cost",
+         "id": "spend.period-tokens",
          "values": {
-          "usd": 1.36,
+          "tokens": 1146800,
           "days": 30,
-          "usdPerDay": 0.23
+          "tokensPerDay": 191133
          }
         },
         {
@@ -1208,7 +1212,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.8700000000000006,
       "tokens": 732000,
       "activeMinutes": 89,
@@ -1220,7 +1224,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.17400000000000002,
       "tokens": 146400,
       "activeMinutes": 16,
@@ -1232,7 +1236,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "b943df37",
+      "projectId": "98634a21",
       "costUsd": 0.116,
       "tokens": 97600,
       "activeMinutes": 11,
@@ -1416,11 +1420,11 @@
      "rating": "green",
      "headlines": [
       {
-       "id": "spend.period-cost",
+       "id": "spend.period-tokens",
        "values": {
-        "usd": 1.49,
+        "tokens": 1347400,
         "days": 30,
-        "usdPerDay": 0.25
+        "tokensPerDay": 224567
        }
       },
       {
@@ -1469,7 +1473,11 @@
      },
      "following": false
     }
-   ]
+   ],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   }
  ],
  "prices": {
@@ -1522,7 +1530,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 6,
      "sessions": 1,
      "costUsd": 0.17,
@@ -1600,7 +1608,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 4,
      "sessions": 1,
      "costUsd": 0.12,
@@ -1678,7 +1686,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1756,7 +1764,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1834,7 +1842,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 30,
      "sessions": 1,
      "costUsd": 0.87,
@@ -1912,7 +1920,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "b943df37",
+     "projectId": "98634a21",
      "calls": 1,
      "sessions": 1,
      "costUsd": 0.03,
@@ -2021,7 +2029,7 @@
     "state": "ready",
     "generatedAt": "2026-12-14T12:00:00.000Z",
     "headline": "Semana com 6 dias de trabalho.",
-    "body": "O gasto foi de US$ 1.49 em 6 dias de trabalho. RESPOSTA-SEMANA-MENTIRA",
+    "body": "em 6 dias de trabalho. RESPOSTA-SEMANA-MENTIRA",
     "items": [],
     "copyText": null,
     "values": {}
@@ -2546,25 +2554,25 @@
   "topicTrend": [
    {
     "month": "2026-12",
-    "projectId": "b943df37",
+    "projectId": "98634a21",
     "topic": "dados",
     "costUsd": 0.87
    },
    {
     "month": "2026-12",
-    "projectId": "b943df37",
+    "projectId": "98634a21",
     "topic": "login",
     "costUsd": 0.26
    },
    {
     "month": "2026-12",
-    "projectId": "b943df37",
+    "projectId": "98634a21",
     "topic": "tela de relatórios",
     "costUsd": 0.12
    },
    {
     "month": "2026-12",
-    "projectId": "b943df37",
+    "projectId": "98634a21",
     "topic": "cobrança",
     "costUsd": 0.09
    }
@@ -2572,22 +2580,22 @@
   "codes": {
    "H1": "i4:sess-ai-login:0",
    "H2": "i7:sess-ai-relatorios",
-   "H3": "i9:b943df37:publish-unchecked",
+   "H3": "i9:98634a21:publish-unchecked",
    "H4": "i6:sess-ai-relatorios",
    "H5": "i8:f103e2932159954d"
   },
   "usage": {
    "thisRun": {
     "calls": 5,
-    "inputTokens": 2736,
-    "outputTokens": 412,
-    "costUsd": 0.00047960000000000006
+    "inputTokens": 2724,
+    "outputTokens": 407,
+    "costUsd": 0.0004759
    },
    "thisMonth": {
     "calls": 5,
-    "inputTokens": 2736,
-    "outputTokens": 412,
-    "costUsd": 0.00047960000000000006
+    "inputTokens": 2724,
+    "outputTokens": 407,
+    "costUsd": 0.0004759
    }
   }
  },

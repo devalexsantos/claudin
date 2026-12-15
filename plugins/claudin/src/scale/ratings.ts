@@ -72,7 +72,9 @@ export function rateSpend(i: Pick<RatingInput, 'calls' | 'spend' | 'billing' | '
   const findings = found.map((h) => h.id.slice('spend.'.length));
   const rating: Rating = perDay > T.spend.redPerActiveDay ? 'red' : perDay >= T.spend.yellowPerActiveDay || findings.length > 0 ? 'yellow' : 'green';
   if (perDay >= T.spend.yellowPerActiveDay) findings.push('high-daily');
-  const first: Headline = { id: 'spend.period-cost', values: { usd: usd(total), days: s.byDay.length, usdPerDay: usd(perDay) } };
+  // D36: a régua de quem paga pelo uso segue em dólar por dia de trabalho (docs/05, seção 2.1), mas a frase é em tokens.
+  const days = activeDaysOf(s);
+  const first: Headline = { id: 'spend.period-tokens', values: { tokens: s.tokens.total, days: s.byDay.length, tokensPerDay: days > 0 ? Math.round(s.tokens.total / days) : 0 } };
   const second = found[0] ?? (rating === 'green' ? { id: 'spend.default', values: {} } : null);
   return { rating, headlines: second ? [first, second] : [first], findings };
 }

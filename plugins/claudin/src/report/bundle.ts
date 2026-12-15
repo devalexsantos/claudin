@@ -16,6 +16,7 @@ import type { Pillar, RatingResult } from '../scale/ratings';
 import type { SelectedAction } from '../scale/actions/select';
 import type { Comparison, DayRecord } from '../store/days';
 import type { Billing } from '../metrics/billing';
+import type { Savings } from './savings';
 
 /** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null; tokensPerDelivery: number | null };
@@ -41,6 +42,8 @@ export interface PeriodReport {
   ratings: Record<Pillar, RatingResult>;
   /** Ações disparadas: as três primeiras antes, depois as demais, e as "em acompanhamento" (Marco 7). */
   actions: SelectedAction[];
+  /** D36: economia de tokens. Preenchida depois do registro diário; ausente em pacote antigo. */
+  savings?: Savings;
 }
 
 export interface ReportBundle {

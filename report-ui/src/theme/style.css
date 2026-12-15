@@ -306,3 +306,12 @@ figure { margin: 0; }
 .hbars-value { color: var(--ink-2); text-align: right; }
 @media (max-width: 640px) { .hbars-row { grid-template-columns: minmax(0, 1fr) max-content; } .hbars-track { grid-column: 1 / -1; grid-row: 2; } }
 .two-col .btn { align-self: flex-start; }
+
+/* Economia de tokens (D36): o destaque do Início. */
+.savings-hero { background: var(--accent-soft); border-radius: var(--radius); padding: 22px 24px; margin: 8px 0 20px; display: flex; flex-direction: column; gap: 6px; }
+.savings-hero .eyebrow { color: var(--ink-2); }
+.savings-big { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem); font-weight: 700; line-height: 1.15; color: var(--ink); margin: 0; font-variant-numeric: tabular-nums; }
+.savings-from { color: var(--ink-2); margin: 0; }
+.savings-achieved { margin: 6px 0 0; color: var(--ink-2); font-weight: 600; }
+.savings-achieved.good { color: var(--green); }
+@media print { .savings-hero { background: none; border: 1px solid var(--line); } }

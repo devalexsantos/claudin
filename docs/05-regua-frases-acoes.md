@@ -11,16 +11,16 @@ Como os números de `04-metricas.md` viram nota, frase e recomendação. Todo te
 O leitor **nunca viu um código**. Ele constrói com IA, sabe o que quer do produto dele e não sabe o que é token, cache, commit, MCP, subagente ou terminal. Regras, que valem para toda tela e toda frase:
 
 1. **Uma ideia por linha.** Frase curta, verbo no começo quando for instrução.
-2. **Número antes de adjetivo**: "70% do gasto" em vez de "gasto muito alto".
-3. **Número com unidade que ele entende**: parte do limite do plano, tempo, quantidade de conversas; dinheiro só para quem paga pelo uso. Token só aparece com a palavra "tokens" escrita, ligada ao glossário, e só onde a seção 0.1 de `docs/04` manda (decisão D34). Número nunca sai sem unidade: "366 mil" sozinho não pode; "366 mil tokens" pode.
+2. **Número antes de adjetivo**: "70% do uso" em vez de "uso muito alto".
+3. **Número com unidade que ele entende**: tokens e porcentagem do uso, parte do limite do plano, tempo, quantidade de conversas. **O conceito principal é a economia de tokens** (decisão D36): o relatório fala em quanto dá para economizar e quanto já foi economizado, sempre em porcentagem e em tokens. "Tokens" é palavra do produto, explicada no glossário, e pode aparecer em qualquer frase. Número nunca sai sem unidade: "366 mil" sozinho não pode; "366 mil tokens" pode.
 4. **Palavras do dia a dia dele.** Lista na seção 7. Termo novo entra primeiro no glossário.
 5. **Nunca mostrar** código, JSON, caminho de arquivo longo ou nome de modelo cru. Modelo vira "modelo mais forte", "modelo equilibrado", "modelo mais rápido", com o nome real em letra menor.
 6. **Toda tela responde a três perguntas, nesta ordem**: como estou, por que, o que eu faço.
 7. **Toda instrução é um passo que ele consegue executar**: um comando curto para copiar ou uma frase pronta para colar na conversa.
 8. **Nunca escrever que algo "está seguro".** O máximo é "nada encontrado nos itens verificados", seguido do que não foi verificado.
 9. **Toda recomendação diz o risco e como desfazer.**
-10. **Dólar só para quem paga pelo uso, e sempre com a ressalva** de que é custo a preço de tabela, não a fatura. Para quem tem plano, dólar só em "ver detalhes", escrito como "preço de tabela, que você não paga no plano" (decisão D34). Nunca dizer quanto do limite um pedaço do trabalho usou: o limite só aparece inteiro, como o Claude Code informou.
-11. **Nunca dizer por quê.** O relatório diz o que aconteceu. "70% do gasto veio de conversas longas" pode. "Você gasta muito porque não limpa a conversa" não pode.
+10. **Dólar só em "ver detalhes" do Uso de tokens e no Sobre, para todos, e sempre com a ressalva** de que é custo a preço de tabela, não a fatura; para quem tem plano, "preço de tabela, que você não paga no plano" (decisões D34 e D36). Nem o resumo da conversa, nem as notas, nem as análises com IA falam em dinheiro. Nunca dizer quanto do limite um pedaço do trabalho usou: o limite só aparece inteiro, como o Claude Code informou.
+11. **Nunca dizer por quê.** O relatório diz o que aconteceu. "70% do uso veio de conversas longas" pode. "Você usa muito porque não limpa a conversa" não pode.
 12. Sem emoji, sem exclamação, sem tom de bronca. O relatório descreve; quem decide é o usuário.
 13. **O que a IA escreve vem marcado.** Texto de IA nunca aparece sem a marca "escrito por IA", nunca dentro de um cartão de nota e nunca com número que o programa não calculou. As regras 5, 8, 11 e 12 valem para ele também, e estão nas instruções que a IA recebe.
 
@@ -30,9 +30,9 @@ Os limites abaixo são **provisórios**: vêm de um caso medido, de um teste na 
 
 A régua é aplicada a cada período (7 dias, 30 dias, personalizado) com os mesmos limites. A tela Início abre nos **7 dias**.
 
-### 2.1 Gasto
+### 2.1 Uso de tokens
 
-A régua depende da forma de pagar (`docs/04`, seção 0.1; decisão D34, a partir da versão 2 da régua).
+O pilar se chamava "Gasto" até a decisão D36; o id no código continua `spend`. A régua depende da forma de pagar (`docs/04`, seção 0.1; decisão D34, a partir da versão 2 da régua). A frase principal da nota é sempre em tokens (`spend.period-tokens`) ou na parte do limite, para todos (D36); para quem paga pelo uso, a régua abaixo continua medida em dólar por dia, mas o dólar não aparece na frase.
 
 **Quem paga pelo uso (`usage`):**
 
@@ -249,7 +249,8 @@ Depois de `/claudin`, o comando devolve um resumo de até oito linhas e 400 cara
 
 ```text
 claudin: 7 a 13/12 · números medidos nesta máquina
-Gasto AMARELO · Ritmo SEM NOTA · Segurança AMARELO
+Uso de tokens AMARELO · Ritmo SEM NOTA · Segurança AMARELO
+Dá para economizar até 30% do seu uso
 Faça primeiro: Uma conversa por tarefa
 O relatório abriu no seu navegador.
 Se não abriu: ~/.claudin/report.html
@@ -271,8 +272,8 @@ Variações:
 | Sem licença (não há versão gratuita) | só esta mensagem, nada é lido nem gerado: `O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin activate e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}` |
 | Licença cancelada | `Essa licença foi cancelada. O ClaudIn parou de gerar o relatório nesta máquina. O último relatório continua no seu computador.` |
 | Navegador não abriu | só o caminho do arquivo |
-| Linha de cada período, quem paga pelo uso | `Últimos {days} dias: {calls} pedidos à IA · custo equivalente {cost}` |
-| Linha de cada período, quem tem plano (D34, `04`, seção 0.1) | `Últimos {days} dias: {calls} pedidos à IA · {tokens}`, sem dólar. No período de 7 dias, com o limite da semana lido nesta execução, mais `· {pct}% do limite da semana` |
+| Linha de cada período, para todos (D36) | `Últimos {days} dias: {calls} pedidos à IA · {tokens}`, sem dólar. Para quem tem plano, no período de 7 dias, com o limite da semana lido nesta execução, mais `· {pct}% do limite da semana` |
+| Economia de tokens (D36), logo depois das notas | `Dá para economizar até {pct}% do seu uso` (ou "pelo menos"), da ação em aberto que mais economiza, de 5% para cima; e, com a queda já medida, `Uso por dia de trabalho desde a primeira ação: {pct}% menor` |
 | Erro | `O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.` |
 
 As palavras VERDE, AMARELO, VERMELHO e SEM NOTA sempre aparecem escritas.
@@ -345,7 +346,7 @@ Os comandos foram conferidos na documentação em 13 e 14/12/2026 ([comandos](ht
 | 16 | `env-out-of-git` | segurança | project | env | com acompanhamento | achado `env-in-git` |
 | 17 | `rotate-exposed-key` | segurança | project | secrets | com acompanhamento | achado `secret-in-repo` ou `secret-in-history` |
 
-### 5.3 Ganho estimado
+### 5.3 Ganho estimado (na tela: "economia estimada", D36)
 
 Só três ações têm fórmula. As demais mostram ganho vazio; inventar número aqui destrói a confiança no resto.
 
@@ -373,7 +374,7 @@ Toda ação tem cinco blocos: **o que achamos** (com os números do usuário), *
 
 ```text
 AÇÃO 1 · Uma conversa por tarefa
-Risco: baixo                          Ganho estimado: pelo menos 7% do gasto
+Risco: baixo                          Economia estimada: pelo menos 7% do uso
 
 O QUE ACHAMOS
 70% do seu gasto da semana saiu de conversas com mais de 150 mil de contexto.
@@ -466,7 +467,7 @@ Regras:
 | reler | a IA ler de novo o que já estava na conversa. É barato por pedido, mas acontece em todo pedido | reread | the AI reading again what was already in the conversation. Cheap per request, but it happens on every request |
 | regravar | depois de uma pausa de alguns minutos, a memória de curto prazo da IA vence e ela precisa guardar tudo de novo, o que custa bem mais que reler | store again | after a pause of a few minutes, the AI's short-term memory expires and it has to store everything again, which costs much more than rereading |
 | custo equivalente | quanto o uso custaria a preço de tabela, em dólar. Serve para comparar; não é a sua fatura. Quem tem plano não paga por isso | equivalent cost | what the use would cost at list price, in dollars. It is for comparing; it is not your bill. If you have a plan, you do not pay this |
-| gasto | o quanto você usou a IA. Para quem tem plano, é o que vai enchendo o limite; para quem paga pelo uso, é o que vira conta | spending | how much you used the AI. With a plan, it is what fills up your limit; if you pay per use, it is what becomes your bill |
+| uso (de tokens) | o quanto você usou a IA, em tokens. As partes em porcentagem pesam cada token pelo que ele custa: reler o que já estava guardado pesa menos que texto novo. Para quem tem plano, é o que vai enchendo o limite | usage (token use) | how much you used the AI, in tokens. The percentage shares weigh each token by what it costs: rereading what was already stored weighs less than new text. With a plan, it is what fills up your limit |
 | limite do plano | quanto o seu plano deixa usar por sessão e por semana. Quando chega a 100%, você espera ele voltar a zero. O ClaudIn mostra o que o Claude informou no momento em que o relatório foi gerado | plan limit | how much your plan lets you use per session and per week. When it reaches 100%, you wait for it to reset. ClaudIn shows what Claude reported when the report was made |
 | dia de trabalho | dia em que você usou a IA pelo menos uma vez | work day | a day you used the AI at least once |
 | agente auxiliar | outra IA que a IA principal chama para ajudar em uma parte da tarefa | helper agent | another AI that the main AI calls to help with part of the task |

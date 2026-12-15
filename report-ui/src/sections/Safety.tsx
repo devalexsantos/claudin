@@ -16,7 +16,7 @@ export function Safety(p: { b: ReportBundle; period: PeriodReport; route: Route;
   const T = useTexts();
   const { b, period } = p;
   const project = projectOf(period, p.route);
-  const L = insightLines(T.M, period, b.billing?.kind === 'plan');
+  const L = insightLines(T.M, period);
   const s = period.safety;
   const i = period.insights;
   const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };

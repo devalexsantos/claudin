@@ -69,7 +69,7 @@ describe('régua do gasto (docs/05, seção 2.1)', () => {
     const r = rateSpend(input({ spend: { above150k: { calls: 1, tokensPct: 40, costPct: 30 }, subagentShare: { tokensPct: 30, costPct: 25 }, baseContext: { sessions: 3, medianTokens: 60_000, maxTokens: 1 } } }));
     expect(r.rating).toBe('yellow');
     expect(r.findings).toEqual(['long-contexts', 'heavy-base', 'subagents']);
-    expect(r.headlines).toEqual([{ id: 'spend.period-cost', values: { usd: 10, days: 2, usdPerDay: 5 } }, { id: 'spend.long-contexts', values: { pct: 30 } }]);
+    expect(r.headlines).toEqual([{ id: 'spend.period-tokens', values: { tokens: 0, days: 2, tokensPerDay: 0 } }, { id: 'spend.long-contexts', values: { pct: 30 } }]);
     expect(rateSpend(input({ spend: { baseContext: { sessions: 2, medianTokens: 90_000, maxTokens: 1 } } })).rating).toBe('green');
     expect(rateSpend(input()).headlines[1]).toEqual({ id: 'spend.default', values: {} });
   });
@@ -176,9 +176,9 @@ describe('ações (docs/05, seção 5)', () => {
     const c = ctx(i, ['long-contexts'], { spend: 'yellow', performance: 'green', safety: 'green' });
     const [a] = selectActions(c, new Map(), '2026-12-14');
     const pt = actionText(PT_BR, 'pt-BR', a!);
-    expect(pt.split('\n').slice(0, 5)).toEqual(['AÇÃO 1 · Uma conversa por tarefa', 'Risco: baixo · Ganho estimado: pelo menos 7% do gasto', '', 'O QUE ACHAMOS', 'Gasto em conversas com mais de 150 mil tokens de contexto: 70%. Conversas abertas por vários dias: 2. Maior contexto: 290 mil tokens.']);
+    expect(pt.split('\n').slice(0, 5)).toEqual(['AÇÃO 1 · Uma conversa por tarefa', 'Risco: baixo · Economia estimada: pelo menos 7% do uso', '', 'O QUE ACHAMOS', 'Uso em conversas com mais de 150 mil tokens de contexto: 70%. Conversas abertas por vários dias: 2. Maior contexto: 290 mil tokens.']);
     expect(pt).toContain('/claudin done 1');
-    expect(actionText(EN, 'en', a!)).toContain('Estimated gain: at least 7% of spending');
+    expect(actionText(EN, 'en', a!)).toContain('Estimated savings: at least 7% of usage');
     // Cada variante de achado também tem texto completo.
     for (const [id, variant] of [['check-before-publish', 'no-check'], ['check-before-publish', 'rework'], ['check-before-publish', 'both'], ['remove-broad-rules', 'no-names'], ['review-extensions', 'no-names']] as const) {
       for (const [M, L] of [[PT_BR, 'pt-BR'], [EN, 'en']] as const) expect(actionText(M, L, { n: 1, id, pillar: 'safety', scope: 'claude-code', risk: 'low', gain: null, values: { variant, count: 1, seeing: 1, noCheckPct: 60, reworkPct: 12 }, following: false })).not.toMatch(/\{\w+\}|undefined/);
@@ -191,8 +191,7 @@ describe('ações (docs/05, seção 5)', () => {
   test('toda frase de pilar tem texto e singular quando há 1', () => {
     expect(headlineText(PT_BR, 'pt-BR', { id: 'safety.env-in-git', values: { count: 1 } })).toBe('1 arquivo de senhas (.env) guardado junto com o código');
     expect(headlineText(PT_BR, 'pt-BR', { id: 'safety.env-in-git', values: { count: 16 } })).toBe('16 arquivos de senhas (.env) guardados junto com o código');
-    expect(headlineText(EN, 'en', { id: 'spend.period-cost', values: { usd: 64.48, days: 7, usdPerDay: 9.21 } })).toBe('$64.48 in 7 days · $9.21 per work day');
-    expect(headlineText(PT_BR, 'pt-BR', { id: 'spend.period-cost', values: { usd: 64.48, days: 7, usdPerDay: 9.21 } })).toBe('US$ 64,48 em 7 dias · US$ 9,21 por dia de trabalho');
+    expect(headlineText(PT_BR, 'pt-BR', { id: 'spend.period-tokens', values: { tokens: 41_000_000, days: 7, tokensPerDay: 5_900_000 } })).toBe('41 milhões de tokens em 7 dias · 5,9 milhões de tokens por dia de trabalho');
   });
 });
 
@@ -277,9 +276,12 @@ describe('comandos done e anon, de ponta a ponta', async () => {
 
   test('resumo com as três notas e a primeira ação; registros diários gravados', () => {
     const lines = first.text.split('\n');
-    expect(lines[1]).toMatch(/^Gasto (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)(?![\s\S])/);
+    expect(lines[1]).toMatch(/^Uso de tokens (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)(?![\s\S])/);
     expect(lines[1]).toContain('Segurança VERMELHO');
-    expect(lines[2]).toMatch(/^Faça primeiro: /);
+    // D36: a economia de tokens logo depois das notas, antes da primeira ação.
+    const firstAt = lines.findIndex((l) => l.startsWith('Faça primeiro: '));
+    expect(firstAt).toBeGreaterThanOrEqual(2);
+    for (const l of lines.slice(2, firstAt)) expect(l).toMatch(/^(Dá para economizar|Uso por dia de trabalho desde)/);
     expect(first.text.length).toBeLessThanOrEqual(400);
     expect(first.writes.some((w) => /\/days\/\d{4}-\d{2}-\d{2}\.json(?![\s\S])/.test(w))).toBe(true);
   });

@@ -124,12 +124,12 @@ describe('conferência da resposta (docs/12, seção 5.4)', () => {
     expect(cleanText(5, 40)).toBeNull();
   });
   test('número inventado na leitura da semana', () => {
-    const allowed = allowedNumbers({ periodo: '08/12 - 14/12', forma_de_pagar: 'uso', custo_usd: 64.48, custo_por_dia_usd: 9.21, dias_de_trabalho: 7, notas: { gasto: 'AMARELO', ritmo: '', seguranca: '' }, achados: ['70% do gasto'], assuntos: [], pedidos_repetidos: 3, nao_era_isso: 0, periodo_anterior_custo_usd: null, acoes: [] });
-    expect(onlyKnownNumbers('Gastou US$ 64,48 em 7 dias, US$ 9.21 por dia; 70% em conversas longas; 3 pedidos repetidos. De 08/12 a 14/12.', allowed)).toBe(true);
-    expect(onlyKnownNumbers('Gastou US$ 64,5.', allowed)).toBe(true);
+    // D36: a entrada não tem dólar para ninguém; os números são tokens já escritos com a unidade e parcelas.
+    const allowed = allowedNumbers({ periodo: '08/12 - 14/12', forma_de_pagar: 'uso', tokens: '41 milhões de tokens', tokens_por_dia: '5,9 milhões de tokens', dias_de_trabalho: 7, notas: { gasto: 'AMARELO', ritmo: '', seguranca: '' }, achados: ['70% do uso'], assuntos: [], pedidos_repetidos: 3, nao_era_isso: 0, periodo_anterior_tokens: null, acoes: [] });
+    expect(onlyKnownNumbers('Foram 41 milhões de tokens em 7 dias, 5,9 milhões por dia; 70% em conversas longas; 3 pedidos repetidos. De 08/12 a 14/12.', allowed)).toBe(true);
     expect(onlyKnownNumbers('Foram 12 pedidos.', allowed)).toBe(true);
-    expect(onlyKnownNumbers('Foram 41 pedidos.', allowed)).toBe(false);
-    expect(onlyKnownNumbers('Gastou US$ 65.', allowed)).toBe(false);
+    expect(onlyKnownNumbers('Foram 43 pedidos.', allowed)).toBe(false);
+    expect(onlyKnownNumbers('Cerca de 6,2 milhões por dia.', allowed)).toBe(false);
   });
   test('leitura, grupos e traduções', () => {
     expect(checkWeek('{"leitura":"a","destaque":"b"}')).toEqual({ reading: 'a', highlight: 'b' });

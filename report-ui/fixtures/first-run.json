@@ -551,7 +551,11 @@
      },
      "following": false
     }
-   ]
+   ],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   },
   {
    "id": "30d",
@@ -1225,7 +1229,11 @@
      },
      "following": false
     }
-   ]
+   ],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   }
  ],
  "prices": {

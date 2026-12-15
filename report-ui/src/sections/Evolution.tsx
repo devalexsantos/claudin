@@ -22,10 +22,9 @@ export function Evolution(p: { b: ReportBundle; route: Route; ai: { running: boo
   const [range, setRange] = useState<EvolutionRange>('3m');
   const plan = b.billing?.kind === 'plan';
   const project = p.route.project;
-  const s = evolutionSeries({ days: b.days, range, today: localDay(b, b.generatedAt), plan, projectId: project, marks: b.actionsLog, topicTrend: b.anonymous ? [] : b.ai.topicTrend });
+  const s = evolutionSeries({ days: b.days, range, today: localDay(b, b.generatedAt), projectId: project, marks: b.actionsLog, topicTrend: b.anonymous ? [] : b.ai.topicTrend });
   const week = (k: string) => T.shortDay(k);
   const pts = (xs: SeriesPoint[], shown: (v: number) => string, label = week): Point[] => xs.map((x) => ({ label: label(x.key), value: x.value, shown: shown(x.value) }));
-  const money = (v: number) => (plan ? T.tokens(v) : T.usd(v));
   const marks = (xs: SeriesPoint[]) => s.marks.map((m) => ({ index: xs.findIndex((x) => x.key === m.key), label: T.t('ui.evo.mark', { title: actionTitle(T.M, m.id) }) }));
   const none = <EmptyState>{T.M['ui.evo.none']}</EmptyState>;
   const showTopics = !b.anonymous && b.ai.consent === 'granted' && s.topics.months.length > 0;
@@ -41,8 +40,8 @@ export function Evolution(p: { b: ReportBundle; route: Route; ai: { running: boo
       </header>
       {s.measuredDays < 14 ? <Banner>{T.M['ui.evo.young']}</Banner> : null}
 
-      <Block id="evo-cost" title={T.M[plan ? 'ui.evo.cost.title.plan' : 'ui.evo.cost.title']}>
-        {s.perActiveDay.length > 1 ? <Trend title={T.M[plan ? 'ui.evo.cost.title.plan' : 'ui.evo.cost.title']} head={[T.M['ui.table.week'], T.M['ui.table.value']]} points={pts(s.perActiveDay, money)} marks={marks(s.perActiveDay)} /> : none}
+      <Block id="evo-cost" title={T.M['ui.evo.cost.title']}>
+        {s.perActiveDay.length > 1 ? <Trend title={T.M['ui.evo.cost.title']} head={[T.M['ui.table.week'], T.M['ui.table.value']]} points={pts(s.perActiveDay, (v) => T.tokens(v))} marks={marks(s.perActiveDay)} /> : none}
       </Block>
 
       <Block id="evo-long" title={T.M['ui.evo.long.title']}>
@@ -68,7 +67,7 @@ export function Evolution(p: { b: ReportBundle; route: Route; ai: { running: boo
         <AiBlock id="evo-topics" title={T.M['ui.evo.topics.title']} analysis="i2" running={false} stalled={false}>
           <StackRows title={T.M['ui.evo.topics.title']} head={[T.M['ui.table.topic'], T.M['ui.table.share']]}
             names={[...s.topics.names, T.M['ui.other']]}
-            rows={s.topics.months.map((m) => ({ label: m.month, parts: m.parts.map((x) => ({ value: x.pct, shown: plan ? T.pct(x.pct) : `${T.usd(x.value)} · ${T.pct(x.pct)}` })) }))} />
+            rows={s.topics.months.map((m) => ({ label: m.month, parts: m.parts.map((x) => ({ value: x.pct, shown: T.pct(x.pct) })) }))} />
         </AiBlock>
       ) : null}
 

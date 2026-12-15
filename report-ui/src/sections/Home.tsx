@@ -39,6 +39,8 @@ export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; a
       {readingStates(b).map((h) => <Banner key={h.id} kind="warn">{T.headline(h)}</Banner>)}
       {period.calls < 20 && period.calls > 0 ? <Banner>{T.M['state.fewCalls']}</Banner> : null}
 
+      {project ? null : <SavingsHero b={b} period={period} route={p.route} />}
+
       <div class="grid-3">
         {PILLARS.map((pillar) => (
           <RatingCard key={pillar} pillar={pillar} result={ratings ? ratings[pillar] : null}>
@@ -49,7 +51,7 @@ export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; a
       {project ? <p class="muted small">{T.M['ui.project.generalNote']}</p> : null}
 
       {aiLine ? <Banner>{T.t(aiLine, { done: b.ai.coverage.labeled, total: b.ai.coverage.labeled + b.ai.coverage.pending })}</Banner> : null}
-      <WeekReading b={b} ai={p.ai} plan={plan} />
+      <WeekReading b={b} ai={p.ai} />
 
       <Block id="do-first" title={T.M['ui.home.doFirst']} lead={first.length > 0 ? T.M['ui.home.doFirstLead'] : T.M['ui.actions.none']}
         aside={first.length > 0 ? <a href={routeHash({ ...p.route, section: 'actions', anchor: null }, b.defaultPeriod)}>{T.M['ui.home.allActions']}</a> : null}>
@@ -78,14 +80,44 @@ function windowLine(b: ReportBundle, period: PeriodReport, T: Texts): string {
   return T.t('ui.home.window', { from: T.shortDay(from), to: T.shortDay(to), active: period.window.activeDays });
 }
 
-/** Cartão de Gasto: limite do plano (quem tem plano, limite lido agora, relatório de tudo) e o mini-gráfico por dia. */
+/**
+ * Economia de tokens (D36): o destaque do Início. A possível vem da ação que mais economiza; a conquistada, do uso por
+ * dia de trabalho antes e depois da primeira ação de uso marcada como feita. Números do núcleo (report/savings.ts).
+ */
+function SavingsHero(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
+  const T = useTexts();
+  const s = p.period.savings;
+  if (!s) return null;
+  const a = s.achieved;
+  return (
+    <section class="savings-hero" id="savings" aria-labelledby="savings-title">
+      <p class="eyebrow" id="savings-title">{T.M['ui.save.title']}</p>
+      {s.possible ? (
+        <>
+          <p class="savings-big">
+            <CountUp id={`save-${p.period.id}`} value={s.possible.pct} render={(v) => T.t(`ui.save.possible.${s.possible!.kind}`, { pct: v })} />
+          </p>
+          <p class="savings-from">
+            {T.t('ui.save.from', { title: actionTitle(T.M, s.possible.actionId) })}{' '}
+            <a href={routeHash({ ...p.route, section: 'actions', anchor: s.possible.actionId }, p.b.defaultPeriod)}>{T.M['ui.seeAction']}</a>
+          </p>
+        </>
+      ) : <p class="savings-from">{T.M['ui.save.none']}</p>}
+      {a ? (
+        <p class={`savings-achieved${a.state === 'compared' && a.pct > 0 ? ' good' : ''}`}>
+          {a.state === 'early' ? T.M['ui.save.early']
+            : T.t(a.pct > 0 ? 'ui.save.achieved' : 'ui.save.notYet', { pct: a.pct, beforeTokens: a.beforeTokens, afterTokens: a.afterTokens })}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/** Cartão de Uso de tokens: limite do plano (quem tem plano, limite lido agora, relatório de tudo) e o mini-gráfico por dia. */
 function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }) {
   const T = useTexts();
   const week = p.plan && p.b.scope.kind === 'global' ? weekWindow(p.b.claudeOwn?.planLimits ?? null) : null;
-  const points: Point[] = p.period.spend.byDay.map((d) => {
-    const value = p.plan ? d.tokens : d.costUsd ?? 0;
-    return { label: T.shortDay(d.day), value, shown: p.plan ? T.tokens(d.tokens) : d.costUsd === null ? '-' : T.usd(d.costUsd) };
-  });
+  const points: Point[] = p.period.spend.byDay.map((d) => ({ label: T.shortDay(d.day), value: d.tokens, shown: T.tokens(d.tokens) }));
   const level = p.period.ratings.spend.rating === 'red' ? 'red' : p.period.ratings.spend.rating === 'yellow' && p.period.ratings.spend.findings.includes('plan-pace') ? 'yellow' : 'normal';
   return (
     <>
@@ -95,14 +127,14 @@ function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }
           right={week.projectedPct !== null && week.projectedPct > week.usedPct ? T.t('ui.plan.pace', { pct: week.projectedPct }) : week.resetsAt ? T.t('ui.plan.resets', { when: formatWhen(localHourStamp(week.resetsAt, p.b.utcOffsetMinutes), T.L) }) : ''} />
       ) : null}
       <div class="spark">
-        <Spark title={T.M[p.plan ? 'ui.spark.spend.plan' : 'ui.spark.spend']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} points={points} />
+        <Spark title={T.M['ui.spark.spend']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} points={points} />
       </div>
     </>
   );
 }
 
 /** Leitura da semana (I1): bloco de IA, só com consentimento; esqueleto enquanto as análises rodam. */
-function WeekReading(p: { b: ReportBundle; ai: { running: boolean; stalled: boolean }; plan: boolean }) {
+function WeekReading(p: { b: ReportBundle; ai: { running: boolean; stalled: boolean } }) {
   const T = useTexts();
   const { b } = p;
   if (b.anonymous || b.ai.consent !== 'granted') return null;
@@ -110,9 +142,7 @@ function WeekReading(p: { b: ReportBundle; ai: { running: boolean; stalled: bool
   const running = p.ai.running && (!i1 || i1.state === 'pending');
   if (!running && (!i1 || i1.state !== 'ready')) return null;
   const u = b.ai.usage;
-  const usage = p.plan
-    ? T.t('ai.usage.plan', { tokens: u.thisRun.inputTokens + u.thisRun.outputTokens, monthTokens: u.thisMonth.inputTokens + u.thisMonth.outputTokens })
-    : u.thisRun.costUsd !== null && u.thisMonth.costUsd !== null ? T.t('ai.usage', { usd: u.thisRun.costUsd, usdMonth: u.thisMonth.costUsd }) : null;
+  const usage = T.t('ai.usage', { tokens: u.thisRun.inputTokens + u.thisRun.outputTokens, monthTokens: u.thisMonth.inputTokens + u.thisMonth.outputTokens });
   return (
     <AiBlock id="week" title={T.M['ai.i1.title']} period={T.M['ai.period.7d']} analysis="i1" running={running} stalled={p.ai.stalled}
       footer={usage ? <p class="ai-usage">{usage}</p> : null}>

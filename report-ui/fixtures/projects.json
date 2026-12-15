@@ -612,7 +612,11 @@
      "findings": []
     }
    },
-   "actions": []
+   "actions": [],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   },
   {
    "id": "30d",
@@ -1347,7 +1351,11 @@
      "findings": []
     }
    },
-   "actions": []
+   "actions": [],
+   "savings": {
+    "possible": null,
+    "achieved": null
+   }
   }
  ],
  "prices": {

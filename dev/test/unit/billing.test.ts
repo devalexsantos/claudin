@@ -77,9 +77,9 @@ function spendInput(over: Partial<RatingInput> = {}, spend: object = {}): Rating
 
 describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
   const plan = { billing: { kind: 'plan' as const, source: 'now' as const }, utcOffsetMinutes: -180 };
-  test('pagamento pelo uso continua em dólar', () => {
+  test('pagamento pelo uso: régua em dólar por dia, frase em tokens (D36)', () => {
     expect(rateSpend(spendInput()).rating).toBe('red');
-    expect(rateSpend(spendInput()).headlines[0]?.id).toBe('spend.period-cost');
+    expect(rateSpend(spendInput()).headlines[0]?.id).toBe('spend.period-tokens');
   });
   test('o dólar por dia não entra: sem limite lido, só os achados', () => {
     const r = rateSpend(spendInput({ ...plan, planWeek: null }));
@@ -145,9 +145,10 @@ describe('resumo no terminal (docs/05, seção 4)', async () => {
     expect(text).toContain('tokens');
   });
 
-  test('quem paga pelo uso: continua o custo em dólar', async () => {
+  test('quem paga pelo uso: tokens, nenhum dólar (D36)', async () => {
     const r = await runFixture('single');
     expect(r.bundle?.billing.kind).toBe('usage');
-    expect(r.text).toContain('custo equivalente US$');
+    expect(r.text).toMatch(/Últimos 7 dias: 5 pedidos à IA · .+ tokens/);
+    expect(r.text).not.toMatch(/US\$|\$/);
   });
 });

@@ -13,9 +13,8 @@ import { insightLines } from '../../../plugins/claudin/src/report/insight-lines'
 export function Performance(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
   const T = useTexts();
   const { b, period } = p;
-  const plan = b.billing?.kind === 'plan';
   const project = projectOf(period, p.route);
-  const L = insightLines(T.M, period, plan);
+  const L = insightLines(T.M, period);
   const m = period.performance;
   const i = period.insights;
   const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };

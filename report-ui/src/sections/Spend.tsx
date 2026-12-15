@@ -1,5 +1,5 @@
-// Gasto (docs/09, seção 4.2). Quem tem plano vê tokens e parcelas (D34); o dólar fica em "ver detalhes", como preço de
-// tabela. Com um projeto escolhido, só os blocos que existem por projeto (seção 4.10).
+// Uso de tokens (docs/09, seção 4.2). Todos veem tokens e parcelas (D34, D36); o dólar fica em "ver detalhes", como
+// preço de tabela. Quem tem plano vê também o limite. Com um projeto escolhido, só os blocos que existem por projeto (seção 4.10).
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { PeriodReport, ReportBundle } from '../data';
@@ -21,25 +21,25 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
   const { b, period } = p;
   const plan = b.billing?.kind === 'plan';
   const project = projectOf(period, p.route);
-  const L = insightLines(T.M, period, plan);
-  const money = (n: number | null) => (n === null ? T.M['ui.notComputed'] : plan ? T.tokens(n) : T.usd(n));
-  const totals = spendTotals(period, plan);
+  const L = insightLines(T.M, period);
+  const tok = (n: number | null) => (n === null ? T.M['ui.notComputed'] : T.tokens(n));
+  const totals = spendTotals(period);
   const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };
   const today = localDay(b, b.generatedAt);
 
   const total = (
-    <Block id="spend-total" title={T.M[plan ? 'ui.spend.total.title.plan' : 'ui.spend.total.title']}>
+    <Block id="spend-total" title={T.M['ui.spend.total.title']}>
       {project ? (
-        <Stats items={[{ value: plan ? T.tokens(project.tokens) : money(project.costUsd), label: T.M['ui.spend.total.period'] }]} />
+        <Stats items={[{ value: T.tokens(project.tokens), label: T.M['ui.spend.total.period'] }]} />
       ) : (
         <>
           <Stats items={[
-            { value: money(totals.period), label: T.M['ui.spend.total.period'] },
-            { value: money(totals.perDay), label: T.M['ui.spend.total.perDay'] },
-            { value: money(totals.perHour), label: T.M['ui.spend.total.perHour'] },
+            { value: tok(totals.period), label: T.M['ui.spend.total.period'] },
+            { value: tok(totals.perDay), label: T.M['ui.spend.total.perDay'] },
+            { value: tok(totals.perHour), label: T.M['ui.spend.total.perHour'] },
           ]} />
-          <DayBars title={T.M[plan ? 'ui.spark.spend.plan' : 'ui.spark.spend']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} todayLabel={T.shortDay(today)}
-            points={period.spend.byDay.map((d) => ({ label: T.shortDay(d.day), value: plan ? d.tokens : d.costUsd ?? 0, shown: plan ? T.tokens(d.tokens) : d.costUsd === null ? '-' : T.usd(d.costUsd) }))} />
+          <DayBars title={T.M['ui.spark.spend']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} todayLabel={T.shortDay(today)}
+            points={period.spend.byDay.map((d) => ({ label: T.shortDay(d.day), value: d.tokens, shown: T.tokens(d.tokens) }))} />
         </>
       )}
     </Block>
@@ -81,7 +81,7 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
         </Block>
       </Scoped>
 
-      <TopSessions b={b} period={period} plan={plan} project={project} line={project ? null : L.n2} />
+      <TopSessions b={b} period={period} project={project} line={project ? null : L.n2} />
 
       <Scoped project={project} perProject={false} id="spend-base" title={T.M['ui.spend.base.title']}>
         <Block id="spend-base" title={T.M['ui.spend.base.title']}>
@@ -90,18 +90,18 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
         </Block>
       </Scoped>
 
-      <Block id="spend-delivery" title={T.M[plan ? 'ui.spend.delivery.title.plan' : 'ui.spend.delivery.title']}>
+      <Block id="spend-delivery" title={T.M['ui.spend.delivery.title']}>
         {project ? (
-          (plan ? project.tokensPerDelivery : project.costPerDelivery) === null ? <EmptyState>{T.M['ui.spend.delivery.none']}</EmptyState>
-            : <Stats items={[{ value: money(plan ? project.tokensPerDelivery : project.costPerDelivery), label: T.M[plan ? 'ui.spend.delivery.title.plan' : 'ui.spend.delivery.title'] }]} />
+          project.tokensPerDelivery === null ? <EmptyState>{T.M['ui.spend.delivery.none']}</EmptyState>
+            : <Stats items={[{ value: tok(project.tokensPerDelivery), label: T.M['ui.spend.delivery.title'] }]} />
         ) : (
           <>
             {L.n1 ? <Line h={L.n1} /> : <EmptyState>{T.M['ui.spend.delivery.none']}</EmptyState>}
-            {period.projects.filter((x) => (plan ? x.tokensPerDelivery : x.costPerDelivery) !== null).length > 1 ? (
+            {period.projects.filter((x) => x.tokensPerDelivery !== null).length > 1 ? (
               <HBars title={T.M['ui.spend.delivery.byProject']} head={[T.M['ui.project.label'], T.M['ui.table.value']]}
-                points={period.projects.filter((x) => (plan ? x.tokensPerDelivery : x.costPerDelivery) !== null).map((x) => {
-                  const v = (plan ? x.tokensPerDelivery : x.costPerDelivery) as number;
-                  return { label: x.name, value: v, shown: money(v) };
+                points={period.projects.filter((x) => x.tokensPerDelivery !== null).map((x) => {
+                  const v = x.tokensPerDelivery as number;
+                  return { label: x.name, value: v, shown: tok(v) };
                 })} />
             ) : null}
           </>
@@ -115,8 +115,8 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
             <WeekGrid title={L.n4 ? capitalize(T.headline(L.n4)) : T.M['ui.spend.week.title']} head={[T.M['ui.table.when'], T.M['ui.table.value']]}
               rows={[1, 2, 3, 4, 5, 6, 0].map((d) => T.M[`ui.weekday.${d}` as MessageId])} cols={PARTS.map((x) => T.M[`ui.part.${x}`])}
               cells={period.insights.weekMap.map((cell) => {
-                const v = plan ? cell.tokens : cell.costUsd;
-                const shown = plan ? T.tokens(cell.tokens) : T.usd(cell.costUsd);
+                const v = cell.tokens;
+                const shown = T.tokens(cell.tokens);
                 const where = `${T.M[`ui.weekday.${cell.weekday}` as MessageId]}, ${T.M[`ui.part.${cell.part}`]}`;
                 return { row: (cell.weekday + 6) % 7, col: PARTS.indexOf(cell.part), value: v, shown, label: `${where}: ${shown}` };
               })} />
@@ -128,7 +128,6 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
         <Block id="spend-model" title={T.M['ui.spend.model.title']}>
           <Line h={L.n8} />
           {L.n8small ? <Line h={L.n8small} lead={false} /> : null}
-          {L.n8repriced ? <p class="muted">{T.headline(L.n8repriced)}</p> : null}
           {period.insights.modelMix ? (
             <HBars title={T.M['ui.spend.model.title']} head={[T.M['ui.table.model'], T.M['ui.table.share']]}
               points={period.insights.modelMix.byTier.map((t) => ({ label: T.M[`ui.tier.${t.tier}` as MessageId] ?? t.tier, value: t.costPct, shown: T.pct(t.costPct) }))} />
@@ -146,11 +145,11 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
       <Scoped project={project} perProject={false} id="spend-activity" title={T.M['ui.spend.activity.title']}>
         <Block id="spend-activity" title={T.M['ui.spend.activity.title']}>
           <HBars title={T.M['ui.spend.activity.title']} head={[T.M['ui.table.name'], T.M['ui.table.share']]}
-            points={period.spend.byActivity.map((a) => ({ label: T.M[`ui.activity.${a.activity}` as MessageId], value: plan ? a.tokensPct : a.costPct ?? a.tokensPct, shown: T.pct(plan ? a.tokensPct : a.costPct ?? a.tokensPct) }))} />
+            points={period.spend.byActivity.map((a) => ({ label: T.M[`ui.activity.${a.activity}` as MessageId], value: a.tokensPct, shown: T.pct(a.tokensPct) }))} />
         </Block>
       </Scoped>
 
-      {project ? null : <SpendDetails b={b} period={period} plan={plan} />}
+      {project ? null : <SpendDetails b={b} period={period} plan={plan} repriced={L.n8repriced} />}
     </div>
   );
 }
@@ -182,10 +181,10 @@ function PlanLimit(p: { b: ReportBundle; period: PeriodReport; project: unknown 
   );
 }
 
-function TopSessions(p: { b: ReportBundle; period: PeriodReport; plan: boolean; project: { id: string } | null; line: ReturnType<typeof insightLines>['n2'] }) {
+function TopSessions(p: { b: ReportBundle; period: PeriodReport; project: { id: string } | null; line: ReturnType<typeof insightLines>['n2'] }) {
   const T = useTexts();
   const list = (p.period.insights.topSessions ?? []).filter((s) => !p.project || s.projectId === p.project.id);
-  const title = T.M[p.plan ? 'ui.spend.top.title.plan' : 'ui.spend.top.title'];
+  const title = T.M['ui.spend.top.title'];
   return (
     <Block id="spend-top" title={title}>
       {p.line ? <Line h={p.line} /> : null}
@@ -195,7 +194,7 @@ function TopSessions(p: { b: ReportBundle; period: PeriodReport; plan: boolean; 
           return (
             <article class="top-card" key={s.rank} aria-label={`${s.rank}. ${T.day(s.day)}`}>
               <span class="muted small">{T.day(s.day)}{name ? ` · ${name}` : ''}</span>
-              <span class="big num">{p.plan ? T.tokens(s.tokens) : T.usd(s.costUsd)}</span>
+              <span class="big num">{T.tokens(s.tokens)}</span>
               <span class="small">{T.t('ui.spend.top.calls', { count: s.calls })}</span>
               {s.activeMinutes !== null ? <span class="small">{T.t('ui.spend.top.minutes', { min: Math.round(s.activeMinutes) })}</span> : null}
               <span class="small">{T.t('ui.spend.top.context', { contextTokens: s.maxContextTokens })}</span>
@@ -208,8 +207,8 @@ function TopSessions(p: { b: ReportBundle; period: PeriodReport; plan: boolean; 
   );
 }
 
-/** Ver detalhes: volume por tipo, por modelo e por tamanho da conversa; para quem tem plano, o dólar de tabela aqui. */
-function SpendDetails(p: { b: ReportBundle; period: PeriodReport; plan: boolean }) {
+/** Ver detalhes: volume por tipo, por modelo e por tamanho da conversa, e o dólar de tabela (D36: só aqui e no Sobre). */
+function SpendDetails(p: { b: ReportBundle; period: PeriodReport; plan: boolean; repriced: ReturnType<typeof insightLines>['n8repriced'] }) {
   const T = useTexts();
   const s = p.period.spend;
   const usdHead = T.M[p.plan ? 'ui.spend.details.planUsd' : 'ui.table.cost'];
@@ -227,7 +226,8 @@ function SpendDetails(p: { b: ReportBundle; period: PeriodReport; plan: boolean 
           rows={s.byModel.map((m) => [m.model, T.int(m.calls), T.tokens(m.tokens), usd(m.costUsd)])} />
         <Table caption={T.M['ui.spend.details.bands']} head={[T.M['ui.table.name'], T.M['ui.table.calls'], T.M['ui.table.volume'], usdHead]}
           rows={s.contextBands.filter((x) => x.calls > 0).map((x) => [T.M[`ui.band.${x.band}` as MessageId] ?? x.band, T.int(x.calls), T.tokens(x.tokens), usd(x.costUsd)])} />
-        {p.plan ? <p class="muted small">{T.t('ui.spend.total.title')}: {usd(s.costUsd.total)} · {usdHead}</p> : null}
+        <p class="muted small">{T.M['ui.spend.details.usdTotal']}: {usd(s.costUsd.total)} · {usdHead}</p>
+        {!p.plan && p.repriced ? <p class="muted small">{T.headline(p.repriced)}</p> : null}
         <p class="muted small">{T.M['ui.about.prices']} {T.day(p.b.prices.verifiedAt.slice(0, 10))}</p>
       </Details>
     </section>

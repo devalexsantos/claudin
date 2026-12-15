@@ -38,7 +38,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     const r = await runFixture('single');
     expect(r.text.length).toBeLessThanOrEqual(400);
     expect(r.text.split('\n').length).toBeLessThanOrEqual(8);
-    expect(r.text).toContain('Últimos 7 dias: 5 pedidos à IA · custo equivalente US$ 0,16');
+    expect(r.text).toMatch(/Últimos 7 dias: 5 pedidos à IA · .+ tokens/);
     expect(r.text).toContain('Relatório: ~/.claudin/report.html');
   });
 

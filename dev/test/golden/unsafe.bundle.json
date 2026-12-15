@@ -730,6 +730,10 @@
         "unattendedSessionsPct": 50,
         "webRequests": 3
       },
+      "savings": {
+        "achieved": null,
+        "possible": null
+      },
       "sessions": 2,
       "spend": {
         "above150k": {
@@ -1440,6 +1444,10 @@
         },
         "unattendedSessionsPct": 50,
         "webRequests": 3
+      },
+      "savings": {
+        "achieved": null,
+        "possible": null
       },
       "sessions": 2,
       "spend": {

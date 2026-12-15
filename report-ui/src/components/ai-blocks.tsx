@@ -57,17 +57,14 @@ function Shell(p: { c: AiCtx; id: AiAnalysisId; title: MessageId; children: (a: 
   );
 }
 
-const plan = (c: AiCtx) => c.b.billing?.kind === 'plan';
-
-/** I2: o nome do assunto vem da IA, a parte do gasto vem do programa. */
+/** I2: o nome do assunto vem da IA, a parte do uso vem do programa. Só parcelas, sem dólar (D36). */
 export function TopicCost(p: { c: AiCtx }) {
   const T = useTexts();
-  const pl = plan(p.c);
   return (
-    <Shell c={p.c} id="i2" title={pl ? 'ai.i2.title.plan' : 'ai.i2.title'}>
+    <Shell c={p.c} id="i2" title="ai.i2.title">
       {(a) => (
-        <HBars title={T.M[pl ? 'ai.i2.title.plan' : 'ai.i2.title']} head={[T.M['ui.table.topic'], T.M['ui.table.share']]}
-          points={a.items.map((i) => ({ label: i.label, value: Number(i.values['pct']) || 0, shown: pl ? `${T.pct(Number(i.values['pct']) || 0)}` : `${T.usd(Number(i.values['usd']) || 0)} · ${T.pct(Number(i.values['pct']) || 0)}` }))} />
+        <HBars title={T.M['ai.i2.title']} head={[T.M['ui.table.topic'], T.M['ui.table.share']]}
+          points={a.items.map((i) => ({ label: i.label, value: Number(i.values['pct']) || 0, shown: T.pct(Number(i.values['pct']) || 0) }))} />
       )}
     </Shell>
   );
