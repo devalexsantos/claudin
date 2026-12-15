@@ -24,8 +24,10 @@ export function register(on: On) {
   });
 
   on('command.run', { command: 'claudin' }, async ($, e) => {
-    // O app de computador e a extensão rodam pelo SDK: no session.start vêm como um `-p` (sem tela) e só depois
-    // se ligam. Quem decide se há alguém olhando é a lista de telas na hora do comando (vazia num `-p` puro).
+    // O app de computador e a extensão rodam pelo SDK: no session.start vêm como um `-p` (sem tela) e só se ligam
+    // quando algo pede para desenhar (medido no app em 15/12/2026: liga-se em menos de 0,3 s depois do pedido).
+    // Há alguém olhando quando: o início disse, já há tela na lista, ou o comando foi digitado por uma pessoa
+    // (`composer`, ou `bridge` pelo Remote Control). Num `-p` a origem é `sdk` e a lista é vazia.
     let surfaces: readonly string[] = [];
     try {
       surfaces = await $.session.surfaces();
@@ -33,7 +35,8 @@ export function register(on: On) {
       // versão do Claude Code sem a lista: fica o que o session.start disse
     }
     const here = surfaces[0] ?? surface;
-    const screen = isInteractive || surfaces.length > 0;
+    const kind = (e as { origin?: { kind?: string } }).origin?.kind;
+    const screen = isInteractive || surfaces.length > 0 || kind === 'composer' || kind === 'bridge';
     const text = await generate($, { args: e.args ?? '', surface: here, isInteractive: screen, mayAsk: !screen });
     return { text, isTextDisplayOnly: true };
   });

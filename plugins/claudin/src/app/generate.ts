@@ -54,7 +54,7 @@ import type { Locale } from '../model/locale';
 import type { Settings } from '../model/settings';
 import { effectiveLocale } from '../model/settings';
 import { loadSettings, suggestedLocale } from '../io/settings-file';
-import { currentSettingsLine, openActivate, openConfig, openSetup } from './panel';
+import { currentSettingsLine, expectScreen, openActivate, openConfig, openSetup } from './panel';
 import { fill, formatDay } from '../util/format';
 import { parseInstant } from '../util/time';
 import { parseArgs } from './args';
@@ -159,6 +159,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (cmd.kind === 'help') return { text: M['help.text'], bundle: null };
     const clockNow = dev.now ?? (await $.clock.now());
     const canAsk = input.isInteractive || input.mayAsk === true;
+    expectScreen(input.isInteractive);
     if (cmd.kind === 'activate') return { text: await activateCommand($, paths, M, cmd.key, { interactive: input.isInteractive, canAsk }, clockNow, { settings, suggested }), bundle: null };
     if (cmd.kind === 'deactivate') return { text: await deactivateCommand($, paths, M), bundle: null };
     if (cmd.kind === 'license') return { text: await licenseCommand($, paths, M, locale, clockNow), bundle: null };

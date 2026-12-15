@@ -49,6 +49,15 @@ interface PanelState {
 
 let panel: PanelState | null = null;
 
+/**
+ * Há alguém olhando (o comando veio de uma pessoa). Então "nenhuma tela ligada" no `ui.open` quer dizer "ainda não":
+ * o app se liga logo depois e desenha o painel que ficou aberto. Sem ninguém olhando (`-p`), o painel é fechado.
+ */
+let screenExpected = false;
+export function expectScreen(value: boolean): void {
+  screenExpected = value;
+}
+
 /** A chave digitada no painel: só na memória, até o Enter. O campo mostra `*` (Marco 0, Q34). */
 let secret = '';
 
@@ -59,6 +68,7 @@ export function isClaudinPanel(requestId: unknown): boolean {
 async function openPanel($: Host, title: string, rows: number): Promise<boolean> {
   try {
     const r = await $.ui.open({ id: PANEL_ID, title, focus: true, closeOnEscape: true, holdToasts: true, rows });
+    if (!r.isPlaced && screenExpected && String(r.reason ?? '').startsWith('no-surface')) return true;
     if (!r.isPlaced) {
       // Sem tela que desenhe: o painel ficaria aberto à espera de uma. Fecha, e quem chamou usa o texto.
       try { await $.ui.close({ id: PANEL_ID }); } catch { /* já fechado */ }

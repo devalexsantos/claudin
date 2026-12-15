@@ -394,24 +394,29 @@ test('sem licença: em claude -p só a mensagem; na conversa, o painel da chave;
 
 // Achado no M13: o app de computador e a extensão rodam pelo SDK e chegam ao session.start como um `-p`
 // (sem tela, isInteractive falso). O que vale é a lista de telas na hora do comando.
-test('app de computador: começa como -p, sem tela na lista; o /claudin tenta o painel e o app o desenha', async ($, on) => {
+// Medido no app em 15/12/2026 com um mod de teste: início sem tela (isInteractive falso, surface nula), comando com
+// origem `composer`, `ui.open` responde "no-surface" e, em menos de 0,3 s, o app se liga e desenha o painel aberto.
+test('app de computador: comando digitado, nenhuma tela ainda; o painel fica aberto para o app desenhar', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   fakeDisk(on, SINGLE, { license: null });
   let opened = 0;
-  let placed = true;
+  let closed = 0;
   on('session.surfaces', () => ({ value: [] }) as never);
-  on('ui.open', () => { opened += 1; return { value: placed ? { isPlaced: true } : { isPlaced: false, reason: 'no-surface' } } as never; });
-  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.open', () => { opened += 1; return { value: { isPlaced: false, reason: 'no-surface: no surface is attached' } } as never; });
+  on('ui.close', () => { closed += 1; return { value: undefined } as never; });
   on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
   on('command.register', () => ({ value: undefined }) as never);
   await $.session.start({ surface: null, isInteractive: false, cwd: '/work' } as never);
-  expect((await $.command.run(run(''))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
-  expect((await $.command.run(run('activate'))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
-  // Sem nenhuma tela de verdade (um claude -p): o mesmo comando volta à mensagem de texto.
-  placed = false;
-  expect((await $.command.run(run(''))).text).toMatch(/^O ClaudIn precisa de uma licença/);
-  expect((await $.command.run(run('activate'))).text).toMatch(/^Para ativar aqui, digite/);
+  const typed = (args: string) => ({ command: 'claudin', args, origin: { kind: 'composer' } }) as never;
+  const sdk = (args: string) => ({ command: 'claudin', args, origin: { kind: 'sdk' } }) as never;
+  expect((await $.command.run(typed(''))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
+  expect((await $.command.run(typed('activate'))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
+  expect(closed).toBe(0);
+  // O mesmo pedido vindo de um claude -p (origem sdk): tenta, fecha e responde em texto.
+  expect((await $.command.run(sdk(''))).text).toMatch(/^O ClaudIn precisa de uma licença/);
+  expect((await $.command.run(sdk('activate'))).text).toMatch(/^Para ativar aqui, digite/);
+  expect(closed).toBe(2);
   expect(opened).toBe(4);
 });
 
