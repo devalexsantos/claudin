@@ -8,6 +8,8 @@ import { callCost } from '../pricing/cost';
 import { deliveryStats, groupDeliveries, MIN_DELIVERIES } from '../project/deliveries';
 import { PUBLISH_MERGE_MS } from './performance';
 
+import { totalTokens } from './spend';
+
 export interface HistorySecrets {
   likely: number;
   dismissed: number;
@@ -26,6 +28,10 @@ export interface ProjectReport {
   git: { available: boolean; deliveries: number; rework: number; reworkPct: number | null };
   /** G8 e N1: com 5 entregas ou mais. */
   costPerDelivery: number | null;
+  /** N1 em tokens, para quem tem plano (D34). Mesma regra das 5 entregas. */
+  tokensPerDelivery: number | null;
+  /** Volume do projeto no período, em tokens. */
+  tokens: number;
   /** N5: pedidos da pessoa por entrega, com 5 entregas ou mais. */
   promptsPerDelivery: number | null;
   /** S8, arquivos versionados. Nulo sem git. */
@@ -95,6 +101,7 @@ export function projectReports(sessions: readonly Session[], groups: readonly Pr
     if (mine.length === 0) continue;
     const scan = scans.get(g.id);
     const cost = costOf(mine);
+    const tokens = mine.reduce((a, s) => a + s.calls.reduce((b, c) => b + totalTokens(c.tokens), 0), 0);
     const hasGit = scan?.hasGit === true;
     const stats = hasGit ? deliveryStats(groupDeliveries(scan.commits), w.from, w.to) : { deliveries: publishDeliveries(mine, w), rework: 0, reworkPct: null };
     const prompts = mine.reduce((a, s) => a + s.timeline.filter((e) => e.kind === 'user-prompt').length, 0);
@@ -109,6 +116,8 @@ export function projectReports(sessions: readonly Session[], groups: readonly Pr
       sessions: mine.length,
       git: { available: hasGit, deliveries: stats.deliveries, rework: stats.rework, reworkPct: hasGit ? stats.reworkPct : null },
       costPerDelivery: enough && cost !== null ? round2(cost / stats.deliveries) : null,
+      tokensPerDelivery: enough ? Math.round(tokens / stats.deliveries) : null,
+      tokens,
       promptsPerDelivery: enough ? Math.round((10 * prompts) / stats.deliveries) / 10 : null,
       secrets: sec ? { likely: sec.likely, dismissed: sec.dismissed, byType: sec.byType, dismissedBy: sec.dismissedBy, locations: sec.locations, truncated: sec.truncated } : null,
       historySecrets: historySecretsOf(mine),
@@ -119,7 +128,7 @@ export function projectReports(sessions: readonly Session[], groups: readonly Pr
 }
 
 /** Totais do período: entregas (P7), retrabalho e custo por entrega (G8). */
-export function deliveryTotals(reports: readonly ProjectReport[], sessionsCost: number | null): { deliveries: number; reworkPct: number | null; costPerDelivery: number | null } {
+export function deliveryTotals(reports: readonly ProjectReport[], sessionsCost: number | null, sessionsTokens = 0): { deliveries: number; reworkPct: number | null; costPerDelivery: number | null; tokensPerDelivery: number | null } {
   const deliveries = reports.reduce((a, r) => a + r.git.deliveries, 0);
   const withGit = reports.filter((r) => r.git.available);
   const gitDeliveries = withGit.reduce((a, r) => a + r.git.deliveries, 0);
@@ -128,5 +137,6 @@ export function deliveryTotals(reports: readonly ProjectReport[], sessionsCost: 
     deliveries,
     reworkPct: gitDeliveries >= MIN_DELIVERIES ? Math.round((1000 * rework) / gitDeliveries) / 10 : null,
     costPerDelivery: deliveries >= MIN_DELIVERIES && sessionsCost !== null ? round2(sessionsCost / deliveries) : null,
+    tokensPerDelivery: deliveries >= MIN_DELIVERIES ? Math.round(sessionsTokens / deliveries) : null,
   };
 }

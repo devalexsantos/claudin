@@ -16,6 +16,8 @@ export interface TopSession {
   /** Identificador do projeto, sem caminho: hash curto da pasta. */
   projectId: string;
   costUsd: number;
+  /** Volume da conversa no período, em tokens (para quem tem plano, D34). */
+  tokens: number;
   activeMinutes: number | null;
   maxContextTokens: number;
   calls: number;
@@ -28,7 +30,7 @@ export type DayPart = 'dawn' | 'morning' | 'afternoon' | 'evening';
 export interface SpendInsights {
   topSessions: TopSession[] | null;
   newVsReread: { newWorkPct: number; rereadPct: number; rewritePct: number } | null;
-  weekMap: { weekday: number; part: DayPart; costUsd: number; calls: number }[] | null;
+  weekMap: { weekday: number; part: DayPart; costUsd: number; tokens: number; calls: number }[] | null;
   modelMix: {
     byTier: { tier: ModelTier; costPct: number; callsPct: number }[];
     byEffort: { effort: string; costPct: number; callsPct: number }[] | null;
@@ -64,16 +66,18 @@ export function spendInsights(sessions: readonly Session[], w: TimeWindow, offse
       .map((s) => {
         const byDay = new Map<string, number>();
         let cost = 0;
+        let tokens = 0;
         let maxCtx = 0;
         for (const c of s.calls) {
           const v = costOf(c);
           cost += v;
+          tokens += totalTokens(c.tokens);
           const d = localDayOf(c.at, offsetAt);
           byDay.set(d, (byDay.get(d) ?? 0) + v);
           if (c.contextTokens > maxCtx) maxCtx = c.contextTokens;
         }
         const day = [...byDay.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? '';
-        return { s, cost, day, maxCtx };
+        return { s, cost, tokens, day, maxCtx };
       })
       .sort((a, b) => b.cost - a.cost || (a.s.id < b.s.id ? -1 : 1))
       .slice(0, 3)
@@ -82,6 +86,7 @@ export function spendInsights(sessions: readonly Session[], w: TimeWindow, offse
         day: x.day,
         projectId: projectIdOf(x.s.projectPath),
         costUsd: x.cost,
+        tokens: x.tokens,
         activeMinutes: activeMinutesOf(x.s.id),
         maxContextTokens: x.maxCtx,
         calls: x.s.calls.length,
@@ -110,14 +115,15 @@ export function spendInsights(sessions: readonly Session[], w: TimeWindow, offse
   const activeDaySet = new Set(calls.map((c) => localDayOf(c.at, offsetAt)));
   let weekMap: SpendInsights['weekMap'] = null;
   if (priced && activeDaySet.size >= MIN.weekMapDays) {
-    const cells = new Map<string, { weekday: number; part: DayPart; costUsd: number; calls: number }>();
+    const cells = new Map<string, { weekday: number; part: DayPart; costUsd: number; tokens: number; calls: number }>();
     for (const c of calls) {
       const local = new Date(c.at + offsetAt(c.at) * 60_000);
       const weekday = local.getUTCDay();
       const part = partOf(local.getUTCHours());
       const key = `${weekday}:${part}`;
-      const cell = cells.get(key) ?? { weekday, part, costUsd: 0, calls: 0 };
+      const cell = cells.get(key) ?? { weekday, part, costUsd: 0, tokens: 0, calls: 0 };
       cell.costUsd += costOf(c);
+      cell.tokens += totalTokens(c.tokens);
       cell.calls += 1;
       cells.set(key, cell);
     }

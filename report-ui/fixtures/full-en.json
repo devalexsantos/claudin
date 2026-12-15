@@ -212,7 +212,9 @@
      "longConversationsPct": 0,
      "restPct": 97.9
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 134,
@@ -330,7 +332,7 @@
    },
    "projects": [
     {
-     "id": "3cfd93db",
+     "id": "dd3ca6e7",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -343,6 +345,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 1146800,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -408,8 +412,9 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.8700000000000006,
+      "tokens": 732000,
       "activeMinutes": 89,
       "maxContextTokens": 24000,
       "calls": 30,
@@ -419,8 +424,9 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.17400000000000002,
+      "tokens": 146400,
       "activeMinutes": 16,
       "maxContextTokens": 24000,
       "calls": 6,
@@ -430,8 +436,9 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.116,
+      "tokens": 97600,
       "activeMinutes": 11,
       "maxContextTokens": 24000,
       "calls": 4,
@@ -449,36 +456,42 @@
       "weekday": 0,
       "part": "morning",
       "costUsd": 0.029,
+      "tokens": 24400,
       "calls": 1
      },
      {
       "weekday": 2,
       "part": "morning",
       "costUsd": 0.17400000000000002,
+      "tokens": 146400,
       "calls": 6
      },
      {
       "weekday": 3,
       "part": "morning",
       "costUsd": 0.116,
+      "tokens": 97600,
       "calls": 4
      },
      {
       "weekday": 4,
       "part": "morning",
       "costUsd": 0.08700000000000001,
+      "tokens": 73200,
       "calls": 3
      },
      {
       "weekday": 5,
       "part": "morning",
       "costUsd": 0.08700000000000001,
+      "tokens": 73200,
       "calls": 3
      },
      {
       "weekday": 6,
       "part": "morning",
       "costUsd": 0.8700000000000006,
+      "tokens": 732000,
       "calls": 30
      }
     ],
@@ -514,6 +527,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": 0.6102985074626863,
+    "tokensPerActiveHour": 513493,
     "publishes": {
      "events": 0,
      "withoutCheck": 0,
@@ -997,7 +1011,9 @@
      "longConversationsPct": 0,
      "restPct": 97.9
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 134,
@@ -1115,7 +1131,7 @@
    },
    "projects": [
     {
-     "id": "3cfd93db",
+     "id": "dd3ca6e7",
      "name": "app",
      "costUsd": 1.36,
      "costPct": 100,
@@ -1128,6 +1144,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 1146800,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -1193,8 +1211,9 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.8700000000000006,
+      "tokens": 732000,
       "activeMinutes": 89,
       "maxContextTokens": 24000,
       "calls": 30,
@@ -1204,8 +1223,9 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.17400000000000002,
+      "tokens": 146400,
       "activeMinutes": 16,
       "maxContextTokens": 24000,
       "calls": 6,
@@ -1215,8 +1235,9 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "3cfd93db",
+      "projectId": "dd3ca6e7",
       "costUsd": 0.116,
+      "tokens": 97600,
       "activeMinutes": 11,
       "maxContextTokens": 24000,
       "calls": 4,
@@ -1234,36 +1255,42 @@
       "weekday": 0,
       "part": "morning",
       "costUsd": 0.029,
+      "tokens": 24400,
       "calls": 1
      },
      {
       "weekday": 2,
       "part": "morning",
       "costUsd": 0.17400000000000002,
+      "tokens": 146400,
       "calls": 6
      },
      {
       "weekday": 3,
       "part": "morning",
       "costUsd": 0.116,
+      "tokens": 97600,
       "calls": 4
      },
      {
       "weekday": 4,
       "part": "morning",
       "costUsd": 0.08700000000000001,
+      "tokens": 73200,
       "calls": 3
      },
      {
       "weekday": 5,
       "part": "morning",
       "costUsd": 0.08700000000000001,
+      "tokens": 73200,
       "calls": 3
      },
      {
       "weekday": 6,
       "part": "morning",
       "costUsd": 0.8700000000000006,
+      "tokens": 732000,
       "calls": 30
      }
     ],
@@ -1299,6 +1326,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": 0.6102985074626863,
+    "tokensPerActiveHour": 513493,
     "publishes": {
      "events": 0,
      "withoutCheck": 0,
@@ -1515,7 +1543,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 6,
      "sessions": 1,
      "costUsd": 0.17,
@@ -1593,7 +1621,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 4,
      "sessions": 1,
      "costUsd": 0.12,
@@ -1671,7 +1699,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1749,7 +1777,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1827,7 +1855,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 30,
      "sessions": 1,
      "costUsd": 0.87,
@@ -1905,7 +1933,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "3cfd93db",
+     "projectId": "dd3ca6e7",
      "calls": 1,
      "sessions": 1,
      "costUsd": 0.03,
@@ -2526,25 +2554,25 @@
   "topicTrend": [
    {
     "month": "2026-12",
-    "projectId": "3cfd93db",
+    "projectId": "dd3ca6e7",
     "topic": "dados",
     "costUsd": 0.87
    },
    {
     "month": "2026-12",
-    "projectId": "3cfd93db",
+    "projectId": "dd3ca6e7",
     "topic": "login",
     "costUsd": 0.26
    },
    {
     "month": "2026-12",
-    "projectId": "3cfd93db",
+    "projectId": "dd3ca6e7",
     "topic": "tela de relatórios",
     "costUsd": 0.12
    },
    {
     "month": "2026-12",
-    "projectId": "3cfd93db",
+    "projectId": "dd3ca6e7",
     "topic": "cobrança",
     "costUsd": 0.09
    }
@@ -2552,7 +2580,7 @@
   "codes": {
    "H1": "i4:sess-ai-login:0",
    "H2": "i7:sess-ai-relatorios",
-   "H3": "i9:3cfd93db:publish-unchecked",
+   "H3": "i9:dd3ca6e7:publish-unchecked",
    "H4": "i6:sess-ai-relatorios",
    "H5": "i8:f103e2932159954d"
   },

@@ -362,6 +362,7 @@
           "medianTokens": null,
           "trend": null
         },
+        "tokensPerActiveHour": 1389713,
         "toolFailures": {
           "failed": 5,
           "pct": 6.6,
@@ -574,7 +575,9 @@
             }
           },
           "secrets": null,
-          "sessions": 2
+          "sessions": 2,
+          "tokens": 3443400,
+          "tokensPerDelivery": 688680
         }
       ],
       "ratings": {
@@ -865,6 +868,7 @@
           "total": 1.4422,
           "unpricedCalls": 0
         },
+        "extensions": [],
         "maxContextTokens": 120510,
         "sideCalls": {
           "claudin": {
@@ -895,6 +899,7 @@
           "output": 23600,
           "total": 3443400
         },
+        "tokensPerDelivery": 688680,
         "whereItWent": {
           "helpersPct": 7.2,
           "longConversationsPct": 0,
@@ -1104,6 +1109,7 @@
           "medianTokens": null,
           "trend": null
         },
+        "tokensPerActiveHour": 1389713,
         "toolFailures": {
           "failed": 5,
           "pct": 6.6,
@@ -1316,7 +1322,9 @@
             }
           },
           "secrets": null,
-          "sessions": 2
+          "sessions": 2,
+          "tokens": 3443400,
+          "tokensPerDelivery": 688680
         }
       ],
       "ratings": {
@@ -1745,6 +1753,7 @@
           "total": 1.4422,
           "unpricedCalls": 0
         },
+        "extensions": [],
         "maxContextTokens": 120510,
         "sideCalls": {
           "claudin": {
@@ -1775,6 +1784,7 @@
           "output": 23600,
           "total": 3443400
         },
+        "tokensPerDelivery": 688680,
         "whereItWent": {
           "helpersPct": 7.2,
           "longConversationsPct": 0,

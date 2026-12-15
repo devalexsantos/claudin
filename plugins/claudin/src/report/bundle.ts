@@ -18,7 +18,7 @@ import type { Comparison, DayRecord } from '../store/days';
 import type { Billing } from '../metrics/billing';
 
 /** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
-export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null };
+export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null; tokensPerDelivery: number | null };
 
 export interface PeriodCounters { compactions: number; multiDaySessions: number; unpairedToolUses: number; toolUses: number }
 

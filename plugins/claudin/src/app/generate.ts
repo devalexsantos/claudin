@@ -391,9 +391,9 @@ export function buildBundle(records: FileRecords[], periods: Period[], offsetAt:
     const safety = safetyOf(sessions, cfg.part, cfg.askRules);
     const projects = projectReports(sessions, projectsRead.groups, projectsRead.scans, p.window);
     // P7 e G8: com git, as entregas vêm dos commits; sem projeto lido (substituto sem git), ficam as publicações de P6.
-    const totals = projects.length > 0 ? deliveryTotals(projects, base.costUsd.total) : null;
+    const totals = projects.length > 0 ? deliveryTotals(projects, base.costUsd.total, calls.reduce((a, c) => a + c.tokens.input + c.tokens.cacheWrite5m + c.tokens.cacheWrite1h + c.tokens.cacheRead + c.tokens.output, 0)) : null;
     const performance = totals ? { ...perf.metrics, deliveries: totals.deliveries, reworkPct: totals.reworkPct } : perf.metrics;
-    const spend = { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null };
+    const spend = { ...base, ...details, costPerDelivery: totals?.costPerDelivery ?? null, tokensPerDelivery: totals?.tokensPerDelivery ?? null };
     // Régua (Marco 7): notas, frases e ações. Nenhum número vem da IA.
     const input: RatingInput = { calls: calls.length, spend, performance, perfInsights: perf.insights, safety: safety.metrics, safetyInsights: safety.insights, projects, billing, planWeek, utcOffsetMinutes: offsetAt(now) };
     const ratings = ratingsOf(input);

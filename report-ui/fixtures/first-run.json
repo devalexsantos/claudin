@@ -219,7 +219,9 @@
      "longConversationsPct": 17.5,
      "restPct": 54.8
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 1,
@@ -318,6 +320,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 28000,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -345,6 +349,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 162700,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -386,6 +392,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": null,
+    "tokensPerActiveHour": null,
     "publishes": {
      "events": 0,
      "withoutCheck": 0,
@@ -886,7 +893,9 @@
      "longConversationsPct": 17.5,
      "restPct": 54.8
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 1,
@@ -985,6 +994,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 28000,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -1012,6 +1023,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 162700,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -1053,6 +1066,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": null,
+    "tokensPerActiveHour": null,
     "publishes": {
      "events": 0,
      "withoutCheck": 0,

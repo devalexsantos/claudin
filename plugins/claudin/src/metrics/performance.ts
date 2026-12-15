@@ -67,6 +67,8 @@ export interface PerformanceInsights {
   waiting: { minutes: number; pctOfActive: number; byActivity: { activity: Activity; minutes: number }[] } | null; // N10
   parallel: { maxSimultaneous: number; costInParallelPct: number | null; helperCalls: number; overlappingPublishes: number } | null; // N13
   costPerActiveHour: number | null; // N17
+  /** N17 em tokens, para quem tem plano (D34). */
+  tokensPerActiveHour: number | null;
   /** Eventos de publicação de P6 (Marco 7: régua do ritmo e registro diário). */
   /** `overlapping`: publicações com outra conversa publicando no mesmo projeto a menos de 10 minutos (N13), sem amostra mínima. */
   publishes: { events: number; withoutCheck: number; overlapping: number };
@@ -360,13 +362,15 @@ export function performanceOf(sessions: readonly Session[], w: TimeWindow, offse
 
   // N17
   let costPerActiveHour: number | null = null;
-  if (priced && activeMinutes !== null && activeMinutes >= MIN_PERF.costPerHourActiveMinutes) {
-    const cost = calls.reduce((s, c) => s + (callCost(c)?.total ?? 0), 0);
-    costPerActiveHour = cost / (activeMs / (60 * MINUTE));
+  let tokensPerActiveHour: number | null = null;
+  if (activeMinutes !== null && activeMinutes >= MIN_PERF.costPerHourActiveMinutes) {
+    const hours = activeMs / (60 * MINUTE);
+    if (priced) costPerActiveHour = calls.reduce((s, c) => s + (callCost(c)?.total ?? 0), 0) / hours;
+    tokensPerActiveHour = Math.round(calls.reduce((s, c) => s + c.tokens.input + c.tokens.cacheWrite5m + c.tokens.cacheWrite1h + c.tokens.cacheRead + c.tokens.output, 0) / hours);
   }
 
   const overlapping = rawPublishes.filter((p) => rawPublishes.some((q) => q.project === p.project && q.sessionId !== p.sessionId && Math.abs(q.at - p.at) < OVERLAP_PUBLISH_MS)).length;
-  return { metrics, insights: { unattended, toolFailures, waiting, parallel, costPerActiveHour, publishes: { events: publishEvents.length, withoutCheck, overlapping } }, activeMinutesBySession };
+  return { metrics, insights: { unattended, toolFailures, waiting, parallel, costPerActiveHour, tokensPerActiveHour, publishes: { events: publishEvents.length, withoutCheck, overlapping } }, activeMinutesBySession };
 }
 
 /** Para os testes: a união dos intervalos ativos de todas as conversas. */

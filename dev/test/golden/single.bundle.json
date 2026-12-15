@@ -466,6 +466,7 @@
           "medianTokens": null,
           "trend": null
         },
+        "tokensPerActiveHour": null,
         "toolFailures": null,
         "topSessions": null,
         "unattended": null,
@@ -532,7 +533,9 @@
           "promptsPerDelivery": null,
           "ratings": null,
           "secrets": null,
-          "sessions": 1
+          "sessions": 1,
+          "tokens": 28000,
+          "tokensPerDelivery": null
         },
         {
           "calls": 2,
@@ -559,7 +562,9 @@
           "promptsPerDelivery": null,
           "ratings": null,
           "secrets": null,
-          "sessions": 1
+          "sessions": 1,
+          "tokens": 162700,
+          "tokensPerDelivery": null
         }
       ],
       "ratings": {
@@ -809,6 +814,7 @@
           "total": 0.16032,
           "unpricedCalls": 0
         },
+        "extensions": [],
         "maxContextTokens": 161000,
         "sideCalls": {
           "claudin": {
@@ -839,6 +845,7 @@
           "output": 2800,
           "total": 190700
         },
+        "tokensPerDelivery": null,
         "whereItWent": {
           "helpersPct": 27.7,
           "longConversationsPct": 17.5,
@@ -995,6 +1002,7 @@
           "medianTokens": null,
           "trend": null
         },
+        "tokensPerActiveHour": null,
         "toolFailures": null,
         "topSessions": null,
         "unattended": null,
@@ -1061,7 +1069,9 @@
           "promptsPerDelivery": null,
           "ratings": null,
           "secrets": null,
-          "sessions": 1
+          "sessions": 1,
+          "tokens": 28000,
+          "tokensPerDelivery": null
         },
         {
           "calls": 2,
@@ -1088,7 +1098,9 @@
           "promptsPerDelivery": null,
           "ratings": null,
           "secrets": null,
-          "sessions": 1
+          "sessions": 1,
+          "tokens": 162700,
+          "tokensPerDelivery": null
         }
       ],
       "ratings": {
@@ -1476,6 +1488,7 @@
           "total": 0.16032,
           "unpricedCalls": 0
         },
+        "extensions": [],
         "maxContextTokens": 161000,
         "sideCalls": {
           "claudin": {
@@ -1506,6 +1519,7 @@
           "output": 2800,
           "total": 190700
         },
+        "tokensPerDelivery": null,
         "whereItWent": {
           "helpersPct": 27.7,
           "longConversationsPct": 17.5,

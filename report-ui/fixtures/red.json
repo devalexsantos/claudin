@@ -223,7 +223,9 @@
      "longConversationsPct": 0,
      "restPct": 100
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 5.2,
@@ -425,7 +427,7 @@
    },
    "projects": [
     {
-     "id": "3de489e6",
+     "id": "8667fff0",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -438,6 +440,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 289940,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -452,7 +456,7 @@
      "ratings": null
     },
     {
-     "id": "38ec282f",
+     "id": "c3682b39",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -465,6 +469,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 41420,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -506,6 +512,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": null,
+    "tokensPerActiveHour": null,
     "publishes": {
      "events": 1,
      "withoutCheck": 1,
@@ -1065,7 +1072,9 @@
      "longConversationsPct": 0,
      "restPct": 100
     },
-    "costPerDelivery": null
+    "extensions": [],
+    "costPerDelivery": null,
+    "tokensPerDelivery": null
    },
    "performance": {
     "activeMinutes": 5.2,
@@ -1267,7 +1276,7 @@
    },
    "projects": [
     {
-     "id": "3de489e6",
+     "id": "8667fff0",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -1280,6 +1289,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 289940,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -1294,7 +1305,7 @@
      "ratings": null
     },
     {
-     "id": "38ec282f",
+     "id": "c3682b39",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1307,6 +1318,8 @@
       "reworkPct": null
      },
      "costPerDelivery": null,
+     "tokensPerDelivery": null,
+     "tokens": 41420,
      "promptsPerDelivery": null,
      "secrets": null,
      "historySecrets": {
@@ -1348,6 +1361,7 @@
      "overlappingPublishes": 0
     },
     "costPerActiveHour": null,
+    "tokensPerActiveHour": null,
     "publishes": {
      "events": 1,
      "withoutCheck": 1,
@@ -1608,67 +1622,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "38ec282f",
-     "calls": 2,
-     "sessions": 1,
-     "costUsd": 0.02,
-     "tokens": {
-      "input": 20,
-      "cacheWrite5m": 1000,
-      "cacheWrite1h": 0,
-      "cacheRead": 40000,
-      "output": 400
-     },
-     "byModel": [
-      {
-       "model": "claude-opus-5-5",
-       "calls": 2,
-       "costUsd": 0.02
-      }
-     ],
-     "longContextCostUsd": 0,
-     "rereadExtraCostUsd": 0,
-     "helperCostUsd": 0,
-     "activeMinutes": 0.6,
-     "waitingMinutes": 0,
-     "userPrompts": 1,
-     "deliveries": 0,
-     "reworks": 0,
-     "publishes": 0,
-     "publishesWithoutCheck": 0,
-     "highImpact": [
-      {
-       "kind": "publish",
-       "count": 0,
-       "inUnattendedMode": 0
-      },
-      {
-       "kind": "remote-change",
-       "count": 0,
-       "inUnattendedMode": 0
-      },
-      {
-       "kind": "destructive",
-       "count": 1,
-       "inUnattendedMode": 0
-      },
-      {
-       "kind": "database-change",
-       "count": 0,
-       "inUnattendedMode": 0
-      },
-      {
-       "kind": "data-sending",
-       "count": 0,
-       "inUnattendedMode": 0
-      }
-     ],
-     "sensitiveFileEdits": 1,
-     "toolResults": 2,
-     "toolFailures": 0
-    },
-    {
-     "projectId": "3de489e6",
+     "projectId": "8667fff0",
      "calls": 14,
      "sessions": 1,
      "costUsd": 0.15,
@@ -1725,6 +1679,66 @@
      ],
      "sensitiveFileEdits": 3,
      "toolResults": 14,
+     "toolFailures": 0
+    },
+    {
+     "projectId": "c3682b39",
+     "calls": 2,
+     "sessions": 1,
+     "costUsd": 0.02,
+     "tokens": {
+      "input": 20,
+      "cacheWrite5m": 1000,
+      "cacheWrite1h": 0,
+      "cacheRead": 40000,
+      "output": 400
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 2,
+       "costUsd": 0.02
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 0.6,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 0,
+     "reworks": 0,
+     "publishes": 0,
+     "publishesWithoutCheck": 0,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "remote-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "destructive",
+       "count": 1,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "database-change",
+       "count": 0,
+       "inUnattendedMode": 0
+      },
+      {
+       "kind": "data-sending",
+       "count": 0,
+       "inUnattendedMode": 0
+      }
+     ],
+     "sensitiveFileEdits": 1,
+     "toolResults": 2,
      "toolFailures": 0
     }
    ],
