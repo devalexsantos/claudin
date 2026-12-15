@@ -159,6 +159,8 @@ O que **pode** aparecer, por desenho: nome de pasta de projeto (fora do modo an�
 
 `privacy/output-guard.ts` é a última barreira antes de qualquer saída: percorre o `ReportBundle` e falha se encontrar texto com formato de segredo conhecido, texto longo demais em campo que deveria ser curto, ou quebra de linha em campo de nome. Tem teste próprio com bundles adulterados.
 
+Tamanho: campo de nome até 120 caracteres; texto até 600; o texto de uma análise da IA (`body`) até 900, o mesmo limite que a conferência da resposta aceita (`TEXT_LIMITS.week`). Os dois limites têm de andar juntos: com 600 aqui e 900 lá, a Leitura da semana longa derrubava o fim das análises (15/12/2026). No pacote da IA, a barreira roda peça por peça (`guardAiBundle`): a análise que não passa sai sozinha e o `errors.log` leva só o código dela e o motivo. Falha no fim das análises em conversa regrava o relatório com o estado "não deu", para a página não ficar em "analisando".
+
 ### 5.3 Rede
 
 - **Estático**: nenhum arquivo de `plugins/claudin/` importa módulo do Node ou pacote; `$.http.fetch` só aparece em `io/license-http.ts`; `fetch(`, `XMLHttpRequest`, `WebSocket`, `EventSource` e `sendBeacon` não aparecem em `plugins/claudin/src/` nem em `report-ui/src/`.

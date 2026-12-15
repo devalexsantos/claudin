@@ -408,7 +408,7 @@
    },
    "projects": [
     {
-     "id": "4148a3d4",
+     "id": "a25fad1c",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -435,7 +435,7 @@
      "ratings": null
     },
     {
-     "id": "de01c3d5",
+     "id": "824b01fd",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1233,7 +1233,7 @@
    },
    "projects": [
     {
-     "id": "4148a3d4",
+     "id": "a25fad1c",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -1260,7 +1260,7 @@
      "ratings": null
     },
     {
-     "id": "de01c3d5",
+     "id": "824b01fd",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1574,67 +1574,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "4148a3d4",
-     "calls": 14,
-     "sessions": 1,
-     "costUsd": 0.15,
-     "tokens": {
-      "input": 140,
-      "cacheWrite5m": 7000,
-      "cacheWrite1h": 0,
-      "cacheRead": 280000,
-      "output": 2800
-     },
-     "byModel": [
-      {
-       "model": "claude-opus-5-5",
-       "calls": 14,
-       "costUsd": 0.15
-      }
-     ],
-     "longContextCostUsd": 0,
-     "rereadExtraCostUsd": 0,
-     "helperCostUsd": 0,
-     "activeMinutes": 4.6,
-     "waitingMinutes": 0,
-     "userPrompts": 1,
-     "deliveries": 1,
-     "reworks": 0,
-     "publishes": 1,
-     "publishesWithoutCheck": 1,
-     "highImpact": [
-      {
-       "kind": "publish",
-       "count": 1,
-       "inUnattendedMode": 1
-      },
-      {
-       "kind": "remote-change",
-       "count": 1,
-       "inUnattendedMode": 1
-      },
-      {
-       "kind": "destructive",
-       "count": 3,
-       "inUnattendedMode": 3
-      },
-      {
-       "kind": "database-change",
-       "count": 1,
-       "inUnattendedMode": 1
-      },
-      {
-       "kind": "data-sending",
-       "count": 1,
-       "inUnattendedMode": 1
-      }
-     ],
-     "sensitiveFileEdits": 3,
-     "toolResults": 14,
-     "toolFailures": 0
-    },
-    {
-     "projectId": "de01c3d5",
+     "projectId": "824b01fd",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.02,
@@ -1691,6 +1631,66 @@
      ],
      "sensitiveFileEdits": 1,
      "toolResults": 2,
+     "toolFailures": 0
+    },
+    {
+     "projectId": "a25fad1c",
+     "calls": 14,
+     "sessions": 1,
+     "costUsd": 0.15,
+     "tokens": {
+      "input": 140,
+      "cacheWrite5m": 7000,
+      "cacheWrite1h": 0,
+      "cacheRead": 280000,
+      "output": 2800
+     },
+     "byModel": [
+      {
+       "model": "claude-opus-5-5",
+       "calls": 14,
+       "costUsd": 0.15
+      }
+     ],
+     "longContextCostUsd": 0,
+     "rereadExtraCostUsd": 0,
+     "helperCostUsd": 0,
+     "activeMinutes": 4.6,
+     "waitingMinutes": 0,
+     "userPrompts": 1,
+     "deliveries": 1,
+     "reworks": 0,
+     "publishes": 1,
+     "publishesWithoutCheck": 1,
+     "highImpact": [
+      {
+       "kind": "publish",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "remote-change",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "destructive",
+       "count": 3,
+       "inUnattendedMode": 3
+      },
+      {
+       "kind": "database-change",
+       "count": 1,
+       "inUnattendedMode": 1
+      },
+      {
+       "kind": "data-sending",
+       "count": 1,
+       "inUnattendedMode": 1
+      }
+     ],
+     "sensitiveFileEdits": 3,
+     "toolResults": 14,
      "toolFailures": 0
     }
    ],

@@ -11,12 +11,13 @@ import type { Messages } from '../report/messages/index';
 import { messagesFor } from '../report/messages/index';
 import { actionTitle, headlineText } from '../report/text';
 import { reportHtml } from '../report/html';
-import { checkOutput } from '../privacy/output-guard';
+import { checkOutput, guardAiBundle } from '../privacy/output-guard';
 import { fill, formatShortDay, formatTokens, formatUsd, formatWhen } from '../util/format';
 import { localHourStamp, weekWindow } from '../metrics/billing';
 import { shortHash } from '../util/hash';
 import type { ProductPaths } from '../io/paths';
-import { writeAtomic, writeJsonAtomic } from '../io/data-dir';
+import { appendErrorLog, writeAtomic, writeJsonAtomic } from '../io/data-dir';
+import { dataFile } from '../io/paths';
 import { askModel } from '../io/model';
 import { readTypedPrompts } from '../io/typed-prompts';
 import { readInsightsTexts } from '../io/insights-texts';
@@ -235,10 +236,35 @@ export async function analysisStep($: Host): Promise<void> {
     const ai = await finishAnalyses($, job);
     await $.ui.status('');
     await $.ui.toast(aiToast(M, job.locale, ai, job.settings.ai.monthlyWarnUsd, job.bundle.billing?.kind === 'plan'));
-  } catch {
+  } catch (err) {
     analysis = null;
+    await logAi($, job, `step ${err instanceof Error ? err.name : typeof err}`);
+    await writeFailed($, job);
     await $.ui.status('');
     await $.ui.toast(M['ai.toast.failed']);
+  }
+}
+
+/** Linha no errors.log: só etapa, código e motivo, nunca texto (docs/08). */
+async function logAi($: Host, job: AnalysisJob, detail: string): Promise<void> {
+  try {
+    const at = new Date(await $.clock.now()).toISOString();
+    await appendErrorLog($, dataFile(job.paths, 'errors.log'), `${at} CL-AI ${detail}`);
+  } catch {
+    // sem como gravar: segue
+  }
+}
+
+/** Falha no meio: o relatório sai do "analisando" e passa a dizer que não deu, sem nada escrito pela IA. */
+async function writeFailed($: Host, job: AnalysisJob): Promise<void> {
+  try {
+    const ai: AiBundle = { ...emptyAiBundle('granted', job.settings.ai.tier, 'failed'), usage: { thisRun: { ...job.run }, thisMonth: monthUsage(job.stores.usage, monthOf(job.dayOf(job.now))) } };
+    const bundle: ReportBundle = { ...job.bundle, ai };
+    checkOutput(bundle);
+    await writeAtomic($, job.paths.dataDir, job.reportPath, reportHtml(bundle));
+    await writeJsonAtomic($, job.paths.dataDir, job.lastPath, bundle);
+  } catch {
+    await logAi($, job, 'write-failed');
   }
 }
 
@@ -618,7 +644,9 @@ export async function finishAnalyses($: Host, job: AnalysisJob): Promise<AiBundl
   const state: AiState = job.blocked ? 'blocked'
     : job.ok === 0 && job.failed > 0 ? 'failed'
       : job.skipped || coverage.pending > 0 ? 'partial' : 'ready';
-  const ai = buildAiBundle(job, state);
+  const guarded = guardAiBundle(buildAiBundle(job, state));
+  for (const d of guarded.dropped) await logAi($, job, `guard ${d}`);
+  const ai = guarded.ai;
   const bundle: ReportBundle = { ...job.bundle, ai };
   checkOutput(bundle);
   await writeAtomic($, job.paths.dataDir, job.reportPath, reportHtml(bundle));

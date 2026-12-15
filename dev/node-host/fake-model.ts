@@ -25,6 +25,8 @@ export interface FakeModelOptions {
   inventNumber?: 'once' | 'always';
   /** D34: a leitura da semana fala em dólar para quem tem plano. */
   moneyOnPlan?: 'once' | 'always';
+  /** Leitura da semana perto do limite de tamanho (entre 600 e 900 caracteres), como sai com muitos projetos. */
+  longWeek?: boolean;
 }
 
 export interface FakeModel {
@@ -83,8 +85,12 @@ function weekAnswer(dynamic: string, opts: FakeModelOptions, state: { invented: 
   const cost = plan
     ? `${input.limite_semana ? `Você usou ${input.limite_semana.usado_pct}% do limite da semana e ` : 'Você usou '}${input.tokens ?? ''}${money ? ', cerca de US$ 7' : ''}`
     : input.custo_usd == null ? '' : `O gasto foi de US$ ${input.custo_usd}`;
+  const base = `${cost} em ${input.dias_de_trabalho} dias de trabalho.${invent ? ' Foram 987 pedidos.' : ''} RESPOSTA-SEMANA-MENTIRA`;
+  const pad = ' Frase longa de enchimento, sem número nenhum, para chegar perto do limite.';
+  let leitura = base;
+  while (opts.longWeek && leitura.length + pad.length <= 880) leitura += pad;
   return JSON.stringify({
-    leitura: `${cost} em ${input.dias_de_trabalho} dias de trabalho.${invent ? ' Foram 987 pedidos.' : ''} RESPOSTA-SEMANA-MENTIRA`,
+    leitura,
     destaque: `Semana com ${input.dias_de_trabalho} dias de trabalho.`,
   });
 }

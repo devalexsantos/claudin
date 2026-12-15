@@ -21,7 +21,7 @@ export const PT_SETTINGS = JSON.stringify({ schemaVersion: 1, language: 'pt-BR',
  * files: caminho relativo à casa → conteúdo. sizeOverride: tamanho informado diferente do real.
  * settings: conteúdo de ~/.claudin/settings.json; padrão, português já escolhido; null, sem arquivo.
  */
-export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null } = {}): FakeDisk {
+export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null; denyWrite?: RegExp } = {}): FakeDisk {
   const disk: FakeDisk = { writes: new Map(), reads: [], calls: [], removed: [] };
   const abs = new Map<string, string>();
   for (const [rel, text] of Object.entries(files)) abs.set(`${HOME}/${rel}`, text);
@@ -54,6 +54,7 @@ export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOver
     return { value: dec.decode(bytes.subarray(from, to)) } as never;
   });
   on('fs.write', ($, e) => {
+    if (opts.denyWrite?.test(e.path)) return { deny: 'gravação recusada no teste' } as never;
     disk.writes.set(e.path, e.text);
     return { value: undefined } as never;
   });

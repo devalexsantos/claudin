@@ -192,6 +192,35 @@ describe('orçamento, limite, bloqueio e falhas', () => {
   });
 });
 
+describe('tamanho e última barreira', () => {
+  test('leitura da semana entre 600 e 900 caracteres (como sai com muitos projetos): pronta, inteira e sem erro', async () => {
+    const home = aiHome();
+    const r = await runAi(home, fake({ longWeek: true }));
+    const i1 = ana(r.bundle?.ai, 'i1');
+    expect(r.bundle?.ai.state).toBe('ready');
+    expect(i1?.state).toBe('ready');
+    expect(i1?.body?.length ?? 0).toBeGreaterThan(600);
+    expect(i1?.body?.length ?? 0).toBeLessThanOrEqual(900);
+    expect(existsSync(join(home, '.claudin', 'errors.log'))).toBe(false);
+  });
+
+  test('peça que não passa na barreira sai sozinha; as outras ficam; o errors.log leva só o código', async () => {
+    const { guardAiBundle } = await import('../../../plugins/claudin/src/privacy/output-guard');
+    const r = await runAi(aiHome(), fake());
+    const ai = r.bundle!.ai;
+    const i1 = ana(ai, 'i1')!;
+    const bad = { ...ai, analyses: ai.analyses.map((a) => (a === i1 ? { ...a, body: `${a.body} ${fakeSecret('stripe')}` } : a)) };
+    const g = guardAiBundle(bad);
+    expect(g.dropped).toEqual(['i1 secret']);
+    expect(ana(g.ai, 'i1')).toMatchObject({ state: 'no-finding', body: null, headline: null, items: [] });
+    expect(g.ai.analyses.filter((a) => a.id !== 'i1')).toEqual(ai.analyses.filter((a) => a.id !== 'i1'));
+    const long = { ...ai, analyses: ai.analyses.map((a) => (a === i1 ? { ...a, body: 'a'.repeat(901) } : a)) };
+    expect(guardAiBundle(long).dropped).toEqual(['i1 too-long']);
+    const ok = { ...ai, analyses: ai.analyses.map((a) => (a === i1 ? { ...a, body: 'a'.repeat(900) } : a)) };
+    expect(guardAiBundle(ok).dropped).toEqual([]);
+  });
+});
+
 describe('quem tem plano (D34)', () => {
   const plan = [{ kind: 'five_hour', percentUsed: 20, resetsAt: '2026-12-14T18:00:00.000Z' }, { kind: 'seven_day', percentUsed: 40, resetsAt: '2026-12-18T17:00:00.000Z' }];
   test('a leitura da semana recebe limite e tokens, nenhum dólar', async () => {

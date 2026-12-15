@@ -292,6 +292,36 @@ test('interativo, sem consentimento: o relatório sai e o painel pergunta; "sim"
   expect(toasts).toContain('ClaudIn: as análises com IA terminaram. A página já mostra.');
 });
 
+test('falha no fim das análises: o relatório sai do "analisando" para "não deu", com o motivo no errors.log', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted'), denyWrite: /\/ai\/topic-days\// });
+  const toasts: string[] = [];
+  on('model.complete', ($2, e) => {
+    const req = e as { system?: string };
+    const text = (req.system ?? '').startsWith('Você classifica') ? LABEL_ANSWER : '{"grupos":[]}';
+    return { value: { isAnswered: true, text, usage: { input_tokens: 1000, output_tokens: 100 }, model: 'claude-haiku-5-5' } } as never;
+  });
+  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
+  on('ui.status', () => ({ value: undefined }) as never);
+  on('ui.log', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  await $.command.run(run());
+  const running = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { state: string } };
+  expect(running.ai?.state).toBe('running');
+  for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { state: string; analyses: unknown[] } };
+  expect(last.ai?.state).toBe('failed');
+  expect(last.ai?.analyses).toEqual([]);
+  expect(toasts).toContain('ClaudIn: não deu para analisar com a IA desta vez.');
+  const errors = disk.writes.get(`${HOME}/.claudin/errors.log`) ?? '';
+  expect(errors).toMatch(/CL-AI step \w+/);
+  expect(errors).not.toContain('tela inicial');
+});
+
 test('com consentimento, em claude -p: as análises rodam no próprio comando, na faixa rápida', async ($, on) => {
   on('clock.now', () => ({ value: FIXTURE_NOW }) as never);
   mock.env(on, { HOME });
