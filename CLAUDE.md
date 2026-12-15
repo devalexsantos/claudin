@@ -46,6 +46,15 @@ Detalhe em `docs/08-seguranca-e-privacidade.md`.
 
 Quem lê o relatório não sabe o que é token, cache, commit ou terminal, em nenhum dos dois idiomas. Antes de escrever qualquer frase de tela, releia `docs/05`, seção 1. Palavra nova entra primeiro no glossário. As mesmas regras valem para o que pedimos que a IA escreva: estão dentro das instruções de `docs/12`.
 
+### O argumento é economia de tokens (decisão D36)
+
+Mostrar gasto em dólar dá a quem lê a sensação de que está pagando algo a mais. Por isso, o relatório e tudo o que se construir depois falam em **economia de tokens**: quanto dá para economizar e quanto já foi economizado. Isso também é o argumento de venda.
+
+- Fale em **porcentagem do uso e em tokens**, para todos, pague a pessoa por plano ou pelo uso. Quem tem plano vê também a parte do limite.
+- **Dólar fica só em "ver detalhes" do Uso de tokens e no Sobre**, sempre como preço de tabela. Nunca aparece em destaque, nota, resumo da conversa, aviso, painel ou análise com IA.
+- Sempre que der, a funcionalidade, a tela ou a frase nova deve responder **"quanto isso economiza?"**. Use "uso" e "economia" no lugar de "gasto" e "custo".
+- A regra detalhada está em `docs/05`, seção 1, regras 3 e 10.
+
 ## Comandos
 
 Dentro de `dev/`:
