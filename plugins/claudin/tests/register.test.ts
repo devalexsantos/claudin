@@ -387,6 +387,29 @@ test('sem licença: em claude -p só a mensagem; na conversa, o painel da chave;
   expect(model).toBe(0);
 });
 
+// Achado no M13: o app de computador e a extensão rodam pelo SDK e chegam ao session.start como um `-p`
+// (sem tela, isInteractive falso). O que vale é a lista de telas na hora do comando.
+test('app de computador: começa como -p e liga a tela depois; o /claudin abre o painel em vez da mensagem de texto', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  fakeDisk(on, SINGLE, { license: null });
+  let opened = 0;
+  let surfaces: string[] = [];
+  on('session.surfaces', () => ({ value: surfaces }) as never);
+  on('ui.open', () => { opened += 1; return { value: { isPlaced: true } } as never; });
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start({ surface: null, isInteractive: false, cwd: '/work' } as never);
+  expect((await $.command.run(run(''))).text).toMatch(/^O ClaudIn precisa de uma licença/);
+  expect((await $.command.run(run('activate'))).text).toMatch(/^Para ativar aqui, digite/);
+  expect(opened).toBe(0);
+  surfaces = ['desktop'];
+  expect((await $.command.run(run(''))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
+  expect((await $.command.run(run('activate'))).text).toBe('Cole a chave da licença no painel e aperte Enter.');
+  expect(opened).toBe(2);
+});
+
 test('primeiro uso na conversa (D37): o painel pede o idioma e a chave; chave errada pede de novo; ativou, o relatório sai em seguida', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });

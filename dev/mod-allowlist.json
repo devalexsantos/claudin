@@ -4,7 +4,7 @@
   "calls": [
     "$.command.register", "$.fs.exists", "$.fs.stat", "$.fs.list", "$.fs.read", "$.fs.write", "$.fs.rename", "$.fs.remove",
     "$.process.run", "$.clock.now", "$.clock.after", "$.env.get", "$.http.fetch", "$.model.complete",
-    "$.session.usage", "$.session.cwd", "$.settings.read", "$.ui.status", "$.ui.toast", "$.ui.log", "$.ui.open",
+    "$.session.usage", "$.session.cwd", "$.session.surfaces", "$.settings.read", "$.ui.status", "$.ui.toast", "$.ui.log", "$.ui.open",
     "$.ui.close", "$.ui.resolve", "$.ui.invalidate"
   ],
   "envReads": ["HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDIN_HOME", "OS"],

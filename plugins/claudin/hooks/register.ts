@@ -24,7 +24,16 @@ export function register(on: On) {
   });
 
   on('command.run', { command: 'claudin' }, async ($, e) => {
-    const text = await generate($, { args: e.args ?? '', surface, isInteractive });
+    // O app de computador e a extensão rodam pelo SDK: no session.start vêm como um `-p` (sem tela) e só depois
+    // se ligam. Quem decide se há alguém olhando é a lista de telas na hora do comando (vazia num `-p` puro).
+    let surfaces: readonly string[] = [];
+    try {
+      surfaces = await $.session.surfaces();
+    } catch {
+      // versão do Claude Code sem a lista: fica o que o session.start disse
+    }
+    const here = surfaces[0] ?? surface;
+    const text = await generate($, { args: e.args ?? '', surface: here, isInteractive: isInteractive || surfaces.length > 0 });
     return { text, isTextDisplayOnly: true };
   });
 
