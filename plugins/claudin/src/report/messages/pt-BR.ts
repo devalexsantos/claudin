@@ -21,7 +21,6 @@ export const PT_BR = {
   'summary.reading': 'Ainda lendo: {pct}%. O relatório abre sozinho quando terminar.',
   'summary.partial': 'Li {pct}% do histórico. Rode o comando de novo para continuar.',
   'summary.error': 'O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.',
-  'summary.notYet': 'Esse comando chega numa próxima versão do ClaudIn.',
   'summary.badPeriod': 'Não entendi as datas. Use: /claudin period AAAA-MM-DD AAAA-MM-DD',
 
   'help.text':
@@ -31,7 +30,35 @@ export const PT_BR = {
     '/claudin project · só este projeto, mesmo se o padrão for todos os projetos\n' +
     '/claudin period AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você (vale também depois de global)\n' +
     '/claudin config · idioma e outros ajustes\n' +
+    '/claudin activate · ativa a licença: abre um campo para colar a chave\n' +
+    '/claudin deactivate · libera a licença desta máquina, para usar em outra\n' +
+    '/claudin license · mostra se a licença está ativa\n' +
     '/claudin help · mostra esta lista',
+
+  'license.none': 'O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin activate e cole a chave que chegou por e-mail. Para comprar: {purchaseUrl}',
+  'license.noneNoUrl': 'O ClaudIn precisa de uma licença para gerar o seu relatório. Já comprou? Digite /claudin activate e cole a chave que chegou por e-mail.',
+  'license.revoked': 'Essa licença foi cancelada. O ClaudIn parou de gerar o relatório nesta máquina. O último relatório continua no seu computador.',
+  'license.activated': 'Licença ativa nesta máquina. Rode /claudin para ver o relatório completo.',
+  'license.alreadyActive': 'A licença já está ativa nesta máquina. Rode /claudin para ver o relatório.',
+  'license.notFound': 'Não reconheci essa chave. Confira se copiou inteira, do e-mail de compra.',
+  'license.wrongProduct': 'Essa chave é de outro produto.',
+  'license.limit': 'Essa chave já está em uso em {n} máquinas. Rode /claudin deactivate em uma delas, ou fale com o suporte.',
+  'license.limit.one': 'Essa chave já está em uso em outra máquina. Rode /claudin deactivate nela, ou fale com o suporte.',
+  'license.offline': 'Não consegui falar com o serviço de licença agora. Confira a internet e tente de novo. Seus dados não foram enviados.',
+  'license.needKey': 'Para ativar aqui, digite /claudin activate seguido da chave. Desse jeito, a chave fica escrita no histórico da conversa; numa conversa aberta, /claudin activate sozinho abre um campo que não fica no histórico.',
+  'license.paneReply': 'Cole a chave da licença no painel e aperte Enter.',
+  'license.paneFailed': 'Não consegui abrir o painel da chave.',
+  'license.deactivated': 'Licença desativada nesta máquina. Para usar em outro computador, rode /claudin activate nele.',
+  'license.deactivateNone': 'Não há licença ativa nesta máquina.',
+  'license.status.active': 'Licença ativa nesta máquina · chave {key} · conferida com o serviço de licença em {date}.',
+  'license.status.grace': 'Licença ativa nesta máquina · chave {key}. Em {date}, o serviço de licença não respondeu; a licença continua valendo.',
+  'license.pane.title': 'ClaudIn · ativar a licença',
+  'license.pane.intro': 'Cole a chave que chegou no e-mail de compra e aperte Enter. Ela fica guardada neste computador e só vai para o serviço de licença.',
+  'license.pane.label': 'Chave: ',
+  'license.pane.placeholder': 'cole e aperte Enter',
+  'license.pane.submit': 'ativar',
+  'license.pane.hint': 'Esc fecha sem ativar.',
+  'license.pane.noField': 'Este lugar não tem campo de texto. Feche com Esc e digite /claudin activate seguido da chave.',
 
   'setup.reply': 'Escolha o idioma do ClaudIn no painel (setas e Enter). O relatório sai logo depois.',
   'setup.title': 'ClaudIn · idioma',

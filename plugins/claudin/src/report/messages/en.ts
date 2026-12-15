@@ -22,7 +22,6 @@ export const EN: Record<MessageId, string> = {
   'summary.reading': 'Still reading: {pct}%. The report opens by itself when it is done.',
   'summary.partial': 'I read {pct}% of the history. Run the command again to continue.',
   'summary.error': 'ClaudIn ran into an error and stopped. Nothing was changed on your computer. Code: CL-{n}.',
-  'summary.notYet': 'This command comes in a future version of ClaudIn.',
   'summary.badPeriod': 'I did not understand the dates. Use: /claudin period YYYY-MM-DD YYYY-MM-DD',
 
   'help.text':
@@ -32,7 +31,35 @@ export const EN: Record<MessageId, string> = {
     '/claudin project · only this project, even if the default is all projects\n' +
     '/claudin period YYYY-MM-DD YYYY-MM-DD · adds a period you choose (also works after global)\n' +
     '/claudin config · language and other settings\n' +
+    '/claudin activate · activates the license: opens a field to paste the key\n' +
+    '/claudin deactivate · frees the license on this computer, to use it on another\n' +
+    '/claudin license · shows whether the license is active\n' +
     '/claudin help · shows this list',
+
+  'license.none': 'ClaudIn needs a license to create your report. Already bought it? Type /claudin activate and paste the key from your purchase email. To buy: {purchaseUrl}',
+  'license.noneNoUrl': 'ClaudIn needs a license to create your report. Already bought it? Type /claudin activate and paste the key from your purchase email.',
+  'license.revoked': 'This license was canceled. ClaudIn stopped creating the report on this computer. The last report is still on your computer.',
+  'license.activated': 'License active on this computer. Run /claudin to see the full report.',
+  'license.alreadyActive': 'The license is already active on this computer. Run /claudin to see the report.',
+  'license.notFound': "I didn't recognize this key. Check that you copied all of it from the purchase email.",
+  'license.wrongProduct': 'This key is for another product.',
+  'license.limit': 'This key is already in use on {n} computers. Run /claudin deactivate on one of them, or contact support.',
+  'license.limit.one': 'This key is already in use on another computer. Run /claudin deactivate there, or contact support.',
+  'license.offline': "I couldn't reach the license service right now. Check your internet and try again. Your data was not sent.",
+  'license.needKey': 'To activate here, type /claudin activate followed by the key. This way, the key stays written in the conversation history; in an open conversation, /claudin activate alone opens a field that stays out of the history.',
+  'license.paneReply': 'Paste the license key in the panel and press Enter.',
+  'license.paneFailed': "I couldn't open the key panel.",
+  'license.deactivated': 'License deactivated on this computer. To use it on another computer, run /claudin activate there.',
+  'license.deactivateNone': 'There is no active license on this computer.',
+  'license.status.active': 'License active on this computer · key {key} · checked with the license service on {date}.',
+  'license.status.grace': "License active on this computer · key {key}. On {date}, the license service didn't answer; the license still holds.",
+  'license.pane.title': 'ClaudIn · activate the license',
+  'license.pane.intro': 'Paste the key from your purchase email and press Enter. It is kept on this computer and only goes to the license service.',
+  'license.pane.label': 'Key: ',
+  'license.pane.placeholder': 'paste and press Enter',
+  'license.pane.submit': 'activate',
+  'license.pane.hint': 'Esc closes without activating.',
+  'license.pane.noField': 'There is no text field here. Close with Esc and type /claudin activate followed by the key.',
 
   'setup.reply': 'Choose the ClaudIn language in the panel (arrows and Enter). The report comes right after.',
   'setup.title': 'ClaudIn · language',

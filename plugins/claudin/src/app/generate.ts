@@ -1,5 +1,5 @@
-// Caso de uso de /claudin (docs/02, seção 8). Marco 1: sincroniza, mede o gasto básico e grava a página provisória.
-// A trava da licença entra no Marco 11, antes de qualquer leitura.
+// Caso de uso de /claudin (docs/02, seção 8): sincroniza, mede e grava o relatório.
+// A trava da licença (Marco 11) vem antes de qualquer leitura do histórico: sem licença, nada é lido, gravado nem pedido à IA.
 import { savingsOf } from '../report/savings';
 import { anonymize } from '../privacy/anonymize';
 import { checkOutput } from '../privacy/output-guard';
@@ -76,6 +76,7 @@ import { aiCommand, hideCommand } from './ai-commands';
 import { openConsent } from './panel';
 import { MAX_CONSENT_ASKS } from '../model/settings';
 import { saveSettings } from '../io/settings-file';
+import { activateCommand, currentLicense, deactivateCommand, licenseCommand, noLicenseText, revalidateIfDue } from './license';
 
 /** Opções do substituto em Node e dos testes. O mod de verdade não passa nenhuma. */
 export interface DevOptions {
@@ -148,8 +149,17 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     const suggested = dev.locale ?? (await suggestedLocale($));
     const locale = dev.locale ?? effectiveLocale(settings, suggested);
     M = messagesFor(locale);
+    // Funcionam sem licença: a ajuda, os três comandos da licença e apagar o que a IA escreveu (docs/10, seção 2).
     if (cmd.kind === 'help') return { text: M['help.text'], bundle: null };
-    if (cmd.kind === 'not-yet') return { text: M['summary.notYet'], bundle: null };
+    const clockNow = dev.now ?? (await $.clock.now());
+    if (cmd.kind === 'activate') return { text: await activateCommand($, paths, M, cmd.key, input.isInteractive, clockNow, { settings, suggested }), bundle: null };
+    if (cmd.kind === 'deactivate') return { text: await deactivateCommand($, paths, M), bundle: null };
+    if (cmd.kind === 'license') return { text: await licenseCommand($, paths, M, locale, clockNow), bundle: null };
+    if (cmd.kind === 'ai' && cmd.action === 'delete') return { text: await aiCommand($, paths, settings, cmd.action, cmd.analysis, M, clockNow), bundle: null };
+    // A trava: antes de qualquer leitura do histórico, gravação, painel ou chamada ao modelo.
+    const license = await currentLicense($, paths, clockNow);
+    if (!license.state.isLicensed) return { text: noLicenseText(M, license.state), bundle: null };
+
     if (cmd.kind === 'bad-period') return { text: M['summary.badPeriod'], bundle: null };
     if (cmd.kind === 'config') {
       const line = currentSettingsLine(settings, locale);
@@ -202,17 +212,17 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
-      return withPrefix(prefix, await finishReport($, state));
+      return withPrefix(prefix, await afterReport($, state, await finishReport($, state)));
     }
     if (!input.isInteractive) {
       // claude -p: sem temporizador depois do comando. Lê o que couber e avisa se faltar.
       const done = await syncStep($, job, NON_INTERACTIVE_MS);
       if (!done) return { text: prefix + fill(M['summary.partial'], { pct: progressPct(job) }), bundle: null };
-      return withPrefix(prefix, await finishReport($, state));
+      return withPrefix(prefix, await afterReport($, state, await finishReport($, state)));
     }
     if (job.plan.pendingBytes <= INLINE_MAX_BYTES) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
-      return withPrefix(prefix, await finishReport($, state));
+      return withPrefix(prefix, await afterReport($, state, await finishReport($, state)));
     }
     running = state;
     await $.ui.status(fill(M['status.reading'], { pct: 0 }));
@@ -223,6 +233,18 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     running = null;
     return { text: await reportError($, paths, err, 100, M), bundle: null };
   }
+}
+
+/**
+ * Depois do relatório gravado e aberto, a revalidação da licença, se for o dia (docs/10, seção 6).
+ * Na conversa interativa, fora do comando, para nunca atrasar a resposta; em `claude -p` e no substituto, aqui mesmo.
+ */
+async function afterReport($: Host, state: RunState, r: GenerateResult): Promise<GenerateResult> {
+  if (!r.bundle) return r;
+  const paths = state.job.paths;
+  if (state.interactive && !state.dev.runAll) $.clock.after(0, () => revalidateIfDue($, paths, state.now));
+  else await revalidateIfDue($, paths, state.now);
+  return r;
 }
 
 function withPrefix(prefix: string, r: GenerateResult): GenerateResult {
@@ -262,6 +284,7 @@ export async function backgroundStep($: Host): Promise<void> {
     }
     await $.ui.toast(messagesFor(state.locale)['toast.done']);
     await $.ui.log(fill(messagesFor(state.locale)['log.done'], { path: displayPath(reportFile(state.job.paths, state.scope, 'report.html'), state.job.paths.home) }));
+    await revalidateIfDue($, paths, state.now);
   } catch (err) {
     running = null;
     const text = await reportError($, paths, err, 101, messagesFor(state.locale));

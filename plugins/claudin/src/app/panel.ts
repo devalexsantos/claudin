@@ -1,5 +1,5 @@
-// Painéis do ClaudIn (docs/14, seções 3.3 e 3.4; docs/12, seções 3 e 8.2): o idioma na primeira vez, a pergunta
-// sobre as análises com IA e o /claudin config. Nenhum texto escrito pela IA aparece aqui.
+// Painéis do ClaudIn (docs/14, seções 3.3 e 3.4; docs/12, seções 3 e 8.2; docs/10, seção 5): o idioma na primeira vez,
+// a pergunta sobre as análises com IA, o /claudin config e o campo da chave da licença. Nenhum texto escrito pela IA aparece aqui.
 // Lista com setas e Enter (`Select` com `autoFocus`), o desenho conferido pelo dono no Marco 0.
 // Nada do que se escolhe aqui vai para a conversa.
 import type { EngineInterface, RenderElement } from 'claude-code';
@@ -24,13 +24,15 @@ import { AI_ANALYSES, isAiAnalysisId } from '../ai/types';
 import { formatInt, formatTokens, formatUsd } from '../util/format';
 import { loadDays } from '../io/days-files';
 import { billingOf } from '../metrics/billing';
+import { typedSecret } from '../license/state';
+import { activateKey } from './license';
 
 export const PANEL_ID = 'claudin-panel';
 
 type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
 
 interface PanelState {
-  mode: 'setup' | 'config' | 'consent';
+  mode: 'setup' | 'config' | 'consent' | 'activate';
   view: ConfigView;
   paths: ProductPaths;
   settings: Settings;
@@ -44,6 +46,9 @@ interface PanelState {
 }
 
 let panel: PanelState | null = null;
+
+/** A chave digitada no painel: só na memória, até o Enter. O campo mostra `*` (Marco 0, Q34). */
+let secret = '';
 
 export function isClaudinPanel(requestId: unknown): boolean {
   return requestId === PANEL_ID && panel !== null;
@@ -76,6 +81,30 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
   if (!ok) panel = null;
   return ok;
+}
+
+/** /claudin activate sem chave: um campo para colar a chave, que não passa pela conversa (docs/10, seção 5). */
+export async function openActivate($: Host, paths: ProductPaths, settings: Settings, suggested: Locale): Promise<boolean> {
+  secret = '';
+  panel = { mode: 'activate', view: 'list', paths, settings, suggested, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
+  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['license.pane.title'], 8);
+  if (!ok) panel = null;
+  return ok;
+}
+
+/** Enter no campo da chave: ativa, fecha e avisa. A chave sai da memória antes de qualquer resposta. */
+async function submitKey($: Host, p: PanelState): Promise<void> {
+  const key = secret;
+  secret = '';
+  const M = messagesFor(effectiveLocale(p.settings, p.suggested));
+  let text: string;
+  try {
+    text = await activateKey($, p.paths, M, key, await $.clock.now());
+  } catch {
+    text = M['license.offline'];
+  }
+  await close($);
+  await $.ui.toast(text);
 }
 
 /** Depois do relatório, na primeira vez: posso usar o seu Claude? (docs/12, seção 3). */
@@ -133,6 +162,7 @@ async function saveSetting($: Host, p: PanelState, next: Settings): Promise<void
 
 async function close($: Host): Promise<void> {
   panel = null;
+  secret = '';
   await $.ui.close({ id: PANEL_ID });
 }
 
@@ -158,6 +188,23 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
         void answerConsent($, p, v === 'yes');
       }),
       h(Text, { dimColor: true }, M['consent.hint']),
+    )) as RenderElement;
+  }
+
+  if (p.mode === 'activate') {
+    const Input = els['Input'] as never | undefined;
+    const field = Input
+      ? h(Input, {
+          key: 'license-key', label: M['license.pane.label'], placeholder: M['license.pane.placeholder'], submitLabel: M['license.pane.submit'], autoFocus: true,
+          value: '*'.repeat(secret.length),
+          onInput: (v: string) => { secret = typedSecret(secret, v); $.ui.invalidate('ui.render'); },
+          onSubmit: (v: string) => { secret = typedSecret(secret, v); void submitKey($, p); },
+        })
+      : h(Text, null, M['license.pane.noField']);
+    return (h(Box, { flexDirection: 'column' },
+      h(Text, null, M['license.pane.intro']),
+      field,
+      h(Text, { dimColor: true }, M['license.pane.hint']),
     )) as RenderElement;
   }
 

@@ -16,13 +16,13 @@ export type Command =
   | { kind: 'help' }
   | { kind: 'config' }
   | { kind: 'bad-period' }
-  | { kind: 'not-yet'; name: string };
+  /** /claudin activate [chave]: a chave como foi digitada (maiúsculas e minúsculas mantidas), ou null para o painel. */
+  | { kind: 'activate'; key: string | null }
+  | { kind: 'deactivate' }
+  | { kind: 'license' };
 
 /** Dica do comando: em inglês e igual nos dois idiomas. */
-export const ARGUMENT_HINT = '[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | ai on|off|delete | hide <code> | config | help';
-
-/** Comandos que existem no produto final, mas ainda não nesta versão. */
-const LATER = new Set(['activate', 'deactivate', 'license']);
+export const ARGUMENT_HINT = '[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | ai on|off|delete | hide <code> | config | activate | deactivate | license | help';
 
 const DAY = /^\d{4}-\d{2}-\d{2}(?![\s\S])/;
 
@@ -47,7 +47,9 @@ export function parseArgs(raw: string): Command {
     const code = (words[1] ?? '').toUpperCase();
     return { kind: 'hide', code: words.length === 2 && /^H[1-9][0-9]{0,3}(?![\s\S])/.test(code) ? code : '' };
   }
-  if (LATER.has(first)) return { kind: 'not-yet', name: first };
+  if (first === 'activate') return words.length <= 2 ? { kind: 'activate', key: words[1] ?? null } : { kind: 'activate', key: '' };
+  if (first === 'deactivate' && words.length === 1) return { kind: 'deactivate' };
+  if (first === 'license' && words.length === 1) return { kind: 'license' };
   return { kind: 'help' };
 }
 

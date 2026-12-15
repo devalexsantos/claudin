@@ -214,7 +214,7 @@ Teste estático: a sequência `$.` e parâmetro chamado `$` só existem em `hook
 | modelo recusado | `model.complete` respondendo `{ deny }` vira o estado `blocked`, sem exceção solta |
 | ajustes | `/claudin config` abre o painel; apertar uma linha inverte o valor e grava `settings.json` |
 | esconder | `/claudin hide H1` grava `ai/hidden.json` e o achado some na execução seguinte |
-| `activate` com o fornecedor de teste | `http.fetch` chamado uma vez, com o endereço e o corpo esperados; `license.json` gravado |
+| `activate` com o fornecedor de teste | `license.json` gravado; o fornecedor de teste responde sem rede (M11). O pedido de rede (endereço, corpo com os três campos, 10 s, sem seguir redirecionamento) é conferido com um fornecedor de mentira e o `http.fetch` do substituto |
 | `activate` sem chave | abre o painel com o campo; a chave digitada no campo ativa e não aparece em nenhum texto devolvido |
 | `activate` sem conexão | mensagem certa; nada gravado |
 | `feito 1` | `actions.json` gravado com a ação e a data |
