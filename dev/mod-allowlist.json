@@ -9,5 +9,5 @@
   ],
   "envReads": ["HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDIN_HOME", "OS"],
   "envWrites": [],
-  "exact": false
+  "exact": true
 }

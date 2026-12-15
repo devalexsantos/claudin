@@ -16,7 +16,8 @@
     "fixtures": "tsx scripts/gen-fixtures.ts",
     "acceptance": "tsx scripts/acceptance.ts",
     "eval:ai": "tsx scripts/eval-ai.ts",
-    "stopwatch": "tsx scripts/stopwatch.ts"
+    "stopwatch": "tsx scripts/stopwatch.ts",
+    "release": "tsx scripts/release.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

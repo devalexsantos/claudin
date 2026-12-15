@@ -72,6 +72,12 @@ describe('tamanho (docs/12, seção 4.2)', () => {
     expect(c.endsWith('b'.repeat(150))).toBe(true);
     expect(cutText('curto', 500)).toBe('curto');
   });
+  test('e-mail procurado a partir do @: o mesmo resultado da expressão de antes, sem tempo quadrático (M12)', () => {
+    const before = (t: string) => t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, LABELS.email);
+    for (const c of ['fulana.cliente@empresa-exemplo.com.br', 'a@b@c.com', 'x@y', 'oi joao@ex.com e maria.s@ex.co.uk!', '@ex.com', 'a.b@c.d', 'z@-.co', 'e1@a.bc@d.ef', 'q@@w.com', 'aa@bb.cc dd@ee.f gg@hh.ii', 'x'.repeat(3000) + '@a.com']) {
+      expect(redact(c, LABELS), c.slice(0, 40)).toBe(before(c).replace(/\r\n?/g, '\n'));
+    }
+  });
   test('200 pedidos e uma colagem de 50 mil caracteres: até 12 trechos, 5 mil caracteres', () => {
     const prompts = Array.from({ length: 200 }, (_, k) => (k === 1 ? 'x'.repeat(50_000) : `pedido ${k} ` + 'y'.repeat(600)));
     const e = excerptOf('s', 'A', prompts, LABELS);

@@ -22,6 +22,7 @@ export const EN: Record<MessageId, string> = {
   'summary.reading': 'Still reading: {pct}%. The report opens by itself when it is done.',
   'summary.partial': 'I read {pct}% of the history. Run the command again to continue.',
   'summary.error': 'ClaudIn ran into an error and stopped. Nothing was changed on your computer. Code: CL-{n}.',
+  'summary.oldVersion': 'Update Claude Code: ClaudIn needs version 2.1.326 or newer. To see your version, type /status in Claude. Nothing was changed on your computer. Code: CL-010.',
   'summary.badPeriod': 'I did not understand the dates. Use: /claudin period YYYY-MM-DD YYYY-MM-DD',
 
   'help.text':

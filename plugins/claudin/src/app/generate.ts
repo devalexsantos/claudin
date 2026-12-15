@@ -67,6 +67,7 @@ import type { Platform } from '../io/platform';
 import { listHistory } from '../io/history-files';
 import { appendErrorLog, readJson, writeAtomic, writeJsonAtomic } from '../io/data-dir';
 import { openReport } from '../io/open-report';
+import { OldClaudeCodeError } from '../io/read-lines';
 import { VERSION } from '../version';
 import { emptyAiBundle } from '../ai/types';
 import { sessionFacts } from '../ai/facts';
@@ -638,15 +639,16 @@ async function markActionDone($: Host, paths: ProductPaths, target: string, dev:
 /** Frase de erro para a pessoa; detalhe técnico (só código, etapa e nome do erro) em errors.log. */
 async function reportError($: Host, paths: ProductPaths | null, err: unknown, code: number, M: Messages): Promise<string> {
   const name = err instanceof Error ? err.name : typeof err;
+  if (err instanceof OldClaudeCodeError) code = 10;
   try {
     if (paths) {
       const at = isoOf(await $.clock.now());
-      await appendErrorLog($, dataFile(paths, 'errors.log'), `${at} CL-${code} ${name}`);
+      await appendErrorLog($, dataFile(paths, 'errors.log'), `${at} CL-${String(code).padStart(3, '0')} ${name}`);
     }
   } catch {
     // sem como gravar: a frase ainda vale
   }
-  return fill(M['summary.error'], { n: code });
+  return code === 10 ? M['summary.oldVersion'] : fill(M['summary.error'], { n: code });
 }
 
 /** Instante ISO do substituto em Node ou do aceite. */

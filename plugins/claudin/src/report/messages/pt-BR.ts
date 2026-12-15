@@ -21,6 +21,7 @@ export const PT_BR = {
   'summary.reading': 'Ainda lendo: {pct}%. O relatório abre sozinho quando terminar.',
   'summary.partial': 'Li {pct}% do histórico. Rode o comando de novo para continuar.',
   'summary.error': 'O ClaudIn encontrou um erro e parou. Nada foi alterado na sua máquina. Código: CL-{n}.',
+  'summary.oldVersion': 'Atualize o Claude Code: o ClaudIn precisa da versão 2.1.326 ou mais nova. Para ver a sua versão, digite /status no Claude. Nada foi alterado na sua máquina. Código: CL-010.',
   'summary.badPeriod': 'Não entendi as datas. Use: /claudin period AAAA-MM-DD AAAA-MM-DD',
 
   'help.text':

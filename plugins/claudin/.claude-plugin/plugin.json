@@ -2,7 +2,7 @@
   "name": "claudin",
   "displayName": "ClaudIn",
   "version": "0.1.0",
-  "description": "Relatório em português do seu trabalho com o Claude Code: quanto custa, como rende e que risco corre. Feito na sua máquina.",
+  "description": "Relatório do seu trabalho com o Claude Code, feito na sua máquina: quanto dá para economizar de tokens, como o trabalho rende e que risco corre. Em português e inglês.",
   "author": { "name": "A DEFINIR" },
-  "keywords": ["custo", "relatorio", "seguranca", "vibe-coding"]
+  "keywords": ["tokens", "economia", "relatorio", "seguranca", "vibe-coding"]
 }

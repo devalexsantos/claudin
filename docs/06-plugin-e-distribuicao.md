@@ -55,16 +55,16 @@ Onde roda: terminal (2.1.287 ou mais novo), aba Code do app de computador (2.1.2
 
 ## 3. Arquivos do plugin
 
-`plugins/claudin/.claude-plugin/plugin.json`:
+`plugins/claudin/.claude-plugin/plugin.json` (texto do Marco 12, com o argumento da decisão D36):
 
 ```json
 {
   "name": "claudin",
   "displayName": "ClaudIn",
   "version": "0.1.0",
-  "description": "Relatório em português do seu trabalho com o Claude Code: quanto custa, como rende e que risco corre. Feito na sua máquina.",
+  "description": "Relatório do seu trabalho com o Claude Code, feito na sua máquina: quanto dá para economizar de tokens, como o trabalho rende e que risco corre. Em português e inglês.",
   "author": { "name": "A DEFINIR" },
-  "keywords": ["custo", "relatorio", "seguranca", "vibe-coding"]
+  "keywords": ["tokens", "economia", "relatorio", "seguranca", "vibe-coding"]
 }
 ```
 
@@ -82,13 +82,13 @@ Onde roda: terminal (2.1.287 ou mais novo), aba Code do app de computador (2.1.2
 ```json
 {
   "name": "claudin",
-  "description": "ClaudIn: relatório do seu trabalho com o Claude Code",
+  "description": "ClaudIn: relatório do seu trabalho com o Claude Code, com foco em economia de tokens",
   "owner": { "name": "A DEFINIR" },
   "plugins": [
     {
       "name": "claudin",
       "source": "./plugins/claudin",
-      "description": "Relatório em português do seu trabalho com o Claude Code: gasto, ritmo e segurança."
+      "description": "Relatório do seu trabalho com o Claude Code: economia de tokens, ritmo e segurança. Feito na sua máquina."
     }
   ]
 }
@@ -104,7 +104,7 @@ Regras **[doc]** ([criar plugin](https://code.claude.com/docs/en/plugins/create.
 - `source` relativo começa com `./` e é contado a partir da raiz do catálogo.
 - Nome do catálogo: algo que outro autor dificilmente escolheria. Os nomes oficiais (lista em `03-fontes-de-dados.md`) e os que imitam um catálogo oficial são recusados. `claudin` é sugestão; o dono decide. Como o nome lembra "claude", **testar adicionando o catálogo de verdade** (`claude plugin marketplace add ./`) e não só validando: há nome que a validação aceita e a adição recusa.
 - `version` no manifesto prende o usuário naquela versão até o número mudar. Subir a versão a cada lançamento. Não colocar `version` também na entrada do catálogo.
-- Não usar os campos `engines` e `network` do manifesto: versões antigas do Claude Code rejeitam ou avisam.
+- Não usar os campos `engines` e `network` do manifesto: versões antigas do Claude Code rejeitam ou avisam. **Visto no Marco 12:** a validação do 2.1.347 sugere declarar em `network.hosts` os endereços que o plugin alcança. Decidir com o adaptador de verdade (D6), conferindo se a versão mínima aceita o campo.
 - **Sem `package.json` na raiz do plugin** (o Claude Code tentaria instalar dependências), sem `CLAUDE.md` (não é carregado e gera aviso), sem pasta `bin/`.
 - Plugin de catálogo é **copiado** para `~/.claude/plugins/cache/<catálogo>/<plugin>/<versão>/`. Arquivos fora da pasta do plugin não vão junto.
 - O manifesto pode declarar `userConfig`; os valores chegam em `options` de `register`. Não é usado: os ajustes ficam em `~/.claudin/settings.json` e a chave da licença é colada em um painel (`10-licenca-e-venda.md`, seção 5).
@@ -242,6 +242,11 @@ Lista de conferência. Os itens marcados **(dono)** não são feitos pela sessã
 12. **(dono)** Definir o texto de licença do código (o repositório é público, mas isso não o torna livre) e os termos de venda.
 13. **(dono)** Configurar o produto e a chave na plataforma de venda e testar uma compra de verdade.
 
+**Como ficou no Marco 12:**
+- **`npm run release`** (em `dev/`) monta a pasta publicável, por padrão `release/` e fora do git. Leva o catálogo, os READMEs com `assets/`, `LICENSE` e `CHANGELOG.md`, e do plugin só o manifesto, `hooks/` e `src/`, sem o fornecedor de teste. Ficam de fora `tests/`, `tsconfig.json` e os tipos gerados.
+- **Antes de montar, o script recusa enquanto houver bloqueio:** o fornecedor de teste em uso (D6), a página de compra, o autor e o dono do catálogo (D2) e o `LICENSE`. Depois de montar, confere que não há chave de teste nem pacote, e roda `claude plugin validate --strict` na pasta e no plugin. `npm run release -- --dry-run` monta mesmo com bloqueios, marcado "NÃO PUBLICAR".
+- **Proposta para o dono:** o repositório público do catálogo recebe **esta pasta montada**, e não o repositório de desenvolvimento. Este repositório tem `PROGRESSO.md`, `CLAUDE.md`, a sondagem e anotações da máquina do dono.
+
 ## 9. Orçamento do próprio produto
 
 Um produto que manda enxugar tem de ser leve.
@@ -255,6 +260,14 @@ Um produto que manda enxugar tem de ser leve.
 | Tamanho da pasta do plugin | soma dos arquivos | até 2 MB |
 | Tamanho do relatório | `report.html` com 400 dias | até 1,5 MB |
 | Resumo na conversa | contar caracteres | até 400 caracteres |
+
+**Medido no Marco 12 (15/12/2026, Mac, Claude Code 2.1.347):**
+- **Contexto sempre presente:** `~0 tok`.
+- **Pasta do plugin:** 1,2 MB nos arquivos versionados; sem os testes, menos ainda.
+- **Relatório com 400 dias de registro diário:** 675 KB.
+- **Resumo na conversa:** 347 caracteres no exemplo `high-impact`.
+- **Tempo a mais para abrir uma sessão:** cerca de 50 ms. É a diferença das medianas de 10 execuções de `claude -p` contra um mod mínimo (5,17 s contra 5,12 s), na faixa do ruído.
+- **Gasto das análises com IA numa semana real:** fica para o dono (M13).
 
 Se o tempo de abertura passar do limite por causa do modelo do relatório embutido, a saída é a reserva de `02-arquitetura.md`, seção 13.
 

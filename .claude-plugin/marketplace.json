@@ -1,12 +1,12 @@
 {
   "name": "claudin",
-  "description": "ClaudIn: relatório do seu trabalho com o Claude Code",
+  "description": "ClaudIn: relatório do seu trabalho com o Claude Code, com foco em economia de tokens",
   "owner": { "name": "A DEFINIR" },
   "plugins": [
     {
       "name": "claudin",
       "source": "./plugins/claudin",
-      "description": "Relatório em português do seu trabalho com o Claude Code: gasto, ritmo e segurança."
+      "description": "Relatório do seu trabalho com o Claude Code: economia de tokens, ritmo e segurança. Feito na sua máquina."
     }
   ]
 }
