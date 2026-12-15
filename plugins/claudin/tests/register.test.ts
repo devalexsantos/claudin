@@ -166,7 +166,7 @@ test('primeira vez, interativa: pergunta o idioma com o do Claude sugerido, ante
   on('command.register', () => ({ value: undefined }) as never);
   await $.session.start(start(true));
   const r = await $.command.run(run());
-  expect(r.text).toBe('Escolha o idioma do ClaudIn no painel (setas e Enter). O relatório sai logo depois.');
+  expect(r.text).toBe('Escolha o idioma do ClaudIn no painel. O relatório sai logo depois.');
   expect(opened).toEqual(['claudin-panel']);
   expect(disk.reads.some((p) => p.includes('/.claude/projects/'))).toBe(false);
   const ui = await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
@@ -230,6 +230,27 @@ test('/claudin config interativo: troca o idioma pelo painel e o próximo resumo
   expect(next.text).toContain('Last 7 days: 5 requests to the AI');
   expect(next.text).toContain('Report: ~/.claudin/report.html');
   expect(disk.calls.some((c) => c.startsWith('xdg-open'))).toBe(false);
+});
+
+// Visto no app em 15/12/2026: `Select` vira um menu fechado que esconde os ajustes. No app, cada opção é um botão.
+test('/claudin config no app: cada ajuste é um botão, a dica fala de clique e o ajuste fica gravado', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  expect((await $.command.run(run('config'))).text).toBe('Os ajustes do ClaudIn abriram no painel.');
+  const ui = await $.ui.mount({ plugin: 'claudin', surface: 'desktop', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  const drawn = JSON.stringify(await ui.drawn());
+  expect(drawn).toContain('Clique no ajuste que quer mudar.');
+  expect(drawn).not.toContain('setas');
+  await $.ui.press({ plugin: 'claudin', key: 'setting-openReport' });
+  await $.ui.press({ plugin: 'claudin', key: 'openReport-no' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ openReport: false });
 });
 
 // Marco 8: análises com IA. O modelo é o de mentira do próprio teste (on('model.complete')).

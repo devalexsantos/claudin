@@ -43,6 +43,8 @@ interface PanelState {
   hiddenCount: number;
   /** Ativação: o que o fornecedor respondeu na última tentativa que não deu certo, mostrado acima do campo. */
   error?: string;
+  /** Ativação: o idioma foi perguntado antes da chave (o texto da chave começa com "Agora"). */
+  askedLanguage?: boolean;
   /** `plan`: a pessoa tem plano (D34) e o gasto do mês aparece em tokens. */
   month: { usd: number | null; tokens: number; calls: number; plan: boolean };
 }
@@ -106,7 +108,7 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
  */
 export async function openActivate($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput | null, askLanguage: boolean): Promise<boolean> {
   secret = '';
-  panel = { mode: 'activate', view: askLanguage ? 'language' : 'key', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
+  panel = { mode: 'activate', view: askLanguage ? 'language' : 'key', paths, settings, suggested, pending, askedLanguage: askLanguage, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   const M = messagesFor(askLanguage ? suggested : effectiveLocale(settings, suggested));
   const ok = await openPanel($, M[askLanguage ? 'welcome.title' : 'license.pane.title'], 10);
   if (!ok) panel = null;
@@ -203,12 +205,20 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
   const Box = els['Box'] as never;
   const Text = els['Text'] as never;
   const Select = els['Select'] as never;
+  const Button = els['Button'] as never;
+  // O terminal desenha a lista com setas; o app e a extensão desenham `Select` como um menu fechado, que esconde as
+  // opções (visto no app em 15/12/2026). Lá, cada opção vira um botão, e as dicas falam de clique.
+  const isTerminal = (e.surface ?? 'terminal') === 'terminal';
   const p = panel;
   if (!p) return h(Box, null) as RenderElement;
   const locale = p.mode === 'setup' ? p.suggested : effectiveLocale(p.settings, p.suggested);
   const M = messagesFor(locale);
   const pick = (key: string, options: { value: string; label: string }[], value: string, onSelect: (v: string) => void) =>
-    h(Select, { key, options, value, autoFocus: true, onSelect });
+    isTerminal
+      ? h(Select, { key, options, value, autoFocus: true, onSelect })
+      : h(Box, { flexDirection: 'column', key },
+          ...options.map((o) => h(Button, { key: `${key}-${o.value}`, label: o.value === value ? `✓ ${o.label}` : o.label, onPress: () => onSelect(o.value) })));
+  const hint = (id: 'consent.hint' | 'welcome.languageHint' | 'setup.hint' | 'config.intro') => M[isTerminal ? id : (`${id}.click` as const)];
 
   if (p.mode === 'consent') {
     return (h(Box, { flexDirection: 'column' },
@@ -219,7 +229,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       pick('consent', [{ value: 'yes', label: M['consent.yes'] }, { value: 'no', label: M['consent.no'] }], 'yes', (v: string) => {
         void answerConsent($, p, v === 'yes');
       }),
-      h(Text, { dimColor: true }, M['consent.hint']),
+      h(Text, { dimColor: true }, hint('consent.hint')),
     )) as RenderElement;
   }
 
@@ -233,7 +243,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
           if (!isLocale(v)) return;
           void store($, p, { ...p.settings, language: v }).then(() => { p.view = 'key'; $.ui.invalidate('ui.render'); });
         }),
-        h(Text, { dimColor: true }, M['welcome.languageHint']),
+        h(Text, { dimColor: true }, hint('welcome.languageHint')),
       )) as RenderElement;
     }
     const Input = els['Input'] as never | undefined;
@@ -246,7 +256,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
         })
       : h(Text, null, M['license.pane.noField']);
     return (h(Box, { flexDirection: 'column' },
-      h(Text, null, M[p.pending ? 'welcome.keyIntro' : 'license.pane.intro']),
+      h(Text, null, M[p.pending ? (p.askedLanguage ? 'welcome.keyIntro' : 'welcome.keyIntroDirect') : 'license.pane.intro']),
       ...(p.error ? [h(Text, { color: 'warning' }, p.error)] : []),
       field,
       h(Text, { dimColor: true }, M['license.pane.hint']),
@@ -261,7 +271,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
         if (!isLocale(v)) return;
         void chooseLanguage($, p, v);
       }),
-      h(Text, { dimColor: true }, M['setup.hint']),
+      h(Text, { dimColor: true }, hint('setup.hint')),
     )) as RenderElement;
   }
 
@@ -337,7 +347,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
     });
   }
   return (h(Box, { flexDirection: 'column' },
-    h(Text, null, M['config.intro']),
+    h(Text, null, hint('config.intro')),
     body,
   )) as RenderElement;
 }
