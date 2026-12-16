@@ -20,11 +20,22 @@ jobs:
         run: |
           (cd report-ui && npm ci)
           (cd dev && npm ci)
+          npm install -g @anthropic-ai/claude-code@latest
       - name: Build
         working-directory: dev
         run: npm run build
-      - name: Types and tests
+      - name: Report interface types
         working-directory: dev
-        run: npm run typecheck && npm test
-# The mod tests (npm run test:mod) and the allowlist check (npm run validate) need the Claude Code CLI.
-# Run them locally with `npm run check` before opening a pull request.
+        run: npx tsc --noEmit -p ../report-ui/tsconfig.json
+      - name: Tests
+        working-directory: dev
+        run: npm test
+      - name: Mod tests
+        working-directory: dev
+        run: npm run test:mod
+      - name: Validation and allowlist
+        working-directory: dev
+        run: npm run validate
+# The full type check of the mod and of dev/ needs the Claude Code types, which Claude Code writes into
+# plugins/claudin/.claude-plugin/types/ only when an interactive session loads the mod. They are not in
+# the repository, so CI cannot check them: run `npm run check` locally before opening a pull request.
