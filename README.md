@@ -1,47 +1,105 @@
-# ClaudIn
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo.png" width="460" alt="ClaudIn: CLAUD from Claude, IN from insights">
+  </picture>
+</p>
 
-**Find out how many tokens you can save in your work with Claude Code.** ClaudIn reads the history Claude Code already keeps on your computer and builds a report in English or Portuguese for people who have never seen code: how much of your usage you can save and how, how the work is going, and what risks show up.
+<p align="center">
+  <em>Claude did the work. ClaudIn shows where the tokens went, and how to spend fewer.</em>
+</p>
 
-Free and open source (MIT). Everything runs on your computer.
+<p align="center">
+  <a href="https://github.com/devalexsantos/claudin/tags"><img src="https://img.shields.io/github/v/tag/devalexsantos/claudin?style=flat-square&color=111111&label=release" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-111111?style=flat-square" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/network%20calls-0-111111?style=flat-square" alt="Zero network calls">
+  <img src="https://img.shields.io/badge/languages-EN%20%C2%B7%20PT--BR-111111?style=flat-square" alt="English and Brazilian Portuguese">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/devalexsantos/claudin/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/devalexsantos/claudin/check.yml?branch=main&style=flat-square&color=111111&label=check" alt="Check"></a>
+</p>
 
-![The top of the ClaudIn report, with example data](assets/report-en.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/report-en-dark.png">
+    <img src="assets/report-en.png" width="880" alt="The top of the ClaudIn report: You can save at least 32% of your usage, from the action that saves the most, One conversation per task. Below it, three ratings: Token use yellow, 62% of the weekly limit already used; Pace with no rating yet; Safety yellow, 7 likely keys showed up in a conversation with the AI.">
+  </picture>
+</p>
 
-*Picture made with made-up example data.* · [Leia em português](README.pt-BR.md)
+<p align="center">
+  <strong>Token savings &middot; Pace &middot; Safety</strong><br>
+  <strong>0 network calls &middot; 0 changes to your Claude folder &middot; 1 command &middot; 2 languages</strong><br>
+  <sub>Every picture on this page is made from made-up example data. &middot; <a href="README.pt-BR.md">Leia em português</a></sub>
+</p>
 
-## What it does and doesn't do
+---
 
-- **It only reads.** ClaudIn reads Claude Code's history and writes only to its own folder, `~/.claudin/`. Claude's folder is never changed.
-- **No network.** ClaudIn makes no network calls. The report is built on your computer and opens in your browser.
-- **The numbers come from a program**, not from an AI: tokens, share of usage, share of the plan limit, time and conversations.
-- **The AI analyses are optional** and use **your own Claude**, only after you allow it (details below). The report works without them.
-- **It is not a code audit** and does not guarantee safety. It shows signs in how you work.
+You know the feeling. The plan limit is close, the week isn't over, and nobody can tell you where the tokens went.
 
-## What you need
+Claude Code wrote it all down: every request, every conversation, every rule you clicked "always allow" on. It's just not written for people.
 
-- **Claude Code 2.1.326 or newer** (recommended: 2.1.339 or newer). To see your version, type `/status` in Claude. The app updates itself; in the terminal, run `claude update`.
-- A browser.
+ClaudIn reads that history on your computer and gives it back in plain words, for people who have never seen code: **how much of your usage you can save, how, and whether it worked.**
+
+## Where the tokens go
+
+<p align="center">
+  <img src="assets/actions-en.png" width="880" alt="The Actions page. Action 1, One conversation per task. Risk: low. Estimated savings: at least 32% of usage. What we found: usage in conversations with more than 150 thousand tokens of context, 48%; conversations open for several days, 3; largest context, 290K tokens. Why it matters, what to do with /clear, /resume and /compact, how to undo it and how to know it worked.">
+</p>
+
+Every action says what was found, why it matters, what to do, the risk, how to undo it, and **how much it saves, as a share of your usage**. The one that saves the most goes to the top of the report. No dollars in the headline: the question is always "how much does this save?".
+
+## Did it work?
+
+<p align="center">
+  <img src="assets/over-time-en.png" width="880" alt="The Over time page. Usage per work day, week by week: flat, then up to 367K tokens, then down to 47K tokens after a dashed line that marks the day an action was marked as done. Below, the share of usage in long conversations, week by week, falling from 100% to zero after the same line.">
+</p>
+
+Started one of the actions? Type `/claudin done 1`. The report marks that day with a dashed line and, from then on, measures how much your usage per work day went down. The charts grow with you: ClaudIn keeps a summary per day on your computer, beyond the 30 days Claude Code keeps.
+
+## Safety, in plain words
+
+<p align="center">
+  <img src="assets/safety-en.png" width="880" alt="The Safety page, rated red: 1 conversation with every confirmation turned off; 7 rules allow whole programs without asking. Six actions, from Stop turning off every confirmation to Review the extensions. Below, what the AI can do without asking: 50% of conversations in no-ask mode, 7 rules that allow whole programs, 5 guards that ask for confirmation.">
+</p>
+
+What the AI can do without asking you, what it did that is hard to undo, and keys that showed up where they shouldn't. ClaudIn shows the type, the file and the line of a likely key, **never its value**. It never says something is safe: it shows signs, and what to do about them.
+
+## In the conversation
+
+Type `/claudin` and the short version shows up right there, while the full report opens in your browser:
+
+```text
+12/08 to 12/14 · all projects on this computer
+Token use GREEN · Pace GREEN · Safety RED
+Do first: Confirm before changing a server
+Last 7 days: 80 requests to the AI · 3.4M tokens
+Last 30 days: 80 requests to the AI · 3.4M tokens
+To turn on the AI analyses: /claudin ai on
+Report: ~/.claudin/report.html
+```
+
+## How it works
+
+1. **It reads.** Claude Code's history and settings under `~/.claude/`, on your computer. It never changes them.
+2. **A program counts.** Tokens, share of usage, share of your plan's limit, conversations, risky settings. **No number comes from an AI.**
+3. **It writes the report** in `~/.claudin/` and opens it in your browser. No server, no account, no network.
+4. **Optionally, your own Claude comments.** With your permission, the AI analyses add short notes on what you asked for and how the week went, marked "written by AI". The report works without them.
 
 ## Install
 
-In a Claude Code conversation, type the two commands:
+In Claude Code, as two separate prompts:
 
-```text
+```
 /plugin marketplace add devalexsantos/claudin
+```
+```
 /plugin install claudin@claudin
 ```
 
-Or, in a terminal:
+Then type `/claudin`. The first time, a panel asks for the language. The report comes right after.
 
-```text
-claude plugin marketplace add devalexsantos/claudin
-claude plugin install claudin@claudin
-```
+That was it. Your tokens will thank you. Quietly. In percentages.
 
-**Turn on automatic updates:** type `/plugin`, open the **Marketplaces** tab, pick `claudin` and turn on automatic updates. Claude Code changes how it keeps history without notice, and ClaudIn needs to keep up. Otherwise, update by hand with `/plugin marketplace update claudin`.
-
-## First use
-
-Type `/claudin`. The first time, a panel asks for the language (English or Portuguese, with your Claude's language already selected). The report comes right after and opens in your browser.
+<sub>Needs Claude Code 2.1.326 or newer (2.1.339 or newer recommended; `/status` shows yours). Turn on automatic updates in `/plugin` → **Marketplaces** → `claudin`: Claude Code changes how it keeps history without notice, and ClaudIn keeps up. Only install ClaudIn from `devalexsantos/claudin` on GitHub.</sub>
 
 ## Commands
 
@@ -56,77 +114,55 @@ Type `/claudin`. The first time, a panel asks for the language (English or Portu
 | `/claudin ai on` · `ai off` · `ai delete` | turns the AI analyses on or off, or deletes what the AI wrote |
 | `/claudin help` | lists the commands |
 
-## Examples
-
-1. **"Where can I save tokens?"** Open Claude in your project folder and type `/claudin`. The top of the report shows the action that saves the most, as a share of your usage.
-2. **"How am I doing across all my projects?"** Type `/claudin global`. Ratings for Token use, Pace and Safety, for all projects together.
-3. **"Did that change help?"** Do one of the report's actions, then type `/claudin done 1`. The next reports measure how much your usage per work day went down.
-
-## How to read the report
-
-- **Token savings**, at the top: how much of your usage the action that saves the most can save and, after you mark an action as done, how much your usage per work day went down.
-- **Three ratings**, green, yellow or red: **Token use**, **Pace** and **Safety**. "No rating" when there isn't enough data yet.
-- **Actions**: what to do first, with the estimated savings of each.
-- **Dollar amounts**: only in "see details" and in About, at list price. **It is not your bill.** If you have a monthly plan, you don't pay that amount.
-- **Not verified**: what ClaudIn has no way to check, such as usage on another computer or your real bill.
-
 ## What ClaudIn reads, writes and sends
 
 | | What |
 | :- | :- |
-| **Reads** | Claude Code's history and settings under `~/.claude/` (or `CLAUDE_CONFIG_DIR`); the texts of Claude's own `/insights`, if they exist; in the current project, the git history and the names of `.env` files, to look for exposed secrets |
+| **Reads** | Claude Code's history and settings under `~/.claude/` (or `CLAUDE_CONFIG_DIR`); the texts of Claude's own `/insights`, if they exist; in the current project, the git history and the names of `.env` files, to look for exposed keys |
 | **Runs** | `git` (read-only commands) in the current project, and the command that opens the report in your browser |
 | **Writes** | only in `~/.claudin/` (or `CLAUDIN_HOME`): the report, a summary per day, your settings and, if you turned them on, what the AI wrote |
-| **Sends** | nothing over the network. With the AI analyses turned on, a trimmed and cleaned excerpt goes to **your own Claude**, through Claude Code (see below) |
+| **Sends** | nothing over the network. With the AI analyses on, a trimmed and cleaned excerpt goes to **your own Claude**, through Claude Code |
 
-Secret values never appear in the report, in any file or in a request to the model. Details: [docs/08-security-and-privacy.md](docs/08-security-and-privacy.md) and [PRIVACY.md](PRIVACY.md).
-
-## AI analyses
-
-They are optional. The first time, ClaudIn asks in a panel whether it may use your Claude.
-
-- **What is read:** only what you typed in conversations, trimmed and cleaned of passwords and keys, the report's numbers and the texts from Claude's own `/insights`. Never the AI's answers, files, commands or settings.
-- **Where it goes:** to the AI provider you already use in Claude Code, through your own account.
-- **How much it uses:** a small part of your plan, on the fast model, with at most 12 requests per report. The report shows how much it used, in tokens. If your plan's limit goes above 85%, the analyses stop by themselves.
-- **Turn off:** `/claudin ai off`. To turn back on: `/claudin ai on`.
-- **Delete what the AI wrote:** `/claudin ai delete`.
-
-## Limits
-
-- Only Claude Code, and only what is on this computer.
-- Claude Code keeps about 30 days of detail. ClaudIn keeps a summary per day from the first time it runs, and the history grows over time.
-- Pace is experimental.
-- It is not a code audit.
-
-## "The /claudin command doesn't show up"
-
-- **Old Claude Code:** update (see "What you need"). On some old versions the command shows up and answers "Update Claude Code".
-- **Safe mode:** Claude opened with `--safe-mode` or `--bare`, or with hooks turned off, doesn't load ClaudIn.
-- **A company that blocks plugins:** some organizations don't allow plugins installed by the person. Talk to whoever manages Claude at your company.
-- **Sessions over WSL, SSH or in the cloud:** ClaudIn doesn't run there.
-- **Something else:** [open an issue](https://github.com/devalexsantos/claudin/issues).
-
-## How to check what the plugin does
-
-All the code is in this repository, in `plugins/claudin/`. Claude Code itself shows everything the plugin can call:
+Don't take our word for it. Claude Code itself lists everything the plugin can call:
 
 ```text
 claude plugin validate ./plugins/claudin
 ```
 
-Read the `hooks:`, `calls:` and `env reads:` lines. There is no network call (`$.http`) in the list.
+There is no network call (`$.http`) in the list. Details: [PRIVACY.md](PRIVACY.md) and [docs/08-security-and-privacy.md](docs/08-security-and-privacy.md).
 
-## Uninstall, and where the data lives
+## FAQ
 
-- Uninstall: `/plugin uninstall claudin@claudin`, then `/plugin marketplace remove claudin`.
-- The data lives in `~/.claudin/` (on Windows, `C:\Users\<you>\.claudin\`). Uninstalling doesn't delete that folder; delete it yourself if you want.
+**Does my history go anywhere?**
+No. ClaudIn makes no network calls. The report is a file on your computer.
+
+**And the AI analyses?**
+Off until you say yes, in a panel. They read only what you typed (trimmed and cleaned of passwords and keys), the report's numbers and the texts of Claude's own `/insights`. Never the AI's answers, your files or your commands. At most 12 requests per report, on the fast model, and they stop by themselves if your plan's limit goes above 85%. `/claudin ai off` turns them off; `/claudin ai delete` deletes what they wrote.
+
+**Is the dollar amount in "see details" my bill?**
+No. It is the list price of the tokens, for reference. If you have a monthly plan, you don't pay that amount. That's why the report talks in tokens and percentages.
+
+**Is it a code audit?**
+No. It shows signs in how you work with Claude. It doesn't check your code and doesn't promise anything is safe.
+
+**What does it not see?**
+Usage on another computer, in the cloud, over SSH or WSL, and your real bill. The report has a "Not verified" list that says so.
+
+**The `/claudin` command doesn't show up.**
+Update Claude Code. Claude opened with `--safe-mode` or `--bare`, or with hooks off, doesn't load plugins, and some companies block plugins installed by the person. Still stuck? [Open an issue](https://github.com/devalexsantos/claudin/issues).
+
+**How do I uninstall it?**
+`/plugin uninstall claudin@claudin`, then `/plugin marketplace remove claudin`. Your data stays in `~/.claudin/` until you delete it.
+
+**Why "ClaudIn"?**
+**CLAUD** from Claude, **IN** from insights. Claude traded its *e* for insights. Fair deal.
 
 ## Contributing
 
-Bug reports, translations and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). The design is documented in [docs/](docs/), starting with [docs/01-product.md](docs/01-product.md) and [docs/02-architecture.md](docs/02-architecture.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
+Bug reports, translations and code are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md). The design lives in [docs/](docs/), starting with [docs/01-product.md](docs/01-product.md). Security problems go privately, through [SECURITY.md](SECURITY.md). The pictures on this page come from `npm run readme:images`, inside `dev/`.
 
 ## License
 
-[MIT](LICENSE) © 2026 Alex Santos.
+[MIT](LICENSE) © 2026 Alex Santos. Short enough to read in less time than the report.
 
-ClaudIn is an independent project. It is not made, endorsed or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
+<sub>ClaudIn is an independent project. It is not made, endorsed or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</sub>

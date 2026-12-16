@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:mod": "cd ../plugins/claudin && claude plugin test",
     "validate": "tsx scripts/check-mod.ts",
+    "readme:images": "tsx scripts/readme-images.ts",
     "probe": "tsx node-host/main.ts probe",
     "check": "npm run typecheck && npm test && npm run test:mod && npm run validate",
     "build": "tsx scripts/gen-prices.ts && tsx scripts/sync-version.ts && tsx scripts/gen-fixtures.ts && tsx scripts/gen-ui-fixtures.ts && tsx scripts/embed-template.ts",
