@@ -39,8 +39,15 @@ O Claude Code anotou tudo: cada pedido, cada conversa, cada regra em que você c
 
 O ClaudIn lê esse histórico no seu computador e devolve em palavras simples, para quem nunca viu código: **quanto do seu uso dá para economizar, como, e se deu certo.**
 
+<p align="center">
+  <img src="assets/card-economia-pt.png" width="880" alt="Para onde foram meus tokens? Cada mensagem relê a conversa inteira. O ClaudIn mostra onde começar outra. Uma conversa longa: 290 mil tokens. Uma conversa por tarefa: menos 32% do uso. Dados de exemplo, inventados.">
+</p>
+
 ## Para onde vão os tokens
 
+<p align="center">
+  <img src="assets/uso-de-tokens-pt.png" width="880" alt="A página de Uso de tokens: 62% do limite da semana já usados e, nesse ritmo, a semana chega a 96% antes de zerar. Abaixo, o total do período, a média por dia de trabalho e uma barra por dia.">
+</p>
 <p align="center">
   <img src="assets/acoes-pt.png" width="880" alt="A página de Ações. Ação 1, uma conversa por tarefa: risco baixo, economia estimada de pelo menos 32% do uso. Mostra o que foi encontrado, por que importa, o que fazer com /clear, /resume e /compact, como desfazer e como saber se funcionou.">
 </p>
@@ -50,10 +57,35 @@ Cada ação diz o que foi encontrado, por que importa, o que fazer, o risco, com
 ## Deu certo?
 
 <p align="center">
+  <img src="assets/card-feito-pt.png" width="880" alt="Deu certo mesmo? Você marcou a ação como feita. O ClaudIn continuou contando. Antes: 367 mil tokens por dia. Depois do /claudin done 1: 47 mil por dia. Dados de exemplo, inventados.">
+</p>
+<p align="center">
   <img src="assets/evolucao-pt.png" width="880" alt="A página de evolução. O uso por dia de trabalho, semana a semana, sobe até 367 mil tokens e cai para 47 mil depois de uma linha tracejada que marca o dia em que uma ação foi marcada como feita. Abaixo, a parte do uso em conversas longas cai de 100% para zero depois da mesma linha.">
 </p>
 
 Começou uma das ações? Digite `/claudin done 1`. O relatório marca esse dia com uma linha tracejada e, a partir dali, mede quanto o seu uso por dia de trabalho caiu. Os gráficos crescem com você: o ClaudIn guarda um resumo por dia no seu computador, além dos 30 dias que o Claude Code guarda.
+
+## O seu próprio Claude, em poucas linhas
+
+<p align="center">
+  <img src="assets/ia-semana-pt.png" width="880" alt="Um bloco marcado escrito por IA: a semana em poucas linhas. Uma semana dedicada à tela de login. Seis dias de trabalho, a maior parte na tela de login e no relatório mensal; duas conversas ficaram abertas por vários dias e levaram a maior parte do uso da semana. Abaixo, quantos tokens as análises usaram e o comando que desliga esse tipo de análise.">
+</p>
+
+Ligue as análises com IA e o seu próprio Claude acrescenta notas curtas ao relatório: como foi a semana, que assuntos levaram o seu uso, pedidos que você precisou repetir, regras que você vive digitando, e um jeito de pedir para a IA não precisar adivinhar.
+
+<p align="center">
+  <img src="assets/pedidos-pt.png" width="880" alt="A página Seus pedidos, escrita por IA. Como você pede: parte dos pedidos não disse o quê, onde ou como conferir. Como você pediu: deixa mais bonito. Um jeito de pedir: diga o que mudar, em que tela, e como conferir se ficou certo. Abaixo, regras que você vive repetindo, com um botão de copiar.">
+</p>
+
+<p align="center">
+  <img src="assets/assuntos-pt.png" width="880" alt="Assuntos ao longo do tempo, escrito por IA: uma barra por mês dividida entre tela de login, relatório mensal, notas fiscais e configurações.">
+</p>
+
+<p align="center">
+  <img src="assets/claude-diz-pt.png" width="880" alt="A página O que o Claude diz: 19 conversas lidas pelo Claude, como terminaram (9 conseguiram tudo, 6 quase tudo, 3 uma parte, 1 não conseguiu), e o que o Claude diz, em português.">
+</p>
+
+Toda nota da IA leva a marca "escrito por IA", tem o seu próprio botão de desligar e nunca decide um número ou uma nota. O `/insights` do próprio Claude, se você já rodou, aparece traduzido em palavras simples.
 
 ## Segurança, em palavras simples
 
@@ -67,15 +99,9 @@ O que a IA pode fazer sem te perguntar, o que ela fez que é difícil de desfaze
 
 Digite `/claudin` e a versão curta aparece ali mesmo, enquanto o relatório completo abre no navegador:
 
-```text
-08/12 a 14/12 · todos os projetos desta máquina
-Uso de tokens VERDE · Ritmo VERDE · Segurança VERMELHO
-Faça primeiro: Confirmar antes de mexer em servidor
-Últimos 7 dias: 80 pedidos à IA · 3,4 milhões de tokens
-Últimos 30 dias: 80 pedidos à IA · 3,4 milhões de tokens
-Para ligar as análises com IA: /claudin ai on
-Relatório: ~/.claudin/report.html
-```
+<p align="center">
+  <img src="assets/terminal-pt.png" width="880" alt="Um terminal depois de digitar /claudin global: 08/12 a 14/12, todos os projetos desta máquina. Uso de tokens VERDE, Ritmo VERDE, Segurança VERMELHO. Faça primeiro: Confirmar antes de mexer em servidor. Últimos 7 e 30 dias: 80 pedidos à IA, 3,4 milhões de tokens. Para ligar as análises com IA: /claudin ai on. Relatório: ~/.claudin/report.html.">
+</p>
 
 ## Como funciona
 
@@ -114,7 +140,11 @@ Pronto. Seus tokens agradecem. Em silêncio. Em porcentagem.
 | `/claudin ai on` · `ai off` · `ai delete` | liga ou desliga as análises com IA, ou apaga o que a IA escreveu |
 | `/claudin help` | lista os comandos |
 
-## O que o ClaudIn lê, grava e envia
+## Para onde vão os meus dados?
+
+<p align="center">
+  <img src="assets/card-privacidade-pt.png" width="880" alt="Para onde vão meus dados? Para lugar nenhum. O ClaudIn lê, conta e grava no seu computador. Conexões de rede: 0. Mudanças na pasta do Claude: 0. Números escritos por IA: 0.">
+</p>
 
 | | O quê |
 | :- | :- |

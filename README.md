@@ -39,8 +39,15 @@ Claude Code wrote it all down: every request, every conversation, every rule you
 
 ClaudIn reads that history on your computer and gives it back in plain words, for people who have never seen code: **how much of your usage you can save, how, and whether it worked.**
 
+<p align="center">
+  <img src="assets/card-savings-en.png" width="880" alt="Where did my tokens go? Every message rereads the whole conversation. ClaudIn shows where to start a new one. One long conversation: 290K tokens. One conversation per task: minus 32% usage. Made-up example data.">
+</p>
+
 ## Where the tokens go
 
+<p align="center">
+  <img src="assets/token-use-en.png" width="880" alt="The Token use page: 62% of the weekly limit already used, and at this pace the week reaches 96% before it resets. Below, 1.3M tokens in the period, 225K per work day, and a bar per day.">
+</p>
 <p align="center">
   <img src="assets/actions-en.png" width="880" alt="The Actions page. Action 1, One conversation per task. Risk: low. Estimated savings: at least 32% of usage. What we found: usage in conversations with more than 150 thousand tokens of context, 48%; conversations open for several days, 3; largest context, 290K tokens. Why it matters, what to do with /clear, /resume and /compact, how to undo it and how to know it worked.">
 </p>
@@ -50,10 +57,35 @@ Every action says what was found, why it matters, what to do, the risk, how to u
 ## Did it work?
 
 <p align="center">
+  <img src="assets/card-done-en.png" width="880" alt="Did it actually help? You marked the action done. ClaudIn kept counting. Before: 367K tokens per day. After /claudin done 1: 47K tokens per day. Made-up example data.">
+</p>
+<p align="center">
   <img src="assets/over-time-en.png" width="880" alt="The Over time page. Usage per work day, week by week: flat, then up to 367K tokens, then down to 47K tokens after a dashed line that marks the day an action was marked as done. Below, the share of usage in long conversations, week by week, falling from 100% to zero after the same line.">
 </p>
 
 Started one of the actions? Type `/claudin done 1`. The report marks that day with a dashed line and, from then on, measures how much your usage per work day went down. The charts grow with you: ClaudIn keeps a summary per day on your computer, beyond the 30 days Claude Code keeps.
+
+## Your own Claude, in a few lines
+
+<p align="center">
+  <img src="assets/ai-week-en.png" width="880" alt="A block marked written by AI: The week in a few lines. A week spent on the sign-in page. Six work days, most of them on the sign-in page and the monthly report; two conversations stayed open for several days and carried most of the week’s usage. Below, how many tokens the analyses used, and the command that turns this kind of analysis off.">
+</p>
+
+Turn on the AI analyses and your own Claude adds short notes to the report: how the week went, which subjects took your usage, requests you had to repeat, rules you keep typing, and how you could ask so the AI doesn't have to guess.
+
+<p align="center">
+  <img src="assets/requests-en.png" width="880" alt="The Your requests page, written by AI. How you ask: 2.1% of your requests did not say what, where or how to check. How you asked: make it look better. A way to ask: say what to change, on which screen, and how to check it worked. Below, rules you keep repeating: always answer in English, said in 3 conversations, with a copy button.">
+</p>
+
+<p align="center">
+  <img src="assets/topics-en.png" width="880" alt="Topics over time, written by AI: one bar per month split into sign-in page, monthly report, invoices and settings.">
+</p>
+
+<p align="center">
+  <img src="assets/claude-says-en.png" width="880" alt="The What Claude says page: 19 conversations read by Claude, how they ended (9 got everything done, 6 most of it, 3 part of it, 1 did not), and what Claude says, in plain words.">
+</p>
+
+Every AI note wears a "written by AI" tag, has its own off switch, and never gets to decide a number or a rating. Claude's own `/insights`, if you have run it, shows up translated to plain words.
 
 ## Safety, in plain words
 
@@ -67,15 +99,9 @@ What the AI can do without asking you, what it did that is hard to undo, and key
 
 Type `/claudin` and the short version shows up right there, while the full report opens in your browser:
 
-```text
-12/08 to 12/14 · all projects on this computer
-Token use GREEN · Pace GREEN · Safety RED
-Do first: Confirm before changing a server
-Last 7 days: 80 requests to the AI · 3.4M tokens
-Last 30 days: 80 requests to the AI · 3.4M tokens
-To turn on the AI analyses: /claudin ai on
-Report: ~/.claudin/report.html
-```
+<p align="center">
+  <img src="assets/terminal-en.png" width="880" alt="A terminal after typing /claudin global: 12/08 to 12/14, all projects on this computer. Token use GREEN, Pace GREEN, Safety RED. Do first: Confirm before changing a server. Last 7 days and last 30 days: 80 requests to the AI, 3.4M tokens. To turn on the AI analyses: /claudin ai on. Report: ~/.claudin/report.html.">
+</p>
 
 ## How it works
 
@@ -114,7 +140,11 @@ That was it. Your tokens will thank you. Quietly. In percentages.
 | `/claudin ai on` · `ai off` · `ai delete` | turns the AI analyses on or off, or deletes what the AI wrote |
 | `/claudin help` | lists the commands |
 
-## What ClaudIn reads, writes and sends
+## Where does my data go?
+
+<p align="center">
+  <img src="assets/card-privacy-en.png" width="880" alt="Where does my data go? Nowhere. ClaudIn reads, counts and writes on your computer. Network calls: 0. Changes to your Claude folder: 0. Numbers written by an AI: 0.">
+</p>
 
 | | What |
 | :- | :- |
