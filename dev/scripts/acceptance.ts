@@ -1,6 +1,6 @@
 // Acceptance against Test 2 (docs/ROADMAP.md, M1, task 11). Prints numbers only; never content.
 // Uses a temporary data folder: never the real ~/.claudin.
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -27,7 +27,12 @@ const pending = (item: string, want: string) => rows.push({ item, got: '-', want
 
 const argHome = process.argv.indexOf('--home');
 const home = argHome > 0 ? (process.argv[argHome + 1] as string) : join(homedir(), '.claudin-dev', 'amostras', 'teste2');
-const spec = JSON.parse(readFileSync(new URL('../test/acceptance/teste2.expected.json', import.meta.url), 'utf8'));
+// The expected numbers describe the maintainer's own usage, so they stay outside the repository,
+// next to the sample: ~/.claudin-dev/amostras/teste2.expected.json, or --spec <file>.
+const argSpec = process.argv.indexOf('--spec');
+const specPath = argSpec > 0 ? (process.argv[argSpec + 1] as string) : join(homedir(), '.claudin-dev', 'amostras', 'teste2.expected.json');
+if (!existsSync(specPath)) { console.error(`acceptance needs the maintainer's local file of expected numbers: ${specPath}`); process.exit(1); }
+const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 const e = spec.expected;
 const from = parseInstant(spec.window.from) as number;
 const to = parseInstant(spec.window.to) as number;

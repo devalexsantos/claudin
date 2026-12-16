@@ -19,7 +19,7 @@ ClaudIn gives numbers for someone to make decisions with, reads files that conta
 | Interface | `report-ui/` | `npm test` in `report-ui/` | screen that breaks, text outside the catalog |
 | AI analyses | `dev/test/ai/` and `dev/test/privacy/` | `npm test`, with the fake model | request to the model with forbidden content, badly checked answer, usage beyond the limit |
 | Evaluation of the analyses | script in `12-ai-analyses.md`, section 13.1 | `npm run eval:ai`, in milestone M8, only with decision D19; outside `npm run check` | AI that labels badly |
-| Acceptance | `dev/test/acceptance/` | `npm run acceptance` (only where the sample is available) | divergence from Test 2 |
+| Acceptance | `dev/scripts/acceptance.ts` | `npm run acceptance` (only where the sample and its expected numbers are available) | divergence from Test 2 |
 | Platform | manual script, section 8 | per release | difference between macOS, Windows and Linux |
 | Pilot | script with people, section 10 | before release | product nobody understands or uses |
 
@@ -228,7 +228,7 @@ Every test checks a positive result. A test that only verifies "no error" can pa
 
 ## 7. Acceptance against Test 2
 
-Test 2 was a manual measurement made on 13/12/2026 on the maintainer's local sample, with the question kit. The numbers are in `dev/test/acceptance/teste2.expected.json`. The reader is only considered ready when it reproduces those numbers from the same history.
+Test 2 was a manual measurement made on 13/12/2026 on the maintainer's local sample, with the question kit. The numbers are in `teste2.expected.json`, kept next to the sample in `~/.claudin-dev/amostras/` and not in the repository, because they describe the maintainer's own usage (`--spec <file>` points elsewhere). The reader is only considered ready when it reproduces those numbers from the same history.
 
 How to run: see `03-data-sources.md`, section 6 (frozen sample), and the command recorded in the file itself. Window: from 07/12/2026 00:00 to 13/12/2026 15:41:50, Brasília time (UTC−3); the end was adjusted from 15:41 to 15:41:50, see the notes in `teste2.expected.json`. The numbers come from the `custom` period of the `ReportBundle`.
 
