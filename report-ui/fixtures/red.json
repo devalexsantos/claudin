@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "tool": {
   "name": "claudin",
-  "version": "0.1.0"
+  "version": "1.0.0"
  },
  "generatedAt": "2026-12-14T12:00:00.000Z",
  "locale": "pt-BR",
@@ -427,7 +427,7 @@
    },
    "projects": [
     {
-     "id": "0cfafef4",
+     "id": "673d670f",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -456,7 +456,7 @@
      "ratings": null
     },
     {
-     "id": "45018d75",
+     "id": "bfe20cf4",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1280,7 +1280,7 @@
    },
    "projects": [
     {
-     "id": "0cfafef4",
+     "id": "673d670f",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -1309,7 +1309,7 @@
      "ratings": null
     },
     {
-     "id": "45018d75",
+     "id": "bfe20cf4",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1630,7 +1630,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "0cfafef4",
+     "projectId": "673d670f",
      "calls": 14,
      "sessions": 1,
      "costUsd": 0.15,
@@ -1690,7 +1690,7 @@
      "toolFailures": 0
     },
     {
-     "projectId": "45018d75",
+     "projectId": "bfe20cf4",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.02,

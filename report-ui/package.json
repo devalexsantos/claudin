@@ -1,6 +1,6 @@
 {
   "name": "claudin-report-ui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "ClaudIn report interface. Not shipped as is: the build becomes data in plugins/claudin/src/report/template.generated.ts.",

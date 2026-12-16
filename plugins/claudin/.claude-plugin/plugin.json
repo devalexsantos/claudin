@@ -1,11 +1,20 @@
 {
   "name": "claudin",
   "displayName": "ClaudIn",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A report on your work with Claude Code, built on your own machine: how many tokens you can save, how your work is going and what risks it runs. In English and Brazilian Portuguese.",
-  "author": { "name": "Alex Santos", "email": "devalexsantos@gmail.com" },
+  "author": {
+    "name": "Alex Santos",
+    "email": "devalexsantos@gmail.com"
+  },
   "homepage": "https://github.com/devalexsantos/claudin",
   "repository": "https://github.com/devalexsantos/claudin",
   "license": "MIT",
-  "keywords": ["tokens", "token-savings", "usage-report", "security", "vibe-coding"]
+  "keywords": [
+    "tokens",
+    "token-savings",
+    "usage-report",
+    "security",
+    "vibe-coding"
+  ]
 }

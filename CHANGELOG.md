@@ -2,7 +2,7 @@
 
 All notable changes to ClaudIn. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased (1.0.0)
+## 1.0.0 (2026-12-16)
 
 First public version, free and open source under the MIT license.
 
