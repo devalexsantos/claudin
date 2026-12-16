@@ -1,4 +1,0 @@
-{
-  "description": "Mod de teste do ClaudIn (Marco 0)",
-  "modules": ["./register.ts"]
-}
