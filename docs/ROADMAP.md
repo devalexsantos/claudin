@@ -16,8 +16,10 @@ ClaudIn was first planned as a paid product with a lifetime license. It is now f
 | M13 · Final acceptance, pilot and 1.0.0 | Session part done; pilot and release folded into A7 and A8 |
 | A0, A1, A2, A4 | Done |
 | A3 · New name | Skipped: the name ClaudIn is kept |
-| A5 · English | In progress |
-| A6, A7, A8 | To do |
+| A5 · English | Done |
+| A6 · Open-source structure | Done |
+| A7 · Manifest and 1.0.0 | Done |
+| A8 · Publish | To do (maintainer) |
 
 ## Build milestones (M0 to M13)
 
@@ -98,9 +100,9 @@ Full plan: [docs/15-open-source.md](15-open-source.md).
 | A2 · Remove the license | Done | License code, commands, messages and tests removed. First use is the language panel only. `$.http` left the mod allowlist: the product makes no network calls. Old commands show the help. |
 | A3 · New name | Skipped | The name ClaudIn is kept. |
 | A4 · Audit before publishing | Done | Secret scan of files and history; machine-specific details, sales material and the M0 test mod moved out of the repository; only invented data in fixtures and tests. |
-| A5 · English | In progress | English README (with `README.pt-BR.md` as translation), documentation, `CLAUDE.md`, code comments and test names. `plan.md` and the progress log become this roadmap, [decisions.md](decisions.md) and [CHANGELOG.md](../CHANGELOG.md). Commit messages in English from now on. User-facing text stays in both languages. |
-| A6 · Open-source project structure | To do | `LICENSE` (root and plugin folder), `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `CODE_OF_CONDUCT.md`, issue and PR templates, `SUPPORT.md`, continuous integration running `npm run check`. A demo mode with built-in sample data and the plugin-folder size checks are optional now that there is no directory submission. |
-| A7 · Manifest and 1.0.0 | To do | `plugin.json` and `marketplace.json` in English with author, homepage, repository, license and keywords; clean `claude plugin validate`; version 1.0.0, changelog and a local `v1.0.0` tag; install rehearsal from a clean clone. |
+| A5 · English | Done (2026-12-16) | English README (with `README.pt-BR.md` as translation), documentation, `CLAUDE.md`, code comments and test names. `plan.md` and the progress log become this roadmap, [decisions.md](decisions.md) and [CHANGELOG.md](../CHANGELOG.md). Commit messages in English from now on. User-facing text stays in both languages. |
+| A6 · Open-source project structure | Done (2026-12-16); the plugin-folder LICENSE, `SUPPORT.md`, demo mode and size limits were directory requirements and are not needed | `LICENSE` (root and plugin folder), `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `CODE_OF_CONDUCT.md`, issue and PR templates, `SUPPORT.md`, continuous integration running `npm run check`. A demo mode with built-in sample data and the plugin-folder size checks are optional now that there is no directory submission. |
+| A7 · Manifest and 1.0.0 | Done (2026-12-16): `claude plugin validate --strict` and the release check pass; rehearsal from a clean clone passed. Only warning: no plugin icon (optional) | `plugin.json` and `marketplace.json` in English with author, homepage, repository, license and keywords; clean `claude plugin validate`; version 1.0.0, changelog and a local `v1.0.0` tag; install rehearsal from a clean clone. |
 | A8 · Publish (owner only) | To do | Create the public GitHub repository and push; test `claude plugin marketplace add devalexsantos/claudin` and `claude plugin install claudin@claudin` on a clean profile; optional announcement. |
 
 A pilot with people who do not write code can run at any point from A2 on. The question is now "would you use it and recommend it?".

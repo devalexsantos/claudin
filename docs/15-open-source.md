@@ -20,9 +20,9 @@
 | A2 · Remove the license | done: license, license service and all network use removed |
 | A3 · New name | not needed for now (A0: the name "ClaudIn" stays) |
 | A4 · Audit for publishing | done: no secrets found in the files or in the history; the sales material and `dev/spike` (the M0 mod proof) archived outside the repository |
-| A5 · English | in progress |
-| A6 · Open-project structure | to do |
-| A7 · Manifest and version 1.0.0 | to do |
+| A5 · English | done |
+| A6 · Open-project structure | done |
+| A7 · Manifest and version 1.0.0 | done |
 | A8 · Publishing (owner only) | to do |
 
 ## 1. What changes and what stays
