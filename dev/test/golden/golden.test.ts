@@ -3,8 +3,6 @@
 // after reading the diff line by line, and never in the same commit as a calculation change.
 // The `ai-prompts` history and the requests to the model come in M8.
 import { describe, expect, test } from 'vitest';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { NOW, BRT } from '../unit/helpers';
 import { FIXTURES, writeFixture } from '../../scripts/gen-fixtures';
 import { runNode } from '../../node-host/run';
@@ -24,8 +22,9 @@ export function stableJson(value: unknown, home: string): string {
 
 for (const name of ['single', 'unsafe', 'high-impact', 'empty']) {
   describe(`golden: ${name}`, async () => {
-    // Home with a fixed path: each project's identifier comes from the folder path and goes into the bundle.
-    const home = writeFixture(name, FIXTURES[name]!(), join(tmpdir(), 'claudin-golden'));
+    // Home with a fixed path, the same on every machine: each project's identifier is a hash of the folder
+    // path and goes into the bundle, so a path under the system temp folder would change it from one machine to another.
+    const home = writeFixture(name, FIXTURES[name]!(), '/tmp/claudin-golden');
     const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'global' });
     test('data bundle', async () => {
       await expect(stableJson(r.bundle, home)).toMatchFileSnapshot(`./${name}.bundle.json`);

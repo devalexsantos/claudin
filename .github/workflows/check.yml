@@ -21,6 +21,9 @@ jobs:
           (cd report-ui && npm ci)
           (cd dev && npm ci)
           npm install -g @anthropic-ai/claude-code@latest
+      - name: Headless Chromium for the report screenshots
+        working-directory: dev
+        run: npx playwright-core install --with-deps --only-shell chromium
       - name: Build
         working-directory: dev
         run: npm run build

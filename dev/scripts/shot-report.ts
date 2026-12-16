@@ -14,11 +14,13 @@ import type { ReportBundle } from '../../plugins/claudin/src/report/bundle';
 const FIX = fileURLToPath(new URL('../../report-ui/fixtures/', import.meta.url));
 
 export function chromiumPath(): string {
-  const base = join(homedir(), 'Library/Caches/ms-playwright');
-  const dirs = existsSync(base) ? readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse() : [];
+  // Playwright's cache: PLAYWRIGHT_BROWSERS_PATH if set, else the macOS or the Linux default.
+  const bases = [process.env['PLAYWRIGHT_BROWSERS_PATH'], join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), '.cache/ms-playwright')]
+    .filter((b): b is string => !!b && existsSync(b));
+  const dirs = bases.flatMap((base) => readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse().map((d) => join(base, d)));
   for (const d of dirs) {
     for (const sub of ['chrome-headless-shell-mac-arm64/chrome-headless-shell', 'chrome-mac/headless_shell', 'chrome-headless-shell-linux64/chrome-headless-shell']) {
-      const p = join(base, d, sub);
+      const p = join(d, sub);
       if (existsSync(p)) return p;
     }
   }
