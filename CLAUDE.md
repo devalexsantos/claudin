@@ -1,6 +1,6 @@
 # ClaudIn
 
-Plugin do Claude Code (do tipo mod) que gera, na máquina do usuário, um relatório em HTML sobre o trabalho dele com o Claude: gasto, ritmo e segurança. É uma releitura das telas de uso e de insights do próprio Claude para quem **nunca viu código**, em português, com visual caprichado e insights novos. Os números saem de um programa; as análises com IA usam **o Claude do próprio usuário**, com consentimento. Vendido com licença vitalícia. O plano está em `plan.md`; o estado atual, em `PROGRESSO.md`.
+Plugin do Claude Code (do tipo mod) que gera, na máquina do usuário, um relatório em HTML sobre o trabalho dele com o Claude: gasto, ritmo e segurança. É uma releitura das telas de uso e de insights do próprio Claude para quem **nunca viu código**, em português, com visual caprichado e insights novos. Os números saem de um programa; as análises com IA usam **o Claude do próprio usuário**, com consentimento. Gratuito e de código aberto (MIT), distribuído pelo repositório `devalexsantos/claudin` (`docs/15`). O plano está em `plan.md`; o estado atual, em `PROGRESSO.md`.
 
 ## Antes de qualquer coisa
 
@@ -13,7 +13,7 @@ Plugin do Claude Code (do tipo mod) que gera, na máquina do usuário, um relat�
 Detalhe em `docs/08-seguranca-e-privacidade.md`.
 
 - O produto **só lê**. Só escreve em `~/.claudin/`, que não é `~/.claude/`: a pasta do Claude nunca é alterada.
-- **Nada passa por nós.** Rede nossa só na licença: um arquivo (`src/io/license-http.ts`), um endereço, três campos.
+- **Nada passa por nós.** Nenhuma rede: o mod não usa `$.http` (versão aberta, `docs/15`).
 - **A IA é a do usuário, só com consentimento gravado.** `$.model.complete` em um arquivo só (`src/io/model.ts`), nas faixas rápida e equilibrada. `$.model.fork` nunca.
 - **A IA lê pouco**: o que o usuário digitou (cortado e limpo por `ai/excerpts.ts` e `ai/redact.ts`), os números do relatório e os textos do `/insights`. Nunca respostas da IA, saída de ferramenta, arquivo, comando ou configuração.
 - **Nenhum número vem da IA.** IA não entra em nota nem em ganho estimado. O relatório funciona sem ela.

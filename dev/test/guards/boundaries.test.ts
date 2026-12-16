@@ -42,8 +42,8 @@ describe('guardas do código do mod', () => {
     expect(bad).toEqual([]);
   });
 
-  test('rede (`$.http.`) só em src/io/license-http.ts', () => {
-    const bad = files.filter((f) => /\$\.http\./.test(codeOnly(f.text)) && f.rel !== 'src/io/license-http.ts');
+  test('nenhuma rede: `$.http.` em lugar nenhum', () => {
+    const bad = files.filter((f) => /\$\.http\./.test(codeOnly(f.text)));
     expect(bad.map((f) => f.rel)).toEqual([]);
   });
 

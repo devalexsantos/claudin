@@ -101,7 +101,6 @@ export function createHost(o: ShimOptions): Host & { writes: string[] } {
       after() { throw new Error('shim: sem temporizador (o substituto roda tudo de uma vez)'); },
     },
     env: { async get(name) { return o.env[name]; } },
-    http: { async fetch() { throw new Error('shim: sem rede'); } },
     session: {
       async usage() { return { startedAt: 0, context: { window: 0 }, rateLimits: o.rateLimits ?? [] }; },
       async cwd() { return o.cwd ?? process.cwd(); },

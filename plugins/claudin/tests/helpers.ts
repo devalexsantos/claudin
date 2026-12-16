@@ -17,22 +17,16 @@ const dec = new TextDecoder();
 /** Ajustes com o idioma já escolhido (português), para os testes que não são da configuração inicial. */
 export const PT_SETTINGS = JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: true, defaultScope: 'project', defaultPeriod: '7d' });
 
-/** license.json ativado com o fornecedor de teste (Marco 11): os testes que não são da licença rodam com a trava aberta. */
-export const STUB_LICENSE = JSON.stringify({ schemaVersion: 1, provider: 'stub', key: 'CLAUDIN-TESTE-0000', instanceId: '00000000-0000-4000-8000-000000000000', activationId: 'teste-ativacao-1', activatedAt: '2026-12-01T00:00:00.000Z', lastValidatedAt: '2026-12-01T00:00:00.000Z', lastAnswer: 'valid' });
-
 /**
  * files: caminho relativo à casa → conteúdo. sizeOverride: tamanho informado diferente do real.
  * settings: conteúdo de ~/.claudin/settings.json; padrão, português já escolhido; null, sem arquivo.
- * license: conteúdo de ~/.claudin/license.json; padrão, ativada com o fornecedor de teste; null, sem licença.
  */
-export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null; denyWrite?: RegExp; license?: string | null } = {}): FakeDisk {
+export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null; denyWrite?: RegExp } = {}): FakeDisk {
   const disk: FakeDisk = { writes: new Map(), reads: [], calls: [], removed: [] };
   const abs = new Map<string, string>();
   for (const [rel, text] of Object.entries(files)) abs.set(`${HOME}/${rel}`, text);
   const settings = opts.settings === undefined ? PT_SETTINGS : opts.settings;
   if (settings !== null) abs.set(`${HOME}/.claudin/settings.json`, settings);
-  const license = opts.license === undefined ? STUB_LICENSE : opts.license;
-  if (license !== null) abs.set(`${HOME}/.claudin/license.json`, license);
   const isDir = (p: string) => [...abs.keys(), ...disk.writes.keys()].some((k) => k.startsWith(p.replace(/\/$/, '') + '/'));
   const textOf = (p: string) => disk.writes.get(p) ?? abs.get(p);
   const sizeOf = (p: string) => opts.sizeOverride?.[p] ?? enc.encode(textOf(p) ?? '').length;

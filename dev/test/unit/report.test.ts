@@ -21,13 +21,8 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('help')).toEqual({ kind: 'help' });
     expect(parseArgs('HELP')).toEqual({ kind: 'help' });
     expect(parseArgs('config')).toEqual({ kind: 'config' });
-    // Marco 11: a licença. A chave mantém maiúsculas e minúsculas; argumento a mais não vira comando.
-    expect(parseArgs('activate')).toEqual({ kind: 'activate', key: null });
-    expect(parseArgs('ACTIVATE Abc-123-xYz')).toEqual({ kind: 'activate', key: 'Abc-123-xYz' });
-    expect(parseArgs('activate a b')).toEqual({ kind: 'activate', key: '' });
-    expect(parseArgs('deactivate')).toEqual({ kind: 'deactivate' });
-    expect(parseArgs('license')).toEqual({ kind: 'license' });
-    expect(parseArgs('license x')).toEqual({ kind: 'help' });
+    // Versão aberta (docs/15): os comandos da licença saíram e viram a ajuda.
+    for (const old of ['activate', 'activate ABC-123', 'deactivate', 'license']) expect(parseArgs(old)).toEqual({ kind: 'help' });
     // Marco 8: ai e hide.
     expect(parseArgs('ai on')).toEqual({ kind: 'ai', action: 'on', analysis: null });
     expect(parseArgs('ai off')).toEqual({ kind: 'ai', action: 'off', analysis: null });

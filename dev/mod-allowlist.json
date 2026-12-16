@@ -3,7 +3,7 @@
   "hooks": ["session.start", "command.run{command=claudin}", "ui.render{component=Pane}"],
   "calls": [
     "$.command.register", "$.fs.exists", "$.fs.stat", "$.fs.list", "$.fs.read", "$.fs.write", "$.fs.rename", "$.fs.remove",
-    "$.process.run", "$.clock.now", "$.clock.after", "$.env.get", "$.http.fetch", "$.model.complete",
+    "$.process.run", "$.clock.now", "$.clock.after", "$.env.get", "$.model.complete",
     "$.session.usage", "$.session.cwd", "$.session.surfaces", "$.settings.read", "$.ui.status", "$.ui.toast", "$.ui.log", "$.ui.open",
     "$.ui.close", "$.ui.resolve", "$.ui.invalidate"
   ],

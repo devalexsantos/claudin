@@ -1,17 +1,15 @@
 // Claude Code antigo (docs/06, seção 2): sem leitura em partes, a parte pedida volta inteira. Frase "Atualize" (CL-010).
 import { expect, test } from 'vitest';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixtureHome, NOW } from './helpers';
 import { createHost } from '../../node-host/shim';
-import { stubLicenseJson } from '../../node-host/run';
 import { generateFull } from '../../../plugins/claudin/src/app/generate';
 
 test('leitura em partes ignorada: "Atualize o Claude Code", CL-010 no errors.log, nada de conteúdo', async () => {
   const home = fixtureHome('single');
   const dataDir = join(home, '.claudin');
   mkdirSync(dataDir, { recursive: true });
-  writeFileSync(join(dataDir, 'license.json'), stubLicenseJson(new Date(NOW).toISOString()));
   const host = createHost({ env: { HOME: home, CLAUDIN_HOME: dataDir }, writableRoot: dataDir, now: () => NOW, log: () => undefined });
   const read = host.fs.read;
   // Como uma versão sem `offset` e `length`: devolve o arquivo inteiro.

@@ -92,10 +92,6 @@ export interface Host {
   env: {
     get(name: string): Promise<string | undefined>;
   };
-  http: {
-    /** Só em io/license-http.ts (Marco 11). `timeoutMs`: 30 s por padrão no Claude Code. */
-    fetch(url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; timeoutMs?: number; redirect?: 'manual' }): Promise<{ status: number; ok: boolean; text: string }>;
-  };
   session: {
     usage(): Promise<HostSessionUsage>;
     /** Pasta da sessão, absoluta (docs/13). */
