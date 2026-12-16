@@ -1,5 +1,15 @@
 # ClaudIn gratuito e de código aberto
 
+> **Decisões do A0 (16/12/2026):**
+> - licença MIT;
+> - **sem envio ao diretório da Anthropic**: distribuição pelo repositório próprio, `github.com/devalexsantos/claudin`, instalado com `claude plugin marketplace add devalexsantos/claudin`;
+> - contato e autor: Alex Santos, `devalexsantos@gmail.com`;
+> - documentos em português arquivados fora do repositório;
+> - o nome "ClaudIn" fica por ora;
+> - os direitos sobre o código, perante o contrato de trabalho, ficam com o dono.
+>
+> Com isso, a seção 2.2 (a §1.G da política) e a seção 4 (envio ao diretório) ficam só como referência. Os itens do A6 que eram só exigência do diretório (modo de demonstração, trava de 256 KiB) passam a opcionais.
+>
 > **Decidido pelo dono em 16/12/2026.** O ClaudIn deixa de ser vendido. Passa a ser um plugin gratuito, de código aberto, em inglês como idioma principal do projeto, com as telas em inglês e português. Este documento substitui o M11 (licença), o M13 na parte de venda e o `docs/10`. Os marcos A0 a A8 vêm depois do que está em `PROGRESSO.md`.
 
 ## 1. O que muda e o que fica
