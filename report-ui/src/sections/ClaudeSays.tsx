@@ -1,5 +1,5 @@
-// O que o Claude diz (docs/09, seção 4.7): o relatório do /insights, com rótulos traduzidos por tabela, e as traduções
-// da IA do usuário (I10, bloco de IA). Sem dados, ensina a gerar. Não segue o período da barra.
+// What Claude says (docs/09, section 4.7): the /insights report, with labels translated by table, and the translations
+// by the user's AI (I10, AI block). Without data, it shows how to generate it. Does not follow the bar's period.
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { ReportBundle } from '../data';
@@ -51,7 +51,7 @@ export function ClaudeSays(p: { b: ReportBundle; ai: { running: boolean; stalled
   );
 }
 
-/** Ligação para o arquivo local do relatório do Claude; nada de rede. */
+/** Link to the local file of Claude's report; no network. */
 function fileUrl(path: string): string {
   return path.startsWith('file:') ? path : `file://${path.split('/').map(encodeURIComponent).join('/')}`;
 }

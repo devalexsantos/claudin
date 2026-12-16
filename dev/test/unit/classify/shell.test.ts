@@ -5,33 +5,33 @@ import type { Activity } from '../../../../plugins/claudin/src/model/types';
 const act = (line: string): Activity => lineActivity(classifyShellLine(line));
 const progs = (line: string) => classifyShellLine(line).map((c) => c.program);
 
-describe('separar comandos', () => {
-  test('&&, ||, ;, |, & e quebra de linha', () => {
+describe('split commands', () => {
+  test('&&, ||, ;, |, & and line break', () => {
     expect(splitCommands('a 1 && b 2 || c; d | e & f\ng')).toEqual([['a', '1'], ['b', '2'], ['c'], ['d'], ['e'], ['f'], ['g']]);
   });
-  test('separador dentro de aspas não separa', () => {
+  test('a separator inside quotes does not split', () => {
     expect(splitCommands(`git commit -m "a && b; c | d" && echo 'x;y'`)).toEqual([['git', 'commit', '-m', 'a && b; c | d'], ['echo', 'x;y']]);
   });
-  test('aspas escapadas e $( ) não separam', () => {
+  test('escaped quotes and $( ) do not split', () => {
     expect(splitCommands(`echo "a \\"b; c\\"" ; x $(a && b) y`)).toEqual([['echo', 'a "b; c"'], ['x', '$(a && b)', 'y']]);
   });
-  test('redirecionamento 2>&1 não é separador', () => {
+  test('redirection 2>&1 is not a separator', () => {
     expect(splitCommands('npm test 2>&1 | tail -5')).toEqual([['npm', 'test', '2>&1'], ['tail', '-5']]);
   });
-  test('string vazia', () => {
+  test('empty string', () => {
     expect(splitCommands('')).toEqual([]);
   });
 });
 
-describe('normalizar', () => {
-  test('atribuições e prefixos', () => {
+describe('normalize', () => {
+  test('assignments and prefixes', () => {
     expect(normalizeCommand(['FOO=1', 'BAR=x', 'sudo', '-u', 'root', 'time', 'nohup', 'env', '/usr/bin/git', 'status'])).toEqual(['git', 'status']);
     expect(normalizeCommand(['timeout', '30', 'npm', 'test'])).toEqual(['npm', 'test']);
   });
-  test('comandos ignorados', () => {
+  test('ignored commands', () => {
     for (const c of ['cd', 'echo', 'export', 'set', 'true', 'pwd', 'source']) expect(normalizeCommand([c, 'x'])).toBeNull();
   });
-  test('executores de pacote mostram o pacote', () => {
+  test('package runners show the package', () => {
     expect(normalizeCommand(['npx', '-y', 'vercel@latest', '--prod'])?.[0]).toBe('vercel');
     expect(normalizeCommand(['pnpm', 'dlx', 'prisma', 'migrate', 'deploy'])?.[0]).toBe('prisma');
     expect(normalizeCommand(['pnpm', 'exec', 'vitest'])?.[0]).toBe('vitest');
@@ -41,7 +41,7 @@ describe('normalizar', () => {
   });
 });
 
-describe('atividade: uma linha por linha da tabela (docs/04, seção 6.2)', () => {
+describe('activity: one line per table row (docs/04, section 6.2)', () => {
   const cases: [string, Activity][] = [
     // 1 publish
     ['git push origin main', 'publish'], ['gh pr create --fill', 'publish'], ['gh pr merge 12', 'publish'], ['gh release create v1', 'publish'],
@@ -84,22 +84,22 @@ describe('atividade: uma linha por linha da tabela (docs/04, seção 6.2)', () =
     expect(act(line)).toBe(want);
   });
 
-  test('vários comandos na linha: vence o de maior prioridade', () => {
+  test('several commands on the line: the highest priority wins', () => {
     expect(act('npm test && git push')).toBe('publish');
     expect(act('cd app && npm run build')).toBe('test-build');
     expect(act('ls | grep x; sleep 5')).toBe('wait');
   });
 });
 
-describe('nome de programa guardado', () => {
-  test('script local e programa desconhecido não guardam o nome', () => {
+describe('stored program name', () => {
+  test('local script and unknown program do not keep the name', () => {
     expect(progs('./scripts/publicar-cliente-acme.sh --prod')).toEqual(['(script)']);
     expect(progs('cliente-acme-cli sync')).toEqual(['(outro)']);
     expect(progs('sudo ./deploy_acme.py')).toEqual(['(script)']);
     expect(progs('git status && npm test')).toEqual(['git', 'npm']);
   });
 
-  test('a classificação não guarda nenhum argumento', () => {
+  test('classification keeps no argument', () => {
     const out = JSON.stringify(classifyShellLine(`curl -X POST -d "token=SEGREDO-123" https://api.cliente.com/x && psql -h db.cliente.com -c "DROP TABLE pedidos"`));
     expect(out).not.toMatch(/SEGREDO|cliente|pedidos|POST|DROP/);
   });

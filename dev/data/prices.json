@@ -4,28 +4,28 @@
   "unit": "per-million-tokens",
   "verifiedAt": "2026-12-15",
   "howToUse": [
-    "Os modelos são avaliados na ordem em que aparecem; a primeira expressão em 'match' que casar com o identificador do modelo vale.",
-    "Se nenhum casar, a chamada fica sem preço (unpricedCalls). Nunca estimar.",
-    "'tier' é a faixa mostrada na tela: strongest (modelo mais forte), balanced (modelo equilibrado), fastest (modelo mais rápido).",
-    "Antes de cada lançamento, conferir todas as linhas na página de preços e atualizar 'verifiedAt'. A data aparece no relatório.",
-    "Conferir os identificadores reais de modelo com a sondagem (pergunta Q15) e ajustar as expressões.",
-    "Este arquivo é a fonte. O script dev/scripts/gen-prices.ts gera plugins/claudin/src/pricing/prices.generated.ts, que é o que vai para o usuário."
+    "Models are evaluated in the order they appear; the first 'match' expression that matches the model identifier wins.",
+    "If none matches, the call has no price (unpricedCalls). Never estimate.",
+    "'tier' is the tier shown on screen: strongest (strongest model), balanced (balanced model), fastest (fastest model).",
+    "Before each release, check every row against the pricing page and update 'verifiedAt'. The date appears in the report.",
+    "Check the real model identifiers with the probe (question Q15) and adjust the expressions.",
+    "This file is the source. The script dev/scripts/gen-prices.ts generates plugins/claudin/src/pricing/prices.generated.ts, which is what ships to the user."
   ],
   "providers": {
     "anthropic": {
       "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "verifiedAt": "2026-12-15",
-      "verification": "Valores lidos da página em 13/12/2026. A linha do Opus 5.5 foi conferida duas vezes e usada no cálculo do Teste 2. As demais vieram de uma leitura só: conferir antes do lançamento.",
+      "verification": "Values read from the page on 2026-12-13. The Opus 5.5 row was checked twice and used in the Test 2 calculation. The others come from a single reading: check them before release.",
       "idsConfirmed": [
         "claude-fable-5-2",
         "claude-opus-5-5",
         "claude-sonnet-5-5",
         "claude-haiku-5-5"
       ],
-      "idsNote": "Só os quatro identificadores acima foram confirmados. As expressões dos demais modelos são suposição a partir do nome comercial.",
+      "idsNote": "Only the four identifiers above were confirmed. The expressions for the other models are guesses based on the commercial name.",
       "notApplied": [
-        "desconto de 50% da API em lote",
-        "multiplicador de 1,1 para inferência restrita aos EUA"
+        "50% Batch API discount",
+        "1.1 multiplier for US-only inference"
       ],
       "models": [
         {

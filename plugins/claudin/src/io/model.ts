@@ -1,6 +1,6 @@
-// O ÚNICO arquivo com $.model.complete (docs/12, seção 2). Faixa rápida ou equilibrada, nunca a mais forte.
-// O pedido é escrito em literal dentro da chamada (a validação do mod lista $.model.fork se não for).
-// Falha da API, tempo esgotado e recusa viram ModelAnswer; nada sai daqui como exceção.
+// The ONLY file with $.model.complete (docs/12, section 2). Fast or balanced tier, never the strongest.
+// The request is written as a literal inside the call (the mod validation lists $.model.fork otherwise).
+// API failure, timeout and refusal become a ModelAnswer; nothing leaves here as an exception.
 import type { Host } from '../host/types';
 import type { ModelAnswer, ModelRequest } from '../ai/types';
 
@@ -20,7 +20,7 @@ export async function askModel($: Host, req: ModelRequest): Promise<ModelAnswer>
     }
     return { ok: false, reason: r.reason === 'aborted' ? 'timeout' : 'not-answered', usage };
   } catch {
-    // Rejeita quando o Claude Code se recusa a enviar (por exemplo, modelo bloqueado pela organização).
+    // Rejects when Claude Code refuses to send (for example, a model blocked by the organization).
     return { ok: false, reason: 'blocked', usage: null };
   }
 }

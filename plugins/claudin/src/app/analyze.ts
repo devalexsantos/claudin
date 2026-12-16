@@ -1,7 +1,7 @@
-// Análises com IA (docs/12, seção 7): rodam DEPOIS que o relatório com os números foi gravado. Em conversa,
-// em passos agendados, um pedido ao modelo por passo; em `claude -p`, dentro do próprio comando.
-// O progresso mora em arquivo (rótulos, resultados, medidor): se o mod recarregar no meio, a próxima
-// execução continua. Nenhum texto da IA sai daqui para o resumo, aviso, painel ou registro.
+// AI analyses (docs/12, section 7): they run AFTER the report with the numbers has been written. In a conversation,
+// in scheduled steps, one model request per step; in `claude -p`, within the command itself.
+// Progress lives in files (labels, results, meter): if the mod reloads midway, the next
+// run continues. No AI text leaves here for the summary, notification, panel or log.
 import type { Host } from '../host/types';
 import type { Locale } from '../model/locale';
 import type { Settings } from '../model/settings';
@@ -54,7 +54,7 @@ import { WEEK_MAX_TOKENS, WEEK_RETRY_SUFFIX, WEEK_SYSTEM, WEEK_TIMEOUT_MS, weekS
 import { RULES_MAX_TOKENS, RULES_SYSTEM, RULES_TIMEOUT_MS, rulesDynamic, rulesStatic } from '../ai/prompts/rules';
 import { TRANSLATE_BATCH, TRANSLATE_MAX_TOKENS, TRANSLATE_STATIC, TRANSLATE_SYSTEM, TRANSLATE_TIMEOUT_MS, translateDynamic } from '../ai/prompts/translate';
 
-/** O que o relatório já calculou e que as análises usam. Montado por `generate.ts`. */
+/** What the report has already computed and the analyses use. Built by `generate.ts`. */
 export interface AnalysisInput {
   paths: ProductPaths;
   scope: Scope;
@@ -63,11 +63,11 @@ export interface AnalysisInput {
   now: number;
   dayOf: (at: number) => string;
   facts: SessionFacts[];
-  /** Arquivo principal de cada conversa, para reler o que a pessoa digitou. */
+  /** Main file of each conversation, to reread what the person typed. */
   files: Map<string, { path: string; size: number }>;
   periods: CatalogPeriod[];
   firstHistoryDay: string | null;
-  /** Conversas do escopo, para ler só os textos do /insights delas (null no global: todas). */
+  /** Conversations in scope, to read only their /insights texts (null in the global scope: all). */
   insightsSessions: Set<string> | null;
   bundle: ReportBundle;
   reportPath: string;
@@ -94,18 +94,18 @@ interface AnalysisJob extends AnalysisInput {
   ok: number;
   failed: number;
   blocked: boolean;
-  /** O teto acabou com trabalho por fazer. */
+  /** The cap ran out with work left to do. */
   skipped: boolean;
   week: WeekResult | null;
   weekDropped: boolean;
   ruleGroups: RuleGroup[] | null;
   insightsTexts: string[] | null | undefined;
   invalidValues: number;
-  /** Conversas que não deram trecho nesta execução (sem pedido digitado reconhecível). */
+  /** Conversations that gave no excerpt in this run (no recognizable typed request). */
   unlabelable: Set<string>;
 }
 
-/** Análise em passos neste carregamento do mod. Some se o mod recarregar; o progresso já está em arquivo. */
+/** Analysis in steps in this load of the mod. Gone if the mod reloads; progress is already in files. */
 let analysis: AnalysisJob | null = null;
 
 export function isAnalysisRunning(): boolean {
@@ -136,8 +136,8 @@ export async function loadStores($: Host, paths: ProductPaths): Promise<Stores> 
 }
 
 /**
- * Prepara as análises. Sem consentimento: pacote vazio e nada mais. Limite do plano alto: o que já estava
- * guardado, sem chamada. Senão devolve o trabalho a fazer (ou nenhum, quando tudo já estava guardado).
+ * Prepares the analyses. Without consent: empty bundle and nothing else. Plan limit high: what was already
+ * stored, with no call. Otherwise returns the work to do (or none, when everything was already stored).
  */
 export async function prepareAnalyses($: Host, input: AnalysisInput): Promise<{ ai: AiBundle; job: AnalysisJob | null }> {
   const s = input.settings.ai;
@@ -173,12 +173,12 @@ export async function prepareAnalyses($: Host, input: AnalysisInput): Promise<{ 
   if (!off.has('i8')) job.tasks.push('rules');
   if (!off.has('i10') && input.locale === 'pt-BR') job.tasks.push('translate');
   if (wantsLabels) job.tasks.push('labels-rest');
-  // O que já está guardado aparece logo, marcado como "analisando".
+  // What is already stored shows up right away, marked as "analyzing".
   await fromStoredOnly($, job);
   return { ai: buildAiBundle(job, 'running'), job };
 }
 
-/** Preenche leitura, regras e traduções só com o que já está guardado (nenhuma chamada). */
+/** Fills reading, rules and translations only with what is already stored (no call). */
 export async function fromStoredOnly($: Host, job: AnalysisJob): Promise<void> {
   const off = new Set(job.settings.ai.disabled);
   if (!off.has('i1')) {
@@ -192,14 +192,14 @@ export async function fromStoredOnly($: Host, job: AnalysisJob): Promise<void> {
   }
 }
 
-/** Esperando a resposta do painel de consentimento (some se o mod recarregar: a pergunta volta depois). */
+/** Waiting for the answer from the consent panel (gone if the mod reloads: the question comes back later). */
 let awaitingConsent: AnalysisInput | null = null;
 
 export function setAwaitingConsent(input: AnalysisInput | null): void {
   awaitingConsent = input;
 }
 
-/** "Sim" no painel: lê os ajustes de novo (com o consentimento gravado) e começa em passos. */
+/** "Yes" in the panel: reads the settings again (with the consent saved) and starts in steps. */
 export async function startAfterConsent($: Host, settings: Settings): Promise<void> {
   const input = awaitingConsent;
   awaitingConsent = null;
@@ -210,13 +210,13 @@ export async function startAfterConsent($: Host, settings: Settings): Promise<vo
   startAnalysesInSteps($, prepared.job);
 }
 
-/** `claude -p` e o substituto em Node: tudo dentro do comando. */
+/** `claude -p` and the Node substitute: everything within the command. */
 export async function runAnalysesInline($: Host, job: AnalysisJob): Promise<AiBundle> {
   while (job.tasks.length > 0 && !job.blocked) await runTask($, job);
   return finishAnalyses($, job);
 }
 
-/** Em conversa: agenda os passos e devolve na hora. */
+/** In a conversation: schedules the steps and returns right away. */
 export function startAnalysesInSteps($: Host, job: AnalysisJob): void {
   analysis = job;
   $.clock.after(0, () => analysisStep($));
@@ -245,17 +245,17 @@ export async function analysisStep($: Host): Promise<void> {
   }
 }
 
-/** Linha no errors.log: só etapa, código e motivo, nunca texto (docs/08). */
+/** Line in errors.log: only stage, code and reason, never text (docs/08). */
 async function logAi($: Host, job: AnalysisJob, detail: string): Promise<void> {
   try {
     const at = new Date(await $.clock.now()).toISOString();
     await appendErrorLog($, dataFile(job.paths, 'errors.log'), `${at} CL-AI ${detail}`);
   } catch {
-    // sem como gravar: segue
+    // no way to write: carry on
   }
 }
 
-/** Falha no meio: o relatório sai do "analisando" e passa a dizer que não deu, sem nada escrito pela IA. */
+/** Failure midway: the report leaves "analyzing" and says it did not work, with nothing written by the AI. */
 async function writeFailed($: Host, job: AnalysisJob): Promise<void> {
   try {
     const ai: AiBundle = { ...emptyAiBundle('granted', job.settings.ai.tier, 'failed'), usage: { thisRun: { ...job.run }, thisMonth: monthUsage(job.stores.usage, monthOf(job.dayOf(job.now))) } };
@@ -268,11 +268,11 @@ async function writeFailed($: Host, job: AnalysisJob): Promise<void> {
   }
 }
 
-/** Aviso do fim: só textos do catálogo e números. */
+/** End notification: only catalog texts and numbers. */
 export function aiToast(M: Messages, locale: Locale, ai: AiBundle, monthlyWarnUsd: number, plan = false): string {
   const key = ai.state === 'ready' ? 'ai.toast.ready' : ai.state === 'partial' ? 'ai.toast.partial' : ai.state === 'blocked' ? 'ai.blocked' : ai.state === 'limit' ? 'ai.limit' : 'ai.failed';
   const month = ai.usage.thisMonth.costUsd;
-  // O limite do aviso continua em custo equivalente; o texto fala em tokens para todos (D34, D36).
+  // The notification limit stays in equivalent cost; the text talks about tokens for everyone (D34, D36).
   const tokens = ai.usage.thisMonth.inputTokens + ai.usage.thisMonth.outputTokens;
   const warn = month !== null && month >= monthlyWarnUsd
     ? ' ' + fill(M['ai.toast.monthWarn'], { tokens: formatTokens(tokens, locale) })
@@ -292,7 +292,7 @@ export async function runTask($: Host, job: AnalysisJob): Promise<void> {
   if (!again) job.tasks.shift();
 }
 
-/** Uma chamada ao modelo, com teto, medidor e o bloqueio da organização. */
+/** One model call, with cap, meter and the organization block. */
 export async function callModel($: Host, job: AnalysisJob, req: ModelRequest): Promise<ModelAnswer | null> {
   const now = await $.clock.now();
   if (!canCall(job.budget, now)) {
@@ -319,7 +319,7 @@ export async function callModel($: Host, job: AnalysisJob, req: ModelRequest): P
   return r;
 }
 
-/** Rotula um lote da fila. Devolve true se a fila ainda tem conversas. */
+/** Labels a batch from the queue. Returns true if the queue still has conversations. */
 export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]): Promise<boolean> {
   const M = messagesFor(job.locale);
   const letters = projectLetters(job.facts);
@@ -383,7 +383,7 @@ function isWeek(v: unknown): v is WeekResult {
   return typeof o === 'object' && o !== null && typeof o['reading'] === 'string' && typeof o['highlight'] === 'string' && typeof o['generatedAt'] === 'string';
 }
 
-/** Entrada da I1: só números e frases do catálogo; assuntos com a parcela do gasto. Sem dólar para quem tem plano (D34). */
+/** Input for I1: only numbers and catalog sentences; topics with their share of usage. No dollars for people on a plan (D34). */
 export function weekInputOf(job: AnalysisJob): WeekInput {
   const M = messagesFor(job.locale);
   const L = job.locale;
@@ -429,7 +429,7 @@ export function weekInputOf(job: AnalysisJob): WeekInput {
     nao_era_isso: corrections,
   };
   const acoes = p ? p.actions.filter((a) => !a.following).slice(0, 3).map((a) => actionTitle(M, a.id)) : [];
-  // D36: ninguém recebe dólar; todos, tokens e parcelas. Só quem tem plano recebe o limite da semana.
+  // D36: nobody gets dollars; everyone gets tokens and shares. Only people on a plan get the week limit.
   const week = plan && job.bundle.scope.kind === 'global' ? weekWindow(job.bundle.claudeOwn?.planLimits ?? null) : null;
   const tokens = p?.spend.tokens.total ?? 0;
   const active = p?.window.activeDays ?? 0;
@@ -472,7 +472,7 @@ export async function weekStep($: Host, job: AnalysisJob): Promise<void> {
     w = good(r);
   }
   if (!w) {
-    // Número inventado duas vezes, ou resposta fora do formato: a análise não é mostrada.
+    // A number made up twice, or an answer out of format: the analysis is not shown.
     if (r && r.ok) job.weekDropped = true;
     job.week = null;
     return;
@@ -483,7 +483,7 @@ export async function weekStep($: Host, job: AnalysisJob): Promise<void> {
 
 interface RuleRef { id: number; text: string; sessionId: string; startedAt: number }
 
-/** Regras das conversas dos últimos 30 dias, numeradas em ordem fixa. */
+/** Rules from the conversations of the last 30 days, numbered in a fixed order. */
 function rulesOf(job: AnalysisJob): RuleRef[] {
   const since = job.now - 30 * 86_400_000;
   const out: RuleRef[] = [];
@@ -527,7 +527,7 @@ export async function rulesStep($: Host, job: AnalysisJob): Promise<void> {
   job.ruleGroups = groupsToSessions(groups, rules);
 }
 
-/** Traduz até 10 textos novos do /insights por chamada. Devolve true se ainda faltam. */
+/** Translates up to 10 new /insights texts per call. Returns true if some are still missing. */
 export async function translateStep($: Host, job: AnalysisJob): Promise<boolean> {
   if (job.insightsTexts === undefined) job.insightsTexts = await readInsightsTexts($, job.paths, job.insightsSessions);
   const texts = job.insightsTexts;
@@ -617,7 +617,7 @@ export function buildAiBundle(job: AnalysisJob, state: AiState): AiBundle {
   };
 }
 
-/** Fecha a execução: estado, Evolução por assunto, e o relatório regravado com o que a IA escreveu. */
+/** Closes the run: state, Evolution by topic, and the report rewritten with what the AI wrote. */
 export async function finishAnalyses($: Host, job: AnalysisJob): Promise<AiBundle> {
   if (!job.settings.ai.disabled.includes('i2')) {
     job.stores.topicDays = updateTopicDays(job.stores.topicDays, job.facts, job.stores.labels, job.firstHistoryDay);

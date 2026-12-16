@@ -1,4 +1,4 @@
-// Ritmo (docs/09, seção 4.3). Experimental: faixa fixa no topo. Com um projeto escolhido, só entregas e retrabalho.
+// Pace (docs/09, section 4.3). Experimental: fixed banner at the top. With a project selected, only deliveries and rework.
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { PeriodReport, ReportBundle } from '../data';

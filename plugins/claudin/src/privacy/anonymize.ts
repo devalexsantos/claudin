@@ -1,11 +1,11 @@
-// Versão para compartilhar (`/claudin anon`, docs/09, seção 10). Pura: troca o que identifica a pessoa ou os projetos.
+// Version for sharing (`/claudin anon`, docs/09, section 10). Pure: replaces what identifies the person or the projects.
 import type { ReportBundle } from '../report/bundle';
 import type { Messages } from '../report/messages/index';
 import { fill } from '../util/format';
 import { emptyAiBundle } from '../ai/types';
 
 export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
-  // Projetos: "projeto 1", "projeto 2", por ordem de custo no período mais longo; o mesmo número em todos os períodos.
+  // Projects: "projeto 1", "projeto 2", by cost order in the longest period; the same number in every period.
   const longest = [...b.periods].sort((x, y) => y.window.days - x.window.days)[0];
   const order = new Map<string, number>();
   const ranked = [...(longest?.projects ?? [])].sort((x, y) => (y.costUsd ?? 0) - (x.costUsd ?? 0) || (x.id < y.id ? -1 : 1));
@@ -25,7 +25,7 @@ export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
     const names = per.safety.thirdPartyExtensions.names.map((n) => ({ ...n, name: n.inline ? n.name : extName(n.kind, n.name) }));
     return {
       ...per,
-      // A2: o mesmo número da extensão que aparece em Segurança, pelo tipo e nome.
+      // A2: the same number as the extension that shows up in Safety, by type and name.
       spend: { ...per.spend, extensions: per.spend.extensions.map((e) => ({ ...e, name: extName(e.kind, e.name) })) },
       safety: { ...per.safety, thirdPartyExtensions: { ...per.safety.thirdPartyExtensions, names } },
       projects: per.projects.map((p) => ({
@@ -42,7 +42,7 @@ export function anonymize(b: ReportBundle, M: Messages): ReportBundle {
   return {
     ...b,
     anonymous: true,
-    // Nada escrito pela IA vai para a versão de compartilhar (docs/12, seção 9).
+    // Nothing written by the AI goes into the sharing version (docs/12, section 9).
     ai: emptyAiBundle(b.ai.consent, b.ai.tier),
     scope: b.scope.kind === 'project' ? { ...b.scope, name: projectName(b.scope.id) } : b.scope,
     periods,

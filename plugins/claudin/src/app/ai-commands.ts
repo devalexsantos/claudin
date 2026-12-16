@@ -1,5 +1,5 @@
-// /claudin ai on|off|delete, ai on|off <I…> e hide <código> (docs/12, seções 3, 8 e 9; docs/14, seção 3.1).
-// As respostas são do catálogo: nenhum texto escrito pela IA volta para a conversa.
+// /claudin ai on|off|delete, ai on|off <I…> and hide <code> (docs/12, sections 3, 8 and 9; docs/14, section 3.1).
+// The answers come from the catalog: no text written by the AI goes back to the conversation.
 import type { Host } from '../host/types';
 import type { Settings } from '../model/settings';
 import type { Messages } from '../report/messages/index';
@@ -25,20 +25,20 @@ export async function aiCommand($: Host, paths: ProductPaths, settings: Settings
     const name = M[`ai.name.${analysis}`];
     return action === 'on' ? fill(M['ai.reply.typeOn'], { name }) : fill(M['ai.reply.typeOff'], { name, id: analysis.toUpperCase() });
   }
-  // Digitar `/claudin ai on` vale como consentimento (docs/12, seção 3).
+  // Typing `/claudin ai on` counts as consent (docs/12, section 3).
   const consent = action === 'on' ? 'granted' : 'declined';
   await saveSettings($, paths, { ...settings, ai: { ...settings.ai, consent, decidedAt: new Date(now).toISOString() } });
   return action === 'on' ? M['ai.reply.on'] : M['ai.reply.off'];
 }
 
-/** Os last.json do produto: o global e o de cada projeto. */
+/** The product's last.json files: the global one and each project's. */
 export async function lastFiles($: Host, paths: ProductPaths): Promise<string[]> {
   const out = [dataFile(paths, 'last.json')];
   const dir = dataFile(paths, 'projects');
   try {
     if (await $.fs.exists(dir)) for (const e of await $.fs.list(dir)) if (e.kind === 'dir' && /^[A-Za-z0-9_-]{1,64}(?![\s\S])/.test(e.name)) out.push(joinPath(dir, e.name, 'last.json'));
   } catch {
-    // sem pasta de projetos: só o global
+    // no projects folder: only the global one
   }
   return out;
 }
@@ -48,8 +48,8 @@ function isBundle(v: unknown): v is ReportBundle {
 }
 
 /**
- * Apaga tudo que a IA escreveu (menos usage.json, só números), desliga as análises e regrava cada
- * last.json e report.html sem esses textos. Não toca em mais nada.
+ * Deletes everything the AI wrote (except usage.json, numbers only), turns the analyses off and rewrites each
+ * last.json and report.html without those texts. Touches nothing else.
  */
 export async function deleteAi($: Host, paths: ProductPaths, settings: Settings, M: Messages, now: number): Promise<string> {
   const count = await deleteAiWritings($, paths);
@@ -62,13 +62,13 @@ export async function deleteAi($: Host, paths: ProductPaths, settings: Settings,
       await writeJsonAtomic($, paths.dataDir, f, clean);
       await writeAtomic($, paths.dataDir, f.replace(/last\.json(?![\s\S])/, 'report.html'), reportHtml(clean));
     } catch {
-      // pacote de versão antiga que a página provisória não sabe desenhar: o last.json já saiu limpo
+      // bundle from an old version that the placeholder page cannot draw: last.json has already come out clean
     }
   }
   return fill(M['ai.reply.delete'], { count });
 }
 
-/** Esconde um achado pelo código do último relatório (global ou do projeto, o mais recente). */
+/** Hides a finding by its code from the last report (global or project, the most recent). */
 export async function hideCommand($: Host, paths: ProductPaths, candidates: readonly string[], code: string, M: Messages, now: number): Promise<string> {
   if (code === '') return M['hide.usage'];
   let latest: { generatedAt: string; codes: Record<string, unknown> } | null = null;
@@ -85,7 +85,7 @@ export async function hideCommand($: Host, paths: ProductPaths, candidates: read
   return M['hide.reply'];
 }
 
-/** "Mostrar de novo o que escondi": esvazia hidden.json. */
+/** "Show again what I hid": empties hidden.json. */
 export async function showHiddenAgain($: Host, paths: ProductPaths): Promise<void> {
   await saveHidden($, paths, { schemaVersion: 1, hidden: [] });
 }

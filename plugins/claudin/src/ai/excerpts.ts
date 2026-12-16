@@ -1,5 +1,5 @@
-// Trechos do que a pessoa digitou (docs/12, seção 4.2). Primeiro limpa, depois corta: um segredo nunca
-// fica pela metade num corte. Os trechos vivem só em memória durante a chamada.
+// Excerpts of what the person typed (docs/12, section 4.2). Clean first, then cut: a secret is never
+// left half-way through a cut. The excerpts live only in memory during the call.
 import type { RedactLabels } from './redact';
 import { redact } from './redact';
 
@@ -13,7 +13,7 @@ export const EXCERPT_LIMITS = {
 
 export const CUT_MARK = '[…]';
 
-/** Até 12 pedidos: os 4 primeiros, os 4 últimos e 4 espaçados no meio. Devolve as posições, em ordem. */
+/** Up to 12 requests: the first 4, the last 4 and 4 spaced out in the middle. Returns the positions, in order. */
 export function pickPrompts(count: number): number[] {
   const { head, tail, middle } = EXCERPT_LIMITS;
   if (count <= head + tail + middle) return Array.from({ length: count }, (_, i) => i);
@@ -26,7 +26,7 @@ export function pickPrompts(count: number): number[] {
   return [...out].sort((a, b) => a - b);
 }
 
-/** Corta em `max` caracteres: 70% do começo, o marcador e o resto do fim (500 → 350 + […] + 150). */
+/** Cuts at `max` characters: 70% from the start, the marker and the rest from the end (500 → 350 + […] + 150). */
 export function cutText(text: string, max: number): string {
   if (text.length <= max) return text;
   const head = Math.floor(max * 0.7);
@@ -36,11 +36,11 @@ export function cutText(text: string, max: number): string {
 
 export interface Excerpt {
   sessionId: string;
-  /** "A", "B"…: nome neutro do projeto, nunca o nome real. */
+  /** "A", "B"…: neutral project name, never the real name. */
   projectLabel: string;
-  /** Quantos pedidos a conversa tem. */
+  /** How many requests the conversation has. */
   total: number;
-  /** Trechos mostrados, já limpos e cortados. */
+  /** Excerpts shown, already cleaned and cut. */
   items: string[];
 }
 
@@ -54,7 +54,7 @@ export function excerptChars(e: Excerpt): number {
   return e.items.reduce((s, t) => s + t.length, 0);
 }
 
-/** Lotes de até 8 conversas ou 30 mil caracteres, o que vier primeiro. A ordem de entrada é mantida. */
+/** Batches of up to 8 conversations or 30,000 characters, whichever comes first. Input order is kept. */
 export function batches(list: readonly Excerpt[]): Excerpt[][] {
   const out: Excerpt[][] = [];
   let cur: Excerpt[] = [];

@@ -1,4 +1,4 @@
-// Disco de mentira para os testes do mod: serve o histórico embutido sob /casa.
+// Fake disk for the mod tests: serves the embedded history under /casa.
 import type { On } from 'claude-code';
 import { FIXTURE_MTIME } from './fixtures/single';
 
@@ -14,12 +14,12 @@ export interface FakeDisk {
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-/** Ajustes com o idioma já escolhido (português), para os testes que não são da configuração inicial. */
+/** Settings with the language already chosen (Portuguese), for the tests that are not about the first-run setup. */
 export const PT_SETTINGS = JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: true, defaultScope: 'project', defaultPeriod: '7d' });
 
 /**
- * files: caminho relativo à casa → conteúdo. sizeOverride: tamanho informado diferente do real.
- * settings: conteúdo de ~/.claudin/settings.json; padrão, português já escolhido; null, sem arquivo.
+ * files: path relative to home → content. sizeOverride: reported size different from the real one.
+ * settings: content of ~/.claudin/settings.json; default, Portuguese already chosen; null, no file.
  */
 export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null; denyWrite?: RegExp } = {}): FakeDisk {
   const disk: FakeDisk = { writes: new Map(), reads: [], calls: [], removed: [] };

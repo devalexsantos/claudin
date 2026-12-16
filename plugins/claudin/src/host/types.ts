@@ -1,13 +1,13 @@
-// O subconjunto de `$` que o produto usa. Mesmos nomes do `$` real.
-// Alinhado em 14/12/2026 com as declarações de tipo do Claude Code 2.1.346
-// (`claude-code`, EngineInterface). dev/test/guards/host-compat.ts prova, na
-// compilação, que o `$` real serve onde se pede `Host`.
+// The subset of `$` the product uses. Same names as the real `$`.
+// Aligned on 14/12/2026 with the type declarations of Claude Code 2.1.346
+// (`claude-code`, EngineInterface). dev/test/guards/host-compat.ts proves, at
+// compile time, that the real `$` fits wherever `Host` is asked for.
 //
-// Qualquer coisa fora desta interface é proibida no produto (docs/02, seção 7.1).
+// Anything outside this interface is forbidden in the product (docs/02, section 7.1).
 
 export interface HostFsEntry {
   name: string;
-  /** 'file', 'dir' ou 'other' (link simbólico é 'other' com isLink). */
+  /** 'file', 'dir' or 'other' (a symbolic link is 'other' with isLink). */
   kind: 'file' | 'dir' | 'other';
   size: number;
   mtimeMs: number;
@@ -24,7 +24,7 @@ export interface HostFsStat {
 
 export interface HostReadRange {
   offset?: number;
-  /** Bytes. Até 4 MiB (4194304); acima disso a chamada é recusada. */
+  /** Bytes. Up to 4 MiB (4194304); above that the call is refused. */
   length?: number;
 }
 
@@ -36,9 +36,9 @@ export interface HostModelUsage {
 }
 
 export interface HostModelRequest {
-  /** 'haiku' (faixa rápida) ou 'sonnet' (equilibrada). Nunca a mais forte. */
+  /** 'haiku' (fast tier) or 'sonnet' (balanced). Never the strongest. */
   model: 'haiku' | 'sonnet';
-  /** Blocos: a parte fixa primeiro, com `cache: true`. */
+  /** Blocks: the fixed part first, with `cache: true`. */
   prompt: string | readonly { text: string; cache?: true }[];
   system?: string;
   maxTokens?: number;
@@ -47,13 +47,13 @@ export interface HostModelRequest {
   schema?: Record<string, unknown>;
 }
 
-/** Parte do resultado que o produto lê. `isAnswered` falso: ler `reason`. */
+/** Part of the result the product reads. `isAnswered` false: read `reason`. */
 export type HostModelResult =
   | { isAnswered: true; text: string; usage: HostModelUsage; model?: string; isSchemaApplied?: boolean }
   | { isAnswered: false; reason: 'api-error' | 'empty-reply' | 'aborted'; usage: HostModelUsage };
 
 export interface HostRateLimit {
-  /** 'five_hour', 'seven_day' ou 'spend_limit'. */
+  /** 'five_hour', 'seven_day' or 'spend_limit'. */
   kind: string;
   percentUsed: number;
   resetsAt?: string;
@@ -62,7 +62,7 @@ export interface HostRateLimit {
 export interface HostSessionUsage {
   startedAt: number;
   context: { window: number };
-  /** Vazio quando nenhuma resposta da API trouxe leitura (ex.: `claude -p` só com o comando). */
+  /** Empty when no API response brought a reading (e.g. `claude -p` with only the command). */
   rateLimits: HostRateLimit[];
   cost?: { usd: number };
 }
@@ -72,13 +72,13 @@ export interface Host {
     exists(path: string): Promise<boolean>;
     stat(path: string): Promise<HostFsStat>;
     list(path: string): Promise<HostFsEntry[]>;
-    /** Texto. Um corte no meio de um caractere devolve U+FFFD naquela borda. */
+    /** Text. A cut in the middle of a character returns U+FFFD at that edge. */
     read(path: string, range?: HostReadRange): Promise<string>;
-    /** Cria as pastas que faltam. Não é atômico. */
+    /** Creates the missing folders. Not atomic. */
     write(path: string, text: string): Promise<void>;
-    /** Troca um arquivo por outro de uma vez. Só em io/data-dir.ts, dentro de ~/.claudin/ (docs/14, seção 3.5). */
+    /** Replaces one file with another at once. Only in io/data-dir.ts, inside ~/.claudin/ (docs/14, section 3.5). */
     rename(from: string, to: string): Promise<void>;
-    /** Apaga um arquivo. Só em io/data-dir.ts, dentro de ~/.claudin/. */
+    /** Deletes a file. Only in io/data-dir.ts, inside ~/.claudin/. */
     remove(path: string): Promise<void>;
   };
   process: {
@@ -86,7 +86,7 @@ export interface Host {
   };
   clock: {
     now(): Promise<number>;
-    /** Chama `fn` uma vez, fora de qualquer evento. Para quando o módulo recarrega. */
+    /** Calls `fn` once, outside any event. Stops when the module reloads. */
     after(ms: number, fn: () => void | Promise<void>): { cancel(): void };
   };
   env: {
@@ -94,11 +94,11 @@ export interface Host {
   };
   session: {
     usage(): Promise<HostSessionUsage>;
-    /** Pasta da sessão, absoluta (docs/13). */
+    /** Session folder, absolute (docs/13). */
     cwd(): Promise<string>;
   };
   settings: {
-    /** Sem argumento: tudo combinado. `{ source: 'policy' }`: só a configuração imposta pela organização. */
+    /** No argument: everything combined. `{ source: 'policy' }`: only the settings imposed by the organization. */
     read(args?: { source?: 'user' | 'project' | 'local' | 'flag' | 'policy'; key?: string }): Promise<unknown>;
   };
   model: {

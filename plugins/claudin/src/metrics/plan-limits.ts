@@ -1,8 +1,8 @@
-// A4 (docs/04, seção 5.2): limite do plano e projeção. Pura.
+// A4 (docs/04, section 5.2): plan limit and projection. Pure.
 import type { PlanLimits, PlanWindow } from '../model/claude-own';
 import type { HostRateLimit } from '../host/types';
 
-/** Tamanho de cada janela conhecida. `spend_limit` não tem tamanho: sem projeção. */
+/** Length of each known window. `spend_limit` has no length: no projection. */
 const WINDOW_MS: Record<string, number> = { five_hour: 5 * 3_600_000, seven_day: 7 * 86_400_000 };
 
 export function planLimitsOf(limits: readonly HostRateLimit[], now: number): PlanLimits | null {

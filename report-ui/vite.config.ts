@@ -1,5 +1,5 @@
-// Interface do relatório (docs/09, seção 9). O build sai em dist/ e `dev/scripts/embed-template.ts` junta tudo num
-// arquivo só, com a política de isolamento calculada sobre o conteúdo exato do script e do estilo.
+// Report interface (docs/09, section 9). The build goes to dist/ and `dev/scripts/embed-template.ts` merges it all into a
+// single file, with the isolation policy computed over the exact content of the script and the style.
 import { defineConfig } from 'vite';
 
 export default defineConfig({

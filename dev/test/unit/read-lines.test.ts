@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { runFixture } from './helpers';
 
-describe('leitura em partes', () => {
-  test('o histórico chunks lido com trechos de 64 bytes dá o mesmo pacote que lido de uma vez', async () => {
+describe('chunked reading', () => {
+  test('the chunks history read in 64-byte pieces gives the same bundle as read at once', async () => {
     const whole = await runFixture('chunks');
     const small = await runFixture('chunks', { chunkSize: 64 });
     const strip = (b: unknown) => JSON.parse(JSON.stringify(b, (k, v) => (k === 'generatedAt' ? undefined : v)));
@@ -12,7 +12,7 @@ describe('leitura em partes', () => {
     expect(whole.bundle?.diagnostics.invalidLines).toBe(0);
   });
 
-  test('histórico broken: inválidas contadas, linha cortada no fim ignorada, nada quebra', async () => {
+  test('broken history: invalid lines counted, truncated last line ignored, nothing breaks', async () => {
     const r = await runFixture('broken', { chunkSize: 1024 * 1024 });
     expect(r.bundle?.periods.find((p) => p.id === '30d')?.calls).toBe(1);
     expect(r.bundle?.diagnostics.invalidLines).toBe(2);

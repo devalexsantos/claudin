@@ -1,9 +1,9 @@
-// Intervalos de tempo [início, fim] em epoch ms. União para não contar em dobro o que roda em paralelo.
+// Time intervals [start, end] in epoch ms. Union so that what runs in parallel is not counted twice.
 import { dayString, nextDay, startOfLocalDayFromString } from './time';
 
 export type Interval = readonly [number, number];
 
-/** União de intervalos: ordenada, sem sobreposição. Intervalos vazios ou invertidos saem. */
+/** Union of intervals: sorted, with no overlap. Empty or inverted intervals are dropped. */
 export function unionOf(list: readonly Interval[]): Interval[] {
   const sorted = list.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   const out: [number, number][] = [];
@@ -18,12 +18,12 @@ export function unionOf(list: readonly Interval[]): Interval[] {
   return out;
 }
 
-/** Soma das durações, em ms, depois da união. */
+/** Sum of the durations, in ms, after the union. */
 export function coveredMs(list: readonly Interval[]): number {
   return unionOf(list).reduce((s, [a, b]) => s + (b - a), 0);
 }
 
-/** Interseção de cada intervalo com uma janela [from, to). */
+/** Intersection of each interval with a window [from, to). */
 export function clipTo(list: readonly Interval[], from: number, to: number): Interval[] {
   const out: Interval[] = [];
   for (const [a, b] of list) {
@@ -34,7 +34,7 @@ export function clipTo(list: readonly Interval[], from: number, to: number): Int
   return out;
 }
 
-/** Parte de `list` que cai dentro de `within` (os dois podem ter sobreposições). */
+/** Part of `list` that falls inside `within` (both may have overlaps). */
 export function intersectWith(list: readonly Interval[], within: readonly Interval[]): Interval[] {
   const a = unionOf(list);
   const b = unionOf(within);
@@ -53,7 +53,7 @@ export function intersectWith(list: readonly Interval[], within: readonly Interv
   return out;
 }
 
-/** Duração coberta por dia local, em ms. A chave é AAAA-MM-DD. */
+/** Duration covered per local day, in ms. The key is YYYY-MM-DD. */
 export function coveredMsByDay(list: readonly Interval[], offsetAt: (at: number) => number): Map<string, number> {
   const out = new Map<string, number>();
   for (const [a, b] of unionOf(list)) {
@@ -69,7 +69,7 @@ export function coveredMsByDay(list: readonly Interval[], offsetAt: (at: number)
   return out;
 }
 
-/** Minutos com uma casa decimal. */
+/** Minutes with one decimal place. */
 export function minutesOf(ms: number): number {
   return Math.round(ms / 6_000) / 10;
 }

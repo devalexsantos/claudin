@@ -1,5 +1,5 @@
-// "Não gerar de novo" (docs/12, seção 8): chave estável de cada achado, achados escondidos e a volta
-// depois de 30 dias (só I8 e I9). A chave sai de dado estruturado.
+// "Do not generate again" (docs/12, section 8): stable key of each finding, hidden findings and the return
+// after 30 days (only I8 and I9). The key comes from structured data.
 import { shortHash } from '../util/hash';
 import { topicKey } from './topics';
 
@@ -31,15 +31,15 @@ export function hide(f: HiddenFile, key: string, now: number): HiddenFile {
   return { schemaVersion: 1, hidden: [...f.hidden.filter((h) => h.key !== key), { key, hiddenAt: now }].slice(-MAX_HIDDEN) };
 }
 
-/** I8: as palavras significativas do texto do grupo, sem acento e em ordem alfabética, resumidas. */
+/** I8: the meaningful words of the group's text, without accents and in alphabetical order, hashed. */
 export function rulesGroupKey(text: string): string {
   const words = [...new Set(topicKey(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 4))].sort();
   return `i8:${shortHash(words.join(' '))}`;
 }
 
 /**
- * Esconder: 'hidden' some; 'returned' volta marcado. Só I8 e I9 voltam, e só com evidência de conversa
- * iniciada mais de 30 dias depois de escondido.
+ * Hiding: 'hidden' disappears; 'returned' comes back marked. Only I8 and I9 come back, and only with evidence of a conversation
+ * started more than 30 days after it was hidden.
  */
 export function visibility(key: string, evidenceAt: number, hidden: readonly HiddenEntry[]): 'show' | 'hidden' | 'returned' {
   const h = hidden.find((x) => x.key === key);

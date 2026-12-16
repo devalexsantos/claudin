@@ -1,15 +1,15 @@
-// Linhas de um arquivo de conversa → FileRecords (docs/03, seção 1.4, com o que a sondagem do Marco 0 mostrou).
-// A linha é interpretada, os sinais são extraídos e a linha é descartada. Nenhum texto fica guardado.
+// Lines of a conversation file → FileRecords (docs/03, section 1.4, with what the M0 probe showed).
+// The line is parsed, the signals are extracted and the line is discarded. No text is kept.
 import { findSecrets } from '../project/secrets';
 import type { CallAttribution, FileRecords, ModelCall, SecretSeen, SideCallSource, TimelineEvent, ToolUse } from '../model/types';
 import { mergeCall } from './merge';
 import { contextOf, normalizeUsage } from './session-line';
 import { classifyTool, diagnosticToolName } from '../classify/activity';
 
-/** Sobe quando o leitor passa a extrair algo novo: cache de outra versão é relido. */
+/** Bumped when the reader starts extracting something new: a cache from another version is reread. */
 export const PARSER_VERSION = 6;
 
-/** Tipos de linha vistos na sondagem de 14/12/2026 (docs/formato-observado/claude-code.md, seção 2). */
+/** Line types seen in the 14/12/2026 probe (docs/observed-format/claude-code.md, section 2). */
 const KNOWN_LINE_TYPES = new Set([
   'assistant', 'user', 'system', 'attachment', 'api-request', 'api-request-blob', 'api-request-route',
   'api-request-shape', 'data-flow-records', 'data-flow-incomplete', 'last-prompt', 'mode', 'permission-mode',
@@ -23,7 +23,7 @@ const PERMISSION_MODES = new Set(['default', 'plan', 'acceptEdits', 'auto', 'don
 export interface FileMeta {
   sessionId: string;
   isSubagentFile: boolean;
-  /** `subagents/model-calls/*.jsonl.record` (D35): só as linhas `attachment` do tipo `model_call` contam. */
+  /** `subagents/model-calls/*.jsonl.record` (D35): only `attachment` lines of type `model_call` count. */
   isModelCallsFile?: boolean;
 }
 
@@ -33,7 +33,7 @@ export interface FileAccumulator {
   meta: FileMeta;
   calls: Map<string, ModelCall>;
   results: Map<string, ToolResultSeen>;
-  /** Instante da primeira linha de cada chamada (a chamada guarda o da última). Não vai para o cache. */
+  /** Instant of the first line of each call (the call keeps that of the last). Does not go to the cache. */
   firstLineAt: Map<string, number>;
   timeline: TimelineEvent[];
   permissionModes: Record<string, number>;
@@ -43,10 +43,10 @@ export interface FileAccumulator {
   unknownLineTypes: Record<string, number>;
   unknownTools: Record<string, number>;
   cacheSplitUnknown: boolean;
-  /** Segredos vistos (S8). O conjunto `secretKeys` evita contar o mesmo valor duas vezes e nunca sai da memória. */
+  /** Secrets seen (S8). The `secretKeys` set avoids counting the same value twice and never leaves memory. */
   secrets: SecretSeen[];
   secretKeys: Set<string>;
-  /** Envio de cada chamada de fora da conversa, pelo uuid da linha: modelo e origem. Não vai para o cache. */
+  /** Send of each call from outside the conversation, by the line's uuid: model and origin. Does not go to the cache. */
   sideSent: Map<string, { model: string; source: SideCallSource }>;
 }
 
@@ -91,7 +91,7 @@ function shortName(v: unknown): string | null {
   return typeof v === 'string' && v.length > 0 && v.length <= 120 ? v : null;
 }
 
-/** mcp__<servidor>__<ferramenta>: guarda só o servidor (A2), com forma de identificador. */
+/** mcp__<server>__<tool>: keeps only the server (A2), with identifier shape. */
 function mcpName(name: string): string {
   const server = name.split('__')[1] ?? '';
   return /^[A-Za-z0-9_.-]{1,60}$/.test(server) ? `mcp__${server}` : 'mcp__(outro)';
@@ -111,7 +111,7 @@ function addAssistant(acc: FileAccumulator, o: Obj): void {
   const msg = o['message'];
   if (!isObj(msg)) return;
   const usage = msg['usage'];
-  if (!isObj(usage)) return; // sem usage: não é chamada (regra 2)
+  if (!isObj(usage)) return; // no usage: not a call (rule 2)
   if (o['isApiErrorMessage'] === true || msg['model'] === '<synthetic>') return;
   const callId = msg['id'];
   if (typeof callId !== 'string' || callId.length === 0) return;
@@ -168,12 +168,12 @@ function textStartsWith(content: unknown, prefix: string): boolean {
   return false;
 }
 
-/** Pedido digitado pela pessoa, só para saber o instante (o texto não é guardado). */
+/** Request typed by the person, only to know the instant (the text is not kept). */
 function isUserPrompt(o: Obj, content: unknown): boolean {
   if (o['isMeta'] === true || o['isCompactSummary'] === true) return false;
   const origin = o['origin'];
   if (isObj(origin)) return origin['kind'] === 'human';
-  // Versões sem `origin`: texto que não começa com marca de comando nem de sistema.
+  // Versions without `origin`: text that does not start with a command or system marker.
   if (typeof content === 'string') return content.length > 0 && !content.startsWith('<') && !content.startsWith('[Request interrupted');
   if (Array.isArray(content)) {
     let hasText = false;
@@ -217,8 +217,8 @@ function addUser(acc: FileAccumulator, o: Obj): void {
 }
 
 /**
- * Interpreta uma linha. `isLast` marca a sobra do fim do arquivo: se estiver pela metade,
- * é ignorada sem contar como inválida (regra 9).
+ * Parses a line. `isLast` marks the leftover at the end of the file: if it is half-written,
+ * it is ignored without counting as invalid (rule 9).
  */
 export function addLine(acc: FileAccumulator, line: string, isLast = false): void {
   if (line.length === 0 || line.trim().length === 0) return;
@@ -247,7 +247,7 @@ export function addLine(acc: FileAccumulator, line: string, isLast = false): voi
   const cwd = o['cwd'];
   if (typeof cwd === 'string' && cwd.length > 0 && (type === 'user' || type === 'assistant')) inc(acc.cwdCounts, cwd);
   if (type === 'user' || type === 'assistant') {
-    // S8: a linha inteira (pedido, resposta, resultado de ferramenta) é procurada aqui e descartada; fica só tipo e instante.
+    // S8: the whole line (request, answer, tool result) is searched here and discarded; only kind and instant remain.
     const at = timeOf(o);
     if (at !== null) for (const f of findSecrets(line, null, acc.secretKeys)) acc.secrets.push({ type: f.type, at, likely: f.likely });
   }
@@ -282,9 +282,9 @@ function sideSourceOf(a: Obj): SideCallSource {
 }
 
 /**
- * Registro de `model-calls` (Q33; D35): duas linhas `attachment` do tipo `model_call` por chamada, o envio
- * (`sent.model`) e a resposta (`came.usage`, `came.requestId`), ligadas por `parentUuid`. Não há texto do
- * pedido; o resto da linha é ignorado. As outras linhas do arquivo são marcas internas, sem tokens.
+ * `model-calls` record (Q33; D35): two `attachment` lines of type `model_call` per call, the send
+ * (`sent.model`) and the answer (`came.usage`, `came.requestId`), linked by `parentUuid`. There is no request
+ * text; the rest of the line is ignored. The other lines in the file are internal markers, with no tokens.
  */
 function addModelCallLine(acc: FileAccumulator, o: Obj): void {
   if (o['type'] !== 'attachment') return;
@@ -328,7 +328,7 @@ function addModelCallLine(acc: FileAccumulator, o: Obj): void {
   });
 }
 
-/** Fecha o arquivo: pareia ferramentas com os resultados vistos nele. */
+/** Closes the file: pairs tools with the results seen in it. */
 export function finish(acc: FileAccumulator): FileRecords {
   let unpaired = 0;
   const calls: ModelCall[] = [];
@@ -364,10 +364,10 @@ export function finish(acc: FileAccumulator): FileRecords {
 }
 
 /**
- * P2 (docs/04, seção 2): o pedido de cada chamada é o evento imediatamente anterior no arquivo,
- * se for pedido da pessoa ou resultado de ferramenta. Outro evento antes (chamada, interrupção,
- * compactação) deixa `requestedAt` nulo. A resposta é gravada em várias linhas e a chamada guarda o
- * instante da última (fim da resposta); o evento anterior é procurado antes da primeira linha.
+ * P2 (docs/04, section 2): the request of each call is the event right before it in the file,
+ * if it is a request from the person or a tool result. Another event before it (call, interruption,
+ * compaction) leaves `requestedAt` null. The answer is written over several lines and the call keeps the
+ * instant of the last one (end of the answer); the previous event is searched for before the first line.
  */
 export function linkRequests(calls: ModelCall[], timeline: readonly TimelineEvent[], firstLineAt: ReadonlyMap<string, number> = new Map()): void {
   const ordered = [...calls].sort((a, b) => (firstLineAt.get(a.callId) ?? a.at) - (firstLineAt.get(b.callId) ?? b.at));
@@ -386,7 +386,7 @@ export function linkRequests(calls: ModelCall[], timeline: readonly TimelineEven
   }
 }
 
-/** Lê um arquivo inteiro já em memória (testes e casos pequenos). */
+/** Reads a whole file already in memory (tests and small cases). */
 export function recordsFromText(meta: FileMeta, text: string): FileRecords {
   const acc = newAccumulator(meta);
   const lines = text.split('\n');

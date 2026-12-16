@@ -1,4 +1,4 @@
-// Versão das instruções. Mudar qualquer texto de `ai/prompts/` sobe este número: os rótulos e resultados
-// guardados com outra versão são refeitos. O teste compara cada instrução com um texto guardado.
-/** 2: Leitura da semana sem dólar para quem tem plano (D34, 15/12/2026). */
+// Version of the instructions. Changing any text in `ai/prompts/` bumps this number: labels and results
+// stored with another version are redone. The test compares each instruction with a stored text.
+/** 2: Reading of the week without dollars for people on a plan (D34, 15/12/2026). */
 export const LABEL_VERSION = 2;

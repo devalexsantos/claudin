@@ -1,4 +1,4 @@
-// Etapa 1: rótulos por conversa (docs/12, seção 5.3).
+// Stage 1: labels per conversation (docs/12, section 5.3).
 import type { Locale } from '../../model/locale';
 import type { Excerpt } from '../excerpts';
 import { languageName } from './language';
@@ -38,7 +38,7 @@ Regras:
 - Responda com uma lista JSON, um objeto por conversa, na mesma ordem.`;
 }
 
-/** Parte variável: assuntos já usados e os trechos, numerados. Sem nome real de projeto. */
+/** Variable part: topics already used and the excerpts, numbered. No real project name. */
 export function labelsDynamic(batch: readonly Excerpt[], topicsByProject: ReadonlyMap<string, readonly string[]>): string {
   const topics = new Set<string>();
   for (const e of batch) for (const t of topicsByProject.get(e.projectLabel) ?? []) topics.add(t);

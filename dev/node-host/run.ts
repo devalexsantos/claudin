@@ -1,23 +1,23 @@
-// Roda o núcleo pelo substituto em Node. Usado por main.ts, pelo aceite e pelos testes com arquivos de verdade.
+// Runs the core through the Node stand-in. Used by main.ts, by acceptance and by the tests with real files.
 import type { FakeModel } from './fake-model';
 import { generateFull } from '../../plugins/claudin/src/app/generate';
 import type { DevOptions, GenerateResult } from '../../plugins/claudin/src/app/generate';
 import { createHost } from './shim';
 
 export interface NodeRunOptions extends DevOptions {
-  /** Pasta que faz o papel da casa do usuário (tem .claude/ dentro). */
+  /** Folder that plays the user's home (has .claude/ inside). */
   home: string;
-  /** Pasta de dados do ClaudIn. Padrão: <home>/.claudin. */
+  /** ClaudIn data folder. Default: <home>/.claudin. */
   dataDir?: string;
   args?: string;
   quiet?: boolean;
-  /** Pasta da sessão, para o escopo por projeto. */
+  /** Session folder, for project scope. */
   cwd?: string;
-  /** Limites do plano devolvidos pelo Claude Code (Marco 6). */
+  /** Plan limits returned by Claude Code (M6). */
   rateLimits?: { kind: string; percentUsed: number; resetsAt?: string }[];
-  /** Configuração da organização (Marco 6). */
+  /** Organization settings (M6). */
   policy?: unknown;
-  /** Modelo de mentira (Marco 8). */
+  /** Fake model (M8). */
   model?: FakeModel;
 }
 
@@ -35,9 +35,9 @@ export async function runNode(o: NodeRunOptions): Promise<GenerateResult & { wri
     ...(o.model ? { model: (req: Parameters<FakeModel['complete']>[0]) => (o.model as FakeModel).complete(req) } : {}),
   });
   const { home: _h, dataDir: _d, args, quiet: _q, cwd: _c, rateLimits: _r, policy: _p, model: _m, ...dev } = o;
-  // O substituto mede tudo por padrão (testes do M1 ao M3 e aceite); para o escopo de projeto, passe args '' e cwd.
-  // Idioma: português do Brasil por padrão, como os testes do M1 ao M3 e o aceite; passe `locale` para outro.
+  // The stand-in measures everything by default (M1 to M3 tests and acceptance); for project scope, pass args '' and cwd.
+  // Language: Brazilian Portuguese by default, like the M1 to M3 tests and acceptance; pass `locale` for another.
   const r = await generateFull(host, { args: args ?? 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, locale: 'pt-BR', ...dev } });
-  // A troca de uma vez grava <nome>.tmp e renomeia: a lista mostra só o arquivo final.
+  // The atomic swap writes <name>.tmp and renames it: the list shows only the final file.
   return { ...r, writes: host.writes.filter((p) => !p.endsWith('.tmp')) };
 }

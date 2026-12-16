@@ -1,4 +1,4 @@
-// Claude Code antigo (docs/06, seção 2): sem leitura em partes, a parte pedida volta inteira. Frase "Atualize" (CL-010).
+// Old Claude Code (docs/06, section 2): without chunked reads, the requested part comes back whole. "Atualize" (update) sentence (CL-010).
 import { expect, test } from 'vitest';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,13 +6,13 @@ import { fixtureHome, NOW } from './helpers';
 import { createHost } from '../../node-host/shim';
 import { generateFull } from '../../../plugins/claudin/src/app/generate';
 
-test('leitura em partes ignorada: "Atualize o Claude Code", CL-010 no errors.log, nada de conteúdo', async () => {
+test('chunked read ignored: "update Claude Code" sentence, CL-010 in errors.log, no content', async () => {
   const home = fixtureHome('single');
   const dataDir = join(home, '.claudin');
   mkdirSync(dataDir, { recursive: true });
   const host = createHost({ env: { HOME: home, CLAUDIN_HOME: dataDir }, writableRoot: dataDir, now: () => NOW, log: () => undefined });
   const read = host.fs.read;
-  // Como uma versão sem `offset` e `length`: devolve o arquivo inteiro.
+  // Like a version without `offset` and `length`: returns the whole file.
   host.fs.read = async (path) => read(path);
   const r = await generateFull(host, { args: 'global', surface: 'node', isInteractive: false, dev: { runAll: true, open: false, locale: 'pt-BR', chunkSize: 64 } });
   expect(r.text).toBe('Atualize o Claude Code: o ClaudIn precisa da versão 2.1.326 ou mais nova. Para ver a sua versão, digite /status no Claude. Nada foi alterado na sua máquina. Código: CL-010.');

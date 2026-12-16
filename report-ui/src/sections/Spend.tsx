@@ -1,5 +1,5 @@
-// Uso de tokens (docs/09, seção 4.2). Todos veem tokens e parcelas (D34, D36); o dólar fica em "ver detalhes", como
-// preço de tabela. Quem tem plano vê também o limite. Com um projeto escolhido, só os blocos que existem por projeto (seção 4.10).
+// Token use (docs/09, section 4.2). Everyone sees tokens and shares (D34, D36); dollars stay in "see details", as
+// list price. Plan users also see the limit. With a project selected, only the blocks that exist per project (section 4.10).
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { PeriodReport, ReportBundle } from '../data';
@@ -154,7 +154,7 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
   );
 }
 
-/** Limite do plano: agora (barra com a projeção) e nos dias em que o relatório rodou. Só no relatório de tudo. */
+/** Plan limit: now (bar with the projection) and on the days the report ran. Only in the all-projects report. */
 function PlanLimit(p: { b: ReportBundle; period: PeriodReport; project: unknown }) {
   const T = useTexts();
   const week = p.b.scope.kind === 'global' ? weekWindow(p.b.claudeOwn?.planLimits ?? null) : null;
@@ -207,7 +207,7 @@ function TopSessions(p: { b: ReportBundle; period: PeriodReport; project: { id: 
   );
 }
 
-/** Ver detalhes: volume por tipo, por modelo e por tamanho da conversa, e o dólar de tabela (D36: só aqui e no Sobre). */
+/** See details: volume by kind, by model and by conversation size, and the list-price dollars (D36: only here and in About). */
 function SpendDetails(p: { b: ReportBundle; period: PeriodReport; plan: boolean; repriced: ReturnType<typeof insightLines>['n8repriced'] }) {
   const T = useTexts();
   const s = p.period.spend;

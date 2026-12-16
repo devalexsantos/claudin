@@ -1,5 +1,5 @@
-// Teste de compilação (tarefa 10 do Marco 0): o `$` real do Claude Code serve
-// onde o produto pede `Host`. Não roda; só precisa compilar em `npm run typecheck`.
+// Compile test (M0, task 10): Claude Code's real `$` fits
+// where the product asks for `Host`. It does not run; it only has to compile in `npm run typecheck`.
 import type { EngineInterface } from 'claude-code';
 import type { Host } from '../../../plugins/claudin/src/host/types';
 

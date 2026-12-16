@@ -1,5 +1,5 @@
-// Início (docs/09, seção 4.1): como estou, por que, o que eu faço. Três notas, Leitura da semana, três ações,
-// em acompanhamento e o que não foi verificado.
+// Home (docs/09, section 4.1): how am I doing, why, what do I do. Three ratings, Week reading, three actions,
+// those being followed and what was not checked.
 import { useTexts } from '../context';
 import type { Texts } from '../i18n';
 import type { PeriodReport, ReportBundle } from '../data';
@@ -81,8 +81,8 @@ function windowLine(b: ReportBundle, period: PeriodReport, T: Texts): string {
 }
 
 /**
- * Economia de tokens (D36): o destaque do Início. A possível vem da ação que mais economiza; a conquistada, do uso por
- * dia de trabalho antes e depois da primeira ação de uso marcada como feita. Números do núcleo (report/savings.ts).
+ * Token savings (D36): the highlight of Home. The possible savings come from the action that saves the most; the achieved
+ * savings, from usage per working day before and after the first usage action marked as done. Numbers from the core (report/savings.ts).
  */
 function SavingsHero(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   const T = useTexts();
@@ -113,7 +113,7 @@ function SavingsHero(p: { b: ReportBundle; period: PeriodReport; route: Route })
   );
 }
 
-/** Cartão de Uso de tokens: limite do plano (quem tem plano, limite lido agora, relatório de tudo) e o mini-gráfico por dia. */
+/** Token use card: plan limit (plan users, limit read now, all-projects report) and the per-day mini chart. */
 function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }) {
   const T = useTexts();
   const week = p.plan && p.b.scope.kind === 'global' ? weekWindow(p.b.claudeOwn?.planLimits ?? null) : null;
@@ -133,7 +133,7 @@ function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }
   );
 }
 
-/** Leitura da semana (I1): bloco de IA, só com consentimento; esqueleto enquanto as análises rodam. */
+/** Week reading (I1): AI block, only with consent; skeleton while the analyses run. */
 function WeekReading(p: { b: ReportBundle; ai: { running: boolean; stalled: boolean } }) {
   const T = useTexts();
   const { b } = p;

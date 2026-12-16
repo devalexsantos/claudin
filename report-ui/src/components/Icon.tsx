@@ -1,4 +1,4 @@
-// Ícones simples em SVG, sempre com texto ao lado (docs/09, seção 6). Decorativos para leitor de tela.
+// Simple SVG icons, always with text beside them (docs/09, section 6). Decorative for screen readers.
 import type { JSX } from 'preact';
 
 const PATHS: Record<string, JSX.Element> = {

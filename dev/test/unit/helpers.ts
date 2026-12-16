@@ -1,4 +1,4 @@
-// Apoio dos testes: históricos sintéticos em pasta temporária e o substituto em Node.
+// Test support: synthetic histories in a temporary folder and the Node stand-in.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,7 +22,7 @@ export async function runFixture(name: string, extra: Partial<NodeRunOptions> = 
   return { ...r, home };
 }
 
-/** O que o report.html traz além do modelo fixo da interface: só o bloco de dados (docs/09, seção 9.2). */
+/** What report.html carries beyond the fixed UI template: only the data block (docs/09, section 9.2). */
 export function reportDataOf(html: string): string {
   const m = /<script type="application\/json" id="claudin-data">([\s\S]*?)<\/script>/.exec(html);
   if (!m) throw new Error('report.html sem bloco de dados');

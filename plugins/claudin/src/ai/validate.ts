@@ -1,14 +1,14 @@
-// Conferência das respostas do modelo (docs/12, seções 5.4, 6.1 a 6.3). A resposta é dado: interpretada
-// como JSON, conferida campo a campo, cortada no limite e guardada como texto puro.
+// Checking the model's answers (docs/12, sections 5.4, 6.1 to 6.3). The answer is data: parsed
+// as JSON, checked field by field, cut at the limit and kept as plain text.
 import type { RiskyAsk, WorkType } from './types';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Limites de texto aplicados pelo programa (docs/12, seção 5.2). */
+/** Text limits applied by the program (docs/12, section 5.2). */
 export const TEXT_LIMITS = { topic: 40, gist: 90, rule: 90, unfinished: 120, better: 300, why: 160, week: 900, highlight: 160, groupText: 160, translation: 400 } as const;
 
-/** Tira cerca de código e interpreta como JSON; null se não der. */
+/** Strips the code fence and parses as JSON; null if that fails. */
 export function parseJsonAnswer(text: string): unknown {
   let t = text.trim();
   const fence = /^```[a-zA-Z]*\s*\n?([\s\S]*?)\n?```\s*(?![\s\S])/.exec(t);
@@ -20,7 +20,7 @@ export function parseJsonAnswer(text: string): unknown {
   }
 }
 
-/** Texto curto e limpo: sem quebra de linha, sem caractere de controle, sem marcação, no tamanho máximo. */
+/** Short, clean text: no line break, no control character, no markup, within the maximum size. */
 export function cleanText(v: unknown, max: number): string | null {
   if (typeof v !== 'string') return null;
   const t = v.replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]+/g, ' ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
@@ -41,7 +41,7 @@ const RISKY: Record<string, RiskyAsk> = {
   'publicar-sem-conferir': 'publish-unchecked', apagar: 'delete', 'colar-senha': 'paste-secret', 'pular-confirmacao': 'skip-confirmation',
 };
 
-/** Rótulo conferido, ainda sem os campos que o programa acrescenta (sessão, versão, modelo, data). */
+/** Checked label, still without the fields the program adds (session, version, model, date). */
 export interface LabelFields {
   topic: string;
   workType: WorkType;
@@ -51,20 +51,20 @@ export interface LabelFields {
   standingRules: string[];
   unfinished: string | null;
   riskyAsks: RiskyAsk[];
-  /** Índice (a partir de 0) do trecho vago, já conferido contra os trechos enviados. */
+  /** Index (starting at 0) of the vague excerpt, already checked against the excerpts sent. */
   example: { index: number; better: string; why: string } | null;
 }
 
 export interface LabelsCheck {
-  /** Por número da conversa (1 a N): o rótulo, ou ausente quando o objeto faltou. */
+  /** By conversation number (1 to N): the label, or absent when the object was missing. */
   labels: Map<number, LabelFields>;
-  /** Valores fora da lista ou do tipo, trocados pelo padrão. */
+  /** Values outside the list or the type, replaced by the default. */
   invalidValues: number;
-  /** false: nada aproveitável (a resposta não é uma lista de objetos). */
+  /** false: nothing usable (the answer is not a list of objects). */
   usable: boolean;
 }
 
-/** `shown[k]` = quantos trechos a conversa k+1 mostrou. */
+/** `shown[k]` = how many excerpts conversation k+1 showed. */
 export function checkLabels(text: string, shown: readonly number[]): LabelsCheck {
   const raw = parseJsonAnswer(text);
   const out: LabelsCheck = { labels: new Map(), invalidValues: 0, usable: false };
@@ -121,7 +121,7 @@ export function checkLabels(text: string, shown: readonly number[]): LabelsCheck
   return out;
 }
 
-/** Números escritos num texto: "US$ 1.234,56", "12%", "3,5", "1,234.56". Devolvidos como número. */
+/** Numbers written in a text: "US$ 1.234,56", "12%", "3,5", "1,234.56". Returned as numbers. */
 export function numbersIn(text: string): number[] {
   const out: number[] = [];
   for (const m of text.matchAll(/\d[\d.,]*/g)) {
@@ -131,7 +131,7 @@ export function numbersIn(text: string): number[] {
   return out;
 }
 
-/** As leituras possíveis de um número com vírgula ou ponto (decimal em pt-BR ou em inglês). */
+/** The possible readings of a number with a comma or a dot (decimal in pt-BR or in English). */
 function numberReadings(raw: string): number[] {
   const readings = new Set<number>();
   const pt = Number(raw.replace(/\./g, '').replace(',', '.'));
@@ -142,8 +142,8 @@ function numberReadings(raw: string): number[] {
 }
 
 /**
- * Conferência de números da I1: todo número do texto tem de existir na entrada (inteiro, com uma ou duas
- * casas). Uma leitura qualquer do número que bata já basta.
+ * I1 number check: every number in the text must exist in the input (integer, with one or two
+ * decimals). Any reading of the number that matches is enough.
  */
 export function onlyKnownNumbers(text: string, allowed: readonly number[]): boolean {
   const known = new Set<string>();
@@ -164,7 +164,7 @@ export function checkWeek(text: string): { reading: string; highlight: string } 
   return reading === null || highlight === null ? null : { reading, highlight };
 }
 
-/** Grupos de regras: só ids que foram enviados, cada id em um grupo só. */
+/** Rule groups: only ids that were sent, each id in only one group. */
 export function checkRuleGroups(text: string, sentIds: readonly number[]): { ids: number[]; text: string }[] | null {
   const o = parseJsonAnswer(text);
   if (!isObj(o) || !Array.isArray(o['grupos'])) return null;

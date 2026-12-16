@@ -1,4 +1,4 @@
-// Sincronização incremental e em passos (docs/02, seção 12).
+// Incremental sync in steps (docs/02, section 12).
 import type { Host } from '../host/types';
 import type { FileRecords } from '../model/types';
 import { PARSER_VERSION, addLine, finish, newAccumulator } from '../parse/file-records';
@@ -14,12 +14,12 @@ export interface SyncJob {
   paths: ProductPaths;
   index: FileIndex;
   plan: SyncPlan;
-  /** Próximo arquivo de plan.toRead. */
+  /** Next file of plan.toRead. */
   next: number;
   bytesDone: number;
   fresh: Map<string, FileRecords>;
   chunkSize: number;
-  /** true na primeira leitura (índice vazio). */
+  /** true on the first read (empty index). */
   isFirstRun: boolean;
 }
 
@@ -38,7 +38,7 @@ export function isSyncDone(job: SyncJob): boolean {
   return job.next >= job.plan.toRead.length;
 }
 
-/** Lê um arquivo de conversa inteiro e devolve só os registros. */
+/** Reads a whole conversation file and returns only the records. */
 export async function readFileRecords($: Host, f: HistoryFile, chunkSize: number): Promise<FileRecords> {
   const acc = newAccumulator({ sessionId: f.sessionId, isSubagentFile: f.isSubagentFile, ...(f.isModelCallsFile ? { isModelCallsFile: true } : {}) });
   await readLines($, f.path, f.size, (line, isLast) => addLine(acc, line, isLast), chunkSize);
@@ -50,8 +50,8 @@ function cachePath(paths: ProductPaths, key: string): string {
 }
 
 /**
- * Lê arquivos até gastar `budgetMs` de relógio (pelo menos um por passo). Cada arquivo lido é
- * gravado no cache e no índice na hora, para a leitura poder continuar de onde parou.
+ * Reads files until `budgetMs` of clock time is spent (at least one per step). Each file read is
+ * written to the cache and the index right away, so reading can continue where it stopped.
  */
 export async function syncStep($: Host, job: SyncJob, budgetMs: number): Promise<boolean> {
   const start = await $.clock.now();
@@ -70,7 +70,7 @@ export async function syncStep($: Host, job: SyncJob, budgetMs: number): Promise
   }
   if (!isSyncDone(job)) return false;
   if (job.plan.gone.length > 0) {
-    // Conversa que sumiu do histórico do Claude: a entrada do cache é apagada (docs/14, seção 3.5).
+    // A conversation that disappeared from Claude's history: the cache entry is deleted (docs/14, section 3.5).
     for (const p of job.plan.gone) {
       const e = job.index.files[p];
       if (e) await removeFile($, job.paths.dataDir, cachePath(job.paths, e.cacheKey));
@@ -87,7 +87,7 @@ function isRecords(v: unknown): v is FileRecords {
   return r['schemaVersion'] === 1 && r['parserVersion'] === PARSER_VERSION && Array.isArray(r['calls']) && Array.isArray(r['timeline']) && typeof r['sessionId'] === 'string';
 }
 
-/** Registros de todos os arquivos do plano: os lidos agora e os do cache. Cache estragado faz reler o arquivo. */
+/** Records of all the plan's files: those read now and those from the cache. A broken cache makes the file be reread. */
 export async function collectRecords($: Host, job: SyncJob): Promise<{ records: FileRecords[]; fromCache: number; reread: number }> {
   const records: FileRecords[] = [...job.fresh.values()];
   let fromCache = 0;

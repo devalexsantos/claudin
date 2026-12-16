@@ -3,7 +3,7 @@ import { classifyTool } from '../../../../plugins/claudin/src/classify/activity'
 import { sensitiveFileKind } from '../../../../plugins/claudin/src/classify/sensitive-files';
 import type { Activity, SensitiveFileKind } from '../../../../plugins/claudin/src/model/types';
 
-describe('ferramenta → atividade (docs/04, seção 6.1)', () => {
+describe('tool → activity (docs/04, section 6.1)', () => {
   test.each([
     ['Bash', { command: 'git push' }, 'publish'], ['bash', { command: 'npm test' }, 'test-build'], ['PowerShell', { command: 'ls' }, 'code'], ['Bash', {}, 'code'],
     ['Read', { file_path: '/p/a.ts' }, 'code'], ['Read', { file_path: '/p/README.md' }, 'docs'], ['Edit', { file_path: '/p/a.MDX' }, 'docs'], ['Write', { file_path: '/p/a.txt' }, 'docs'],
@@ -22,18 +22,18 @@ describe('ferramenta → atividade (docs/04, seção 6.1)', () => {
     expect(classifyTool(name, input).activity).toBe(want);
   });
 
-  test('desconhecida é marcada para diagnóstico', () => {
+  test('unknown is flagged for diagnostics', () => {
     expect(classifyTool('FerramentaNova', {}).isUnknown).toBe(true);
     expect(classifyTool('Read', {}).isUnknown).toBe(false);
   });
 
-  test('arquivo sensível só nas ferramentas de edição', () => {
+  test('sensitive file only in editing tools', () => {
     expect(classifyTool('Edit', { file_path: '/p/.env' }).sensitiveFile).toBe('env');
     expect(classifyTool('Read', { file_path: '/p/.env' }).sensitiveFile).toBeNull();
   });
 });
 
-describe('arquivos sensíveis (docs/04, seção 6.4)', () => {
+describe('sensitive files (docs/04, section 6.4)', () => {
   test.each([
     ['/p/.env', 'env'], ['/p/.env.local', 'env'], ['/p/.env.production', 'env'], ['/p/.env.example', null], ['/p/.env.sample', null], ['/p/.env.template', null],
     ['/p/.claude/settings.json', 'ai-permissions'], ['/p/.claude/settings.local.json', 'ai-permissions'], ['/p/.mcp.json', 'ai-permissions'],

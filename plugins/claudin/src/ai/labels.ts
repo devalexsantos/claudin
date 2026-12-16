@@ -1,17 +1,17 @@
-// Etapa 1: quais conversas rotular e em que ordem (docs/12, seção 5.1), e onde cada rótulo mora.
+// Stage 1: which conversations to label and in what order (docs/12, section 5.1), and where each label lives.
 import type { ConversationLabel, RiskyAsk, WorkType } from './types';
 import { RISKY_ASKS, WORK_TYPES } from './types';
 import { LABEL_VERSION } from './prompts/version';
 
-/** O que o programa sabe de cada conversa principal, sem conteúdo. */
+/** What the program knows about each main conversation, with no content. */
 export interface SessionFacts {
   sessionId: string;
   projectId: string;
   startedAt: number;
   lastAt: number;
-  /** Pedidos digitados (pela linha do tempo do leitor). */
+  /** Typed requests (from the reader's timeline). */
   prompts: number;
-  /** Custo equivalente por período e por dia local, para somar por assunto. */
+  /** Equivalent cost per period and per local day, to sum by topic. */
   costByPeriod: Record<string, number>;
   costByDay: Record<string, number>;
 }
@@ -27,8 +27,8 @@ export function needsLabel(s: SessionFacts, label: ConversationLabel | undefined
 }
 
 /**
- * Fila de rótulo: primeiro as conversas dos últimos 7 dias, da mais cara para a mais barata; depois o resto
- * do mês. Empate: a mais recente primeiro, depois o id (ordem igual em toda execução).
+ * Label queue: first the conversations of the last 7 days, from the most to the least expensive; then the rest
+ * of the month. Tie: the most recent first, then the id (same order in every run).
  */
 export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number): { first: SessionFacts[]; rest: SessionFacts[] } {
   const week = now - 7 * 86_400_000;
@@ -42,7 +42,7 @@ export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMa
   };
 }
 
-/** Mês (AAAA-MM, UTC) do arquivo em que o rótulo de uma conversa mora. */
+/** Month (YYYY-MM, UTC) of the file where a conversation's label lives. */
 export function labelMonth(startedAt: number): string {
   return new Date(startedAt).toISOString().slice(0, 7);
 }
@@ -53,7 +53,7 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
 const str = (v: unknown, max: number): string | null => (typeof v === 'string' && v.length <= max && !/[\u0000-\u001F\u2028\u2029]/.test(v) ? v : null);
 const int = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
 
-/** Leitura tolerante: entrada estranha é descartada (e será rotulada de novo). */
+/** Tolerant reading: an odd entry is discarded (and will be labeled again). */
 export function parseLabelsFile(raw: unknown): ConversationLabel[] {
   if (typeof raw !== 'object' || raw === null) return [];
   const list = (raw as Record<string, unknown>)['labels'];

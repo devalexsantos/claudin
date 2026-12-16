@@ -1,5 +1,5 @@
-// Etapa 2: as dez análises montadas a cada relatório (docs/12, seção 6). I2 a I7 e I9 são soma de rótulos,
-// sem chamada. I1, I8 e I10 recebem o que as chamadas devolveram. Os números são todos do programa.
+// Stage 2: the ten analyses built for each report (docs/12, section 6). I2 to I7 and I9 are sums of labels,
+// with no call. I1, I8 and I10 get what the calls returned. All the numbers come from the program.
 import type { AiAnalysis, AiAnalysisId, AiItem, ConversationLabel, RiskyAsk, WorkType } from './types';
 import type { SessionFacts } from './labels';
 import type { HiddenEntry } from './findings';
@@ -19,17 +19,17 @@ export interface CatalogInput {
   periods: readonly CatalogPeriod[];
   sessions: readonly SessionFacts[];
   labels: ReadonlyMap<string, ConversationLabel>;
-  /** Conversas que ainda esperam rótulo (para dizer "pendente" em vez de "sem dados"). */
+  /** Conversations still waiting for a label (to say "pending" instead of "no data"). */
   pendingLabels: number;
   disabled: ReadonlySet<AiAnalysisId>;
   hidden: readonly HiddenEntry[];
   week: WeekResult | null;
   ruleGroups: readonly RuleGroup[] | null;
-  /** null: sem textos do /insights; []: nada traduzido ainda. */
+  /** null: no /insights texts; []: nothing translated yet. */
   translations: readonly Translation[] | null;
-  /** I10 só traduz quando o idioma é pt-BR (docs/14). */
+  /** I10 only translates when the language is pt-BR (docs/14). */
   translateOn: boolean;
-  /** Rótulos fixos do catálogo de mensagens: tipo de trabalho, pedido arriscado e textos de copiar. */
+  /** Fixed labels from the message catalog: kind of work, risky request and copy texts. */
   text: {
     work: Record<WorkType, string>;
     risky: Record<RiskyAsk, string>;
@@ -63,7 +63,7 @@ function waitingOrEmpty(input: CatalogInput, id: AiAnalysisId, period: AiAnalysi
   return blank(id, period, input.pendingLabels > 0 ? 'pending' : 'not-enough-data');
 }
 
-/** Codifica os itens que podem ser escondidos; tira os escondidos; marca os que voltaram. */
+/** Encodes the items that can be hidden; removes the hidden ones; marks those that came back. */
 function withFindings(input: CatalogInput, items: { item: Omit<AiItem, 'code' | 'returned'>; key: string | null; evidenceAt: number }[]): AiItem[] {
   const out: AiItem[] = [];
   for (const x of items) {
@@ -92,7 +92,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
   const total = rows.reduce((s, r) => s + r.cost, 0);
   const out: AiAnalysis[] = [];
 
-  // I2 · Custo por assunto
+  // I2 · Cost by topic
   if (rows.length < MIN_LABELED.i2) out.push(waitingOrEmpty(input, 'i2', p.id));
   else {
     const a = blank('i2', p.id, 'ready');
@@ -102,7 +102,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
     out.push(a);
   }
 
-  // I3 · Tipo de trabalho
+  // I3 · Kind of work
   if (rows.length < MIN_LABELED.i3) out.push(waitingOrEmpty(input, 'i3', p.id));
   else {
     const a = blank('i3', p.id, 'ready');
@@ -111,13 +111,13 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
     out.push(a);
   }
 
-  // I4 · Pedidos repetidos (das conversas mais caras)
+  // I4 · Repeated requests (from the most expensive conversations)
   const rep = rows.flatMap((r) => r.l.repeated.map((x, pos) => ({ item: { label: x.gist, detail: r.l.topic, values: { times: x.times } }, key: `i4:${r.s.sessionId}:${pos}`, evidenceAt: r.s.startedAt })));
   const i4 = withFindings(input, rep).slice(0, 5);
   if (rep.length === 0) out.push(rows.length === 0 ? waitingOrEmpty(input, 'i4', p.id) : blank('i4', p.id, 'no-finding'));
   else { const a = blank('i4', p.id, i4.length > 0 ? 'ready' : 'no-finding'); a.items = i4; a.values = { cases: rep.length }; out.push(a); }
 
-  // I5 · "Não era isso", por assunto
+  // I5 · "That is not it", by topic
   if (rows.length < MIN_LABELED.i5) out.push(waitingOrEmpty(input, 'i5', p.id));
   else {
     const corr = rows.filter((r) => r.l.corrections > 0);
@@ -136,7 +136,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
     out.push(a);
   }
 
-  // I7 · Jeito de pedir: até 3 exemplos das conversas mais caras; parcela de pedidos vagos
+  // I7 · Way of asking: up to 3 examples from the most expensive conversations; share of vague requests
   const vague = rows.reduce((s, r) => s + r.l.vague, 0);
   const prompts = rows.reduce((s, r) => s + r.s.prompts, 0);
   const ex = rows.filter((r) => r.l.example !== null).map((r) => ({
@@ -147,7 +147,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
   if (rows.length === 0) out.push(waitingOrEmpty(input, 'i7', p.id));
   else { const a = blank('i7', p.id, i7.length > 0 ? 'ready' : 'no-finding'); a.items = i7; a.values = { vaguePct: pct(vague, prompts), vague }; out.push(a); }
 
-  // I9 · Pedidos arriscados, por tipo e projeto
+  // I9 · Risky requests, by kind and project
   const risky = new Map<string, { type: RiskyAsk; projectId: string; count: number; lastAt: number }>();
   for (const r of rows) for (const t of r.l.riskyAsks) {
     const k = `${r.s.projectId}:${t}`;
@@ -168,21 +168,21 @@ export function buildAnalyses(input: CatalogInput): AiAnalysis[] {
   const out: AiAnalysis[] = [];
   const p7 = input.periods.find((p) => p.id === '7d');
 
-  // I1 · Leitura da semana (sempre 7 dias)
+  // I1 · Reading of the week (always 7 days)
   if (!p7 || p7.calls < 20) out.push(blank('i1', '7d', 'not-enough-data'));
   else if (!input.week) out.push(blank('i1', '7d', 'pending'));
   else { const a = blank('i1', '7d', 'ready'); a.headline = input.week.highlight; a.body = input.week.reading; a.generatedAt = input.week.generatedAt; out.push(a); }
 
   for (const p of input.periods) out.push(...periodAnalyses(input, p));
 
-  // I6 · O que ficou pela metade (14 dias)
+  // I6 · What was left half-done (14 days)
   const rows14 = labeledIn(input, input.now - 14 * DAY, input.now, '30d');
   const unf = withFindings(input, rows14.filter((r) => r.l.unfinished !== null)
     .map((r) => ({ item: { label: r.l.unfinished as string, detail: r.l.topic, values: {} }, key: `i6:${r.s.sessionId}`, evidenceAt: r.s.startedAt }))).slice(0, 5);
   if (rows14.length === 0) out.push(waitingOrEmpty(input, 'i6', '14d'));
   else { const a = blank('i6', '14d', unf.length > 0 ? 'ready' : 'no-finding'); a.items = unf; out.push(a); }
 
-  // I8 · Regras que você repete (30 dias): grupo em 2 conversas ou mais
+  // I8 · Rules you repeat (30 days): a group in 2 conversations or more
   if (input.ruleGroups === null) out.push(waitingOrEmpty(input, 'i8', '30d'));
   else {
     const groups = input.ruleGroups.filter((g) => new Set(g.sessionIds).size >= 2);
@@ -193,17 +193,17 @@ export function buildAnalyses(input: CatalogInput): AiAnalysis[] {
     out.push(a);
   }
 
-  // I10 · O que o Claude diz, em português
+  // I10 · What Claude says, in Portuguese
   if (!input.translateOn) out.push(blank('i10', null, 'off'));
   else if (input.translations === null) out.push(blank('i10', null, 'not-enough-data'));
   else if (input.translations.length === 0) out.push(blank('i10', null, 'pending'));
   else { const a = blank('i10', null, 'ready'); a.items = input.translations.slice(0, 10).map((t) => ({ code: null, label: t.text, detail: null, values: {}, returned: false })); out.push(a); }
 
-  // Tipo desligado: não aparece, sem itens.
+  // Kind turned off: does not show up, no items.
   return out.map((a) => (input.disabled.has(a.id) ? blank(a.id, a.period, 'off') : a));
 }
 
-/** Códigos curtos H1, H2… na ordem em que os achados aparecem; a chave fica no pacote. */
+/** Short codes H1, H2… in the order the findings appear; the key stays in the bundle. */
 export function assignCodes(analyses: AiAnalysis[]): Record<string, string> {
   const codes: Record<string, string> = {};
   const byKey = new Map<string, string>();

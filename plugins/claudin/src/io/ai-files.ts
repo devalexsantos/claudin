@@ -1,5 +1,5 @@
-// `~/.claudin/ai/` (docs/12, seção 9). Aqui existe conteúdo derivado: o que a IA escreveu sobre o trabalho.
-// Nunca vai para o modo anônimo; `/claudin ai delete` apaga tudo, menos usage.json.
+// `~/.claudin/ai/` (docs/12, section 9). Derived content lives here: what the AI wrote about the work.
+// Never goes to anonymous mode; `/claudin ai delete` deletes everything except usage.json.
 import type { Host } from '../host/types';
 import type { ConversationLabel } from '../ai/types';
 import { LABEL_TTL_DAYS, labelMonth, parseLabelsFile } from '../ai/labels';
@@ -38,7 +38,7 @@ export async function loadLabels($: Host, paths: ProductPaths): Promise<Map<stri
   return out;
 }
 
-/** Grava os meses que mudaram; tira rótulo com mais de 90 dias e apaga mês vazio. */
+/** Writes the months that changed; drops labels older than 90 days and deletes empty months. */
 export async function saveLabels($: Host, paths: ProductPaths, labels: ReadonlyMap<string, ConversationLabel>, now: number): Promise<void> {
   const byMonth = new Map<string, ConversationLabel[]>();
   for (const l of labels.values()) {
@@ -76,7 +76,7 @@ export async function saveUsage($: Host, paths: ProductPaths, f: UsageFile): Pro
   await writeJsonAtomic($, paths.dataDir, aiFile(paths, 'usage.json'), f);
 }
 
-/** Traduções do /insights, pelo resumo do texto original (o original não é guardado). */
+/** Translations of /insights, by the hash of the original text (the original is not kept). */
 export async function loadTranslations($: Host, paths: ProductPaths): Promise<Record<string, string>> {
   const raw = await readJson($, aiFile(paths, 'translations.json'));
   const out: Record<string, string> = {};
@@ -105,7 +105,7 @@ export async function saveTopicDays($: Host, paths: ProductPaths, td: TopicDays)
   for (const name of await namesIn($, aiFile(paths, 'topic-days'), MONTH_FILE)) if (!byMonth.has(name.slice(0, 7))) await removeFile($, paths.dataDir, aiFile(paths, 'topic-days', name));
 }
 
-/** Resultado da etapa 2 guardado pela chave resumo(entrada + versão + modelo). */
+/** Stage 2 result stored under the key hash(input + version + model). */
 export async function loadResult($: Host, paths: ProductPaths, key: string): Promise<unknown> {
   if (!/^[0-9a-f]{16}(?![\s\S])/.test(key)) return null;
   const raw = await readJson($, aiFile(paths, 'results', `${key}.json`));
@@ -125,7 +125,7 @@ export async function saveResult($: Host, paths: ProductPaths, key: string, valu
   for (const d of dated.slice(MAX_RESULTS)) await removeFile($, paths.dataDir, aiFile(paths, 'results', d.name));
 }
 
-/** /claudin ai delete: apaga cada arquivo de ai/, menos usage.json. Devolve quantos apagou. */
+/** /claudin ai delete: deletes each file in ai/, except usage.json. Returns how many were deleted. */
 export async function deleteAiWritings($: Host, paths: ProductPaths): Promise<number> {
   let n = 0;
   const walk = async (dir: string): Promise<void> => {

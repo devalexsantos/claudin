@@ -3,22 +3,22 @@ import expected from '../fixtures/expected/single.json';
 import { runFixture } from './helpers';
 import { lastDays } from '../../../plugins/claudin/src/model/window';
 
-describe('gasto no histórico single (valores calculados à mão)', async () => {
+describe('usage in the single history (values computed by hand)', async () => {
   const r = await runFixture('single');
   const p7 = r.bundle?.periods.find((p) => p.id === '7d');
   const s = p7?.spend;
 
-  test('chamadas, conversas, dias com uso', () => {
+  test('calls, conversations, days with usage', () => {
     expect(p7?.calls).toBe(expected.calls);
     expect(p7?.sessions).toBe(expected.sessions);
     expect(p7?.window.activeDays).toBe(expected.activeDays);
   });
 
-  test('tokens por tipo e total', () => {
+  test('tokens by type and total', () => {
     expect(s?.tokens).toEqual(expected.tokens);
   });
 
-  test('custo, partes do custo e parcela de agentes auxiliares', () => {
+  test('cost, cost parts and side agent share', () => {
     expect(s?.costUsd.total).toBeCloseTo(expected.costUsd, 10);
     const total = expected.costUsd;
     const ct = expected.costByTokenTypeUsd;
@@ -31,7 +31,7 @@ describe('gasto no histórico single (valores calculados à mão)', async () => 
     expect(s?.subagentShare).toEqual(expected.subagentShare);
   });
 
-  test('faixas e maior contexto', () => {
+  test('tiers and largest context', () => {
     expect(s?.above150k.calls).toBe(expected.above150k.calls);
     expect(s?.above150k.tokensPct).toBe(expected.above150k.tokensPct);
     expect(s?.above200k.calls).toBe(expected.above200k.calls);
@@ -40,22 +40,22 @@ describe('gasto no histórico single (valores calculados à mão)', async () => 
     expect(bands).toEqual(expected.contextBands);
   });
 
-  test('dias em hora de Brasília', () => {
+  test('days in Brasília time', () => {
     const days = Object.fromEntries((s?.byDay ?? []).filter((d) => d.calls > 0).map((d) => [d.day, d.calls]));
     expect(days).toEqual(expected.byDayLocalBrasilia);
   });
 
-  test('os mesmos dias em UTC mudam de lugar', async () => {
+  test('the same days in UTC shift', async () => {
     const u = await runFixture('single', { utcOffsetMinutes: 0 });
     const d = u.bundle?.periods.find((p) => p.id === '7d')?.spend.byDay ?? [];
     expect(Object.fromEntries(d.filter((x) => x.calls > 0).map((x) => [x.day, x.calls]))).toEqual(expected.byDayUtc);
   });
 
-  test('nota de validade do cache desconhecida (chamada sem cache_creation detalhado)', () => {
+  test('unknown cache lifetime note (call without detailed cache_creation)', () => {
     expect(r.bundle?.diagnostics.notes).toEqual(expected.notes);
   });
 
-  test('período personalizado sai separado', async () => {
+  test('custom period comes out separately', async () => {
     const w = lastDays(Date.parse('2026-12-14T12:00:00Z'), 7, () => -180);
     const c = await runFixture('single', { customFrom: Date.parse('2026-12-11T03:00:00Z'), customTo: w.to });
     const custom = c.bundle?.periods.find((p) => p.id === 'custom');

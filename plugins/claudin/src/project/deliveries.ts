@@ -1,10 +1,10 @@
-// P7 (docs/04): entregas e retrabalho pelo `git log`. Pura.
-// O assunto do commit e os nomes de arquivo são lidos só para as contas e descartados: o que sai
-// daqui são instantes, contagens e um sinal de "é correção".
+// P7 (docs/04): deliveries and rework from `git log`. Pure.
+// The commit subject and the file names are read only for the counts and discarded: what leaves
+// here are instants, counts and an "is a fix" signal.
 
 export interface Commit {
   at: number;
-  /** O assunto casa com o padrão de correção. O assunto em si não é guardado. */
+  /** The subject matches the fix pattern. The subject itself is not kept. */
   isFix: boolean;
   files: string[];
 }
@@ -15,11 +15,11 @@ export interface Delivery {
   files: Set<string>;
 }
 
-/** Até 30 minutos entre commits seguidos: mesma entrega. */
+/** Up to 30 minutes between consecutive commits: same delivery. */
 export const DELIVERY_GAP_MS = 30 * 60_000;
-/** Correção até 48 horas depois de outra entrega com arquivo em comum: retrabalho. */
+/** A fix up to 48 hours after another delivery with a file in common: rework. */
 export const REWORK_WINDOW_MS = 48 * 3_600_000;
-/** Mínimo de entregas para mostrar retrabalho e custo por entrega. */
+/** Minimum deliveries to show rework and cost per delivery. */
 export const MIN_DELIVERIES = 5;
 
 const FIX = /^(fix|hotfix|revert)\b|corrig|consert|rollback/i;
@@ -29,8 +29,8 @@ export function isFixSubject(subject: string): boolean {
 }
 
 /**
- * Saída de `git log --format=%H%x09%ct%x09%s --name-only`: um cabeçalho por commit
- * (hash, instante em segundos, assunto) e os arquivos em seguida, separados por linha vazia.
+ * Output of `git log --format=%H%x09%ct%x09%s --name-only`: one header per commit
+ * (hash, instant in seconds, subject) and the files after it, separated by an empty line.
  */
 export function parseGitLog(out: string): Commit[] {
   const commits: Commit[] = [];
@@ -47,7 +47,7 @@ export function parseGitLog(out: string): Commit[] {
   return commits;
 }
 
-/** Agrupa commits em entregas (ordem do tempo). */
+/** Groups commits into deliveries (time order). */
 export function groupDeliveries(commits: readonly Commit[]): Delivery[] {
   const sorted = [...commits].sort((a, b) => a.at - b.at);
   const out: Delivery[] = [];
@@ -73,7 +73,7 @@ export interface DeliveryStats {
   reworkPct: number | null;
 }
 
-/** Entregas dentro de [from, to) e quantas foram retrabalho. As de antes (até 2 dias) só servem de referência. */
+/** Deliveries within [from, to) and how many were rework. Earlier ones (up to 2 days) only serve as reference. */
 export function deliveryStats(all: readonly Delivery[], from: number, to: number): DeliveryStats {
   let deliveries = 0;
   let rework = 0;

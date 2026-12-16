@@ -1,6 +1,6 @@
-// Conferência com relógio (plan.md, M3, tarefa 4). Mostra as conversas mais recentes das últimas 24 horas,
-// só com horários e minutos: nunca projeto, caminho ou conteúdo. O dono cronometra uma conversa curta
-// e compara o cronômetro com o tempo ativo (P1) e a divisão (P2) daquela conversa.
+// Stopwatch check (docs/ROADMAP.md, M3, task 4). Shows the most recent conversations of the last 24 hours,
+// with times and minutes only: never project, path or content. The owner times a short conversation
+// and compares the stopwatch with that conversation's active time (P1) and split (P2).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -39,9 +39,9 @@ const rows = sessions
   })
   .sort((a, b) => b.end - a.end)
   .slice(0, 5);
-if (rows.length === 0) console.log('nenhuma conversa nas últimas 24 horas');
+if (rows.length === 0) console.log('no conversations in the last 24 hours');
 for (const [i, r] of rows.entries()) {
   const p = performanceOf([r.s], w, offsetAt, false).metrics;
-  const split = p.split ? `modelo ${p.split.modelMinutes} · ferramenta ${p.split.toolMinutes} · você ${p.split.userMinutes}` : 'divisão: sem dado suficiente';
-  console.log(`${i + 1}. de ${hhmmss(r.start)} a ${hhmmss(r.end)} (relógio ${((r.end - r.start) / 60_000).toFixed(1)} min) · ${r.s.calls.length} chamadas · ativo ${p.activeMinutes} min · ${split}`);
+  const split = p.split ? `model ${p.split.modelMinutes} · tool ${p.split.toolMinutes} · you ${p.split.userMinutes}` : 'split: not enough data';
+  console.log(`${i + 1}. from ${hhmmss(r.start)} to ${hhmmss(r.end)} (clock ${((r.end - r.start) / 60_000).toFixed(1)} min) · ${r.s.calls.length} calls · active ${p.activeMinutes} min · ${split}`);
 }

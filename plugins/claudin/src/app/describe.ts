@@ -1,4 +1,4 @@
-// Descrição do comando no idioma salvo; antes da primeira escolha, em inglês (docs/14, seção 3.1).
+// Command description in the saved language; before the first choice, in English (docs/14, section 3.1).
 import type { Host } from '../host/types';
 import { resolvePaths } from '../io/paths';
 import { loadSettings } from '../io/settings-file';

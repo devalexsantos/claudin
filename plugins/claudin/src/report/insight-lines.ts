@@ -1,6 +1,6 @@
-// Frases dos insights para a página (docs/05, seção 3.2): o id do catálogo e os valores, em tokens e parcelas para todos
-// (D36). O dólar só aparece em "ver detalhes" (n8repriced, para quem paga pelo uso). Função pura (docs/09).
-// Valor ausente (abaixo da amostra mínima) dá null, e a página escreve "sem dado suficiente".
+// Insight sentences for the page (docs/05, section 3.2): the catalog id and the values, in tokens and shares for everyone
+// (D36). Dollars only show up in "see details" (n8repriced, for pay-as-you-go). Pure function (docs/09).
+// A missing value (below the minimum sample) gives null, and the page writes "not enough data".
 import type { Headline } from '../scale/ratings';
 import type { Messages, MessageId } from './messages/index';
 import type { PeriodReport } from './bundle';
@@ -42,7 +42,7 @@ export function insightLines(M: Messages, p: PeriodReport): Record<InsightKey, H
   };
 }
 
-/** Os três números do bloco "Quanto você usou": no período, por dia de trabalho e por hora, em tokens (D36). */
+/** The three numbers of the "How much you used" block: in the period, per work day and per hour, in tokens (D36). */
 export function spendTotals(p: PeriodReport): { period: number | null; perDay: number | null; perHour: number | null } {
   const days = p.window.activeDays;
   return { period: p.spend.tokens.total, perDay: days > 0 ? Math.round(p.spend.tokens.total / days) : null, perHour: p.insights.tokensPerActiveHour };

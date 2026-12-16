@@ -1,8 +1,8 @@
-// Economia de tokens (decisão D36, 15/12/2026): o número de destaque do relatório. Função pura.
-// Possível: o maior ganho estimado entre as ações em aberto (docs/05, seção 5.3), em parte do uso.
-// Conquistada: uso por dia de trabalho (tokens) nos 7 dias antes da primeira ação de uso de tokens marcada como feita
-// contra os últimos 7 dias fechados depois dela. Mesmas regras de espera do antes e depois (5 dias, 2 dias de uso de
-// cada lado). Nunca diz por quê: só antes, depois e a diferença.
+// Token savings (decision D36, 15/12/2026): the report's headline number. Pure function.
+// Possible: the largest estimated gain among the open actions (docs/05, section 5.3), as a share of usage.
+// Achieved: usage per work day (tokens) in the 7 days before the first token-usage action marked as done
+// against the last 7 closed days after it. Same waiting rules as before-and-after (5 days, 2 days of usage on
+// each side). Never says why: only before, after and the difference.
 import type { DayRecord } from '../store/days';
 import type { SelectedAction } from '../scale/actions/select';
 import { CATALOG } from '../scale/actions/catalog';
@@ -12,7 +12,7 @@ export interface Savings {
   achieved: { state: 'early' } | { state: 'compared'; beforeTokens: number; afterTokens: number; pct: number } | null;
 }
 
-/** Abaixo disso a economia possível não vira destaque: "até 1%" não ajuda ninguém. */
+/** Below this, possible savings do not become a highlight: "up to 1%" helps nobody. */
 export const SAVINGS_MIN_PCT = 5;
 const DAY = 86_400_000;
 const shift = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);

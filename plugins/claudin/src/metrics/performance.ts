@@ -1,5 +1,5 @@
-// Ritmo (docs/04, seção 2): P1 a P6, e os insights de ritmo N6, N9, N10, N13 e N17 (seção 5.3).
-// Tudo experimental: o pilar só ganha nota no Marco 7, com a régua. Abaixo da amostra mínima, null.
+// Pace (docs/04, section 2): P1 to P6, and the pace insights N6, N9, N10, N13 and N17 (section 5.3).
+// All experimental: the pillar only gets a rating in M7, with the scale. Below the minimum sample, null.
 import type { Activity, ModelCall, Session, TimelineEvent, ToolUse } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { localDayOf } from '../model/window';
@@ -11,13 +11,13 @@ import { median } from './spend-details';
 import { projectIdOf } from './insights';
 
 const MINUTE = 60_000;
-/** Intervalo entre eventos que ainda conta como trabalho contínuo (P1, P2, N6). */
+/** Gap between events that still counts as continuous work (P1, P2, N6). */
 const ACTIVE_GAP_MS = 5 * MINUTE;
-/** Teto do tempo de modelo de uma chamada (P2, P3). */
+/** Cap on the model time of one call (P2, P3). */
 const MODEL_CAP_MS = 10 * MINUTE;
 /**
- * Teto de uma ferramenta (P2, P4, N10): o terminal em primeiro plano para em 10 minutos. Intervalo maior é
- * espera por permissão ou conversa largada aberta (no Mac, 24 ferramentas com mais de 2 horas em 30 dias).
+ * Cap for one tool (P2, P4, N10): the foreground terminal stops at 10 minutes. A longer gap is
+ * waiting for permission or a conversation left open (on the Mac, 24 tools over 2 hours in 30 days).
  */
 const TOOL_CAP_MS = 10 * MINUTE;
 const LONG_PAUSE_MS = 60 * MINUTE;
@@ -45,7 +45,7 @@ export interface PerformanceMetrics {
   activeMinutes: number | null;
   activeMinutesByDay: { day: string; minutes: number }[];
   split: { modelMinutes: number; toolMinutes: number; userMinutes: number } | null;
-  /** Tempo de ferramenta por atividade; a régua usa 'wait' + 'test-build'. */
+  /** Tool time per activity; the scale uses 'wait' + 'test-build'. */
   toolMinutesByActivity: { activity: Activity; minutes: number }[];
   modelSecondsByBand: { band: string; calls: number; medianSeconds: number }[];
   slowestPrograms: { program: string; activity: Activity; runs: number; totalMinutes: number }[];
@@ -56,7 +56,7 @@ export interface PerformanceMetrics {
   checksPerActiveDay: number | null;
   publishesPerActiveDay: number | null;
   publishesWithoutCheckPct: number | null;
-  /** Até o Marco 5 (git), as entregas são os eventos de publicação de P6. */
+  /** Until M5 (git), deliveries are the P6 publish events. */
   deliveries: number;
   reworkPct: number | null;
 }
@@ -67,17 +67,17 @@ export interface PerformanceInsights {
   waiting: { minutes: number; pctOfActive: number; byActivity: { activity: Activity; minutes: number }[] } | null; // N10
   parallel: { maxSimultaneous: number; costInParallelPct: number | null; helperCalls: number; overlappingPublishes: number } | null; // N13
   costPerActiveHour: number | null; // N17
-  /** N17 em tokens, para quem tem plano (D34). */
+  /** N17 in tokens, for people on a plan (D34). */
   tokensPerActiveHour: number | null;
-  /** Eventos de publicação de P6 (Marco 7: régua do ritmo e registro diário). */
-  /** `overlapping`: publicações com outra conversa publicando no mesmo projeto a menos de 10 minutos (N13), sem amostra mínima. */
+  /** P6 publish events (M7: pace scale and daily record). */
+  /** `overlapping`: publishes with another conversation publishing to the same project less than 10 minutes apart (N13), no minimum sample. */
   publishes: { events: number; withoutCheck: number; overlapping: number };
 }
 
 export interface PerformanceResult {
   metrics: PerformanceMetrics;
   insights: PerformanceInsights;
-  /** Minutos ativos de cada conversa (N2). */
+  /** Active minutes of each conversation (N2). */
   activeMinutesBySession: Map<string, number>;
 }
 
@@ -89,7 +89,7 @@ function finishedTools(calls: readonly ModelCall[]): ToolUse[] {
   return out;
 }
 
-/** Instantes de atividade de uma conversa: eventos da conversa principal, chamadas (inclusive de agentes auxiliares) e fim de ferramenta. */
+/** Activity instants of a conversation: main-conversation events, calls (including helper agents) and tool ends. */
 function marksOf(s: Session, w: TimeWindow): Mark[] {
   const marks: Mark[] = s.timeline.map((e: TimelineEvent) => ({ at: e.at, prompt: e.kind === 'user-prompt' }));
   for (const c of s.calls) {
@@ -99,7 +99,7 @@ function marksOf(s: Session, w: TimeWindow): Mark[] {
   return marks.filter((m) => m.at >= w.from && m.at < w.to).sort((a, b) => a.at - b.at || Number(b.prompt) - Number(a.prompt));
 }
 
-/** P1 de uma conversa: intervalos entre instantes consecutivos menores que 5 minutos. */
+/** P1 for one conversation: gaps between consecutive instants shorter than 5 minutes. */
 function activeIntervals(marks: readonly Mark[]): Interval[] {
   const out: Interval[] = [];
   for (let i = 1; i < marks.length; i++) {
@@ -110,7 +110,7 @@ function activeIntervals(marks: readonly Mark[]): Interval[] {
   return out;
 }
 
-/** N6: trechos entre dois pedidos da pessoa, sem intervalo de 5 minutos ou mais. */
+/** N6: stretches between two of the person's requests, with no gap of 5 minutes or more. */
 function stretchesOf(marks: readonly Mark[]): { start: number; end: number }[] {
   const out: { start: number; end: number }[] = [];
   let start: number | null = null;
@@ -127,7 +127,7 @@ function stretchesOf(marks: readonly Mark[]): { start: number; end: number }[] {
   return out;
 }
 
-/** P2, tempo do usuário: do último evento antes de um pedido até o pedido, se menor que 5 minutos. */
+/** P2, user time: from the last event before a request to the request, if under 5 minutes. */
 function userIntervals(timeline: readonly TimelineEvent[]): Interval[] {
   const out: Interval[] = [];
   for (let i = 1; i < timeline.length; i++) {
@@ -172,7 +172,7 @@ export function performanceOf(sessions: readonly Session[], w: TimeWindow, offse
 
   // P2
   const tools = finishedTools(calls);
-  // As partes da divisão e o N10 ficam dentro do tempo ativo: nenhuma passa do total.
+  // The split parts and N10 stay within active time: none goes over the total.
   const toolIv = (list: readonly ToolUse[]) => intersectWith(list.map((t) => [t.startedAt, Math.min(t.endedAt as number, t.startedAt + TOOL_CAP_MS)] as const), allActive);
   const withRequest = calls.filter((c) => modelMs(c) !== null);
   let split: PerformanceMetrics['split'] = null;
@@ -200,7 +200,7 @@ export function performanceOf(sessions: readonly Session[], w: TimeWindow, offse
     return list.length >= MIN_PERF.bandCalls ? [{ band, calls: list.length, medianSeconds: round1(median(list) ?? 0) }] : [];
   });
 
-  // P4: a duração de uma linha com vários comandos é dividida igualmente entre eles.
+  // P4: the duration of a line with several commands is split equally among them.
   const programs = new Map<string, { activity: Activity; runs: number; ms: number }>();
   for (const t of tools) {
     if (!t.shell || t.shell.length === 0) continue;
@@ -373,7 +373,7 @@ export function performanceOf(sessions: readonly Session[], w: TimeWindow, offse
   return { metrics, insights: { unattended, toolFailures, waiting, parallel, costPerActiveHour, tokensPerActiveHour, publishes: { events: publishEvents.length, withoutCheck, overlapping } }, activeMinutesBySession };
 }
 
-/** Para os testes: a união dos intervalos ativos de todas as conversas. */
+/** For the tests: the union of the active intervals of all conversations. */
 export function activeUnion(sessions: readonly Session[], w: TimeWindow): Interval[] {
   return unionOf(sessions.flatMap((s) => activeIntervals(marksOf(s, w))));
 }

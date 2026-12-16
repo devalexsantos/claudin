@@ -1,4 +1,4 @@
-// Ações (docs/09, seção 4.6): as três primeiras, as outras e as em acompanhamento. Cada uma diz risco e como desfazer.
+// Actions (docs/09, section 4.6): the first three, the others and the ones being followed. Each states its risk and how to undo it.
 import { useTexts } from '../context';
 import type { PeriodReport, ReportBundle } from '../data';
 import { ActionCard } from '../components/cards';

@@ -1,5 +1,5 @@
-// Sinais de risco de um comando (docs/04, seção 6.3). Único lugar do núcleo que lê argumentos;
-// devolve só booleanos e o tipo de alteração remota.
+// Risk signals of a command (docs/04, section 6.3). The only place in the core that reads arguments;
+// returns only booleans and the kind of remote change.
 import type { ShellCommand } from '../model/types';
 
 type Risk = ShellCommand['risk'];
@@ -25,16 +25,16 @@ function shortFlags(args: readonly string[]): string {
 const REMOTE_CHANGE_WORDS = /(^|[\s;&|'"])(rm|mv|systemctl|service|restart|docker|kill|pkill|reboot|shutdown|apt|apt-get|yum|dnf|pm2|chmod|chown|cp|tee|sed\s+-i|git\s+(pull|reset|checkout))(?![^\s;&|'"])|[^2]>\s*\S/;
 const REMOTE_READ_WORDS = /(^|[\s;&|'"])(cat|ls|tail|head|grep|df|du|ps|top|uptime|journalctl|status|logs|free|whoami|hostname|uname|stat|find)(?![^\s;&|'"])/;
 
-/** Endereço da própria máquina: envio para ela não é envio para fora (docs/04, S5). */
+/** Address of the machine itself: sending to it is not sending out (docs/04, S5). */
 const LOCAL_URL = /^(https?:\/\/)?(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)([:/]|(?![\s\S]))/i;
 
-/** Requisição que só fala com a própria máquina: todo endereço citado é local, e há pelo menos um. */
+/** A request that only talks to the machine itself: every address cited is local, and there is at least one. */
 function onlyLocal(args: readonly string[]): boolean {
   const urls = args.filter((a) => /^(https?:\/\/|localhost|127\.0\.0\.1|\[::1\])/i.test(a));
   return urls.length > 0 && urls.every((u) => LOCAL_URL.test(u));
 }
 
-/** Dados enviados numa requisição web (S5): corpo, formulário, upload ou método que altera, para fora da máquina. */
+/** Data sent in a web request (S5): body, form, upload or a modifying method, out of the machine. */
 function sendsData(p: string, args: readonly string[]): boolean {
   if (onlyLocal(args)) return false;
   if (p === 'curl') {
@@ -52,8 +52,8 @@ function sendsData(p: string, args: readonly string[]): boolean {
 }
 
 /**
- * cmd: [programa, ...argumentos] já normalizado. heredocText: a linha inteira quando há heredoc
- * (o SQL ou o comando remoto podem vir nele); só é examinado aqui e não sai daqui.
+ * cmd: [program, ...arguments] already normalized. heredocText: the whole line when there is a heredoc
+ * (the SQL or the remote command may come in it); it is only examined here and does not leave here.
  */
 export function riskOf(cmd: readonly string[], heredocText: string | null): Risk {
   const [p, ...args] = cmd as [string, ...string[]];
@@ -61,14 +61,14 @@ export function riskOf(cmd: readonly string[], heredocText: string | null): Risk
   const flags = shortFlags(args);
   const risk: Risk = { destructive: false, remote: 'none', sendsData: false, databaseChange: false };
 
-  // destrutivo
+  // destructive
   if (p === 'rm' && (/[rR]/.test(flags) || has(args, '--recursive'))) risk.destructive = true;
   if (p === 'git') {
     if (s === 'reset' && has(args, '--hard')) risk.destructive = true;
     if (s === 'clean' && /f/.test(flags)) risk.destructive = true;
     if (s === 'push' && (has(args, '--force', '-f', '--force-with-lease') || args.some((a) => a.startsWith('--force-with-lease=') || /^\+/.test(a)))) risk.destructive = true;
     if (s === 'branch' && has(args, '-D')) risk.destructive = true;
-    // `git rm -r` apaga pastas do projeto; com --cached só tira do controle de versões (decisão D31).
+    // `git rm -r` deletes project folders; with --cached it only removes from version control (decision D31).
     if (s === 'rm' && (/[rR]/.test(flags) || has(args, '--recursive')) && !has(args, '--cached')) risk.destructive = true;
     if ((s === 'checkout' && has(args, '--') && has(args, '.')) || (s === 'restore' && has(args, '.'))) risk.destructive = true;
   }
@@ -79,7 +79,7 @@ export function riskOf(cmd: readonly string[], heredocText: string | null): Risk
   if (p === 'terraform' && s === 'destroy') risk.destructive = true;
   if (p === 'kubectl' && s === 'delete') risk.destructive = true;
 
-  // banco de dados
+  // database
   const isDbClient = p === 'psql' || p === 'mysql' || p === 'mongosh' || p === 'mongo' || p === 'redis-cli' || p === 'sqlite3';
   const sqlText = isDbClient ? upper(args) + (heredocText ? ' ' + heredocText.toUpperCase() : '') : '';
   const sql = isDbClient ? sqlChanges(sqlText) : null;
@@ -93,10 +93,10 @@ export function riskOf(cmd: readonly string[], heredocText: string | null): Risk
   if (p === 'alembic' && s === 'upgrade') risk.databaseChange = true;
   if ((p === 'python' || p === 'python3') && has(args, 'manage.py') && has(args, 'migrate')) risk.databaseChange = true;
 
-  // remoto
+  // remote
   const joined = args.join(' ') + (heredocText ? '\n' + heredocText : '');
   if (p === 'ssh') {
-    // o comando remoto é o que vem depois do destino; sem comando, é sessão interativa
+    // the remote command is what comes after the destination; with no command, it is an interactive session
     const positional = args.filter((a) => !a.startsWith('-'));
     const remoteCmd = positional.slice(1).join(' ') + (heredocText ? '\n' + heredocText : '');
     if (remoteCmd.trim() === '') risk.remote = 'unknown';

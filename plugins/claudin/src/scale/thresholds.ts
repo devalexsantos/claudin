@@ -1,17 +1,17 @@
-// Régua (docs/05, seção 2): limites provisórios, como dados. Mudar um número sobe THRESHOLDS_VERSION;
-// cada registro diário guarda a versão que o avaliou.
+// Scale (docs/05, section 2): provisional limits, as data. Changing a number bumps THRESHOLDS_VERSION;
+// each daily record keeps the version that rated it.
 
-/** 2: régua de quem tem plano (D34, 15/12/2026). */
+/** 2: scale for people on a plan (D34, 15/12/2026). */
 export const THRESHOLDS_VERSION = 2;
 
 export const THRESHOLDS = {
-  /** Chamadas mínimas no período para dar nota ao gasto, e por projeto (N7). */
+  /** Minimum calls in the period to rate usage, and per project (N7). */
   minCalls: 20,
   spend: {
-    /** US$ por dia ativo (documentação do Claude Code: média de 13, 90% abaixo de 30). */
+    /** US$ per active day (Claude Code documentation: average of 13, 90% below 30). */
     redPerActiveDay: 30,
     yellowPerActiveDay: 13,
-    /** Quem tem plano (D34): uso ou projeção do limite da semana, em %, lido nesta execução. */
+    /** People on a plan (D34): usage or projection of the week limit, in %, read in this run. */
     planYellowPct: 80,
     planRedPct: 100,
     longContextsCostPct: 30,
@@ -37,7 +37,7 @@ export const THRESHOLDS = {
     reworkPct: 10,
     noCheckPct: 50,
     manyExtensions: 3,
-    /** Ação marcada como feita há menos disto sai das três primeiras e fica "em acompanhamento". */
+    /** An action marked as done less than this long ago leaves the top three and becomes "being followed". */
     followDays: 14,
   },
 } as const;

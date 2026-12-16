@@ -1,5 +1,5 @@
-// Última barreira antes de qualquer saída (docs/07, seção 5.2): percorre o pacote e falha se achar
-// texto com forma de segredo, texto longo demais ou quebra de linha em campo de nome.
+// Last barrier before any output (docs/07, section 5.2): walks the bundle and fails if it finds
+// text shaped like a secret, text that is too long or a line break in a name field.
 import { findSecrets } from '../project/secrets';
 import type { AiAnalysis, AiBundle } from '../ai/types';
 import { TEXT_LIMITS } from '../ai/validate';
@@ -13,11 +13,11 @@ export class OutputGuardError extends Error {
   }
 }
 
-/** Limites por nome de campo; os demais textos, até MAX_TEXT. */
+/** Limits per field name; all other texts, up to MAX_TEXT. */
 const NAME_FIELDS = new Set(['name', 'program', 'model', 'id', 'kind', 'type', 'day', 'date']);
 const MAX_NAME = 120;
 const MAX_TEXT = 600;
-/** Campos que podem ser longos de propósito: o texto de uma análise da IA (`docs/12`, seção 5; `TEXT_LIMITS.week`). */
+/** Fields that may be long on purpose: the text of an AI analysis (`docs/12`, section 5; `TEXT_LIMITS.week`). */
 const LONG_FIELDS: ReadonlyMap<string, number> = new Map([['body', TEXT_LIMITS.week]]);
 
 export function checkOutput(value: unknown): void {
@@ -35,7 +35,7 @@ export function checkOutput(value: unknown): void {
     if (typeof v === 'object' && v !== null) for (const [k, x] of Object.entries(v)) walk(x, k);
   };
   walk(value, '');
-  // Chaves de objeto também saem no arquivo (por exemplo, nomes de programa como chave).
+  // Object keys also end up in the file (for example, program names as keys).
   const keys = (v: unknown): void => {
     if (Array.isArray(v)) { for (const x of v) keys(x); return; }
     if (typeof v !== 'object' || v === null) return;
@@ -49,8 +49,8 @@ export function checkOutput(value: unknown): void {
 }
 
 /**
- * A mesma barreira, peça por peça, no pacote da IA: o que não passa sai sozinho, sem levar o resto junto.
- * `dropped` traz só o código da análise e o motivo (nunca o texto), para o errors.log.
+ * The same barrier, piece by piece, on the AI bundle: what does not pass is dropped alone, without taking the rest with it.
+ * `dropped` carries only the analysis code and the reason (never the text), for errors.log.
  */
 export function guardAiBundle(ai: AiBundle): { ai: AiBundle; dropped: string[] } {
   const dropped: string[] = [];

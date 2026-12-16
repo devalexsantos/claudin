@@ -1,5 +1,5 @@
-// Evolução (docs/09, seção 4.5): pelos dias guardados nesta máquina, com escala própria (3 meses, 6 meses, tudo).
-// As séries vêm prontas do núcleo (report/evolution.ts); aqui só a escolha da escala e o desenho.
+// Over time (docs/09, section 4.5): from the days stored on this machine, with its own scale (3 months, 6 months, all).
+// The series come ready from the core (report/evolution.ts); here only the scale choice and the drawing.
 import { useState } from 'preact/hooks';
 import { useTexts } from '../context';
 import type { ReportBundle } from '../data';

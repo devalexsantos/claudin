@@ -1,5 +1,5 @@
-// Os blocos de cada análise com IA (docs/09, seções 4.2 a 4.12). Todos passam por AiBlock, com o selo. O texto que a IA
-// escreveu (assunto, pedido, regra) aparece como texto comum; números, percentuais e contagens vêm do programa.
+// The blocks of each AI analysis (docs/09, sections 4.2 to 4.12). All go through AiBlock, with the badge. The text the AI
+// wrote (topic, request, rule) appears as plain text; numbers, percentages and counts come from the program.
 import type { ComponentChildren } from 'preact';
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
@@ -11,7 +11,7 @@ import { HBars, SplitBar } from '../charts/charts';
 
 export interface AiCtx { b: ReportBundle; periodId: string; running: boolean; stalled: boolean }
 
-/** Período de cada análise (docs/12, seção 6): as somas de rótulos seguem a barra; as demais têm período próprio. */
+/** Period of each analysis (docs/12, section 6): label totals follow the bar; the others have their own period. */
 const OWN_PERIOD: Partial<Record<AiAnalysisId, AiAnalysis['period']>> = { i1: '7d', i6: '14d', i8: '30d', i10: null };
 
 export function analysisOf(b: ReportBundle, id: AiAnalysisId, periodId: string): AiAnalysis | null {
@@ -19,7 +19,7 @@ export function analysisOf(b: ReportBundle, id: AiAnalysisId, periodId: string):
   return b.ai.analyses.find((a) => a.id === id && (own || a.period === periodId)) ?? null;
 }
 
-/** Bloco só com consentimento, fora do modo anônimo; esqueleto enquanto roda; nada sem achado. */
+/** Block only with consent, outside anonymous mode; skeleton while running; nothing without a finding. */
 function useAi(c: AiCtx, id: AiAnalysisId): { a: AiAnalysis | null; running: boolean } | null {
   const { b } = c;
   if (b.anonymous || b.ai.consent !== 'granted') return null;
@@ -33,7 +33,7 @@ function periodName(T: ReturnType<typeof useTexts>, a: AiAnalysis | null): strin
   return a?.period ? T.M[`ai.period.${a.period}` as MessageId] ?? null : null;
 }
 
-/** Item com o menu do achado: "voltou a acontecer" e "não mostrar mais" (copia `/claudin hide <código>`). */
+/** Item with the finding menu: "happened again" and "don't show again" (copies `/claudin hide <code>`). */
 export function AiItemRow(p: { item: AiItem; children: ComponentChildren }) {
   const T = useTexts();
   return (
@@ -57,7 +57,7 @@ function Shell(p: { c: AiCtx; id: AiAnalysisId; title: MessageId; children: (a: 
   );
 }
 
-/** I2: o nome do assunto vem da IA, a parte do uso vem do programa. Só parcelas, sem dólar (D36). */
+/** I2: the topic name comes from the AI, the usage share comes from the program. Shares only, no dollars (D36). */
 export function TopicCost(p: { c: AiCtx }) {
   const T = useTexts();
   return (
@@ -70,7 +70,7 @@ export function TopicCost(p: { c: AiCtx }) {
   );
 }
 
-/** I3: uma barra dividida por tipo de trabalho (rótulos do catálogo). */
+/** I3: one bar split by work type (catalog labels). */
 export function WorkTypes(p: { c: AiCtx }) {
   const T = useTexts();
   return (
@@ -112,7 +112,7 @@ export function Unfinished(p: { c: AiCtx }) {
   );
 }
 
-/** I7: cada exemplo em duas colunas, com o porquê e o botão de copiar o jeito sugerido. */
+/** I7: each example in two columns, with the reason and the button to copy the suggested wording. */
 export function HowToAsk(p: { c: AiCtx }) {
   const T = useTexts();
   return (

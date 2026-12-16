@@ -1,4 +1,4 @@
-// Sobre (docs/09, seção 4.9): versão, medição, preços, forma de pagar, estado e gasto das análises, e onde o arquivo ficou.
+// About (docs/09, section 4.9): version, measurement, prices, billing type, state and usage of the analyses, and where the file was saved.
 import { useTexts } from '../context';
 import type { PeriodReport, ReportBundle } from '../data';
 import { localDay } from '../data';
@@ -51,7 +51,7 @@ export function About(p: { b: ReportBundle; period: PeriodReport }) {
   );
 }
 
-/** Do uso do período, o que foi feito fora das conversas (D35): números do núcleo, só escolhidos aqui. */
+/** Of the period's usage, what happened outside the conversations (D35): numbers from the core, only selected here. */
 function SideCalls(p: { period: PeriodReport }) {
   const T = useTexts();
   const s = p.period.spend.sideCalls;

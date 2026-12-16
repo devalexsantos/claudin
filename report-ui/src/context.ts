@@ -1,4 +1,4 @@
-// Contexto da página: textos no idioma do relatório.
+// Page context: texts in the report's language.
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { Texts } from './i18n';

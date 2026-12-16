@@ -1,4 +1,4 @@
-// Guardas de estrutura (plan.md, Marco 0, tarefa 13; docs/02 e docs/08).
+// Structure guards (docs/ROADMAP.md, M0, task 13; docs/02 and docs/08).
 import { describe, expect, test } from 'vitest';
 import { codeOnly, productSources } from './plugin-files';
 
@@ -6,17 +6,17 @@ const files = productSources();
 const DOLLAR_ALLOWED = (rel: string) => rel === 'hooks/register.ts' || rel.startsWith('src/app/') || rel.startsWith('src/io/');
 const NODE_MODULES = /\bfrom\s+['"](node:|fs['"]|path['"]|os['"]|child_process|crypto['"]|http['"]|https['"]|url['"])/;
 
-describe('guardas do código do mod', () => {
-  test('há código para conferir', () => {
+describe('mod code guards', () => {
+  test('there is code to check', () => {
     expect(files.map((f) => f.rel)).toContain('hooks/register.ts');
   });
 
-  test('`$` só em hooks/register.ts, src/app/ e src/io/', () => {
+  test('`$` only in hooks/register.ts, src/app/ and src/io/', () => {
     const bad = files.filter((f) => !DOLLAR_ALLOWED(f.rel) && /(^|[^\w$])\$\s*[.:,)]/.test(codeOnly(f.text)));
     expect(bad.map((f) => f.rel)).toEqual([]);
   });
 
-  test('nenhum import do Node nem de pacote (só caminho relativo e tipos de claude-code)', () => {
+  test('no Node or package imports (only relative paths and claude-code types)', () => {
     const bad: string[] = [];
     for (const f of files) {
       for (const m of f.text.matchAll(/^\s*import\s+(type\s+)?[^'"]*?from\s+['"]([^'"]+)['"]/gm)) {
@@ -31,7 +31,7 @@ describe('guardas do código do mod', () => {
     expect(bad).toEqual([]);
   });
 
-  test('`$.model.` só em src/io/model.ts; `$.model.fork` e `from:` nunca', () => {
+  test('`$.model.` only in src/io/model.ts; `$.model.fork` and `from:` never', () => {
     const bad: string[] = [];
     for (const f of files) {
       const code = codeOnly(f.text);
@@ -42,12 +42,12 @@ describe('guardas do código do mod', () => {
     expect(bad).toEqual([]);
   });
 
-  test('nenhuma rede: `$.http.` em lugar nenhum', () => {
+  test('no network: `$.http.` nowhere', () => {
     const bad = files.filter((f) => /\$\.http\./.test(codeOnly(f.text)));
     expect(bad.map((f) => f.rel)).toEqual([]);
   });
 
-  test('sem setTimeout, sem enum, sem namespace, sem `const x = $.algo`', () => {
+  test('no setTimeout, no enum, no namespace, no `const x = $.something`', () => {
     const bad: string[] = [];
     for (const f of files) {
       const code = codeOnly(f.text);
@@ -59,12 +59,12 @@ describe('guardas do código do mod', () => {
     expect(bad).toEqual([]);
   });
 
-  test('nenhum separador de linha cru (U+2028, U+2029) no código: o analisador do mod recusa', () => {
+  test('no raw line separator (U+2028, U+2029) in code: the mod parser rejects it', () => {
     const bad = files.filter((f) => /[\u2028\u2029]/.test(f.text));
     expect(bad.map((f) => f.rel)).toEqual([]);
   });
 
-  test('não há package.json nem node_modules dentro do plugin', async () => {
+  test('no package.json or node_modules inside the plugin', async () => {
     const { existsSync } = await import('node:fs');
     const { PLUGIN_DIR } = await import('./plugin-files');
     expect(existsSync(`${PLUGIN_DIR}package.json`)).toBe(false);

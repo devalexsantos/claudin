@@ -3,11 +3,11 @@ import { AI_SMALL, FIXTURE_NOW, SINGLE } from './fixtures/single';
 import { SINGLE_PARITY } from './fixtures/single-parity';
 import { HOME, fakeDisk } from './helpers';
 
-// Os testes do M1 ao M3 conferem a visão de tudo; os do escopo por projeto passam args ''.
+// The M1 to M3 tests check the all-projects view; the per-project scope tests pass args ''.
 const run = (args = 'global') => ({ command: 'claudin', args }) as never;
 const start = (isInteractive: boolean) => ({ surface: 'terminal', isInteractive, cwd: '/work' }) as never;
 
-test('session.start registra /claudin e passa o evento adiante', async ($, on) => {
+test('session.start registers /claudin and passes the event on', async ($, on) => {
   const registered: string[] = [];
   let passed = 0;
   on('command.register', ($2, e) => { registered.push(e.name); return { value: undefined } as never; });
@@ -17,7 +17,7 @@ test('session.start registra /claudin e passa o evento adiante', async ($, on) =
   expect(passed).toBe(1);
 });
 
-test('registro recusado: session.start ainda passa o evento adiante', async ($, on) => {
+test('registration refused: session.start still passes the event on', async ($, on) => {
   let passed = 0;
   on('command.register', () => ({ deny: 'nome ocupado' }) as never);
   on('session.start', ($2, e) => { passed += 1; return ({ cwd: e.cwd }) as never; });
@@ -25,7 +25,7 @@ test('registro recusado: session.start ainda passa o evento adiante', async ($, 
   expect(passed).toBe(1);
 });
 
-test('/claudin com o histórico single: resumo com os números, relatório e pacote gravados em ~/.claudin', async ($, on) => {
+test('/claudin with the single history: summary with the numbers, report and bundle written to ~/.claudin', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -39,14 +39,14 @@ test('/claudin com o histórico single: resumo com os números, relatório e pac
   expect(last.periods.find((p) => p.id === '7d')?.spend.tokens.total).toBe(190700);
   expect(disk.calls).toContain(`xdg-open ${HOME}/.claudin/report.html`);
   expect(disk.reads.some((p) => p.includes('tool-results') || p.endsWith('history.jsonl'))).toBe(false);
-  // Marco 7: as três notas no resumo, os registros diários gravados e o mesmo resultado do substituto em Node (paridade).
+  // M7: the three ratings in the summary, the daily records written and the same result as the Node substitute (parity).
   expect(r.text).toMatch(/Uso de tokens (VERDE|AMARELO|VERMELHO|SEM NOTA) · Ritmo (VERDE|AMARELO|VERMELHO|SEM NOTA) · Segurança (VERDE|AMARELO|VERMELHO|SEM NOTA)/);
   expect([...disk.writes.keys()].some((p) => /\/\.claudin\/days\/\d{4}-\d{2}-\d{2}\.json/.test(p))).toBe(true);
   const full = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { periods: { id: string; calls: number; sessions: number; spend: { costUsd: { total: number | null } }; ratings: unknown; actions: unknown }[] };
   expect(full.periods.map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }))).toEqual(SINGLE_PARITY);
 });
 
-test('sem conversas: frase amigável e nada gravado', async ($, on) => {
+test('no conversations: friendly sentence and nothing written', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { '.claude/projects/.keep': '' });
@@ -55,7 +55,7 @@ test('sem conversas: frase amigável e nada gravado', async ($, on) => {
   expect(disk.writes.size).toBe(0);
 });
 
-test('leitura longa: responde na hora, lê em passos agendados e avisa no fim; o segundo comando só informa o andamento', async ($, on) => {
+test('long read: answers right away, reads in scheduled steps and notifies at the end; the second command only reports progress', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const big = `${HOME}/.claude/projects/-work-beta/sess-b.jsonl`;
@@ -81,7 +81,7 @@ test('leitura longa: responde na hora, lê em passos agendados e avisa no fim; o
   expect(after.text).toContain('pedidos à IA');
 });
 
-test('modo não interativo: lê no próprio comando, sem temporizador nem aviso', async ($, on) => {
+test('non-interactive mode: reads within the command itself, with no timer and no notification', async ($, on) => {
   on('clock.now', () => ({ value: FIXTURE_NOW }) as never);
   mock.env(on, { HOME });
   const big = `${HOME}/.claude/projects/-work-beta/sess-b.jsonl`;
@@ -100,7 +100,7 @@ test('modo não interativo: lê no próprio comando, sem temporizador nem aviso'
   expect(disk.writes.has(`${HOME}/.claudin/report.html`)).toBe(true);
 });
 
-test('leitura recusada vira a frase de erro, sem exceção solta e sem conteúdo no registro de erros', async ($, on) => {
+test('refused read becomes the error sentence, with no stray exception and no content in the error log', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE, { denyRead: true });
@@ -111,7 +111,7 @@ test('leitura recusada vira a frase de erro, sem exceção solta e sem conteúdo
   expect(log).not.toContain('/casa');
 });
 
-test('ajuda e argumento desconhecido mostram os comandos', async ($, on) => {
+test('help and unknown argument show the commands', async ($, on) => {
   mock.env(on, { HOME });
   fakeDisk(on, SINGLE);
   const r = await $.command.run(run('help'));
@@ -123,7 +123,7 @@ test('ajuda e argumento desconhecido mostram os comandos', async ($, on) => {
   expect(old.text).toContain('Comandos do ClaudIn');
 });
 
-test('/claudin no projeto: só as conversas da pasta da sessão, gravado em projects/<id>/', async ($, on) => {
+test('/claudin in a project: only the conversations of the session folder, written to projects/<id>/', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -138,7 +138,7 @@ test('/claudin no projeto: só as conversas da pasta da sessão, gravado em proj
   expect(disk.writes.get((written[0] ?? '').replace('report.html', 'last.json')) ?? '').not.toContain('/work/');
 });
 
-test('/claudin na pasta pessoal: só o aviso, nada lido nem gravado', async ($, on) => {
+test('/claudin in the home folder: only the notice, nothing read or written', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -146,11 +146,11 @@ test('/claudin na pasta pessoal: só o aviso, nada lido nem gravado', async ($, 
   const r = await $.command.run(run(''));
   expect(r.text).toMatch(/^Esta pasta não é de um projeto/);
   expect(disk.writes.size).toBe(0);
-  // Só os ajustes do próprio ClaudIn são lidos; nada do histórico do Claude.
+  // Only ClaudIn's own settings are read; nothing from Claude's history.
   expect(disk.reads.filter((p) => !p.startsWith(`${HOME}/.claudin/`))).toHaveLength(0);
 });
 
-test('primeira vez, interativa: pergunta o idioma com o do Claude sugerido, antes de ler o histórico', async ($, on) => {
+test('first time, interactive: asks for the language with Claude\'s suggested, before reading the history', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE, { settings: null });
@@ -180,7 +180,7 @@ test('primeira vez, interativa: pergunta o idioma com o do Claude sugerido, ante
   expect(next.text).toContain('Last 7 days: 5 requests to the AI');
 });
 
-test('primeira vez em claude -p: não pergunta, usa a sugestão e não grava ajuste', async ($, on) => {
+test('first time in claude -p: does not ask, uses the suggestion and does not write settings', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE, { settings: null });
@@ -193,7 +193,7 @@ test('primeira vez em claude -p: não pergunta, usa a sugestão e não grava aju
   expect(disk.writes.has(`${HOME}/.claudin/settings.json`)).toBe(false);
 });
 
-test('/claudin config em claude -p: mostra os ajustes e explica onde mudar', async ($, on) => {
+test('/claudin config in claude -p: shows the settings and explains where to change them', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   fakeDisk(on, SINGLE);
@@ -205,7 +205,7 @@ test('/claudin config em claude -p: mostra os ajustes e explica onde mudar', asy
   expect(r.text).toContain('Para mudar, rode /claudin config numa conversa normal do Claude.');
 });
 
-test('/claudin config interativo: troca o idioma pelo painel e o próximo resumo sai no idioma novo', async ($, on) => {
+test('/claudin config interactive: changes the language through the panel and the next summary comes out in the new language', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -232,8 +232,8 @@ test('/claudin config interativo: troca o idioma pelo painel e o próximo resumo
   expect(disk.calls.some((c) => c.startsWith('xdg-open'))).toBe(false);
 });
 
-// Visto no app em 15/12/2026: `Select` vira um menu fechado que esconde os ajustes. No app, cada opção é um botão.
-test('/claudin config no app: cada ajuste é um botão, a dica fala de clique e o ajuste fica gravado', async ($, on) => {
+// Seen in the app on 15/12/2026: `Select` becomes a closed menu that hides the settings. In the app, each option is a button.
+test('/claudin config in the app: each setting is a button, the hint talks about clicking and the setting is saved', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -253,11 +253,11 @@ test('/claudin config no app: cada ajuste é um botão, a dica fala de clique e 
   expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ openReport: false });
 });
 
-// Marco 8: análises com IA. O modelo é o de mentira do próprio teste (on('model.complete')).
+// M8: AI analyses. The model is the test's own fake (on('model.complete')).
 const aiSettings = (consent: string | null, askedTimes = 0) => JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: false, defaultScope: 'project', defaultPeriod: '7d', ai: { consent, askedTimes } });
 const LABEL_ANSWER = JSON.stringify([{ n: 1, assunto: 'tela inicial', tipo: 'novo', repetidos: [], correcoes: 0, vagos: 0, regras: [], pendente: null, arriscados: [], exemplo: null }]);
 
-test('sem consentimento, em claude -p: nenhuma chamada ao modelo e o resumo diz como ligar', async ($, on) => {
+test('no consent, in claude -p: no model call and the summary says how to turn it on', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
@@ -272,7 +272,7 @@ test('sem consentimento, em claude -p: nenhuma chamada ao modelo e o resumo diz 
   expect(r.text).toContain('Para ligar as análises com IA: /claudin ai on');
 });
 
-test('interativo, sem consentimento: o relatório sai e o painel pergunta; "sim" grava e roda as análises em passos', async ($, on) => {
+test('interactive, no consent: the report comes out and the panel asks; "yes" saves and runs the analyses in steps', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
@@ -314,7 +314,7 @@ test('interativo, sem consentimento: o relatório sai e o painel pergunta; "sim"
   expect(toasts).toContain('ClaudIn: as análises com IA terminaram. A página já mostra.');
 });
 
-test('falha no fim das análises: o relatório sai do "analisando" para "não deu", com o motivo no errors.log', async ($, on) => {
+test('failure at the end of the analyses: the report goes from "analyzing" to "did not work", with the reason in errors.log', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted'), denyWrite: /\/ai\/topic-days\// });
@@ -344,7 +344,7 @@ test('falha no fim das análises: o relatório sai do "analisando" para "não de
   expect(errors).not.toContain('tela inicial');
 });
 
-test('com consentimento, em claude -p: as análises rodam no próprio comando, na faixa rápida', async ($, on) => {
+test('with consent, in claude -p: the analyses run within the command itself, in the fast tier', async ($, on) => {
   on('clock.now', () => ({ value: FIXTURE_NOW }) as never);
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted') });
@@ -369,7 +369,7 @@ test('com consentimento, em claude -p: as análises rodam no próprio comando, n
   expect(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '').toContain('tela inicial');
 });
 
-test('modelo bloqueado pela organização: uma tentativa, relatório normal e o resumo avisa', async ($, on) => {
+test('model blocked by the organization: one attempt, normal report and the summary warns', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted') });
@@ -383,8 +383,8 @@ test('modelo bloqueado pela organização: uma tentativa, relatório normal e o 
   expect(r.text).toContain('Últimos 7 dias: 8 pedidos à IA');
 });
 
-// Versão aberta (docs/15): sem licença e sem rede. Os comandos antigos da licença viram a ajuda.
-test('sem licença: o relatório sai direto, e activate, deactivate e license mostram a ajuda', async ($, on) => {
+// Open version (docs/15): no license and no network. The old license commands now show the help.
+test('no license: the report comes out directly, and activate, deactivate and license show the help', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE);
@@ -396,11 +396,11 @@ test('sem licença: o relatório sai direto, e activate, deactivate e license mo
   expect([...disk.writes.keys()].some((k) => k.endsWith('license.json'))).toBe(false);
 });
 
-// Achado no M13: o app de computador e a extensão rodam pelo SDK e chegam ao session.start como um `-p`
-// (sem tela, isInteractive falso). O que vale é a lista de telas na hora do comando.
-// Medido no app em 15/12/2026 com um mod de teste: início sem tela (isInteractive falso, surface nula), comando com
-// origem `composer`, `ui.open` responde "no-surface" e, em menos de 0,3 s, o app se liga e desenha o painel aberto.
-test('app de computador, primeiro uso: comando digitado, nenhuma tela ainda; o painel do idioma fica aberto para o app desenhar', async ($, on) => {
+// Found in M13: the desktop app and the extension run through the SDK and reach session.start as a `-p`
+// (no surface, isInteractive false). What matters is the list of surfaces at the time of the command.
+// Measured in the app on 15/12/2026 with a test mod: start with no surface (isInteractive false, surface null), command with
+// origin `composer`, `ui.open` answers "no-surface" and, in under 0.3 s, the app connects and draws the open panel.
+test('desktop app, first use: command typed, no surface yet; the language panel stays open for the app to draw', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, SINGLE, { settings: null });
@@ -418,7 +418,7 @@ test('app de computador, primeiro uso: comando digitado, nenhuma tela ainda; o p
   expect((await $.command.run(typed(''))).text).toBe('Escolha o idioma do ClaudIn no painel. O relatório sai logo depois.');
   expect(closed).toBe(0);
   expect(disk.reads.some((p) => p.includes('/.claude/projects/'))).toBe(false);
-  // O mesmo pedido vindo de um claude -p (origem sdk): tenta, fecha e gera o relatório no idioma sugerido.
+  // The same request coming from a claude -p (origin sdk): tries, closes and builds the report in the suggested language.
   expect((await $.command.run(sdk('global'))).text).toMatch(/Últimos 7 dias: \d+ pedidos à IA/);
   expect(closed).toBe(1);
   expect(opened).toBe(2);

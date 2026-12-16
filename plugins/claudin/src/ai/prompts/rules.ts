@@ -1,4 +1,4 @@
-// I8 · Regras que você repete (docs/12, seção 6.2).
+// I8 · Rules you repeat (docs/12, section 6.2).
 import type { Locale } from '../../model/locale';
 import { languageName } from './language';
 

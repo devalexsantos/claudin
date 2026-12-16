@@ -1,6 +1,6 @@
-// Leitura e gravação em ~/.claudin/ (docs/02, seção 11). Arquivo ilegível vale como ausente.
-// Todo JSON do produto é gravado só com ASCII (o resto vira \uXXXX): assim pode ser lido
-// em partes de até 4 MiB sem estragar caractere na fronteira.
+// Reading and writing in ~/.claudin/ (docs/02, section 11). An unreadable file counts as missing.
+// Every product JSON is written in ASCII only (the rest becomes \uXXXX): that way it can be read
+// in chunks of up to 4 MiB without breaking a character at the boundary.
 import type { Host } from '../host/types';
 import { MAX_CHUNK } from './read-lines';
 
@@ -8,7 +8,7 @@ export function asciiJson(value: unknown): string {
   return JSON.stringify(value).replace(/[\u007f-￿]/g, (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-/** Texto inteiro de um arquivo, em partes. Só para arquivos ASCII do próprio produto. */
+/** Whole text of a file, in chunks. Only for the product's own ASCII files. */
 export async function readAsciiFile($: Host, path: string): Promise<string> {
   const st = await $.fs.stat(path);
   if (st.size <= MAX_CHUNK) return $.fs.read(path, { offset: 0, length: Math.max(st.size, 1) });
@@ -39,9 +39,9 @@ export async function writeText($: Host, path: string, text: string): Promise<vo
 }
 
 /**
- * Só caminhos dentro da pasta do ClaudIn podem ser renomeados ou apagados (docs/14, seção 3.5):
- * absoluto, sem '..', sem '.', e começando pela pasta de dados seguida de '/'. A pasta do Claude
- * nunca passa, nem quando fica dentro da pasta de dados por engano de configuração.
+ * Only paths inside the ClaudIn folder can be renamed or deleted (docs/14, section 3.5):
+ * absolute, no '..', no '.', and starting with the data folder followed by '/'. Claude's folder
+ * never passes, not even when it sits inside the data folder by a settings mistake.
  */
 export function isInsideDataDir(path: string, dataDir: string): boolean {
   const dir = dataDir.replace(/[\\/]+(?![\s\S])/, '');
@@ -59,7 +59,7 @@ export class OutsideDataDirError extends Error {
   }
 }
 
-/** Grava em <nome>.tmp e troca de uma vez: quem abre o arquivo nunca vê metade. */
+/** Writes to <name>.tmp and swaps at once: whoever opens the file never sees half of it. */
 export async function writeAtomic($: Host, dataDir: string, path: string, text: string): Promise<void> {
   const tmp = path + '.tmp';
   if (!isInsideDataDir(path, dataDir) || !isInsideDataDir(tmp, dataDir)) throw new OutsideDataDirError();
@@ -71,14 +71,14 @@ export async function writeJsonAtomic($: Host, dataDir: string, path: string, va
   await writeAtomic($, dataDir, path, asciiJson(value));
 }
 
-/** Apaga um arquivo da pasta do ClaudIn; arquivo que já não existe não é erro. */
+/** Deletes a file from the ClaudIn folder; a file that no longer exists is not an error. */
 export async function removeFile($: Host, dataDir: string, path: string): Promise<void> {
   if (!isInsideDataDir(path, dataDir)) throw new OutsideDataDirError();
   if (!(await $.fs.exists(path))) return;
   await $.fs.remove(path);
 }
 
-/** Acrescenta uma linha a errors.log, guardando as 200 últimas. Só código e etapa, nunca conteúdo. */
+/** Appends a line to errors.log, keeping the last 200. Only code and stage, never content. */
 export async function appendErrorLog($: Host, path: string, line: string): Promise<void> {
   let old = '';
   try {

@@ -1,5 +1,5 @@
-// Segurança (docs/09, seção 4.4). Nunca diz que algo está seguro: o rodapé fixo diz o contrário. Valor de chave nunca
-// aparece; só o tipo, o arquivo e a linha. Com um projeto escolhido, ficam as senhas e chaves dele.
+// Safety (docs/09, section 4.4). Never says something is safe: the fixed footer says the opposite. A key's value never
+// appears; only the kind, the file and the line. With a project selected, its passwords and keys remain.
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { PeriodReport, ReportBundle } from '../data';
@@ -93,7 +93,7 @@ export function Safety(p: { b: ReportBundle; period: PeriodReport; route: Route;
   );
 }
 
-/** S8 e S9: tipo, arquivo e linha; nunca o valor. Por projeto, com as chaves vistas em conversa no fim. */
+/** S8 and S9: kind, file and line; never the value. By project, with the keys seen in conversation at the end. */
 function Secrets(p: { period: PeriodReport; project: Project | null }) {
   const T = useTexts();
   const list = (p.project ? [p.project] : p.period.projects).filter((x) => (x.secrets?.likely ?? 0) > 0 || x.envFiles.tracked.length > 0);

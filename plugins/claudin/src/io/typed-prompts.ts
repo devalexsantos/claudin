@@ -1,10 +1,10 @@
-// Relê o arquivo principal de uma conversa só para tirar o que a pessoa digitou (docs/12, seção 4.1).
-// O texto fica em memória durante a chamada ao modelo; nunca é gravado.
+// Rereads a conversation's main file only to take what the person typed (docs/12, section 4.1).
+// The text stays in memory during the model call; it is never written.
 import type { Host } from '../host/types';
 import { typedPromptText } from '../ai/typed';
 import { readLines } from './read-lines';
 
-/** No máximo 400 pedidos por conversa: a seleção de trechos só usa 12. */
+/** At most 400 requests per conversation: the excerpt selection only uses 12. */
 export const MAX_TYPED = 400;
 
 export async function readTypedPrompts($: Host, path: string, size: number): Promise<string[]> {

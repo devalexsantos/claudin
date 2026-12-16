@@ -1,0 +1,30 @@
+name: check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          (cd report-ui && npm ci)
+          (cd dev && npm ci)
+      - name: Build
+        working-directory: dev
+        run: npm run build
+      - name: Types and tests
+        working-directory: dev
+        run: npm run typecheck && npm test
+# The mod tests (npm run test:mod) and the allowlist check (npm run validate) need the Claude Code CLI.
+# Run them locally with `npm run check` before opening a pull request.

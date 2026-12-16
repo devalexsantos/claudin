@@ -1,4 +1,4 @@
-// D34 (15/12/2026): plano ou pagamento pelo uso (docs/04, seção 0.1; docs/05, seções 1 e 2.1).
+// D34 (2026-12-15): plan or pay-as-you-go (docs/04, section 0.1; docs/05, sections 1 and 2.1).
 import { describe, expect, test } from 'vitest';
 import { billingOf, localHourStamp, weekWindow } from '../../../plugins/claudin/src/metrics/billing';
 import type { PlanLimits } from '../../../plugins/claudin/src/model/claude-own';
@@ -15,15 +15,15 @@ const limits = (week: number, projected: number | null, id = 'seven_day'): PlanL
   windows: [{ id: 'five_hour', usedPct: 10, resetsAt: '2026-12-15T15:00:00.000Z', projectedPct: null }, { id, usedPct: week, resetsAt: '2026-12-18T17:00:00.000Z', projectedPct: projected }],
 });
 
-describe('forma de pagar', () => {
-  test('limite lido agora, limite guardado nos últimos 35 dias, ou nenhum', () => {
+describe('billing mode', () => {
+  test('limit read now, limit stored in the last 35 days, or none', () => {
     expect(billingOf(limits(40, null), [], '2026-12-15')).toEqual({ kind: 'plan', source: 'now' });
     expect(billingOf(null, [{ day: '2026-11-20', planLimits: limits(40, null) }], '2026-12-15')).toEqual({ kind: 'plan', source: 'days' });
     expect(billingOf(null, [{ day: '2026-11-01', planLimits: limits(40, null) }], '2026-12-15')).toEqual({ kind: 'usage', source: 'none' });
     expect(billingOf({ readAt: 'x', windows: [{ id: 'spend_limit', usedPct: 5, resetsAt: null, projectedPct: null }] }, [], '2026-12-15')).toEqual({ kind: 'usage', source: 'none' });
     expect(billingOf(null, [], '2026-12-15').kind).toBe('usage');
   });
-  test('janela da semana e hora local', () => {
+  test('week window and local time', () => {
     expect(weekWindow(limits(40, 60))?.usedPct).toBe(40);
     expect(weekWindow(null)).toBeNull();
     expect(localHourStamp('2026-12-18T17:00:00.000Z', -180)).toBe('2026-12-18T14');
@@ -33,8 +33,8 @@ describe('forma de pagar', () => {
   });
 });
 
-describe('tokens sempre com a unidade', () => {
-  test('pt-BR e inglês', () => {
+describe('tokens always with the unit', () => {
+  test('pt-BR and English', () => {
     expect(formatTokens(850)).toBe('850 tokens');
     expect(formatTokens(366_400)).toBe('366 mil tokens');
     expect(formatTokens(999_600)).toBe('1 milhão de tokens');
@@ -46,13 +46,13 @@ describe('tokens sempre com a unidade', () => {
     expect(formatTokens(3_240_000, 'en')).toBe('3.2M tokens');
     expect(formatTokens(2_000_000_000, 'en')).toBe('2B tokens');
   });
-  test('frase com {tokens} sai com a unidade', () => {
+  test('a sentence with {tokens} comes out with the unit', () => {
     expect(headlineText(PT_BR, 'pt-BR', { id: 'spend.heavy-base', values: { tokens: 61_000 } })).toBe('cada conversa nova já começa pesada: 61 mil tokens de contexto');
     expect(headlineText(EN, 'en', { id: 'performance.multi-day', values: { sessions: 2, tokens: 366_000 } })).toBe('2 conversations used over several days, up to 366K tokens of context');
   });
 });
 
-/** Entrada mínima da régua do gasto: 20 chamadas, US$ 50 por dia (vermelho para quem paga pelo uso). */
+/** Minimal input for the usage scale: 20 calls, US$ 50 per day (red for pay-as-you-go). */
 function spendInput(over: Partial<RatingInput> = {}, spend: object = {}): RatingInput {
   return {
     calls: 20,
@@ -75,13 +75,13 @@ function spendInput(over: Partial<RatingInput> = {}, spend: object = {}): Rating
   };
 }
 
-describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
+describe('usage scale for plan users (docs/05, section 2.1)', () => {
   const plan = { billing: { kind: 'plan' as const, source: 'now' as const }, utcOffsetMinutes: -180 };
-  test('pagamento pelo uso: régua em dólar por dia, frase em tokens (D36)', () => {
+  test('pay-as-you-go: scale in dollars per day, sentence in tokens (D36)', () => {
     expect(rateSpend(spendInput()).rating).toBe('red');
     expect(rateSpend(spendInput()).headlines[0]?.id).toBe('spend.period-tokens');
   });
-  test('o dólar por dia não entra: sem limite lido, só os achados', () => {
+  test('dollars per day are left out: with no limit read, only the findings', () => {
     const r = rateSpend(spendInput({ ...plan, planWeek: null }));
     expect(r.rating).toBe('green');
     expect(r.headlines[0]).toEqual({ id: 'spend.period-tokens', values: { tokens: 41_000_000, days: 2, tokensPerDay: 20_500_000 } });
@@ -89,7 +89,7 @@ describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
     expect(r.findings).not.toContain('high-daily');
     expect(rateSpend(spendInput({ ...plan, planWeek: null }, { above150k: { calls: 1, tokensPct: 0, costPct: 40 } })).rating).toBe('yellow');
   });
-  test('limite da semana: 80% amarelo, 100% vermelho, pelo uso ou pela projeção', () => {
+  test('week limit: 80% yellow, 100% red, by usage or by projection', () => {
     const week = (used: number, projected: number | null) => weekWindow(limits(used, projected));
     expect(rateSpend(spendInput({ ...plan, planWeek: week(40, 60) })).rating).toBe('green');
     expect(rateSpend(spendInput({ ...plan, planWeek: week(40, 85) })).rating).toBe('yellow');
@@ -104,7 +104,7 @@ describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
     ]);
     expect(headlineText(EN, 'en', r.headlines[0]!)).toBe('60% of the weekly limit already used, now · resets 12/18, 2 PM');
   });
-  test('nenhuma frase de quem tem plano fala em dólar', () => {
+  test('no sentence for plan users mentions dollars', () => {
     for (const w of [null, weekWindow(limits(60, 120)), weekWindow(limits(10, 20))]) {
       for (const h of rateSpend(spendInput({ ...plan, planWeek: w }, { above150k: { calls: 1, tokensPct: 0, costPct: 40 } })).headlines) {
         expect(mentionsMoney(headlineText(PT_BR, 'pt-BR', h))).toBe(false);
@@ -112,7 +112,7 @@ describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
       }
     }
   });
-  test('resposta da IA com dinheiro', () => {
+  test('AI reply with money', () => {
     expect(mentionsMoney('Você gastou US$ 64 na semana.')).toBe(true);
     expect(mentionsMoney('You spent $64 this week.')).toBe(true);
     expect(mentionsMoney('Isso daria 40 dólares.')).toBe(true);
@@ -120,13 +120,13 @@ describe('régua do gasto de quem tem plano (docs/05, seção 2.1)', () => {
   });
 });
 
-describe('resumo no terminal (docs/05, seção 4)', async () => {
+describe('chat summary (docs/05, section 4)', async () => {
   const { readFileSync } = await import('node:fs');
   const { reportSummary } = await import('../../../plugins/claudin/src/report/summary');
   const { runFixture } = await import('./helpers');
   const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../../../report-ui/fixtures/${name}.json`, import.meta.url), 'utf8'));
 
-  test('quem tem plano: tokens e o limite da semana, nenhum dólar', () => {
+  test('plan users: tokens and the week limit, no dollars', () => {
     const b = fixture('full');
     expect(b.billing).toEqual({ kind: 'plan', source: 'now' });
     const text = reportSummary(b, false, '/r.html');
@@ -138,14 +138,14 @@ describe('resumo no terminal (docs/05, seção 4)', async () => {
     expect(en).toContain('% of the weekly limit');
   });
 
-  test('quem tem plano, limite só do registro diário: tokens sem a parte do limite', () => {
+  test('plan users, limit only from the daily log: tokens without the limit share', () => {
     const b = fixture('full');
     const text = reportSummary({ ...b, billing: { kind: 'plan', source: 'days' } }, false, '/r.html');
     expect(text).not.toMatch(/US\$|limite da semana/);
     expect(text).toContain('tokens');
   });
 
-  test('quem paga pelo uso: tokens, nenhum dólar (D36)', async () => {
+  test('pay-as-you-go: tokens, no dollars (D36)', async () => {
     const r = await runFixture('single');
     expect(r.bundle?.billing.kind).toBe('usage');
     expect(r.text).toMatch(/Últimos 7 dias: 5 pedidos à IA · .+ tokens/);

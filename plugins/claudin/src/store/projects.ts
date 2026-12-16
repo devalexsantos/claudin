@@ -1,18 +1,18 @@
-// Projetos (docs/03, seção 4): pastas de trabalho agrupadas pelo repositório, com cópias de trabalho
-// no mesmo projeto. Pura. O caminho fica em memória e em `~/.claudin/projects.json`; nunca no pacote.
+// Projects (docs/03, section 4): working folders grouped by repository, with worktrees
+// in the same project. Pure. The path stays in memory and in `~/.claudin/projects.json`; never in the bundle.
 import { folderName } from '../model/scope';
 import { projectIdOf } from '../metrics/insights';
 
 export interface ProjectGroup {
   id: string;
-  /** Identidade: pasta que contém o diretório comum do git, ou a própria pasta sem git. */
+  /** Identity: folder that contains the git common directory, or the folder itself without git. */
   root: string;
   name: string;
   dirs: string[];
   hasGit: boolean;
 }
 
-/** Saída de `rev-parse --path-format=absolute --git-common-dir` → raiz do repositório. */
+/** Output of `rev-parse --path-format=absolute --git-common-dir` → repository root. */
 export function rootFromCommonDir(commonDir: string): string {
   const d = commonDir.trim().replace(/[\\/]+(?![\s\S])/, '');
   const m = /^([\s\S]+)[\\/]\.git(?![\s\S])/.exec(d);
@@ -20,8 +20,8 @@ export function rootFromCommonDir(commonDir: string): string {
 }
 
 /**
- * Agrupa as pastas pela identidade. `identity` devolve a raiz do repositório, ou null sem git
- * (pasta que não existe mais ou que não é repositório): aí o projeto é a própria pasta.
+ * Groups the folders by identity. `identity` returns the repository root, or null without git
+ * (a folder that no longer exists or is not a repository): then the project is the folder itself.
  */
 export function groupProjects(dirs: readonly string[], identity: ReadonlyMap<string, string | null>, names: Readonly<Record<string, string>> = {}): ProjectGroup[] {
   const byRoot = new Map<string, ProjectGroup>();

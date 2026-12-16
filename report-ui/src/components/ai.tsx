@@ -1,5 +1,5 @@
-// Blocos de análise com IA (docs/09, seção 4.11). Todo texto que veio de `bundle.ai` só aparece dentro de AiBlock,
-// com o selo. Número dentro do bloco é do programa. Nenhum AiBlock mostra nota.
+// AI analysis blocks (docs/09, section 4.11). All text that came from `bundle.ai` appears only inside AiBlock,
+// with the badge. A number inside the block comes from the program. No AiBlock shows a rating.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from './Icon';
@@ -36,7 +36,7 @@ export function AiBlock(p: { id: string; title: string; period?: string | null; 
   );
 }
 
-/** Estado geral das análises: uma faixa só (docs/09, seção 4.11). Nada quando prontas, em andamento ou sem pergunta. */
+/** Overall state of the analyses: a single banner (docs/09, section 4.11). Nothing when ready, in progress or not asked. */
 export function aiStateLine(b: ReportBundle): MessageId | null {
   const s = b.ai.state;
   if (b.anonymous) return null;
@@ -47,7 +47,7 @@ export function aiStateLine(b: ReportBundle): MessageId | null {
 const RELOAD_EVERY_MS = 5000;
 const MAX_RELOADS = 36;
 
-/** Recarga só com `ai.state` igual a `running` (docs/09, seção 4.11): a cada 5 s, por até 3 minutos. */
+/** Reload only when `ai.state` is `running` (docs/09, section 4.11): every 5 s, for up to 3 minutes. */
 export function useAutoReload(running: boolean): { stalled: boolean } {
   const n = reloadCount();
   const [stalled] = useState(running && n >= MAX_RELOADS);

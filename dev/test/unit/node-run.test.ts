@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { fixtureHome, runFixture, NOW, BRT } from './helpers';
 import { runNode } from '../../node-host/run';
 
-describe('de ponta a ponta pelo substituto em Node', () => {
-  test('grava só em ~/.claudin: relatório, último pacote, índice e cache', async () => {
+describe('end to end through the Node stand-in', () => {
+  test('writes only to ~/.claudin: report, last bundle, index and cache', async () => {
     const r = await runFixture('single');
     expect(r.writes.length).toBeGreaterThan(0);
     for (const w of r.writes) expect(w.startsWith(join(r.home, '.claudin') + '/')).toBe(true);
@@ -15,7 +15,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(r.writes.some((w) => w.endsWith('/.claudin/index.json'))).toBe(true);
   });
 
-  test('o relatório termina com o marcador, só tem os scripts com resumo na política e nenhum endereço externo', async () => {
+  test('the report ends with the marker, has only the scripts hashed in the policy and no external address', async () => {
     const r = await runFixture('single');
     const html = readFileSync(join(r.home, '.claudin', 'report.html'), 'utf8');
     expect(html.endsWith('<!--CLAUDIN_END-->')).toBe(true);
@@ -29,12 +29,12 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(html).toContain("default-src 'none'");
   });
 
-  test('nunca lê tool-results nem history.jsonl (o marcador NUNCA-LIDO não aparece em nada gravado)', async () => {
+  test('never reads tool-results or history.jsonl (the NUNCA-LIDO marker appears in nothing written)', async () => {
     const r = await runFixture('single');
     for (const w of r.writes) expect(readFileSync(w, 'utf8')).not.toContain('NUNCA-LIDO');
   });
 
-  test('o resumo cabe em 400 caracteres e 8 linhas e traz os números', async () => {
+  test('the summary fits in 400 characters and 8 lines and carries the numbers', async () => {
     const r = await runFixture('single');
     expect(r.text.length).toBeLessThanOrEqual(400);
     expect(r.text.split('\n').length).toBeLessThanOrEqual(8);
@@ -42,7 +42,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(r.text).toContain('Relatório: ~/.claudin/report.html');
   });
 
-  test('sem conversas: frase amigável, nada gravado', async () => {
+  test('no conversations: friendly sentence, nothing written', async () => {
     const r = await runFixture('empty');
     expect(r.text).toMatch(/^Não encontrei conversas do Claude Code/);
     expect(r.writes).toEqual([]);
@@ -50,7 +50,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(none.text).toMatch(/^Não encontrei conversas/);
   });
 
-  test('segunda execução sai do cache; arquivo que cresceu é relido', async () => {
+  test('second run comes from the cache; a file that grew is re-read', async () => {
     const home = fixtureHome('single');
     const first = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true });
     expect(first.bundle?.diagnostics.filesRead).toBe(3);
@@ -67,7 +67,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(third.bundle?.periods).toEqual(first.bundle?.periods);
   });
 
-  test('arquivo que sumiu: o cache dele é esvaziado e sai do índice', async () => {
+  test('file that disappeared: its cache is emptied and it leaves the index', async () => {
     const home = fixtureHome('single');
     await runNode({ home, now: NOW, quiet: true });
     const { rmSync } = await import('node:fs');
@@ -78,7 +78,7 @@ describe('de ponta a ponta pelo substituto em Node', () => {
     expect(r.bundle?.periods.find((p) => p.id === '7d')?.calls).toBe(3);
   });
 
-  test('cache estragado faz reler o arquivo, sem erro', async () => {
+  test('a broken cache makes the file be re-read, without error', async () => {
     const home = fixtureHome('single');
     await runNode({ home, now: NOW, quiet: true });
     const index = JSON.parse(readFileSync(join(home, '.claudin/index.json'), 'utf8')) as { files: Record<string, { cacheKey: string }> };

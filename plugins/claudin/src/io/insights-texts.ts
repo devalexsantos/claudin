@@ -1,5 +1,5 @@
-// Textos livres que o /insights do Claude escreveu (docs/12, seção 6.3), só para a tradução I10.
-// Lidos na hora, em memória; só o resumo do original e a tradução são guardados. Nunca o primeiro pedido.
+// Free texts that Claude's /insights wrote (docs/12, section 6.3), only for the I10 translation.
+// Read on the spot, in memory; only the hash of the original and the translation are kept. Never the first request.
 import type { Host } from '../host/types';
 import { readJson } from './data-dir';
 import { joinPath } from './paths';
@@ -9,7 +9,7 @@ export const FREE_TEXT_FIELDS = ['brief_summary', 'underlying_goal', 'friction_d
 const MAX_TEXT = 1000;
 const MAX_FILES = 200;
 
-/** null: não há pasta do /insights. */
+/** null: there is no /insights folder. */
 export async function readInsightsTexts($: Host, paths: ProductPaths, sessionIds: ReadonlySet<string> | null): Promise<string[] | null> {
   const dir = joinPath(paths.claudeDir, 'usage-data', 'facets');
   let names: string[];

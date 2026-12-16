@@ -1,4 +1,4 @@
-// I10 · O que o Claude diz, em português (docs/12, seção 6.3). Só quando o idioma é pt-BR (docs/14).
+// I10 · What Claude says, in Portuguese (docs/12, section 6.3). Only when the language is pt-BR (docs/14).
 export const TRANSLATE_SYSTEM = `Você traduz textos curtos para o português do Brasil.
 Responda só com JSON válido, sem nenhum texto antes ou depois.`;
 

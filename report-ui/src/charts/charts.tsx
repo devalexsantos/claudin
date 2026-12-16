@@ -1,10 +1,10 @@
 import type { ComponentChildren } from 'preact';
-// Gráficos (docs/09, seção 5), sem biblioteca. SVG e CSS; cada um tem nome acessível igual à frase do título e uma
-// tabela equivalente para leitor de tela e impressão. Quantidade usa tons de uma cor só; nota nunca aparece aqui.
+// Charts (docs/09, section 5), no library. SVG and CSS; each has an accessible name equal to the title sentence and an
+// equivalent table for screen readers and printing. Quantity uses shades of a single color; ratings never appear here.
 
 export interface Point { label: string; value: number; shown: string }
 
-/** Tabela equivalente, fora da tela. */
+/** Equivalent table, off screen. */
 function ChartTable(p: { caption: string; head: [string, string]; rows: Point[] }) {
   return (
     <table class="chart-table sr-only">
@@ -15,7 +15,7 @@ function ChartTable(p: { caption: string; head: [string, string]; rows: Point[] 
   );
 }
 
-/** Mini-gráfico sem eixos, dentro de cartão. */
+/** Mini chart without axes, inside a card. */
 export function Spark(p: { title: string; head: [string, string]; points: Point[] }) {
   const w = 220, h = 44, pad = 3;
   const max = Math.max(1, ...p.points.map((x) => x.value));
@@ -34,7 +34,7 @@ export function Spark(p: { title: string; head: [string, string]; points: Point[
   );
 }
 
-/** Barras por dia: o dia de hoje e os dias sem uso visíveis; valor escrito na barra mais alta. Eixo começa em zero. */
+/** Bars per day: today and the days without usage are visible; value written on the tallest bar. Axis starts at zero. */
 export function DayBars(p: { title: string; head: [string, string]; points: Point[]; todayLabel?: string | null; neutral?: boolean }) {
   const n = Math.max(1, p.points.length);
   const w = 640, h = 160, top = 22, bottom = 24, gap = n > 20 ? 3 : 8;
@@ -64,7 +64,7 @@ export function DayBars(p: { title: string; head: [string, string]; points: Poin
   );
 }
 
-/** Barras horizontais ordenadas: rótulo à esquerda, valor à direita. Em caixas, para o texto não encolher no celular. */
+/** Sorted horizontal bars: label on the left, value on the right. In boxes, so the text does not shrink on phones. */
 export function HBars(p: { title: string; head: [string, string]; points: Point[] }) {
   const max = Math.max(1, ...p.points.map((x) => x.value));
   return (
@@ -85,7 +85,7 @@ export function HBars(p: { title: string; head: [string, string]; points: Point[
 
 const SPLIT_COLORS = ['var(--data-1)', 'var(--data-2)', 'var(--data-3)', 'var(--data-4)'];
 
-/** Uma barra de 100% dividida em fatias, com nome e valor escritos logo abaixo. */
+/** One 100% bar split into slices, with name and value written right below. */
 export function SplitBar(p: { title: string; head: [string, string]; parts: Point[] }) {
   const total = p.parts.reduce((a, x) => a + Math.max(0, x.value), 0) || 1;
   return (
@@ -101,7 +101,7 @@ export function SplitBar(p: { title: string; head: [string, string]; parts: Poin
   );
 }
 
-/** Barra de limite com a marca da projeção. A cor só reforça o texto que vem junto. */
+/** Limit bar with the projection mark. Color only reinforces the text that comes with it. */
 export function Progress(p: { title: string; usedPct: number; projectedPct: number | null; level: 'normal' | 'yellow' | 'red'; left: ComponentChildren; right: ComponentChildren }) {
   const used = Math.max(0, Math.min(100, p.usedPct));
   const mark = p.projectedPct === null ? null : Math.max(0, Math.min(100, p.projectedPct));
@@ -119,8 +119,8 @@ export function Progress(p: { title: string; usedPct: number; projectedPct: numb
 export interface GridCell { row: number; col: number; value: number; shown: string; label: string }
 
 /**
- * Grade de intensidade (7 dias por 4 partes do dia). Tons de uma cor só, em cinco degraus; o valor aparece ao passar o
- * cursor e ao focar com o teclado. Células vazias ficam no tom de fundo.
+ * Intensity grid (7 days by 4 parts of the day). Shades of a single color, in five steps; the value appears on hover
+ * and on keyboard focus. Empty cells use the background shade.
  */
 export function WeekGrid(p: { title: string; head: [string, string]; rows: string[]; cols: string[]; cells: GridCell[] }) {
   const max = Math.max(0, ...p.cells.map((c) => c.value));
@@ -149,8 +149,8 @@ export function WeekGrid(p: { title: string; head: [string, string]; rows: strin
 }
 
 /**
- * Linha ou degraus ao longo do tempo, com marcador em cada ponto e marcas verticais nas ações feitas. Eixo começa em
- * zero; valor escrito no último ponto e no maior.
+ * Line or steps over time, with a marker on each point and vertical marks at actions done. Axis starts at
+ * zero; value written on the last point and on the highest.
  */
 export function Trend(p: { title: string; head: [string, string]; points: Point[]; step?: boolean; marks?: { index: number; label: string }[]; max?: number }) {
   const w = 640, h = 170, top = 22, bottom = 24, left = 6, right = 6;
@@ -188,7 +188,7 @@ export function Trend(p: { title: string; head: [string, string]; points: Point[
   );
 }
 
-/** Quadradinhos de dias, uma linha por semana (domingo a sábado); dia com uso em tom cheio, sem uso em tom de fundo. */
+/** Day squares, one row per week (Sunday to Saturday); a day with usage in full shade, without usage in background shade. */
 export function DayCalendar(p: { title: string; head: [string, string]; weekdays: string[]; days: { label: string; weekday: number; active: boolean; shown: string }[] }) {
   const first = p.days[0]?.weekday ?? 0;
   return (
@@ -203,7 +203,7 @@ export function DayCalendar(p: { title: string; head: [string, string]; weekdays
   );
 }
 
-/** Números grandes lado a lado, cada um com o que ele conta escrito embaixo. */
+/** Big numbers side by side, each with what it counts written below. */
 export function Stats(p: { items: { value: string; label: string }[] }) {
   return (
     <dl class="stats">
@@ -212,7 +212,7 @@ export function Stats(p: { items: { value: string; label: string }[] }) {
   );
 }
 
-/** Tabela visível (blocos "ver detalhes"): primeira coluna é o nome da linha; as demais, números alinhados. */
+/** Visible table ("see details" blocks): the first column is the row name; the others, aligned numbers. */
 export function Table(p: { caption: string; head: string[]; rows: string[][] }) {
   return (
     <table class="chart-table">
@@ -226,8 +226,8 @@ export function Table(p: { caption: string; head: string[]; rows: string[][] }) 
 const STACK_COLORS = ['var(--data-1)', 'var(--data-2)', 'var(--data-3)', 'var(--data-4)', 'var(--data-track)'];
 
 /**
- * Barras empilhadas de 100%, uma por linha (mês). A cor segue o nome (mesma posição na legenda em todas as linhas),
- * nunca a ordem do tamanho; a legenda escreve os nomes e a tabela traz os valores.
+ * 100% stacked bars, one per row (month). Color follows the name (same legend position in every row),
+ * never the size order; the legend writes the names and the table holds the values.
  */
 export function StackRows(p: { title: string; names: string[]; rows: { label: string; parts: { value: number; shown: string }[] }[]; head: [string, string] }) {
   return (

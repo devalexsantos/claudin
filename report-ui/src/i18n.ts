@@ -1,5 +1,5 @@
-// Ponte para o catálogo do núcleo (docs/09, seção 9.1; docs/14): uma fonte de texto para o resumo e para a página.
-// Nenhum texto de tela fica escrito aqui: tudo sai de `messages/en.ts` e `messages/pt-BR.ts`.
+// Bridge to the core message catalog (docs/09, section 9.1; docs/14): one text source for the summary and for the page.
+// No screen text is written here: everything comes from `messages/en.ts` and `messages/pt-BR.ts`.
 import { messagesFor } from '../../plugins/claudin/src/report/messages/index';
 import type { Messages, MessageId } from '../../plugins/claudin/src/report/messages/index';
 import type { Locale } from '../../plugins/claudin/src/model/locale';
@@ -10,7 +10,7 @@ import type { Headline } from '../../plugins/claudin/src/scale/ratings';
 export interface Texts {
   M: Messages;
   L: Locale;
-  /** Texto do catálogo, com valores já formatados. */
+  /** Catalog text, with values already formatted. */
   t: (id: MessageId, values?: Record<string, string | number>) => string;
   headline: (h: Headline) => string;
   int: (n: number) => string;

@@ -1,4 +1,4 @@
-// O que o programa sabe de cada conversa principal, para rotular e somar (sem conteúdo nenhum).
+// What the program knows about each main conversation, to label and sum (with no content at all).
 import type { Session } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { callCost } from '../pricing/cost';
@@ -31,7 +31,7 @@ export function sessionFacts(sessions: readonly Session[], projectOf: (projectPa
   return out.sort((a, b) => a.startedAt - b.startedAt || a.sessionId.localeCompare(b.sessionId));
 }
 
-/** Nome neutro de cada projeto ("A", "B"…), do mais caro para o mais barato no mês. */
+/** Neutral name of each project ("A", "B"…), from the most to the least expensive in the month. */
 export function projectLetters(facts: readonly SessionFacts[]): Map<string, number> {
   const cost = new Map<string, number>();
   for (const f of facts) cost.set(f.projectId, (cost.get(f.projectId) ?? 0) + (f.costByPeriod['30d'] ?? 0));

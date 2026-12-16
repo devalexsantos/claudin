@@ -1,4 +1,4 @@
-// Números das fórmulas de ganho (docs/05, seção 5.3) e dos gatilhos que leem as chamadas. Pura.
+// Numbers for the gain formulas (docs/05, section 5.3) and for the triggers that read the calls. Pure.
 import type { ModelCall, Session } from '../model/types';
 import type { PermissionRule } from '../model/safety';
 import type { SpendMetrics } from '../metrics/spend';
@@ -22,7 +22,7 @@ export function gainInputsOf(sessions: readonly Session[], spend: SpendMetrics, 
   const afterPause = coldResumesOf(sessions).filter((x) => x.cause === 'afterPause');
   const afterPauseExtra = afterPause.some((x) => x.extraCostUsd === null) ? null : afterPause.reduce((a, x) => a + (x.extraCostUsd ?? 0), 0);
 
-  // Modelo da conversa principal: o de maior custo; agentes auxiliares no mesmo modelo em mais da metade do custo deles.
+  // Main-conversation model: the costliest one; helper agents on the same model for more than half of their cost.
   const byModel = (list: ModelCall[]) => {
     const m = new Map<string, number>();
     for (const c of list) m.set(c.model, (m.get(c.model) ?? 0) + (callCost(c)?.total ?? 0));

@@ -1,6 +1,6 @@
-// Insights de gasto que não dependem de git (docs/04, seção 5.3): N2, N3, N4, N8, N15, N16.
-// Os minutos ativos de N2 vêm do Ritmo (P1, metrics/performance.ts).
-// Abaixo da amostra mínima o valor sai null ("sem dado suficiente"), nunca zero.
+// Usage insights that do not depend on git (docs/04, section 5.3): N2, N3, N4, N8, N15, N16.
+// The active minutes of N2 come from Pace (P1, metrics/performance.ts).
+// Below the minimum sample the value is null ("not enough data"), never zero.
 import type { Session } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { daysOf, localDayOf } from '../model/window';
@@ -13,10 +13,10 @@ import { baseContextOf, median } from './spend-details';
 export interface TopSession {
   rank: number;
   day: string;
-  /** Identificador do projeto, sem caminho: hash curto da pasta. */
+  /** Project identifier, without a path: short hash of the folder. */
   projectId: string;
   costUsd: number;
-  /** Volume da conversa no período, em tokens (para quem tem plano, D34). */
+  /** Conversation volume in the period, in tokens (for people on a plan, D34). */
   tokens: number;
   activeMinutes: number | null;
   maxContextTokens: number;
@@ -222,7 +222,7 @@ export function spendInsights(sessions: readonly Session[], w: TimeWindow, offse
   };
 }
 
-/** Contadores do período que o aceite confere: compactações, conversas em mais de um dia e ferramentas sem resultado. */
+/** Period counters that acceptance checks: compactions, conversations over more than one day and tools without a result. */
 export function periodCounters(sessions: readonly Session[], offsetAt: (at: number) => number): { compactions: number; multiDaySessions: number; unpairedToolUses: number; toolUses: number } {
   let compactions = 0;
   let multiDay = 0;
@@ -240,7 +240,7 @@ export function periodCounters(sessions: readonly Session[], offsetAt: (at: numb
   return { compactions, multiDaySessions: multiDay, unpairedToolUses: unpaired, toolUses: tools };
 }
 
-/** Totais por tokens, para quem precisa da mesma conta sem preço. */
+/** Totals in tokens, for whoever needs the same sum without a price. */
 export function tokensOf(sessions: readonly Session[]): number {
   return sessions.reduce((s, x) => s + x.calls.reduce((t, c) => t + totalTokens(c.tokens), 0), 0);
 }

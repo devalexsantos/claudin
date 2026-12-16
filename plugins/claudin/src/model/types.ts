@@ -1,9 +1,9 @@
-// Modelo comum (docs/02, seção 6). Sem conteúdo de conversa em nenhum tipo.
+// Common model (docs/02, section 6). No conversation content in any type.
 
 export type Pillar = 'spend' | 'performance' | 'safety';
 export type Rating = 'green' | 'yellow' | 'red' | 'unrated';
 
-/** Categorias de atividade, na ordem de avaliação (a primeira que casar vence). Classificação no Marco 2. */
+/** Activity categories, in evaluation order (the first that matches wins). Classification in M2. */
 export type Activity =
   | 'publish'
   | 'remote'
@@ -56,9 +56,9 @@ export interface ToolUse {
 export type CallAttribution = { kind: 'skill' | 'plugin' | 'mcp-server' | 'subagent-type'; name: string };
 
 /**
- * Chamada feita fora da conversa, gravada em `subagents/model-calls/` (Q33): análise do ClaudIn,
- * compactação do próprio Claude ou chamada de outro plugin. Entra no gasto; não entra nas medidas
- * de conversa (contexto, ritmo, pedidos da pessoa). Decisão D35.
+ * A call made outside the conversation, recorded in `subagents/model-calls/` (Q33): a ClaudIn analysis,
+ * Claude's own compaction or a call from another plugin. It counts in usage; it does not count in the
+ * conversation measures (context, pace, the person's requests). Decision D35.
  */
 export type SideCallSource = 'claudin' | 'compaction' | 'plugin';
 
@@ -76,7 +76,7 @@ export interface ModelCall {
   attributedTo: CallAttribution | null;
   speed: 'standard' | 'fast' | 'unknown';
   toolUses: ToolUse[];
-  /** Só nas chamadas de fora da conversa. */
+  /** Only in calls from outside the conversation. */
   side?: SideCallSource;
 }
 
@@ -84,12 +84,12 @@ export type TimelineEventKind = 'user-prompt' | 'assistant' | 'tool-result' | 'c
 
 export interface TimelineEvent { at: number; kind: TimelineEventKind }
 
-/** Segredo visto no histórico: tipo, instante da linha e se é provável. */
+/** Secret seen in the history: kind, instant of the line and whether it is likely. */
 export interface SecretSeen { type: string; at: number; likely: boolean }
 
 export interface Session {
   id: string;
-  /** Pasta de trabalho predominante. Vazio quando não se sabe. */
+  /** Predominant working folder. Empty when unknown. */
   projectPath: string;
   startedAt: number;
   startedInWindow: boolean;
@@ -97,15 +97,15 @@ export interface Session {
   timeline: TimelineEvent[];
   permissionModes: Record<string, number>;
   compactions: number;
-  /** Primeira chamada da conversa principal, mesmo fora do período (G5). */
+  /** First call of the main conversation, even outside the period (G5). */
   firstMainCallId: string | null;
-  /** Instante da última chamada da conversa principal antes do período (G6). */
+  /** Instant of the last main-conversation call before the period (G6). */
   priorMainCallAt: number | null;
-  /** Instantes de todas as compactações da conversa, dentro e fora do período (G6). */
+  /** Instants of all the conversation's compactions, inside and outside the period (G6). */
   compactionTimes: number[];
-  /** Dias locais em que a conversa teve chamada, em todo o histórico lido (N2). */
+  /** Local days on which the conversation had a call, across the whole history read (N2). */
   daysWithCalls: number;
-  /** Segredos vistos no histórico da conversa, dentro do período (S8). */
+  /** Secrets seen in the conversation's history, within the period (S8). */
   secrets: SecretSeen[];
 }
 
@@ -116,10 +116,10 @@ export interface FileCounters {
   unpairedToolUses: number;
 }
 
-/** O que sobra de um arquivo de conversa depois de lido. Vai para o cache. Sem conteúdo. */
+/** What remains of a conversation file after it is read. Goes to the cache. No content. */
 export interface FileRecords {
   schemaVersion: 1;
-  /** Versão do leitor: cache gravado por outra versão é relido. */
+  /** Reader version: a cache written by another version is reread. */
   parserVersion: number;
   sessionId: string;
   isSubagentFile: boolean;
@@ -128,10 +128,10 @@ export interface FileRecords {
   permissionModes: Record<string, number>;
   cwdCounts: Record<string, number>;
   compactions: number;
-  /** Segredos vistos na leitura (S8): só tipo, instante e se é provável. Nunca o valor. */
+  /** Secrets seen during reading (S8): only kind, instant and whether it is likely. Never the value. */
   secretsSeen: SecretSeen[];
   counters: FileCounters;
-  /** true quando a validade do cache não pôde ser separada em alguma chamada (docs/03, seção 1.4, regra 10). */
+  /** true when the cache duration could not be split in some call (docs/03, section 1.4, rule 10). */
   cacheSplitUnknown: boolean;
 }
 
@@ -145,13 +145,13 @@ export interface Diagnostics {
   unpairedToolUses: number;
   unpricedCalls: number;
   syncIncomplete: boolean;
-  /** Ids de nota (não texto livre): o relatório traduz pelo catálogo. */
+  /** Note ids (not free text): the report translates them through the catalog. */
   notes: string[];
 }
 
 export interface RunContext {
   now: number;
-  /** Quanto somar ao UTC para chegar à hora local, em minutos. Brasília = -180. */
+  /** How much to add to UTC to get local time, in minutes. Brasília = -180. */
   utcOffsetMinutes(at: number): number;
   home: string;
   claudeDir: string;

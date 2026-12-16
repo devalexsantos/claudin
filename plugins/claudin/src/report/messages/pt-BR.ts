@@ -1,6 +1,6 @@
-// Todo texto que a pessoa lê, em português do Brasil. Regras de escrita: docs/05, seção 1
-// (sem "token", "cache", "commit"...). O catálogo em inglês (en.ts) tem as mesmas chaves (docs/14).
-// Os comandos ficam sempre em inglês, nos dois catálogos.
+// Every text a person reads, in Brazilian Portuguese. Writing rules: docs/05, section 1
+// (no "token", "cache", "commit"...). The English catalog (en.ts) has the same keys (docs/14).
+// Commands are always in English, in both catalogs.
 
 export const PT_BR = {
   'command.description': 'Relatório do seu trabalho com o Claude: uso de tokens, ritmo e segurança',
@@ -102,7 +102,7 @@ export const PT_BR = {
   'debug.following': 'Em acompanhamento',
   'debug.numbers': 'Números medidos',
 
-  // O que o Claude diz (A6, Marco 6): rótulos de lista fechada do /insights, traduzidos por tabela.
+  // What Claude says (A6, M6): closed-list labels from /insights, translated by table.
   'own.outcome.fully_achieved': 'Conseguiu tudo',
   'own.outcome.mostly_achieved': 'Conseguiu quase tudo',
   'own.outcome.partially_achieved': 'Conseguiu uma parte',
@@ -150,7 +150,7 @@ export const PT_BR = {
   'own.friction.slow_or_verbose': 'Demorou ou falou demais',
   'own.friction.other': 'Outro',
 
-  // Régua, frases, ações, glossário e estados especiais (Marco 7; docs/05).
+  // Scale, sentences, actions, glossary and special states (M7; docs/05).
   'rating.green': 'VERDE',
   'rating.yellow': 'AMARELO',
   'rating.red': 'VERMELHO',

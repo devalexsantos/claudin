@@ -1,4 +1,4 @@
-// Gasto, parte 2 (docs/04, seção 1): G5 peso de partida, G6 releitura depois de pausa, G7 custo por atividade, A1.
+// Usage, part 2 (docs/04, section 1): G5 starting weight, G6 rereading after a pause, G7 cost per activity, A1.
 import type { Activity, ModelCall, Session } from '../model/types';
 import { appliedPrices, callCost } from '../pricing/cost';
 import { ACTIVITY_ORDER } from '../classify/tables';
@@ -15,7 +15,7 @@ export interface ColdResumes {
 
 export interface ActivityShare { activity: Activity; calls: number; tokensPct: number; costPct: number | null }
 
-/** A2: parte do gasto por extensão. `name` é o nome do servidor, da skill ou do tipo de agente, nunca caminho. */
+/** A2: share of usage per extension. `name` is the name of the server, the skill or the agent type, never a path. */
 export interface ExtensionShare { kind: 'mcp-server' | 'skill' | 'plugin' | 'subagent-type'; name: string; calls: number; tokensPct: number; costPct: number | null }
 
 export interface WhereItWent { rereadAfterPausePct: number; helpersPct: number; longConversationsPct: number; restPct: number }
@@ -25,11 +25,11 @@ export interface SpendDetails {
   coldResumes: ColdResumes;
   byActivity: ActivityShare[];
   whereItWent: WhereItWent | null;
-  /** A2: as cinco extensões que mais pesam; vazio quando nenhuma chamada passou por extensão. */
+  /** A2: the five heaviest extensions; empty when no call went through an extension. */
   extensions: ExtensionShare[];
 }
 
-/** Mínimo de conversas para G5 e N15. */
+/** Minimum conversations for G5 and N15. */
 export const MIN_BASE_SESSIONS = 3;
 const PAUSE_MS = 5 * 60_000;
 const COLD_MIN_CONTEXT = 50_000;
@@ -41,7 +41,7 @@ export function median(values: readonly number[]): number | null {
   return v.length % 2 === 1 ? (v[mid] as number) : ((v[mid - 1] as number) + (v[mid] as number)) / 2;
 }
 
-/** G5: contexto da primeira chamada da conversa principal, para conversas iniciadas no período. */
+/** G5: context of the first main-conversation call, for conversations started in the period. */
 export function baseContextOf(sessions: readonly Session[]): { values: Map<string, number>; summary: BaseContext } {
   const values = new Map<string, number>();
   for (const s of sessions) {
@@ -59,7 +59,7 @@ export function baseContextOf(sessions: readonly Session[]): { values: Map<strin
 
 export interface ColdResume { call: ModelCall; extraCostUsd: number | null; cause: 'afterPause' | 'afterCompaction' | 'other'; gapMs: number }
 
-/** G6: releituras da conversa principal (fora a primeira chamada), com custo a mais e causa. */
+/** G6: rereads of the main conversation (except the first call), with extra cost and cause. */
 export function coldResumesOf(sessions: readonly Session[]): ColdResume[] {
   const out: ColdResume[] = [];
   for (const s of sessions) {
@@ -81,7 +81,7 @@ export function coldResumesOf(sessions: readonly Session[]): ColdResume[] {
   return out;
 }
 
-/** Atividades de uma chamada: a de cada ferramenta pedida; sem ferramenta, `conversation`. */
+/** Activities of a call: that of each tool requested; with no tool, `conversation`. */
 export function activitiesOf(c: ModelCall): Activity[] {
   return c.toolUses.length === 0 ? ['conversation'] : c.toolUses.map((t) => t.activity);
 }
@@ -120,8 +120,8 @@ export function spendDetails(sessions: readonly Session[], priced: boolean): Spe
     })
     .sort((x, y) => (y.costPct ?? y.tokensPct) - (x.costPct ?? x.tokensPct));
 
-  // A2 (docs/04, seção 5): chamada atribuída (skill, servidor, tipo de agente) vai inteira para ela; sem
-  // atribuição, a parte de cada ferramenta de servidor de extensão, dividida como em G7.
+  // A2 (docs/04, section 5): an attributed call (skill, server, agent type) goes entirely to it; without
+  // attribution, the share of each extension-server tool, split as in G7.
   const ext = new Map<string, { kind: ExtensionShare['kind']; name: string; calls: number; tokens: number; cost: number }>();
   const addExt = (kind: ExtensionShare['kind'], name: string, share: number, c: ModelCall) => {
     const key = `${kind}:${name}`;
@@ -150,7 +150,7 @@ export function spendDetails(sessions: readonly Session[], priced: boolean): Spe
   const byCause = { afterPause: 0, afterCompaction: 0, other: 0 };
   for (const r of cold) byCause[r.cause] += 1;
 
-  // A1: cada chamada numa fatia, na ordem; da releitura só entra o que custou a mais.
+  // A1: each call in one slice, in order; of a reread, only the extra cost counts.
   let whereItWent: WhereItWent | null = null;
   if (priced && totalCost > 0) {
     const extraByCall = new Map<ModelCall, number>();

@@ -1,5 +1,5 @@
-// Registros de todos os arquivos → chamadas únicas e conversas (docs/03, seção 1.4).
-// A deduplicação vale para o conjunto inteiro, depois de juntar todos os arquivos.
+// Records from all files → unique calls and conversations (docs/03, section 1.4).
+// Deduplication applies to the whole set, after joining all the files.
 import type { FileRecords, ModelCall, SecretSeen, Session, TimelineEvent } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { inWindow } from '../model/window';
@@ -12,16 +12,16 @@ export interface SessionInfo {
   timeline: TimelineEvent[];
   permissionModes: Record<string, number>;
   compactions: number;
-  /** true quando existe o arquivo principal da conversa (e não só agentes auxiliares). */
+  /** true when the conversation's main file exists (and not only helper agents). */
   hasMainFile: boolean;
   secrets: SecretSeen[];
 }
 
 export interface Assembled {
-  /** Cada chamada uma vez, em ordem de instante. */
+  /** Each call once, in instant order. */
   calls: ModelCall[];
   sessions: Map<string, SessionInfo>;
-  /** Linhas do mesmo message.id vistas em mais de um arquivo. */
+  /** Lines with the same message.id seen in more than one file. */
   crossFileDuplicates: number;
 }
 
@@ -29,7 +29,7 @@ function addCounts(into: Record<string, number>, from: Record<string, number>): 
   for (const [k, v] of Object.entries(from)) into[k] = (into[k] ?? 0) + v;
 }
 
-/** Pasta predominante; caminho com caractere de substituição (corte de leitura) não conta. */
+/** Predominant folder; a path with a replacement character (read cut) does not count. */
 function predominantPath(counts: Record<string, number>): string {
   let best = '';
   let bestN = 0;
@@ -44,8 +44,8 @@ function predominantPath(counts: Record<string, number>): string {
 }
 
 export function assemble(records: readonly FileRecords[]): Assembled {
-  // Arquivo principal antes de agente auxiliar; depois pelo primeiro instante. Assim a primeira
-  // ocorrência de uma chamada repetida define a conversa dela.
+  // Main file before helper agent; then by first instant. That way the first
+  // occurrence of a repeated call defines its conversation.
   const ordered = [...records].sort((a, b) => {
     if (a.isSubagentFile !== b.isSubagentFile) return a.isSubagentFile ? 1 : -1;
     const fa = a.calls[0]?.at ?? a.timeline[0]?.at ?? Number.MAX_SAFE_INTEGER;
@@ -67,7 +67,7 @@ export function assemble(records: readonly FileRecords[]): Assembled {
     }
     if (!r.isSubagentFile) s.hasMainFile = true;
     if (!r.isSubagentFile) {
-      // Conversa retomada repete eventos antigos em arquivo novo: cada evento conta uma vez, na primeira conversa que o trouxe.
+      // A resumed conversation repeats old events in a new file: each event counts once, in the first conversation that brought it.
       for (const ev of r.timeline) {
         const key = `${ev.kind}:${ev.at}`;
         if (seenEvents.has(key)) continue;
@@ -100,21 +100,21 @@ export function assemble(records: readonly FileRecords[]): Assembled {
   return { calls, sessions, crossFileDuplicates };
 }
 
-/** Chamadas de fora da conversa no período (D35), com a pasta da conversa de onde saíram, para o escopo. */
+/** Calls from outside the conversation in the period (D35), with the folder of the conversation they came from, for the scope. */
 export function sideCallsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null): { call: ModelCall; projectPath: string }[] {
   return a.calls
     .filter((c) => c.side !== undefined && inWindow(c.at, w) && c.sessionId !== excludeSession)
     .map((call) => ({ call, projectPath: a.sessions.get(call.sessionId)?.projectPath ?? '' }));
 }
 
-/** As conversas do período: as que têm ao menos uma chamada nele, com só as chamadas dele. */
+/** The period's conversations: those with at least one call in it, with only its calls. */
 export function sessionsIn(a: Assembled, w: TimeWindow, excludeSession: string | null = null, dayOf: (at: number) => string = (at) => new Date(at).toISOString().slice(0, 10)): Session[] {
   const bySession = new Map<string, ModelCall[]>();
   const firstMain = new Map<string, string>();
   const priorMain = new Map<string, number>();
   const days = new Map<string, Set<string>>();
   for (const c of a.calls) {
-    if (c.side !== undefined) continue; // fora da conversa: só no gasto (sideCallsIn)
+    if (c.side !== undefined) continue; // outside the conversation: only in usage (sideCallsIn)
     if (!c.isSubagent) {
       if (!firstMain.has(c.sessionId)) firstMain.set(c.sessionId, c.callId);
       if (c.at < w.from) priorMain.set(c.sessionId, c.at);

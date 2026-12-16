@@ -1,6 +1,6 @@
-// Número de destaque que conta de zero ao valor na primeira vez que aparece (docs/09, seção 7): até 600 ms,
-// sem laço, uma vez por chave na vida da página. Com menos movimento, ou já visto, aparece pronto.
-// O leitor de tela recebe só o texto final.
+// Highlight number that counts from zero to the value the first time it appears (docs/09, section 7): up to 600 ms,
+// no loop, once per key for the page's lifetime. With reduced motion, or already seen, it appears final.
+// The screen reader gets only the final text.
 import { useEffect, useState } from 'preact/hooks';
 
 const seen = new Set<string>();

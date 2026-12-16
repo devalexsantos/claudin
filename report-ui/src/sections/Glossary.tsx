@@ -1,4 +1,4 @@
-// Glossário (docs/09, seção 4.8): os termos de docs/05, seção 7, com busca simples por texto.
+// Glossary (docs/09, section 4.8): the terms from docs/05, section 7, with simple text search.
 import { useState } from 'preact/hooks';
 import { useTexts } from '../context';
 import type { MessageId } from '../i18n';

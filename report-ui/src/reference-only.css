@@ -1,4 +1,4 @@
-/* Só a página de referência: duas pranchas lado a lado, uma em cada tema. */
+/* Reference page only: two boards side by side, one in each theme. */
 .ref-root { display: grid; grid-template-columns: 1fr 1fr; }
 .ref-sheet { padding: 32px; background: var(--bg); color: var(--ink); min-width: 0; }
 .ref-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

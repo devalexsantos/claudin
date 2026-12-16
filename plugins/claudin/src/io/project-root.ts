@@ -1,5 +1,5 @@
-// Qual é o projeto da sessão (docs/13, seção 3.1): raiz do git e cópias de trabalho; sem git, a própria pasta.
-// Só leitura: `git rev-parse` e `git worktree list` não mudam nada no repositório.
+// Which project the session is in (docs/13, section 3.1): git root and worktrees; without git, the folder itself.
+// Read-only: `git rev-parse` and `git worktree list` change nothing in the repository.
 import type { Host } from '../host/types';
 import type { Scope } from '../model/scope';
 import { isNeverProject, projectScope } from '../model/scope';
@@ -10,7 +10,7 @@ async function git($: Host, cwd: string, sub: string, args: readonly string[]): 
   return out.length > 0 ? out : null;
 }
 
-/** Caminhos das cópias de trabalho, na ordem do git: a primeira é a principal. */
+/** Paths of the worktrees, in git order: the first is the main one. */
 export function worktreePaths(porcelain: string): string[] {
   const out: string[] = [];
   for (const line of porcelain.split('\n')) {
@@ -22,7 +22,7 @@ export function worktreePaths(porcelain: string): string[] {
   return out;
 }
 
-/** null: a pasta não é projeto (pasta pessoal, raiz do disco ou desconhecida). */
+/** null: the folder is not a project (home folder, disk root or unknown). */
 export async function resolveProject($: Host, home: string): Promise<Scope | null> {
   let cwd = '';
   try {
@@ -38,16 +38,16 @@ export async function resolveProject($: Host, home: string): Promise<Scope | nul
   const trees = list ? worktreePaths(list) : [];
   const main = trees[0] ?? top;
   if (isNeverProject(main, home)) return null;
-  // O git devolve o caminho real; as conversas guardam a pasta como a sessão a viu (com atalho, como
-  // /var → /private/var no macOS). Cada raiz entra também na grafia da sessão.
+  // git returns the real path; conversations keep the folder as the session saw it (with a shortcut, like
+  // /var → /private/var on macOS). Each root also goes in with the session's spelling.
   const spelledTop = prefix ? cwd.replace(/[\\/]+(?![\s\S])/, '').slice(0, -prefix.replace(/[\\/]+(?![\s\S])/, '').length - 1) : cwd;
   const roots = [top, ...trees.slice(1)];
   return projectScope(main, [...roots, ...respell([main, ...roots], top, spelledTop)]);
 }
 
 /**
- * Mesmas pastas na grafia da sessão: `real` e `spelled` são a mesma pasta escrita de dois jeitos; a
- * parte do começo que difere é trocada em cada caminho que começa por ela.
+ * Same folders in the session's spelling: `real` and `spelled` are the same folder written two ways; the
+ * leading part that differs is replaced in each path that starts with it.
  */
 export function respell(paths: readonly string[], real: string, spelled: string): string[] {
   if (real === spelled) return [];

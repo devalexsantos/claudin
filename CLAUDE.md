@@ -1,84 +1,84 @@
 # ClaudIn
 
-Plugin do Claude Code (do tipo mod) que gera, na máquina do usuário, um relatório em HTML sobre o trabalho dele com o Claude: gasto, ritmo e segurança. É uma releitura das telas de uso e de insights do próprio Claude para quem **nunca viu código**, em português, com visual caprichado e insights novos. Os números saem de um programa; as análises com IA usam **o Claude do próprio usuário**, com consentimento. Gratuito e de código aberto (MIT), distribuído pelo repositório `devalexsantos/claudin` (`docs/15`). O plano está em `plan.md`; o estado atual, em `PROGRESSO.md`.
+A Claude Code plugin (a mod) that builds, on the user's computer, an HTML report about their work with Claude: token usage and savings, pace and safety. It is a rereading of Claude's own usage and insights screens for people who have **never seen code**, in English and Brazilian Portuguese, with a careful look and new insights. The numbers come from a program; the AI analyses use **the user's own Claude**, with consent. Free and open source (MIT), distributed from the `devalexsantos/claudin` repository (`docs/15-open-source.md`).
 
-## Antes de qualquer coisa
+## Before anything
 
-1. Leia `PROGRESSO.md` para saber em que marco estamos.
-2. Leia em `plan.md` só a seção do marco atual e os documentos que ela indica.
-3. Um marco por conversa. Ao terminar, atualize `PROGRESSO.md`, faça o commit e pare.
+1. Read `docs/ROADMAP.md` to see where the project is, and `CHANGELOG.md` for what changed recently.
+2. Read only the documents in `docs/` that your change touches. Decisions (D1…D37 and the founding decisions) are in `docs/decisions.md`.
+3. One milestone or one change per conversation. When done, update `docs/ROADMAP.md` or `CHANGELOG.md`, commit, and stop.
 
-## Regras que não se negociam
+## Rules that are not negotiable
 
-Detalhe em `docs/08-seguranca-e-privacidade.md`.
+Details in `docs/08-security-and-privacy.md`.
 
-- O produto **só lê**. Só escreve em `~/.claudin/`, que não é `~/.claude/`: a pasta do Claude nunca é alterada.
-- **Nada passa por nós.** Nenhuma rede: o mod não usa `$.http` (versão aberta, `docs/15`).
-- **A IA é a do usuário, só com consentimento gravado.** `$.model.complete` em um arquivo só (`src/io/model.ts`), nas faixas rápida e equilibrada. `$.model.fork` nunca.
-- **A IA lê pouco**: o que o usuário digitou (cortado e limpo por `ai/excerpts.ts` e `ai/redact.ts`), os números do relatório e os textos do `/insights`. Nunca respostas da IA, saída de ferramenta, arquivo, comando ou configuração.
-- **Nenhum número vem da IA.** IA não entra em nota nem em ganho estimado. O relatório funciona sem ela.
-- **Três ganchos** (`session.start`, `command.run` e `ui.render`) e só as chamadas da lista permitida (`docs/06`, seção 6).
-- **Nenhum conteúdo fora dos blocos de IA** (texto de conversa, código, argumento de comando, caminho de arquivo editado) em nenhuma saída, registro ou arquivo. **Valor de segredo, em lugar nenhum**, nem em pedido ao modelo.
-- O que a IA escreve fica em `~/.claudin/ai/`, em `last.json` e em blocos marcados do relatório. Nunca no resumo da conversa, em aviso, em painel, em registro diário, em `errors.log` nem no relatório anônimo.
-- O produto **nunca diz que algo está seguro** e **nunca diz por que** algo aconteceu.
-- Esta máquina tem conversas reais, inclusive de cliente. **Não imprima conteúdo de histórico real**; use a sondagem (`npm run probe`), que só mostra nomes de campo e contagens.
-- **O que a IA escreve sobre histórico real também é conteúdo.** Não leia nem imprima `~/.claudin/ai/`, `last.json` ou o `report.html` do dono. Quem avalia as análises nos dados reais é o dono.
-- **Modelo de verdade só com a decisão D19**, só com texto inventado, anotando quantas chamadas foram. No dia a dia, os testes usam o modelo de mentira (`dev/node-host/fake-model.ts`).
-- **Nenhuma linha de histórico real entra no repositório.** Históricos de teste são fabricados.
-- **Não altere a configuração do Claude desta máquina** (permissões, modo, ganchos). A pasta do mod é protegida de propósito.
-- **Não publique nada, não crie conta, não toque em dinheiro nem em segredo de venda.** Prepare e avise o dono.
-- Teste que falha não é desligado nem afrouxado. Número de aceite que não bate é investigado, não forçado.
+- The product **only reads**. It writes only to `~/.claudin/`, which is not `~/.claude/`: Claude's folder is never changed.
+- **Nothing goes through us. No network:** the mod never calls `$.http` (a test enforces it).
+- **The AI is the user's own, only with recorded consent.** `$.model.complete` lives in a single file (`src/io/model.ts`), on the fast and balanced tiers. `$.model.fork` never.
+- **The AI reads little:** what the user typed (trimmed and cleaned by `ai/excerpts.ts` and `ai/redact.ts`), the report's numbers and the `/insights` texts. Never AI answers, tool output, files, commands or settings.
+- **No number comes from the AI.** The AI never enters a rating or an estimated gain. The report works without it.
+- **Three hooks** (`session.start`, `command.run` and `ui.render`) and only the calls in the allowlist (`docs/06`, section 6; `dev/mod-allowlist.json`).
+- **No content outside the AI blocks** (conversation text, code, command arguments, edited file paths) in any output, log or file. **Secret values, nowhere**, not even in a request to the model.
+- What the AI writes stays in `~/.claudin/ai/`, in `last.json` and in marked blocks of the report. Never in the conversation summary, a toast, a panel, the daily record, `errors.log` or the anonymous report.
+- The product **never says something is safe** and **never says why** something happened.
+- **Never print, commit or send real history.** Your machine may hold real conversations, including other people's. Use the probe (`npm run probe`), which shows only field names and counts.
+- **What the AI writes about real history is content too.** Don't read or print `~/.claudin/ai/`, `last.json` or a real `report.html`. Only the person who owns that history evaluates the analyses on it.
+- **The real model only under decision D19**, only with made-up text, writing down how many calls were made. Day to day, tests use the fake model (`dev/node-host/fake-model.ts`).
+- **No line of real history goes into the repository.** Test histories are made up.
+- **Don't change Claude's configuration on the machine** (permissions, mode, hooks).
+- **Don't publish anything, create accounts, or touch money or secrets.** Prepare and tell the maintainer.
+- A failing test is never turned off or loosened. An acceptance number that doesn't match is investigated, not forced.
 
-## Como o código é
+## How the code is
 
-- **Regras do código de um mod** (`docs/02`, seção 3): módulos ES com `import` relativo; toda chamada escrita por extenso (`$.fs.read(...)`); função que recebe `$` é `export function` no nível mais alto; nada de `const fs = $.fs`; nome de evento em texto literal; sem APIs do Node; sem `setTimeout`.
-- **`$` só em `hooks/register.ts`, `src/app/` e `src/io/`.** Todo o resto é função pura, inclusive `src/ai/`: ele monta o pedido e confere a resposta; quem chama o modelo é `io/model.ts`.
-- **A resposta do modelo é dado.** Interpretar como JSON, conferir campo a campo, cortar no limite, mostrar como texto. Nunca vira instrução, marcação, caminho ou comando.
-- **Instrução para a IA é código com teste**: cada uma mora em `src/ai/prompts/`, é comparada com um texto guardado, e mudar uma sobe `labelVersion`.
-- TypeScript com `strict` e só sintaxe apagável (sem `enum`, sem `namespace`). Imports relativos **sem extensão** (`'./x'`): a validação do Claude Code acusa TS5097 em `'./x.ts'` (Marco 0).
-- Código, identificadores e chaves de JSON em inglês. **Comandos em inglês.** Todo texto que o usuário lê existe em inglês e em português do Brasil, com as mesmas chaves, em `plugins/claudin/src/report/messages/` (`en.ts` e `pt-BR.ts`, a partir do Marco 3.6; regras em `docs/14`).
-- Nada de pacote do npm dentro de `plugins/claudin/`. Nada de `package.json` lá.
-- A interface do relatório (`report-ui/`) não calcula métrica e não faz pedido de rede.
-- Dependência nova de desenvolvimento precisa de justificativa em `PROGRESSO.md`.
-- Glossário de termos do produto para nomes no código: `docs/02`, seção 5.
+- **Mod code rules** (`docs/02`, section 3): ES modules with relative `import`; every call written out (`$.fs.read(...)`); a function that receives `$` is an `export function` at the top level; no `const fs = $.fs`; event names as string literals; no Node APIs; no `setTimeout`.
+- **`$` only in `hooks/register.ts`, `src/app/` and `src/io/`.** Everything else is pure functions, including `src/ai/`: it builds the request and checks the answer; `io/model.ts` calls the model.
+- **The model's answer is data.** Parse it as JSON, check it field by field, cut it at the limit, show it as text. It never becomes an instruction, markup, a path or a command.
+- **An instruction to the AI is code with a test:** each one lives in `src/ai/prompts/`, is compared against a stored text, and changing one bumps `labelVersion`.
+- TypeScript `strict`, erasable syntax only (no `enum`, no `namespace`). Relative imports **without extension** (`'./x'`): Claude Code's validation reports TS5097 on `'./x.ts'` (M0).
+- Code, identifiers, JSON keys, comments, test names and commit messages in English. **Commands in English.** Every text the user reads exists in English and Brazilian Portuguese, with the same keys, in `plugins/claudin/src/report/messages/` (`en.ts` and `pt-BR.ts`; rules in `docs/14`).
+- No npm package inside `plugins/claudin/`. No `package.json` there.
+- The report interface (`report-ui/`) computes no metric and makes no network request.
+- A new development dependency needs a reason in the commit or pull request.
+- Glossary of product terms for names in code: `docs/02`, section 5.
 
-## Para quem é o texto
+## Who the text is for
 
-Quem lê o relatório não sabe o que é token, cache, commit ou terminal, em nenhum dos dois idiomas. Antes de escrever qualquer frase de tela, releia `docs/05`, seção 1. Palavra nova entra primeiro no glossário. As mesmas regras valem para o que pedimos que a IA escreva: estão dentro das instruções de `docs/12`.
+People who read the report don't know what a token, a cache, a commit or a terminal is, in either language. Before writing any sentence that appears on screen, reread `docs/05`, section 1. A new word goes into the glossary first. The same rules apply to what we ask the AI to write: they are inside the instructions of `docs/12`.
 
-### O argumento é economia de tokens (decisão D36)
+### The argument is token savings (decision D36)
 
-Mostrar gasto em dólar dá a quem lê a sensação de que está pagando algo a mais. Por isso, o relatório e tudo o que se construir depois falam em **economia de tokens**: quanto dá para economizar e quanto já foi economizado. Isso também é o argumento de venda.
+Showing spend in dollars makes readers feel they are paying something extra. So the report, and everything built after it, talks about **token savings**: how much can be saved and how much has been saved.
 
-- Fale em **porcentagem do uso e em tokens**, para todos, pague a pessoa por plano ou pelo uso. Quem tem plano vê também a parte do limite.
-- **Dólar fica só em "ver detalhes" do Uso de tokens e no Sobre**, sempre como preço de tabela. Nunca aparece em destaque, nota, resumo da conversa, aviso, painel ou análise com IA.
-- Sempre que der, a funcionalidade, a tela ou a frase nova deve responder **"quanto isso economiza?"**. Use "uso" e "economia" no lugar de "gasto" e "custo".
-- A regra detalhada está em `docs/05`, seção 1, regras 3 e 10.
+- Talk in **share of usage and in tokens**, for everyone, whether they pay by plan or by usage. People on a plan also see the share of the limit.
+- **Dollars only in "see details" of Token usage and in About**, always as list price. Never in a headline, rating, conversation summary, toast, panel or AI analysis.
+- Whenever possible, a new feature, screen or sentence should answer **"how much does this save?"**. Use "usage" and "savings" rather than "spend" and "cost".
+- The detailed rule is in `docs/05`, section 1, rules 3 and 10.
 
-## Comandos
+## Commands
 
-Dentro de `dev/`:
+Inside `dev/`:
 
-| Comando | Faz |
+| Command | Does |
 | :- | :- |
-| `npm run check` | tipos, testes, testes do mod, lista permitida e arquivos gerados em dia. Tem de passar antes de todo commit |
-| `npm test` | vitest: unitários, dourados, privacidade, paridade, análises com o modelo de mentira |
-| `npm run test:mod` | `claude plugin test` dentro de `plugins/claudin/` |
-| `npm run validate` | `claude plugin validate` e conferência da lista permitida |
-| `npm run build` | compila o relatório e gera `template.generated.ts`, `prices.generated.ts` e `version.ts` |
-| `npm run probe` | sondagem do formato real, sem conteúdo |
-| `npm run acceptance` | aceite contra o Teste 2 (precisa da amostra local; roda com as análises com IA desligadas) |
-| `npm run eval:ai` | avaliação das análises com o modelo de verdade, sobre o conjunto sintético. **Gasta o plano do dono: só com a decisão D19** |
+| `npm run check` | types, tests, mod tests, allowlist and generated files up to date. Must pass before every commit |
+| `npm test` | vitest: unit, golden, privacy, parity, AI analyses with the fake model |
+| `npm run test:mod` | `claude plugin test` inside `plugins/claudin/` |
+| `npm run validate` | `claude plugin validate` and the allowlist check |
+| `npm run build` | builds the report and generates `template.generated.ts`, `prices.generated.ts` and `version.ts` |
+| `npm run probe` | probe of the real format, without content |
+| `npm run acceptance` | acceptance against the maintainer's local reference sample (Test 2; runs with the AI analyses off) |
+| `npm run eval:ai` | evaluation of the analyses with the real model, on the synthetic set. **Uses the maintainer's plan: only under decision D19** |
 
-Rodar de verdade, sem abrir conversa: `claude -p "/claudin" --plugin-dir ./plugins/claudin`. Com `CLAUDIN_HOME` apontando para uma pasta de teste sem consentimento gravado, essa execução não chama o modelo.
+Run it for real, without opening a conversation: `claude -p "/claudin" --plugin-dir ./plugins/claudin`. With `CLAUDIN_HOME` pointing to a test folder with no recorded consent, that run never calls the model. The report in that folder is built from real history: delete it without opening it.
 
-Não edite à mão os arquivos `*.generated.ts` nem `version.ts`.
+Never edit `*.generated.ts` or `version.ts` by hand.
 
-## Quando parar e perguntar
+## When to stop and ask
 
-- Decisão marcada como "do dono" em `plan.md`, seção 3, que bloqueia o marco e não tem resposta.
-- Qualquer coisa que exija copiar, mover ou apagar histórico real.
-- Qualquer chamada ao modelo de verdade que não esteja coberta pela decisão D19, e qualquer vontade de mandar ao modelo algo além do que `docs/12`, seção 4, permite.
-- Divergência entre o que a máquina mostra e o que os documentos dizem que mude uma métrica, uma regra de privacidade ou o desenho do mod.
-- Qualquer coisa que precise de um valor que só o dono tem (conta, chave, pagamento).
-- Qualquer ação que saia desta máquina.
+- A decision that belongs to the maintainer, that blocks the work and has no answer in `docs/decisions.md`.
+- Anything that requires copying, moving or deleting real history.
+- Any call to the real model not covered by decision D19, and any wish to send the model more than `docs/12`, section 4, allows.
+- A difference between what the machine shows and what the documents say that would change a metric, a privacy rule or the mod's design.
+- Anything that needs a value only the maintainer has (account, key, payment).
+- Any action that leaves this machine.

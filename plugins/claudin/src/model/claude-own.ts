@@ -1,12 +1,12 @@
-// O que o próprio Claude já calcula (docs/03, seção 2; docs/04, seção 5.2: A4, A5, A6).
-// Só números e rótulos de lista fechada. Nenhum texto livre e nunca o primeiro pedido da conversa.
+// What Claude itself already computes (docs/03, section 2; docs/04, section 5.2: A4, A5, A6).
+// Only numbers and closed-list labels. No free text and never the conversation's first request.
 
 export interface PlanWindow {
-  /** `five_hour`, `seven_day` ou `spend_limit`. */
+  /** `five_hour`, `seven_day` or `spend_limit`. */
   id: string;
   usedPct: number;
   resetsAt: string | null;
-  /** "Nesse ritmo você chega a X% antes do reinício": só com 20% da janela decorrida; até 999. */
+  /** "At this pace you reach X% before the reset": only with 20% of the window elapsed; up to 999. */
   projectedPct: number | null;
 }
 
@@ -15,18 +15,18 @@ export interface PlanLimits {
   windows: PlanWindow[];
 }
 
-/** A5: "desde que você começou", pela contagem do próprio Claude (`stats-cache.json`). Aproximação. */
+/** A5: "since you started", from Claude's own count (`stats-cache.json`). An approximation. */
 export interface AllTime {
   firstSessionDate: string | null;
   totalSessions: number | null;
   totalMessages: number | null;
-  /** Até três horas do dia com mais conversas iniciadas, da mais usada para a menos. */
+  /** Up to three hours of the day with the most conversations started, from most to least used. */
   busiestHours: number[];
-  /** Até que dia o Claude calculou (o arquivo pode estar atrasado). */
+  /** Up to which day Claude computed (the file may be behind). */
   computedUntil: string | null;
 }
 
-/** Dia contado pelo Claude, de antes do histórico que ainda existe (origem `claude-stats`). */
+/** A day counted by Claude, from before the history that still exists (origin `claude-stats`). */
 export interface ClaudeStatsDay {
   date: string;
   sessions: number;
@@ -39,10 +39,10 @@ export interface LabelCount {
   count: number;
 }
 
-/** A6: rótulos de lista fechada do `/insights`. `id` é o valor do Claude; a tradução está no catálogo. */
+/** A6: closed-list labels from `/insights`. `id` is Claude's value; the translation is in the catalog. */
 export interface OwnInsights {
   reportDate: string | null;
-  /** Relatório original do Claude, para o botão "abrir". Ausente no modo anônimo. */
+  /** Claude's original report, for the "open" button. Absent in anonymous mode. */
   reportPath: string | null;
   sessionsAnalyzed: number;
   outcomes: LabelCount[];
@@ -51,18 +51,18 @@ export interface OwnInsights {
   satisfaction: LabelCount[];
   sessionTypes: LabelCount[];
   primarySuccess: LabelCount[];
-  /** Valores fora da tabela de tradução: aparecem como "outro". */
+  /** Values outside the translation table: they show up as "other". */
   unknownValues: number;
-  /** Os valores desconhecidos com forma de rótulo (`snake_case` curto), para entrar na tabela. */
+  /** The unknown values with a label shape (short `snake_case`), to go into the table. */
   unknownLabels: Record<string, number>;
 }
 
 export interface ClaudeOwnData {
   planLimits: PlanLimits | null;
   allTime: AllTime | null;
-  /** Dias de antes do histórico, para o registro diário (Marco 7). */
+  /** Days from before the history, for the daily record (M7). */
   statsDays: ClaudeStatsDay[];
   insights: OwnInsights | null;
-  /** Leitura da configuração imposta pela organização: null se a leitura falhou. */
+  /** Reading of the settings imposed by the organization: null if the reading failed. */
   managedSettings: { present: boolean } | null;
 }

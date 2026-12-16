@@ -1,5 +1,5 @@
-// `stats-cache.json` (docs/03, seção 2.1): A5 e os dias de origem `claude-stats`. Pura.
-// Forma conferida no Mac em 14/12/2026 (versão 2). Campo que não tiver o tipo esperado vale nulo.
+// `stats-cache.json` (docs/03, section 2.1): A5 and the days with origin `claude-stats`. Pure.
+// Shape checked on the Mac on 14/12/2026 (version 2). A field without the expected type counts as null.
 import type { AllTime, ClaudeStatsDay } from '../model/claude-own';
 
 type Obj = Record<string, unknown>;

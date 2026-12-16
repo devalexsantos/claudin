@@ -1,5 +1,5 @@
-// Só desenvolvimento: página de referência da direção visual, para o dono aprovar (decisão D3; docs/09, seção 6).
-// Usa os componentes de verdade com os pacotes sintéticos de fixtures/. Os rótulos desta página não vão ao produto.
+// Development only: reference page for the visual direction, for the owner to approve (decision D3; docs/09, section 6).
+// Uses the real components with the synthetic bundles from fixtures/. This page's labels do not go into the product.
 import { render } from 'preact';
 import { TextsContext } from './context';
 import { textsFor } from './i18n';

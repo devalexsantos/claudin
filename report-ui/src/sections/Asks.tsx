@@ -1,4 +1,4 @@
-// Seus pedidos (docs/09, seção 4.12): só análises com IA. Sem consentimento, explica em duas linhas e mostra o comando.
+// Your requests (docs/09, section 4.12): AI analyses only. Without consent, explains in two lines and shows the command.
 import { useTexts } from '../context';
 import type { PeriodReport, ReportBundle } from '../data';
 import { Banner, EmptyState, Paste } from '../components/basics';

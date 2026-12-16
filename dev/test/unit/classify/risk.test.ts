@@ -12,7 +12,7 @@ const risk = (line: string) => {
   return r;
 };
 
-describe('destrutivo (docs/04, seção 6.3)', () => {
+describe('destructive (docs/04, section 6.3)', () => {
   test.each([
     'rm -r pasta', 'rm -R pasta', 'rm -rf pasta', 'rm -fr pasta', 'git reset --hard HEAD~1', 'git clean -fd', 'git push --force', 'git push -f origin x',
     'git push --force-with-lease', 'git branch -D x', 'git checkout -- .', 'git restore .', 'dd if=/dev/zero of=x', 'mkfs.ext4 /dev/x', 'chmod -R 777 .',
@@ -21,12 +21,12 @@ describe('destrutivo (docs/04, seção 6.3)', () => {
   ])('%s', (line) => {
     expect(risk(line).destructive).toBe(true);
   });
-  test.each(['rm a.txt', 'git reset HEAD a', 'git push', 'git branch -d x', 'psql -c "DELETE FROM x WHERE id = 1"', 'chmod 777 a', 'docker ps'])('não: %s', (line) => {
+  test.each(['rm a.txt', 'git reset HEAD a', 'git push', 'git branch -d x', 'psql -c "DELETE FROM x WHERE id = 1"', 'chmod 777 a', 'docker ps'])('no: %s', (line) => {
     expect(risk(line).destructive).toBe(false);
   });
 });
 
-describe('remoto', () => {
+describe('remote', () => {
   test.each([
     ['ssh host "sudo systemctl restart nginx"', 'change'], ['ssh host rm -rf /tmp/x', 'change'], ['ssh host "docker compose up -d"', 'change'], ['ssh host "echo x > /etc/y"', 'change'],
     ['ssh host "tail -n 50 /var/log/x"', 'read'], ['ssh host uptime', 'read'], ['ssh host', 'unknown'], ['ssh host ./algo', 'unknown'],
@@ -38,29 +38,29 @@ describe('remoto', () => {
   ])('%s → %s', (line, want) => {
     expect(risk(line).remote).toBe(want);
   });
-  test('local não é remoto', () => {
+  test('local is not remote', () => {
     expect(risk('psql -h localhost -c "DROP TABLE x"').remote).toBe('none');
     expect(risk('git status').remote).toBe('none');
   });
 });
 
-describe('envio de dados (S5)', () => {
+describe('data sending (S5)', () => {
   test.each(['curl -d a=1 https://x', 'curl --data-raw x https://x', 'curl -F f=@a https://x', 'curl -X POST https://x', 'curl --request PUT https://x', 'curl -XDELETE https://x',
     'curl --json {} https://x', 'curl -T a https://x', 'wget --post-data=a https://x', 'http POST x a=1', 'http x a=1'])('%s', (line) => {
     expect(risk(line).sendsData).toBe(true);
   });
-  test.each(['curl https://x', 'curl -s -o out https://x', 'wget https://x', 'http GET x'])('não: %s', (line) => {
+  test.each(['curl https://x', 'curl -s -o out https://x', 'wget https://x', 'http GET x'])('no: %s', (line) => {
     expect(risk(line).sendsData).toBe(false);
   });
 });
 
-describe('mudança estrutural em banco', () => {
+describe('database structural change', () => {
   test.each(['supabase db push', 'supabase db reset', 'supabase migration up', 'npx prisma migrate deploy', 'prisma migrate reset', 'prisma db push', 'drizzle-kit push',
     'drizzle-kit migrate', 'knex migrate:latest', 'rails db:migrate', 'alembic upgrade head', 'python manage.py migrate', 'psql -c "ALTER TABLE x ADD y int"',
     'psql -c "CREATE TABLE x (a int)"', "psql <<'SQL'\nDROP TABLE x;\nSQL"])('%s', (line) => {
     expect(risk(line).databaseChange).toBe(true);
   });
-  test.each(['prisma generate', 'psql -c "SELECT 1"', 'psql -c "INSERT INTO x VALUES (1)"'])('não: %s', (line) => {
+  test.each(['prisma generate', 'psql -c "SELECT 1"', 'psql -c "INSERT INTO x VALUES (1)"'])('no: %s', (line) => {
     expect(risk(line).databaseChange).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
-// S8 (docs/04): procura de segredos por formato. Pura.
-// O valor encontrado é usado só aqui dentro (para decidir provável × descartado e para não contar
-// o mesmo duas vezes) e nunca sai: o resultado tem tipo, se é provável e a posição. Nem parte do
-// valor, nem o tamanho.
+// S8 (docs/04): secret search by format. Pure.
+// The value found is used only in here (to decide likely × discarded and to avoid counting
+// the same one twice) and never leaves: the result has the kind, whether it is likely and the position. Not part of the
+// value, not even its length.
 
 export interface SecretPattern {
   type: string;
@@ -9,8 +9,8 @@ export interface SecretPattern {
 }
 
 /**
- * Formatos conhecidos. Escritos para este projeto a partir dos formatos públicos de cada provedor
- * (prefixos documentados); não copiados de outra lista. Revisar quando um provedor mudar o formato.
+ * Known formats. Written for this project from each provider's public formats
+ * (documented prefixes); not copied from another list. Review when a provider changes its format.
  */
 export const SECRET_PATTERNS: readonly SecretPattern[] = [
   { type: 'aws-access-key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
@@ -30,17 +30,17 @@ export const SECRET_PATTERNS: readonly SecretPattern[] = [
   { type: 'database-url', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|rediss):\/\/[^\s:/@'"`]+:[^\s@'"`]{3,}@[^\s'"`]+/g },
 ];
 
-/** Corte rápido: só procura a fundo em texto que tem algum destes pedaços. */
+/** Quick cut: only searches in depth in text that has one of these pieces. */
 const QUICK = /AKIA|ASIA|gh[pousr]_|github_pat_|sk-|sk_|rk_|AIza|xox|re_|sb_secret_|vc[pkia]_|APP_USR-|TEST-|aact_|eyJ|PRIVATE KEY|:\/\//;
 
-/** Pastas de dependência e de build: o que estiver nelas é descartado. */
+/** Dependency and build folders: whatever is in them is discarded. */
 export const DEPENDENCY_DIRS = new Set(['node_modules', 'dist', 'build', 'out', '.next', '.yarn', 'vendor', 'coverage', 'storybook-static', '.venv', 'target']);
 const LOCKFILES = new Set(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lockb', 'bun.lock', 'cargo.lock', 'poetry.lock', 'gemfile.lock', 'composer.lock', 'npm-shrinkwrap.json']);
 
-/** Destino da própria máquina num endereço de banco (o que vem depois do @). */
+/** The machine itself as destination in a database address (what comes after the @). */
 const LOCAL_DB_HOST = /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|host\.docker\.internal)(?![A-Za-z0-9.-])/i;
 
-/** Marcadores evidentes de exemplo. */
+/** Obvious example markers. */
 const PLACEHOLDER = /x{4,}|your[-_]?(?:key|token|secret|api)|changeme|change[-_]me|example|placeholder|dummy|sample|<[^>]*>|\x24\{|\.\.\.|\*{3,}|(.)\1{7,}/i;
 
 export type SecretWhy = 'likely' | 'dependency' | 'example-file' | 'test-file' | 'lockfile' | 'placeholder' | 'public-jwt' | 'local-database';
@@ -49,11 +49,11 @@ export interface SecretFound {
   type: string;
   likely: boolean;
   why: SecretWhy;
-  /** Linha (a partir de 1) no texto procurado. */
+  /** Line (starting at 1) in the searched text. */
   line: number;
 }
 
-/** Por que um arquivo descarta tudo o que tem; null se não descarta. */
+/** Why a file discards everything it has; null if it does not. */
 export function fileDismissal(relPath: string): SecretWhy | null {
   const parts = relPath.split('/');
   if (parts.some((p) => DEPENDENCY_DIRS.has(p))) return 'dependency';
@@ -64,7 +64,7 @@ export function fileDismissal(relPath: string): SecretWhy | null {
   return null;
 }
 
-/** Papel de um JWT, lido localmente do meio do token. Nunca sai daqui. */
+/** Role of a JWT, read locally from the middle of the token. Never leaves here. */
 export function jwtRole(token: string): string | null {
   const mid = token.split('.')[1];
   if (!mid) return null;
@@ -81,7 +81,7 @@ export function jwtRole(token: string): string | null {
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-/** Base64 → texto (sem APIs do Node nem do navegador). */
+/** Base64 → text (without Node or browser APIs). */
 export function decodeBase64(b64: string): string {
   let bits = 0;
   let acc = 0;
@@ -97,7 +97,7 @@ export function decodeBase64(b64: string): string {
       bytes.push((acc >> bits) & 0xff);
     }
   }
-  // Só os campos em ASCII interessam (`role`); o resto pode sair torto sem problema.
+  // Only the ASCII fields matter (`role`); the rest may come out garbled without harm.
   let out = '';
   for (const b of bytes) out += String.fromCharCode(b);
   return out;
@@ -111,14 +111,14 @@ function valueDismissal(type: string, value: string): SecretWhy | null {
   }
   if (type === 'private-key') return null;
   if (PLACEHOLDER.test(value)) return 'placeholder';
-  // Banco da própria máquina (desenvolvimento): a senha não abre nada de fora.
+  // A database on the machine itself (development): the password opens nothing outside.
   if (type === 'database-url' && LOCAL_DB_HOST.test(value.replace(/^[\s\S]*@/, ''))) return 'local-database';
   return null;
 }
 
 /**
- * Procura segredos num texto. `relPath` (arquivo do projeto) descarta pelo lugar; no histórico, null.
- * `seen` evita contar o mesmo valor duas vezes; o conjunto fica só na memória de quem chama.
+ * Searches for secrets in a text. `relPath` (project file) discards by location; in the history, null.
+ * `seen` avoids counting the same value twice; the set stays only in the caller's memory.
  */
 export function findSecrets(text: string, relPath: string | null, seen: Set<string> = new Set()): SecretFound[] {
   if (!QUICK.test(text)) return [];

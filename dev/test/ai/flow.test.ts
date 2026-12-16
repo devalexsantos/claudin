@@ -1,4 +1,4 @@
-// Análises com IA de ponta a ponta, com o modelo de mentira (docs/12, seção 13).
+// AI analyses end to end, with the fake model (docs/12, section 13).
 import { describe, expect, test } from 'vitest';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,9 +16,9 @@ function filesUnder(dir: string): string[] {
 }
 const ana = (ai: AiBundle | undefined, id: string, period?: string) => ai?.analyses.find((a) => a.id === id && (period === undefined || a.period === period));
 
-describe('sem consentimento, nenhuma chamada em nenhum comando', () => {
+describe('without consent, no call in any command', () => {
   for (const consent of [null, 'declined'] as const) {
-    test(`consentimento ${consent ?? 'vazio'}`, async () => {
+    test(`consent ${consent ?? 'empty'}`, async () => {
       const home = aiHome(consent);
       const m = fake();
       for (const args of ['global', '', 'period 2026-12-08 2026-12-14', 'anon', 'done 1', 'hide H1', 'ai off I4', 'config', 'help']) await runAi(home, m, { args });
@@ -28,7 +28,7 @@ describe('sem consentimento, nenhuma chamada em nenhum comando', () => {
       expect(last.ai.analyses).toEqual([]);
     });
   }
-  test('três perguntas sem resposta valem "agora não"', async () => {
+  test('three unanswered prompts count as "not now"', async () => {
     const home = aiHome(null, { askedTimes: 3 });
     const r = await runAi(home, fake());
     expect(r.bundle?.ai.consent).toBe('declined');
@@ -36,14 +36,14 @@ describe('sem consentimento, nenhuma chamada em nenhum comando', () => {
   });
 });
 
-describe('com consentimento', async () => {
+describe('with consent', async () => {
   const home = aiHome();
   const m = fake();
   const first = await runAi(home, m);
   const ai = first.bundle?.ai;
   const sent = m.calls.map((c) => c.prompt).join('\n');
 
-  test('rótulos, leitura, regras e tradução; estado pronto; resumo só com texto do catálogo', () => {
+  test('labels, reading, rules and translation; ready state; summary only with catalog text', () => {
     expect(m.calls.map((c) => c.system)).toEqual([LABELS_SYSTEM, LABELS_SYSTEM, WEEK_SYSTEM, expect.any(String), expect.any(String)]);
     expect(ai?.state).toBe('ready');
     expect(ai?.coverage).toEqual({ labeled: 5, pending: 0 });
@@ -51,10 +51,10 @@ describe('com consentimento', async () => {
     expect(first.text).not.toContain('RESPOSTA-SEMANA-MENTIRA');
     expect(first.text).not.toMatch(/login|cobrança|relatórios/);
   });
-  test('faixa rápida; nunca a mais forte', () => {
+  test('fast tier; never the strongest', () => {
     expect(new Set(m.calls.map((c) => c.model))).toEqual(new Set(['haiku']));
   });
-  test('o que é enviado: o que a pessoa digitou, limpo; nada de resposta, ferramenta, sugestão, sistema, auxiliar ou primeiro pedido', () => {
+  test('what is sent: what the person typed, cleaned; no replies, tools, suggestions, system, side calls or first request', () => {
     expect(sent).toContain(AI_MARKS.user);
     for (const never of [AI_MARKS.answer, AI_MARKS.toolOutput, AI_MARKS.suggestion, AI_MARKS.meta, AI_MARKS.subagent, AI_MARKS.firstPrompt, fakeSecret('stripe'), fakeSecret('aws'), AI_MARKS.email, AI_MARKS.number, '123?token=abc']) {
       expect(sent.includes(never) ? never : null).toBeNull();
@@ -66,7 +66,7 @@ describe('com consentimento', async () => {
     expect(sent).toContain('e depois rode os testes');
     expect(sent).toContain(AI_MARKS.insights);
   });
-  test('tamanho: colagem de 50 mil caracteres cortada; até 12 pedidos e 5 mil caracteres por conversa', () => {
+  test('size: 50k-character paste cut; up to 12 requests and 5k characters per conversation', () => {
     const labels = m.calls.filter((c) => c.system === LABELS_SYSTEM).at(-1)?.dynamic ?? '';
     expect(labels).not.toContain('FIM-DA-COLAGEM'.repeat(2));
     const conv = labels.split(/\nCONVERSA \d+ /).find((b) => b.includes('importe a planilha')) ?? '';
@@ -76,19 +76,19 @@ describe('com consentimento', async () => {
     expect(conv).toContain('(projeto A, 30 pedidos, 12 mostrados)');
     expect(conv).toContain('[…]');
   });
-  test('exemplo: "como você pediu" é o trecho cortado pelo programa', () => {
+  test('example: "as you asked" is the excerpt cut by the program', () => {
     const i7 = ana(ai, 'i7', '7d');
     expect(i7?.items.map((i) => i.label)).toEqual(['VAGO melhora isso aí']);
     expect(i7?.values['vaguePct']).toBeGreaterThan(0);
   });
-  test('assuntos: "Login" reaproveita "login"; I2 e I3 somam pelo programa', () => {
+  test('topics: "Login" reuses "login"; I2 and I3 are summed by the program', () => {
     const i2 = ana(ai, 'i2', '7d');
     expect(i2?.items.map((i) => i.label)).toEqual(['dados', 'login', 'tela de relatórios', 'cobrança']);
     expect(i2?.items.find((i) => i.label === 'login')?.values['sessions']).toBe(2);
     const total = i2?.items.reduce((s, i) => s + (i.values['pct'] as number), 0) ?? 0;
     expect(Math.round(total)).toBe(100);
   });
-  test('regras repetidas em 2 conversas, com frase pronta; pedidos arriscados; pendências; tradução', () => {
+  test('rules repeated in 2 conversations, with ready-made sentence; risky requests; open items; translation', () => {
     const i8 = ana(ai, 'i8');
     expect(i8?.items.map((i) => [i.label, i.values['sessions']])).toEqual([['responda em português', 3]]);
     expect(i8?.copyText).toMatch(/^Acrescente estas regras às instruções do projeto/);
@@ -96,22 +96,22 @@ describe('com consentimento', async () => {
     expect(ana(ai, 'i6')?.items.map((i) => i.label)).toEqual(['exportar para planilha']);
     expect(ana(ai, 'i10')?.items.length).toBe(4);
   });
-  test('períodos: I2 a I5, I7 e I9 para 7 e 30 dias, sem chamada a mais; I1 só para 7', () => {
+  test('periods: I2 to I5, I7 and I9 for 7 and 30 days, no extra call; I1 only for 7', () => {
     for (const id of ['i2', 'i3', 'i4', 'i5', 'i7', 'i9']) for (const p of ['7d', '30d']) expect(ana(ai, id, p), `${id} ${p}`).toBeDefined();
     expect(ai?.analyses.filter((a) => a.id === 'i1').map((a) => a.period)).toEqual(['7d']);
   });
-  test('códigos curtos para os achados que podem ser escondidos', () => {
+  test('short codes for the findings that can be hidden', () => {
     expect(Object.keys(ai?.codes ?? {})).toEqual(expect.arrayContaining(['H1']));
     for (const key of Object.values(ai?.codes ?? {})) expect(key).toMatch(/^i[46789]:/);
   });
-  test('medidor: a soma de usage.json bate com as chamadas feitas', () => {
+  test('meter: the usage.json total matches the calls made', () => {
     const usage = JSON.parse(readFileSync(join(home, '.claudin', 'ai', 'usage.json'), 'utf8')) as { days: Record<string, { calls: number }> };
     expect(Object.values(usage.days).reduce((s, d) => s + d.calls, 0)).toBe(m.calls.length);
     expect(ai?.usage.thisRun.calls).toBe(m.calls.length);
     expect(ai?.usage.thisMonth.calls).toBe(m.calls.length);
     expect(ai?.usage.thisRun.costUsd).toBeGreaterThan(0);
   });
-  test('o texto da IA fica em ai/, last.json e report.html; não em errors.log, registro diário, cache ou settings', () => {
+  test('AI text stays in ai/, last.json and report.html; not in errors.log, daily log, cache or settings', () => {
     for (const f of filesUnder(join(home, '.claudin'))) {
       const rel = f.slice(home.length);
       const t = readFileSync(f, 'utf8');
@@ -120,14 +120,14 @@ describe('com consentimento', async () => {
     }
     expect(readFileSync(join(home, '.claudin', 'report.html'), 'utf8')).toContain('escrito por IA');
   });
-  test('reaproveitamento: segunda execução com o mesmo histórico, zero chamadas', async () => {
+  test('reuse: second run with the same history, zero calls', async () => {
     const m2 = fake();
     const again = await runAi(home, m2);
     expect(m2.calls).toEqual([]);
     expect(again.bundle?.ai.state).toBe('ready');
     expect(ana(again.bundle?.ai, 'i1')?.body).toBe(ana(ai, 'i1')?.body);
   });
-  test('esconder: o achado some; com /claudin hide de um código que não existe, nada muda', async () => {
+  test('hide: the finding disappears; with /claudin hide of a code that does not exist, nothing changes', async () => {
     const code = Object.keys(ai?.codes ?? {})[0] as string;
     const r = await runAi(home, fake(), { args: `hide ${code}` });
     expect(r.text).toMatch(/^Pronto: esse achado não aparece mais/);
@@ -137,15 +137,15 @@ describe('com consentimento', async () => {
     const keys = Object.values(after.bundle?.ai.codes ?? {});
     expect(keys).not.toContain(key);
   });
-  test('anônimo: nenhum texto vindo da IA', async () => {
+  test('anonymous: no text coming from the AI', async () => {
     await runAi(home, fake(), { args: 'anon' });
     const html = readFileSync(join(home, '.claudin', 'report-anonimo.html'), 'utf8');
     for (const t of ['RESPOSTA-SEMANA-MENTIRA', 'arrumar o botão de entrar', 'exportar para planilha', 'tela de relatórios', 'Em português:']) expect(html.includes(t) ? t : null).toBeNull();
   });
 });
 
-describe('orçamento, limite, bloqueio e falhas', () => {
-  test('limite de 2 chamadas: para em 2, parcial, e continua na seguinte', async () => {
+describe('budget, limit, block and failures', () => {
+  test('2-call limit: stops at 2, partial, and continues on the next run', async () => {
     const home = aiHome('granted', { maxCallsPerRun: 2 });
     const m = fake();
     const r = await runAi(home, m);
@@ -157,7 +157,7 @@ describe('orçamento, limite, bloqueio e falhas', () => {
     expect(m2.calls.length).toBeLessThanOrEqual(2);
     expect(r2.bundle?.ai.coverage.labeled).toBe(5);
   });
-  test('limite do plano a 90%: nenhuma chamada, estado limit', async () => {
+  test('plan limit at 90%: no call, limit state', async () => {
     const home = aiHome();
     const m = fake();
     const r = await runAi(home, m, { rateLimits: [{ kind: 'five_hour', percentUsed: 90 }] });
@@ -165,7 +165,7 @@ describe('orçamento, limite, bloqueio e falhas', () => {
     expect(r.bundle?.ai.state).toBe('limit');
     expect(r.text).toContain('limite quase no fim');
   });
-  test('modelo bloqueado: estado blocked, uma tentativa só, relatório íntegro', async () => {
+  test('blocked model: blocked state, a single attempt, report intact', async () => {
     const home = aiHome();
     const m = fake({ fail: 'blocked' });
     const r = await runAi(home, m);
@@ -174,12 +174,12 @@ describe('orçamento, limite, bloqueio e falhas', () => {
     expect(r.bundle?.ai.state).toBe('blocked');
     expect(r.bundle?.periods.map((p) => [p.calls, p.ratings])).toEqual(plain.bundle?.periods.map((p) => [p.calls, p.ratings]));
   });
-  test('chamada sem resposta: estado failed; as conversas ficam pendentes', async () => {
+  test('call without reply: failed state; the conversations stay pending', async () => {
     const r = await runAi(aiHome(), fake({ fail: 'api-error' }));
     expect(r.bundle?.ai.state).toBe('failed');
     expect(r.bundle?.ai.coverage.pending).toBe(5);
   });
-  test('número inventado na leitura da semana: nova tentativa; se repetir, a análise não aparece', async () => {
+  test('made-up number in the week reading: retry; if it repeats, the analysis does not appear', async () => {
     const once = fake({ inventNumber: 'once' });
     const r1 = await runAi(aiHome(), once);
     expect(once.calls.filter((c) => c.system === WEEK_SYSTEM).length).toBe(2);
@@ -192,8 +192,8 @@ describe('orçamento, limite, bloqueio e falhas', () => {
   });
 });
 
-describe('tamanho e última barreira', () => {
-  test('leitura da semana entre 600 e 900 caracteres (como sai com muitos projetos): pronta, inteira e sem erro', async () => {
+describe('size and last barrier', () => {
+  test('week reading between 600 and 900 characters (as it comes out with many projects): ready, whole and without error', async () => {
     const home = aiHome();
     const r = await runAi(home, fake({ longWeek: true }));
     const i1 = ana(r.bundle?.ai, 'i1');
@@ -204,7 +204,7 @@ describe('tamanho e última barreira', () => {
     expect(existsSync(join(home, '.claudin', 'errors.log'))).toBe(false);
   });
 
-  test('peça que não passa na barreira sai sozinha; as outras ficam; o errors.log leva só o código', async () => {
+  test('a piece that fails the barrier is dropped alone; the others stay; errors.log gets only the code', async () => {
     const { guardAiBundle } = await import('../../../plugins/claudin/src/privacy/output-guard');
     const r = await runAi(aiHome(), fake());
     const ai = r.bundle!.ai;
@@ -221,9 +221,9 @@ describe('tamanho e última barreira', () => {
   });
 });
 
-describe('quem tem plano (D34)', () => {
+describe('plan users (D34)', () => {
   const plan = [{ kind: 'five_hour', percentUsed: 20, resetsAt: '2026-12-14T18:00:00.000Z' }, { kind: 'seven_day', percentUsed: 40, resetsAt: '2026-12-18T17:00:00.000Z' }];
-  test('a leitura da semana recebe limite e tokens, nenhum dólar', async () => {
+  test('the week reading gets limit and tokens, no dollars', async () => {
     const m = fake();
     const r = await runAi(aiHome(), m, { rateLimits: plan });
     expect(r.bundle?.billing).toEqual({ kind: 'plan', source: 'now' });
@@ -238,7 +238,7 @@ describe('quem tem plano (D34)', () => {
     expect(ana(r.bundle?.ai, 'i1')?.body).not.toContain('US$');
     expect(r.bundle?.periods.find((p) => p.id === '7d')?.ratings.spend.headlines[0]?.id).toBe('spend.plan-week');
   });
-  test('resposta que fala em dólar: nova tentativa; se repetir, a análise não aparece', async () => {
+  test('reply that mentions dollars: retry; if it repeats, the analysis does not appear', async () => {
     const once = fake({ moneyOnPlan: 'once' });
     const r1 = await runAi(aiHome(), once, { rateLimits: plan });
     expect(once.calls.filter((c) => c.system === WEEK_SYSTEM).length).toBe(2);
@@ -248,7 +248,7 @@ describe('quem tem plano (D34)', () => {
     expect(always.calls.filter((c) => c.system === WEEK_SYSTEM).length).toBe(2);
     expect(ana(r2.bundle?.ai, 'i1')?.state).toBe('no-finding');
   });
-  test('sem limite nesta execução (claude -p), o registro diário diz que tem plano', async () => {
+  test('without a limit in this run (claude -p), the daily log says there is a plan', async () => {
     const home = aiHome('declined');
     await runAi(home, fake(), { rateLimits: plan });
     const r = await runAi(home, fake());
@@ -257,8 +257,8 @@ describe('quem tem plano (D34)', () => {
   });
 });
 
-describe('desligar e apagar', () => {
-  test('tipo desligado não gera chamada própria nem aparece; I2 desligada deixa a Evolução por assunto vazia', async () => {
+describe('turn off and delete', () => {
+  test('a turned-off type makes no call of its own and does not appear; I2 off leaves the topic trend empty', async () => {
     const home = aiHome('granted', { disabled: ['i1', 'i2', 'i10'] });
     const m = fake();
     const r = await runAi(home, m);
@@ -270,7 +270,7 @@ describe('desligar e apagar', () => {
     const on = await runAi(aiHome(), fake());
     expect(on.bundle?.ai.topicTrend.length).toBeGreaterThan(0);
   });
-  test('/claudin ai off I4 e ai on I4 mudam só o tipo', async () => {
+  test('/claudin ai off I4 and ai on I4 change only that type', async () => {
     const home = aiHome();
     expect((await runAi(home, fake(), { args: 'ai off I4' })).text).toBe('Análise desligada: Pedidos repetidos. Para ligar de novo: /claudin ai on I4');
     const s = JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { disabled: string[]; consent: string } };
@@ -278,7 +278,7 @@ describe('desligar e apagar', () => {
     await runAi(home, fake(), { args: 'ai on I4' });
     expect((JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { disabled: string[] } }).ai.disabled).toEqual([]);
   });
-  test('/claudin ai on vale como consentimento; ai off desliga e mantém o escrito', async () => {
+  test('/claudin ai on counts as consent; ai off turns off and keeps what was written', async () => {
     const home = aiHome(null);
     expect((await runAi(home, fake(), { args: 'ai on' })).text).toMatch(/^Análises com IA ligadas/);
     const m = fake();
@@ -291,7 +291,7 @@ describe('desligar e apagar', () => {
     expect(r.bundle?.ai.state).toBe('off');
     expect(existsSync(join(home, '.claudin', 'ai', 'topics.json'))).toBe(true);
   });
-  test('/claudin ai delete: esvazia ai/ (menos usage.json), regrava sem texto de IA, desliga e não toca no resto', async () => {
+  test('/claudin ai delete: empties ai/ (except usage.json), rewrites without AI text, turns off and leaves the rest alone', async () => {
     const home = aiHome();
     await runAi(home, fake());
     const before = filesUnder(join(home, '.claudin')).filter((f) => !f.includes('/ai/') && !/last\.json|report\.html|settings\.json/.test(f)).map((f) => [f, readFileSync(f, 'utf8')]);
@@ -310,8 +310,8 @@ describe('desligar e apagar', () => {
   });
 });
 
-describe('inglês', () => {
-  test('em inglês as instruções pedem inglês e a I10 não roda', async () => {
+describe('English', () => {
+  test('in English the instructions ask for English and I10 does not run', async () => {
     const home = aiHome();
     writeAiSettings(home, {}, { language: 'en' });
     const m = fake();

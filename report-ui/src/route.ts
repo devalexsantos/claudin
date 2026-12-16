@@ -1,5 +1,5 @@
-// Endereço (docs/09, seção 3): seção, período e projeto ficam no `#`, nada no navegador.
-// `#inicio?p=30d&proj=ab12`. Valor desconhecido volta ao padrão, sem erro.
+// Address (docs/09, section 3): section, period and project live in the `#`, nothing in the browser.
+// `#inicio?p=30d&proj=ab12`. An unknown value falls back to the default, without error.
 export const SECTIONS = ['home', 'spend', 'performance', 'safety', 'asks', 'evolution', 'actions', 'claude', 'glossary', 'about'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
@@ -7,7 +7,7 @@ export interface Route {
   section: SectionId;
   period: string;
   project: string | null;
-  /** Bloco para rolar até ele, quando a ligação aponta para um. */
+  /** Block to scroll to, when the link points to one. */
   anchor: string | null;
 }
 

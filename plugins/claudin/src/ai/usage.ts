@@ -1,4 +1,4 @@
-// Medidor (docs/12, seção 7.1): chamadas, tokens e custo equivalente por dia, em ai/usage.json.
+// Meter (docs/12, section 7.1): calls, tokens and equivalent cost per day, in ai/usage.json.
 import type { AiUsage, ModelUsage } from './types';
 import { callCost } from '../pricing/cost';
 
@@ -21,7 +21,7 @@ export function parseUsage(raw: unknown): UsageFile {
   return out;
 }
 
-/** Custo equivalente de uma chamada, pela tabela de preços. null: modelo sem preço. */
+/** Equivalent cost of a call, from the price table. null: model without a price. */
 export function usageCost(modelId: string, u: ModelUsage): number | null {
   const c = callCost({ model: modelId, tokens: { input: u.input, cacheWrite5m: u.cacheWrite, cacheWrite1h: 0, cacheRead: u.cacheRead, output: u.output }, contextTokens: u.input + u.cacheRead + u.cacheWrite, speed: 'standard' });
   return c === null ? null : c.total;

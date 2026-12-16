@@ -1,21 +1,21 @@
-// Configuração de segurança lida dos arquivos do Claude (docs/02, docs/03 seções 1.5 e 1.6).
-// Sem valor de configuração: só a lista de cada regra, o programa de uma regra ampla, nomes de extensão saneados.
+// Safety settings read from Claude's files (docs/02, docs/03 sections 1.5 and 1.6).
+// No settings value: only each rule's list, the program of a broad rule, sanitized extension names.
 
-/** De onde veio: configuração do usuário ou de um projeto (o caminho nunca é guardado). */
+/** Where it came from: user settings or a project's (the path is never kept). */
 export type ConfigOrigin = 'user' | 'project';
 
 export interface PermissionRule {
   list: 'allow' | 'ask' | 'deny';
-  /** Ferramenta da regra ('Bash', 'Edit', 'mcp__x'...). */
+  /** The rule's tool ('Bash', 'Edit', 'mcp__x'...). */
   tool: string;
-  /** Programa de uma regra de terminal ('git', 'rm'); '*' quando vale para a ferramenta inteira; null sem programa. */
+  /** Program of a terminal rule ('git', 'rm'); '*' when it applies to the whole tool; null with no program. */
   program: string | null;
   origin: ConfigOrigin;
-  /** Vale para o programa inteiro (`git *`, `git:*`) ou para a ferramenta inteira. */
+  /** Applies to the whole program (`git *`, `git:*`) or to the whole tool. */
   whole: boolean;
-  /** Regra ampla (decisão D30): de liberar, de terminal, com curinga no fim (`npm run *`, `ls:*`) ou a ferramenta inteira. */
+  /** Broad rule (decision D30): an allow rule, for the terminal, with a wildcard at the end (`npm run *`, `ls:*`) or the whole tool. */
   broad: boolean;
-  /** Ampla e perigosa: libera um programa inteiro da lista de docs/03, seção 1.5, ou a ferramenta inteira. Para a régua. */
+  /** Broad and dangerous: allows a whole program from the list in docs/03, section 1.5, or the whole tool. For the scale. */
   risky: boolean;
 }
 
@@ -24,32 +24,32 @@ export type ExtensionOrigin = 'vendor' | 'third-party' | 'own' | 'unknown' | 'se
 
 export interface Extension {
   kind: ExtensionKind;
-  /** Nome saneado: do servidor, do plugin, da skill ou da pasta da ferramenta dos ganchos. Vazio em `inline`. */
+  /** Sanitized name: of the server, the plugin, the skill or the hooks' tool folder. Empty in `inline`. */
   name: string;
-  /** Ganchos escritos direto na configuração, sem pasta de ferramenta: um item só, sem nome. */
+  /** Hooks written directly in the settings, with no tool folder: a single item, with no name. */
   inline?: boolean;
   origin: ExtensionOrigin;
-  /** true quando recebe os dados de cada uso de ferramenta (gancho de ferramenta ou mod). */
+  /** true when it receives the data of each tool use (tool hook or mod). */
   seesToolData: boolean;
   scope: ConfigOrigin;
 }
 
-/** O que um conjunto de arquivos de configuração diz. */
+/** What a set of settings files says. */
 export interface ConfigPart {
   rules: PermissionRule[];
   extensions: Extension[];
   sandbox: boolean;
-  /** Modo padrão; só vale em configuração de usuário. */
+  /** Default mode; only applies in user settings. */
   defaultMode: string | null;
-  /** Arquivos de configuração encontrados (contagem, para o diagnóstico). */
+  /** Settings files found (count, for diagnostics). */
   files: number;
 }
 
-/** Toda a configuração lida: a do usuário e a de cada pasta de projeto, pela pasta. */
+/** All the settings read: the user's and each project folder's, by folder. */
 export interface SafetyConfig {
   user: ConfigPart;
   projects: Record<string, ConfigPart>;
-  /** Servidores MCP pessoais que `~/.claude.json` liga a uma pasta: valem só no global, e só para as pastas das conversas. */
+  /** Personal MCP servers that `~/.claude.json` ties to a folder: they only apply in the global scope, and only for the conversation folders. */
   personalMcp: Record<string, Extension[]>;
 }
 

@@ -1,4 +1,4 @@
-// Tipos das análises com IA (docs/12, seções 2, 5.2, 9 e 11). Só tipos e listas fechadas.
+// Types of the AI analyses (docs/12, sections 2, 5.2, 9 and 11). Only types and closed lists.
 
 export type AiAnalysisId = 'i1' | 'i2' | 'i3' | 'i4' | 'i5' | 'i6' | 'i7' | 'i8' | 'i9' | 'i10';
 export const AI_ANALYSES: readonly AiAnalysisId[] = ['i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7', 'i8', 'i9', 'i10'];
@@ -14,7 +14,7 @@ export const RISKY_ASKS: readonly RiskyAsk[] = ['publish-unchecked', 'delete', '
 
 export interface ConversationLabel {
   sessionId: string;
-  /** Projeto e início da conversa, para somar por projeto e por período depois que o histórico sumir. */
+  /** Project and conversation start, to sum by project and by period after the history is gone. */
   projectId: string;
   startedAt: number;
   labelVersion: number;
@@ -29,14 +29,14 @@ export interface ConversationLabel {
   standingRules: string[];
   unfinished: string | null;
   riskyAsks: RiskyAsk[];
-  /** `original` é o trecho que o programa cortou e limpou; o modelo só devolve o número do trecho. */
+  /** `original` is the excerpt the program cut and cleaned; the model only returns the excerpt number. */
   example: { original: string; better: string; why: string } | null;
 }
 
 export interface ModelRequest {
   tier: AiTier;
   system: string;
-  /** Instruções fixas: vão primeiro e são marcadas para cache. */
+  /** Fixed instructions: they go first and are marked for caching. */
   staticPrompt: string;
   dynamicPrompt: string;
   maxTokens: number;
@@ -54,12 +54,12 @@ export interface AiUsage { calls: number; inputTokens: number; outputTokens: num
 export type AiState = 'off' | 'running' | 'ready' | 'partial' | 'limit' | 'blocked' | 'failed';
 
 export interface AiItem {
-  /** "H3"; null quando o item não pode ser escondido. */
+  /** "H3"; null when the item cannot be hidden. */
   code: string | null;
-  /** Texto da IA: assunto, pedido repetido, regra. Ou um rótulo do catálogo (tipo de trabalho). */
+  /** AI text: topic, repeated request, rule. Or a catalog label (kind of work). */
   label: string;
   detail: string | null;
-  /** Números calculados pelo programa. */
+  /** Numbers computed by the program. */
   values: Record<string, number | string>;
   returned: boolean;
 }
@@ -69,12 +69,12 @@ export interface AiAnalysis {
   period: '7d' | '14d' | '30d' | 'custom' | null;
   state: 'ready' | 'pending' | 'no-finding' | 'off' | 'not-enough-data';
   generatedAt: string | null;
-  /** Só I1 e I10 trazem texto escrito pela IA aqui. */
+  /** Only I1 and I10 carry text written by the AI here. */
   headline: string | null;
   body: string | null;
   items: AiItem[];
   copyText: string | null;
-  /** Números do bloco, calculados pelo programa (parcela de pedidos vagos, conversas somadas). */
+  /** Numbers of the block, computed by the program (share of vague requests, conversations summed). */
   values: Record<string, number | string>;
 }
 
@@ -93,7 +93,7 @@ export function emptyUsage(): AiUsage {
   return { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
 }
 
-/** Pacote de IA sem nada escrito pela IA (sem consentimento, desligado, anônimo, apagado). */
+/** AI bundle with nothing written by the AI (no consent, turned off, anonymous, deleted). */
 export function emptyAiBundle(consent: AiBundle['consent'], tier: AiTier, state: AiState = 'off'): AiBundle {
   return { consent, state, tier, coverage: { labeled: 0, pending: 0 }, analyses: [], topicTrend: [], codes: {}, usage: { thisRun: emptyUsage(), thisMonth: emptyUsage() } };
 }

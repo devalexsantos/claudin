@@ -1,4 +1,4 @@
-// Tipo de arquivo sensível pelo caminho (docs/04, seção 6.4). Guarda só o tipo; o caminho é descartado.
+// Kind of sensitive file by path (docs/04, section 6.4). Keeps only the kind; the path is discarded.
 import type { SensitiveFileKind } from '../model/types';
 
 export function sensitiveFileKind(path: string): SensitiveFileKind | null {

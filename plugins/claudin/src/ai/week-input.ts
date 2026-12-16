@@ -1,12 +1,12 @@
-// Entrada da I1 (docs/12, seção 6.1): JSON montado pelo programa, sem nenhum texto de conversa.
-// As frases dos achados já vêm resolvidas pelo catálogo; os assuntos vêm dos rótulos, com o custo.
+// I1 input (docs/12, section 6.1): JSON built by the program, with no conversation text at all.
+// The finding sentences come already resolved by the catalog; the topics come from the labels, with the cost.
 export interface WeekInput {
   periodo: string;
-  /** D34 e D36: ninguém recebe dólar; "plano" pode receber o limite da semana. */
+  /** D34 and D36: nobody gets dollars; "plano" may get the week limit. */
   forma_de_pagar: 'plano' | 'uso';
-  /** Só para quem tem plano e só com o limite lido nesta execução. `volta_a_zero` já vem escrito. */
+  /** Only for people on a plan and only with the limit read in this run. `volta_a_zero` comes already written. */
   limite_semana?: { usado_pct: number; projecao_pct: number | null; volta_a_zero: string | null };
-  /** Tokens já escritos com a unidade ("41 milhões de tokens"): a IA nunca recebe número sem unidade. */
+  /** Tokens already written with the unit ("41 milhões de tokens"): the AI never gets a number without a unit. */
   tokens?: string;
   tokens_por_dia?: string | null;
   dias_de_trabalho: number;
@@ -19,12 +19,12 @@ export interface WeekInput {
   acoes: string[];
 }
 
-/** A resposta não pode falar em dinheiro (D34 para quem tem plano; D36 para todos). */
+/** The answer cannot talk about money (D34 for people on a plan; D36 for everyone). */
 export function mentionsMoney(text: string): boolean {
   return /US\$|\$\s?\d|\bd[óo]lar(es)?\b|\bdollars?\b|\breais\b|R\$/i.test(text);
 }
 
-/** Os números que a resposta pode citar: os da entrada, escritos de qualquer jeito. */
+/** The numbers the answer may cite: those of the input, written in any way. */
 export function allowedNumbers(input: WeekInput): number[] {
   const out: number[] = [];
   const walk = (v: unknown): void => {

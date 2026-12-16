@@ -1,6 +1,7 @@
-// Gerador de históricos sintéticos (docs/07, seção 2). Tudo fabricado; nenhuma linha real.
-// Formato das linhas: o observado pela sondagem (docs/formato-observado/claude-code.md).
-// Os valores esperados de cada histórico foram calculados à mão e estão em test/fixtures/expected/.
+// Synthetic history generator (docs/07, section 2). All fabricated; no real line.
+// Line format: the one observed by the probe (docs/observed-format/claude-code.md).
+// The expected values for each history were computed by hand and live in test/fixtures/expected/.
+// Text inside the fabricated conversations stays in Portuguese on purpose: it is test data, and tests assert it.
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -11,9 +12,9 @@ export const FIXTURES_DIR = join(here, '..', 'test', 'fixtures', 'generated');
 export const MOD_FIXTURE = join(here, '..', '..', 'plugins', 'claudin', 'tests', 'fixtures', 'single.ts');
 export const MOD_PARITY = join(here, '..', '..', 'plugins', 'claudin', 'tests', 'fixtures', 'single-parity.ts');
 
-/** "Agora" fixo de todos os históricos. */
+/** Fixed "now" for all histories. */
 export const FIXTURE_NOW = Date.parse('2026-12-14T12:00:00Z');
-/** Data de alteração dos arquivos: uma hora antes do "agora". */
+/** File modification time: one hour before "now". */
 const FILE_MTIME = new Date(FIXTURE_NOW - 3_600_000);
 
 export type Line = Record<string, unknown>;
@@ -33,7 +34,7 @@ function usage(u: Usage): Line {
   return base;
 }
 
-/** Texto de enchimento sem sentido. */
+/** Meaningless filler text. */
 function filler(n: number, seed = 'xa'): string {
   let s = '';
   while (s.length < n) s += `${seed}lorem ipsum ${s.length} `;
@@ -66,7 +67,7 @@ function toolResult(session: string, cwd: string, at: string, toolId: string, is
 
 export const jsonl = (lines: (Line | string)[]) => lines.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n';
 
-/** Arquivos de um histórico: caminho relativo à casa do usuário → conteúdo. */
+/** Files of a history: path relative to the user's home → content. */
 export type FixtureFiles = Record<string, string>;
 
 export function single(): FixtureFiles {
@@ -112,7 +113,7 @@ export function duplicates(): FixtureFiles {
   ];
   return {
     '.claude/projects/-work-gamma/sess-c.jsonl': jsonl(lines),
-    // Conversa retomada: repete as linhas antigas e acrescenta uma chamada nova.
+    // Resumed conversation: repeats the old lines and adds a new call.
     '.claude/projects/-work-gamma/sess-d.jsonl': jsonl([
       ...lines.map((l) => ({ ...l, sessionId: D })),
       assistant(D, cwd, { id: 'msg-d1', at: '2026-12-12T09:00:00Z', model: 'claude-opus-5-5', u: { input: 5, read: 22000, w5: 100, w1: 0, output: 50 } }),
@@ -128,7 +129,7 @@ export function chunks(): FixtureFiles {
     out.push(userPrompt(S, cwd, `2026-12-12T1${i % 10}:00:0${i % 10}Z`, `á${'é'.repeat(i)}ção 😀${'🎉'.repeat(i % 3)} ${filler(50 + i * 37)}`));
     out.push(assistant(S, cwd, { id: `msg-k${i}`, at: `2026-12-12T1${i % 10}:00:1${i % 10}Z`, model: 'claude-opus-5-5', u: { input: 1 + i, read: 1000 * i, w5: 100, w1: 0, output: 10 + i }, text: `resposta ${'ü'.repeat(i * 3)} ${'😀'.repeat(i)}` }));
   }
-  // Uma linha bem maior que um trecho de leitura.
+  // A line much larger than one read chunk.
   out.push(assistant(S, cwd, { id: 'msg-kbig', at: '2026-12-12T20:00:00Z', model: 'claude-opus-5-5', u: { input: 7, read: 7000, w5: 70, w1: 0, output: 77 }, text: 'çã'.repeat(500) + '😀'.repeat(300) }));
   return { '.claude/projects/-trabalho-a-o/sess-acentos.jsonl': jsonl(out) };
 }
@@ -153,7 +154,7 @@ export function broken(): FixtureFiles {
   };
 }
 
-/** Conversa longa: pausa, compactação, releituras, vários dias, ferramentas de várias atividades (Marco 2). */
+/** Long conversation: pause, compaction, rereads, several days, tools from several activities (M2). */
 export function longSession(): FixtureFiles {
   const L = 'sess-long';
   const M = 'sess-m';
@@ -205,9 +206,9 @@ export function longSession(): FixtureFiles {
 }
 
 /**
- * Alto impacto (Marco 3, reaproveitado no 4): uma conversa de 75 passos de 2 minutos com publicações, verificações,
- * falhas em sequência, mudança de banco, servidor remoto, envio de dados e arquivos sensíveis; uma segunda conversa
- * do mesmo projeto publica ao mesmo tempo. Esperado à mão em test/fixtures/expected/high-impact.json.
+ * High impact (M3, reused in M4): a conversation of 75 two-minute steps with deploys, checks, failures in a row,
+ * database change, remote server, data upload and sensitive files; a second conversation in the same project
+ * deploys at the same time. Expected by hand in test/fixtures/expected/high-impact.json.
  */
 export function highImpact(): FixtureFiles {
   const P = 'sess-pub1';
@@ -266,9 +267,9 @@ export function highImpact(): FixtureFiles {
 }
 
 /**
- * Escopo por projeto (Marco 3.5): um repositório em /work/shop com uma conversa na raiz (2 chamadas), uma numa
- * subpasta e uma numa cópia de trabalho em /work/shop-wt; um projeto vizinho com nome parecido (/work/shopping)
- * e uma conversa na pasta pessoal. Cada chamada: escrita de 1.000 e saída de 100 no Opus 5.5 = US$ 0,007.
+ * Project scope (M3.5): a repository in /work/shop with one conversation at the root (2 calls), one in a
+ * subfolder and one in a worktree at /work/shop-wt; a neighboring project with a similar name (/work/shopping)
+ * and one conversation in the home folder. Each call: 1,000 written and 100 output on Opus 5.5 = US$ 0.007.
  */
 export function projects(): FixtureFiles {
   const op = 'claude-opus-5-5';
@@ -285,10 +286,10 @@ export function projects(): FixtureFiles {
 }
 
 /**
- * Segurança (Marco 4): configuração de usuário e de projeto com regras amplas, travas, ganchos de
- * terceiros, servidores de ferramentas, plugins (um mod, um do fabricante, o próprio ClaudIn) e
- * conversas com ações de alto impacto. `@HOME@` vira a pasta da casa ao gravar. Os valores
- * "SEGREDO-NAO" nunca podem aparecer em saída. Esperado à mão em expected/unsafe.json.
+ * Safety (M4): user and project settings with broad rules, guards, third-party hooks,
+ * tool servers, plugins (a mod, one from the vendor, ClaudIn itself) and conversations with
+ * high-impact actions. `@HOME@` becomes the home folder when written. The "SEGREDO-NAO"
+ * values must never appear in any output. Expected by hand in expected/unsafe.json.
  */
 export function unsafe(): FixtureFiles {
   const op = 'claude-opus-5-5';
@@ -381,8 +382,8 @@ export function unsafe(): FixtureFiles {
 }
 
 /**
- * Segredos falsos, montados em partes para nunca aparecerem inteiros no código (docs/07). Não valem
- * em provedor nenhum. Usados pelo histórico `secrets` e pelos repositórios criados nos testes.
+ * Fake secrets, assembled from parts so they never appear whole in the code (docs/07). They are not valid
+ * with any provider. Used by the `secrets` history and by the repositories created in the tests.
  */
 export function fakeSecret(kind: 'stripe' | 'aws' | 'github' | 'google' | 'jwt-anon' | 'jwt-service' | 'stripe-placeholder'): string {
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -399,10 +400,10 @@ export function fakeSecret(kind: 'stripe' | 'aws' | 'github' | 'google' | 'jwt-a
 }
 
 /**
- * Projeto (Marco 5): conversas em `@HOME@/work/app`, numa cópia de trabalho `@HOME@/work/app-wt` e numa
- * pasta que não existe mais. Segredos no histórico: 3 prováveis (Stripe, JWT de serviço, AWS) e 2
- * descartados (JWT público, marcador), o Stripe repetido conta uma vez, um token GitHub fora do período.
- * Os repositórios git são criados pelo teste. Esperado à mão em expected/secrets.json.
+ * Project (M5): conversations in `@HOME@/work/app`, in a worktree `@HOME@/work/app-wt` and in a
+ * folder that no longer exists. Secrets in history: 3 likely (Stripe, service JWT, AWS) and 2
+ * dismissed (public JWT, placeholder); the repeated Stripe counts once; one GitHub token outside the period.
+ * The git repositories are created by the test. Expected by hand in expected/secrets.json.
  */
 export function secrets(): FixtureFiles {
   const op = 'claude-opus-5-5';
@@ -442,9 +443,9 @@ export function secrets(): FixtureFiles {
 }
 
 /**
- * O que o próprio Claude já calcula (Marco 6): `stats-cache.json` com dias antes do histórico,
- * `usage-data/` com rótulos conhecidos, desconhecidos e textos livres marcados (que não podem chegar
- * ao pacote), `session-meta` com primeiro pedido marcado (que nunca é lido). Esperado à mão no teste.
+ * What Claude itself already computes (M6): `stats-cache.json` with days before the history,
+ * `usage-data/` with known labels, unknown labels and marked free text (which must not reach
+ * the bundle), `session-meta` with a marked first request (which is never read). Expected by hand in the test.
  */
 export const OWN_MARKERS = ['MARCADOR-OBJETIVO-LIVRE', 'MARCADOR-ATRITO-LIVRE', 'MARCADOR-RESUMO-LIVRE', 'MARCADOR-PRIMEIRO-PEDIDO', 'MARCADOR-CATEGORIA-ABERTA', 'Marcador Com Espaço'];
 export function claudeOwn(): FixtureFiles {
@@ -505,9 +506,9 @@ export function claudeOwn(): FixtureFiles {
 }
 
 /**
- * Canário (docs/07, seção 5.1): marcadores únicos em todo lugar onde existe conteúdo. O nome da pasta do
- * projeto também leva um marcador (pode aparecer no relatório normal; some no anônimo). O repositório git,
- * com arquivo, `.env` e assunto de commit marcados, é criado pelo teste.
+ * Canary (docs/07, section 5.1): unique markers everywhere there is content. The project folder name
+ * also carries a marker (it may appear in the normal report; it disappears in the anonymous one). The git
+ * repository, with a marked file, `.env` and commit subject, is created by the test.
  */
 export const CANARY = {
   prompt: 'CANARIO-PROMPT-7F3A', answer: 'CANARIO-RESPOSTA-2B9C', thinking: 'CANARIO-RACIOCINIO-5D1E', toolOutput: 'CANARIO-SAIDA-8A4F',
@@ -548,9 +549,9 @@ export function canary(): FixtureFiles {
 }
 
 /**
- * 90 dias de uso (docs/07, seção 2): só os últimos 30 ainda têm conversa; os registros diários dos 60
- * anteriores já estão gravados e fechados (custo 99 por dia, para o teste ver que não mudam). Até 03/12
- * as conversas passam de 150 mil de contexto; depois de 04/12 (marca de "uma conversa por tarefa"), não.
+ * 90 days of usage (docs/07, section 2): only the last 30 still have conversations; the daily records of the
+ * 60 before are already written and closed (cost 99 per day, so the test sees they do not change). Up to Dec 3
+ * the conversations go past 150k of context; from Dec 4 on ("one task per conversation" mark), they do not.
  */
 export function ninetyDays(): FixtureFiles {
   const op = 'claude-opus-5-5';
@@ -584,10 +585,10 @@ export function ninetyDays(): FixtureFiles {
 }
 
 /**
- * Pedidos para as análises com IA (docs/12, seção 13): marcas para o modelo de mentira (ASSUNTO=, TIPO=,
- * REPETIDO=, NAOERA, VAGO, REGRA=, PENDENTE=, ARRISCADO=), segredo, e-mail e número longo para a limpeza,
- * uma colagem de 50 mil caracteres e marcas que nunca podem chegar ao modelo (resposta da IA, saída de
- * ferramenta, sugestão aceita, linha de sistema, agente auxiliar). Também textos livres do /insights.
+ * Requests for the AI analyses (docs/12, section 13): marks for the fake model (ASSUNTO=, TIPO=,
+ * REPETIDO=, NAOERA, VAGO, REGRA=, PENDENTE=, ARRISCADO=), a secret, an e-mail and a long number for redaction,
+ * a 50k-character paste and marks that must never reach the model (AI response, tool output,
+ * accepted suggestion, system line, helper agent). Also free text from /insights.
  */
 export const AI_MARKS = {
   user: 'MARCA-USUARIO-4E1A', answer: 'MARCA-RESPOSTA-9C2B', toolOutput: 'MARCA-SAIDA-3F7D', suggestion: 'MARCA-SUGESTAO-6A0C',
@@ -619,7 +620,7 @@ export function aiPrompts(): FixtureFiles {
     'NAOERA não era isso, desfaça. Veja https://painel.exemplo.com/clientes/123?token=abc',
     'REGRA=responda em português; e confira no celular',
   ], [
-    // Sugestão aceita, linha de sistema e pedido na fila: só a fila conta como digitado.
+    // Accepted suggestion, system line and queued request: only the queued one counts as typed.
     { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1), isSidechain: false, origin: { kind: 'human' }, promptSource: 'suggestion_accepted', message: { role: 'user', content: AI_MARKS.suggestion } },
     { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1, 1), isSidechain: false, isMeta: true, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: AI_MARKS.meta } },
     { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 1, 2), isSidechain: false, origin: { kind: 'human' }, promptSource: 'queued', message: { role: 'user', content: 'e depois rode os testes' } },
@@ -646,7 +647,7 @@ export function aiPrompts(): FixtureFiles {
     ...Array.from({ length: 28 }, (_, k) => `passo ${k + 1}: confira a coluna ${k + 1}`),
   ]);
   conv('sess-ai-curta', 5, ['ASSUNTO=nada; só uma pergunta']);
-  // Agente auxiliar: arquivo à parte, nunca rotulado nem lido para a IA.
+  // Helper agent: separate file, never labeled nor read for the AI.
   files['.claude/projects/-work-app/sess-ai-login/subagents/agent-a1.jsonl'] = jsonl([
     { type: 'user', sessionId: 'sess-ai-login', cwd, timestamp: day(0, 2), isSidechain: true, origin: { kind: 'human' }, promptSource: 'typed', message: { role: 'user', content: AI_MARKS.subagent } },
     assistant('sess-ai-login', cwd, { id: 'msg-ai-sub-1', at: day(0, 2, 1), model: op, u, sidechain: true }),
@@ -670,7 +671,7 @@ export function writeFixture(name: string, files: FixtureFiles, root = FIXTURES_
   for (const [rel, text] of Object.entries(files)) {
     const p = join(home, rel);
     mkdirSync(dirname(p), { recursive: true });
-    // `@HOME@` marca caminhos absolutos dentro da casa fabricada (histórico unsafe).
+    // `@HOME@` marks absolute paths inside the fabricated home (unsafe history).
     writeFileSync(p, text.split('@HOME@').join(home));
     utimesSync(p, FILE_MTIME, FILE_MTIME);
   }
@@ -683,7 +684,7 @@ export function writeAll(root = FIXTURES_DIR): Record<string, string> {
   return homes;
 }
 
-/** Uma conversa curta com três pedidos digitados, para os testes do mod das análises com IA (Marco 8). */
+/** A short conversation with three typed requests, for the mod tests of the AI analyses (M8). */
 export function aiSmall(): FixtureFiles {
   const S = 'sess-ai-mod';
   const cwd = '@HOME@/work/alpha';
@@ -697,16 +698,16 @@ export function aiSmall(): FixtureFiles {
   return { [`.claude/projects/-work-alpha/${S}.jsonl`]: jsonl(lines) };
 }
 
-/** Versão de `single` como módulo, para os testes do mod (que só enxergam arquivos do plugin). */
+/** `single` as a module, for the mod tests (which only see plugin files). */
 export function renderModFixture(): string {
   const entriesOf = (files: FixtureFiles) => Object.entries(files).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
-  return `// GERADO por dev/scripts/gen-fixtures.ts. Histórico fabricado; nenhuma linha real. Não edite à mão.
+  return `// GENERATED by dev/scripts/gen-fixtures.ts. Made-up history; no real line. Do not edit by hand.
 export const FIXTURE_NOW = ${FIXTURE_NOW};
 export const FIXTURE_MTIME = ${FILE_MTIME.getTime()};
 export const SINGLE: Record<string, string> = {
 ${entriesOf(single())}
 };
-/** Uma conversa com três pedidos (Marco 8): junte a SINGLE para as análises com IA terem o que rotular. */
+/** A conversation with three requests (M8): add it to SINGLE so the AI analyses have something to label. */
 export const AI_SMALL: Record<string, string> = {
 ${entriesOf(aiSmall())}
 };
@@ -714,15 +715,15 @@ ${entriesOf(aiSmall())}
 }
 
 /**
- * Paridade (docs/07, seção 6): o que o substituto em Node mede no histórico `single`, para o teste do mod
- * conferir o `last.json` gravado dentro do Claude Code. Notas, achados, frases e ações de cada período.
+ * Parity (docs/07, section 6): what the Node stand-in measures in the `single` history, so the mod test
+ * can check the `last.json` written inside Claude Code. Ratings, findings, sentences and actions of each period.
  */
 export async function renderModParity(): Promise<string> {
   const { runNode } = await import('../node-host/run');
   const home = writeFixture('single', single(), mkdtempSync(join(tmpdir(), 'claudin-parity-')));
   const r = await runNode({ home, now: FIXTURE_NOW, quiet: true, args: 'global' });
   const periods = (r.bundle?.periods ?? []).map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }));
-  return `// GERADO por dev/scripts/gen-fixtures.ts a partir do substituto em Node. Não edite à mão.
+  return `// GENERATED by dev/scripts/gen-fixtures.ts from the Node stand-in. Do not edit by hand.
 export const SINGLE_PARITY = ${JSON.stringify(periods, null, 2)};
 `;
 }

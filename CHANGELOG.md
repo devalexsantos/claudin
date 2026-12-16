@@ -1,9 +1,13 @@
-# Mudanças
+# Changelog
 
-## Ainda não lançado (0.1.0)
+All notable changes to ClaudIn. Versions follow [semantic versioning](https://semver.org/).
 
-Primeira versão, em construção. Antes de publicar: `cd dev && npm run release` (lista o que ainda falta).
+## Unreleased (1.0.0)
 
-- Relatório do trabalho com o Claude Code, montado no computador: economia de tokens, notas de Uso de tokens, Ritmo e Segurança, ações com economia estimada, evolução e glossário, em português e inglês.
-- Análises com IA opcionais, pelo Claude do próprio usuário, só com consentimento.
-- Licença vitalícia: sem licença, nada é lido nem gerado; primeiro uso com o idioma e a chave num painel só.
+First public version, free and open source under the MIT license.
+
+- A report of your work with Claude Code, built on your computer, in English and Brazilian Portuguese: token savings, ratings for Token use, Pace and Safety, actions with estimated savings, trends and a glossary.
+- Optional AI analyses that use the person's own Claude, only with recorded consent.
+- First use asks only for the language, in a panel.
+- Panels work in the terminal (arrows and Enter) and in the desktop app and IDE extensions (one button per option).
+- No network calls: the license-key system planned for a paid version was removed before release.

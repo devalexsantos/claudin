@@ -1,5 +1,5 @@
-// Imagens do README (docs/06, seção 7): o topo do relatório com dados de exemplo, em português e em inglês.
-// Os dados são os históricos inventados de report-ui/fixtures/, nunca histórico real.
+// README images (docs/06, section 7): the top of the report with sample data, in Portuguese and in English.
+// The data are the made-up histories from report-ui/fixtures/, never real history.
 //   npx tsx scripts/readme-shot.ts
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ const OUT = fileURLToPath(new URL('../../assets/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const tmp = mkdtempSync(join(tmpdir(), 'claudin-readme-'));
 const pt = writeReport(tmp, 'savings');
-// Em inglês: o completo em inglês com a mesma ação de economia do exemplo `savings` (gen-ui-fixtures.ts).
+// In English: the full English bundle with the same savings action as the `savings` sample (gen-ui-fixtures.ts).
 const en = writeReport(tmp, 'full-en', (b) => {
   b.periods = b.periods.map((p) => {
     const actions = [{ n: 1, id: 'one-task-per-conversation', pillar: 'spend' as const, scope: 'claude-code' as const, risk: 'low' as const, gain: { kind: 'at-least' as const, pct: 32 }, values: { pct: 48, sessions: 3, tokens: 290_000 }, following: false }, ...p.actions.map((a) => ({ ...a, n: a.following ? 0 : a.n + 1 }))];

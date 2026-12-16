@@ -1,5 +1,5 @@
-// Por projeto (docs/04: P7, G8, S8, S9, N1, N5). Pura: recebe as conversas do período, os grupos de
-// pastas e o que foi lido de cada repositório. Sem caminho absoluto, assunto de commit nem valor de segredo.
+// Per project (docs/04: P7, G8, S8, S9, N1, N5). Pure: receives the period's conversations, the folder
+// groups and what was read from each repository. No absolute path, commit subject or secret value.
 import type { Session, SecretSeen } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import type { ProjectGroup } from '../store/projects';
@@ -18,25 +18,25 @@ export interface HistorySecrets {
 
 export interface ProjectReport {
   id: string;
-  /** Nome da pasta da raiz (ou o que a pessoa pôs em projects.json). Nunca o caminho. */
+  /** Name of the root folder (or what the person put in projects.json). Never the path. */
   name: string;
   costUsd: number | null;
   costPct: number | null;
   calls: number;
   sessions: number;
-  /** P7. Sem git: entregas pelos eventos de publicação, e `reworkPct` nulo. */
+  /** P7. Without git: deliveries from the publish events, and `reworkPct` null. */
   git: { available: boolean; deliveries: number; rework: number; reworkPct: number | null };
-  /** G8 e N1: com 5 entregas ou mais. */
+  /** G8 and N1: with 5 deliveries or more. */
   costPerDelivery: number | null;
-  /** N1 em tokens, para quem tem plano (D34). Mesma regra das 5 entregas. */
+  /** N1 in tokens, for people on a plan (D34). Same 5-delivery rule. */
   tokensPerDelivery: number | null;
-  /** Volume do projeto no período, em tokens. */
+  /** Project volume in the period, in tokens. */
   tokens: number;
-  /** N5: pedidos da pessoa por entrega, com 5 entregas ou mais. */
+  /** N5: the person's requests per delivery, with 5 deliveries or more. */
   promptsPerDelivery: number | null;
-  /** S8, arquivos versionados. Nulo sem git. */
+  /** S8, versioned files. Null without git. */
   secrets: Omit<TrackedSecrets, 'filesScanned' | 'filesSkipped'> | null;
-  /** S8, histórico das conversas do projeto no período. */
+  /** S8, history of the project's conversations in the period. */
   historySecrets: HistorySecrets;
   /** S9 */
   envFiles: { tracked: string[]; gitignoreCoversEnv: boolean | null };
@@ -53,7 +53,7 @@ export function historySecretsOf(sessions: readonly Session[]): HistorySecrets {
   return out;
 }
 
-/** Publicações juntadas como em P6 (mesmo projeto, até 30 minutos). Entrega de quem não tem git. */
+/** Publishes grouped as in P6 (same project, up to 30 minutes). Delivery for people without git. */
 export function publishDeliveries(sessions: readonly Session[], w: TimeWindow): number {
   const times = sessions.flatMap((s) => s.calls.flatMap((c) => c.toolUses.filter((t) => t.activity === 'publish' && t.startedAt >= w.from && t.startedAt < w.to).map((t) => t.startedAt))).sort((a, b) => a - b);
   let n = 0;
@@ -77,7 +77,7 @@ function costOf(sessions: readonly Session[]): number | null {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Conversas de cada projeto (pelo id do grupo). */
+/** Conversations of each project (by group id). */
 export function sessionsByGroup(sessions: readonly Session[], groups: readonly ProjectGroup[]): Map<string, Session[]> {
   const groupOf = new Map<string, ProjectGroup>();
   for (const g of groups) for (const d of g.dirs) groupOf.set(d, g);
@@ -127,7 +127,7 @@ export function projectReports(sessions: readonly Session[], groups: readonly Pr
   return out.sort((a, b) => (b.costUsd ?? 0) - (a.costUsd ?? 0) || (a.id < b.id ? -1 : 1));
 }
 
-/** Totais do período: entregas (P7), retrabalho e custo por entrega (G8). */
+/** Period totals: deliveries (P7), rework and cost per delivery (G8). */
 export function deliveryTotals(reports: readonly ProjectReport[], sessionsCost: number | null, sessionsTokens = 0): { deliveries: number; reworkPct: number | null; costPerDelivery: number | null; tokensPerDelivery: number | null } {
   const deliveries = reports.reduce((a, r) => a + r.git.deliveries, 0);
   const withGit = reports.filter((r) => r.git.available);

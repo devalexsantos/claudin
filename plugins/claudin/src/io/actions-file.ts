@@ -1,4 +1,4 @@
-// Leitura e gravação de `~/.claudin/actions.json`. Só ids de ação e datas.
+// Reading and writing `~/.claudin/actions.json`. Only action ids and dates.
 import type { Host } from '../host/types';
 import type { ActionsLog } from '../store/actions-log';
 import { parseActionsLog } from '../store/actions-log';

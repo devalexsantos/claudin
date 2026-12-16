@@ -1,5 +1,5 @@
-// As 17 ações (docs/05, seção 5.2). O ClaudIn não aplica nenhuma: mostra o passo a passo e quem executa é a pessoa.
-// O texto dos cinco blocos mora no catálogo de mensagens (`action.<id>.*`); aqui ficam a regra e os números.
+// The 17 actions (docs/05, section 5.2). ClaudIn applies none: it shows the steps and the person carries them out.
+// The text of the five blocks lives in the message catalog (`action.<id>.*`); here are the rule and the numbers.
 import type { SpendMetrics } from '../../metrics/spend';
 import type { SpendDetails } from '../../metrics/spend-details';
 import type { SpendInsights } from '../../metrics/insights';
@@ -12,7 +12,7 @@ import { THRESHOLDS } from '../thresholds';
 
 export type ActionRisk = 'low' | 'medium' | 'assisted';
 
-/** Indicador do registro diário usado no antes e depois (docs/05, seção 6). */
+/** Daily-record indicator used in the before and after (docs/05, section 6). */
 export type IndicatorId =
   | 'long-context-cost-pct' | 'starting-weight' | 'reread-extra-cost-pct' | 'helper-cost-pct' | 'cost-per-active-day'
   | 'publishes-without-check-pct' | 'waiting-minutes-per-active-day' | 'guards' | 'broad-rules' | 'overlapping-publishes'
@@ -20,19 +20,19 @@ export type IndicatorId =
 
 export interface ActionGain { kind: 'at-least' | 'up-to' | 'per-10k-base'; pct: number }
 
-/** Números de ganho calculados das chamadas do período (docs/05, seção 5.3). Nulos sem preço. */
+/** Gain numbers computed from the period's calls (docs/05, section 5.3). Null without a price. */
 export interface GainInputs {
-  /** Soma, nas chamadas acima de 150 mil, de (contexto − 150.000) × preço de leitura de cache. */
+  /** Sum, over calls above 150,000, of (context − 150,000) × cache read price. */
   longExcessUsd: number | null;
-  /** 10.000 × preço de leitura de cache, somado em todas as chamadas. */
+  /** 10,000 × cache read price, summed over all calls. */
   tenKBaseUsd: number | null;
-  /** Custo a mais das releituras depois de pausa (G6, causa `afterPause`). */
+  /** Extra cost of rereads after a pause (G6, cause `afterPause`). */
   afterPauseExtraUsd: number | null;
-  /** Agentes auxiliares rodaram, na maior parte do custo, no mesmo modelo da conversa principal. */
+  /** Helper agents ran, for most of their cost, on the same model as the main conversation. */
   helpersOnMainModel: boolean;
-  /** Chamadas ao modelo mais forte no período. */
+  /** Calls to the strongest model in the period. */
   strongestCalls: number;
-  /** Há regra de perguntar ou negar para `git` e para `rm` (qualquer regra do programa). */
+  /** There is an ask or deny rule for `git` and for `rm` (any rule for the program). */
   guarded: { git: boolean; rm: boolean };
 }
 
@@ -44,7 +44,7 @@ export interface ActionContext {
   safetyInsights: SafetyInsights;
   insights: SpendInsights;
   projects: readonly ProjectReport[];
-  /** Achados da régua que dispararam, de todos os pilares. */
+  /** Scale findings that fired, from all pillars. */
   findings: ReadonlySet<string>;
   ratings: Record<Pillar, Rating>;
   gains: GainInputs;
@@ -54,10 +54,10 @@ export interface ActionDefinition {
   id: string;
   pillar: Pillar;
   scope: 'claude-code' | 'project';
-  /** Ações do mesmo grupo não aparecem juntas entre as três primeiras. */
+  /** Actions from the same group do not show up together in the top three. */
   group: string;
   risk: ActionRisk;
-  /** Achados vermelhos que, se dispararam, sobem a ação para o começo. */
+  /** Red findings that, if they fired, move the action to the front. */
   redFindings: readonly string[];
   trigger(c: ActionContext): Values | null;
   gain(c: ActionContext): ActionGain | null;
@@ -136,7 +136,7 @@ export const CATALOG: readonly ActionDefinition[] = [
     id: 'remove-broad-rules', pillar: 'safety', scope: 'claude-code', group: 'rules', risk: 'low', redFindings: [], indicator: 'broad-rules',
     trigger: (c) => {
       if (!has(c, 'broad-rules')) return null;
-      // Só nomes de programa: a marca interna de programa desconhecido e o terminal inteiro ficam fora da lista.
+      // Program names only: the internal marker for an unknown program and the whole terminal stay off the list.
       const programs = c.safety.rules.broad.filter((p) => p !== '(outro)' && p !== 'Bash' && p !== 'PowerShell').slice(0, 5).join(', ');
       const v: Values = programs === '' ? { variant: 'no-names', count: c.safety.rules.broadRules } : { count: c.safety.rules.broadRules, programs };
       return v;

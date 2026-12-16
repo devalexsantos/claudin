@@ -1,10 +1,10 @@
-// Idiomas do ClaudIn (docs/14, seção 3.2). Os comandos não mudam com o idioma.
+// ClaudIn languages (docs/14, section 3.2). Commands do not change with the language.
 
 export type Locale = 'en' | 'pt-BR';
 
 export const LOCALES: readonly Locale[] = ['en', 'pt-BR'];
 
-/** Nome de cada idioma no próprio idioma: aparece igual nos dois catálogos. */
+/** Name of each language in that language itself: it shows the same in both catalogs. */
 export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', 'pt-BR': 'Português (Brasil)' };
 
 export function isLocale(v: unknown): v is Locale {
@@ -12,8 +12,8 @@ export function isLocale(v: unknown): v is Locale {
 }
 
 /**
- * Sugestão a partir da configuração do Claude da pessoa: só a chave `language` é olhada,
- * e o valor não é guardado. "portug..." ou começo "pt" sugere pt-BR; o resto, inglês.
+ * Suggestion from the person's Claude settings: only the `language` key is looked at,
+ * and the value is not kept. "portug..." or a "pt" start suggests pt-BR; anything else, English.
  */
 export function suggestLocale(claudeSettings: unknown): Locale {
   if (!claudeSettings || typeof claudeSettings !== 'object') return 'en';

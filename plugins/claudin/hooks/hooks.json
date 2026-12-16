@@ -1,4 +1,4 @@
 {
-  "description": "ClaudIn: registra o comando /claudin",
+  "description": "ClaudIn: registers the /claudin command",
   "modules": ["./register.ts"]
 }

@@ -1,4 +1,4 @@
-// Resumo devolvido na conversa (docs/05, seção 4): até 8 linhas e 400 caracteres. Só números e textos do catálogo.
+// Summary returned in the conversation (docs/05, section 4): up to 8 lines and 400 characters. Only numbers and catalog texts.
 import { fill, formatInt, formatShortDay, formatTokens } from '../util/format';
 import { weekWindow } from '../metrics/billing';
 import { messagesFor } from './messages/index';
@@ -24,7 +24,7 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     const to = formatShortDay(lastDay(p7.window.to), L);
     lines.push(b.scope.kind === 'project' ? fill(M['summary.headerProject'], { from, to, name: b.scope.name }) : fill(M['summary.header'], { from, to }));
   }
-  // D36: todos veem tokens; quem tem plano vê também a parte do limite da semana. Dólar nunca no resumo.
+  // D36: everyone sees tokens; people on a plan also see the share of the week limit. Never dollars in the summary.
   const plan = b.billing.kind === 'plan';
   const week = plan && b.scope.kind === 'global' && b.billing.source === 'now' ? weekWindow(b.claudeOwn?.planLimits ?? null) : null;
   for (const p of b.periods) {
@@ -42,7 +42,7 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     lines.splice(1, 0, fill(M['summary.ratings'], { spend: M[`rating.${main.ratings.spend.rating}`], performance: M[`rating.${main.ratings.performance.rating}`], safety: M[`rating.${main.ratings.safety.rating}`] }));
     const first = main.actions.find((a) => !a.following);
     if (first) lines.splice(2, 0, fill(M['summary.firstAction'], { title: actionTitle(M, first.id) }));
-    // D36: a economia de tokens logo depois das notas.
+    // D36: token savings right after the ratings.
     const s = main.savings;
     const saved = s?.achieved?.state === 'compared' && s.achieved.pct > 0 ? fill(M['summary.saved'], { pct: formatInt(s.achieved.pct, L) }) : null;
     const possible = s?.possible ? fill(M[`summary.savings.${s.possible.kind}`], { pct: formatInt(s.possible.pct, L) }) : null;
@@ -58,7 +58,7 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
   return clampSummary(lines);
 }
 
-/** No máximo 8 linhas e 400 caracteres; corta linhas inteiras do meio, nunca a do caminho. */
+/** At most 8 lines and 400 characters; cuts whole lines from the middle, never the path line. */
 export function clampSummary(lines: string[]): string {
   const out = lines.slice(0, 8);
   while (out.join('\n').length > SUMMARY_MAX_CHARS && out.length > 2) out.splice(out.length - 2, 1);

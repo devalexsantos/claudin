@@ -1,4 +1,4 @@
-// Ajustes do ClaudIn em ~/.claudin/settings.json (docs/14, seção 3.4) e a sugestão de idioma.
+// ClaudIn settings in ~/.claudin/settings.json (docs/14, section 3.4) and the language suggestion.
 import type { Host } from '../host/types';
 import type { Locale } from '../model/locale';
 import { suggestLocale } from '../model/locale';
@@ -20,7 +20,7 @@ export async function saveSettings($: Host, paths: ProductPaths, s: Settings): P
   await writeJsonAtomic($, paths.dataDir, settingsPath(paths), s);
 }
 
-/** Idioma sugerido pela configuração do Claude da pessoa; sem leitura possível, inglês. */
+/** Language suggested by the person's Claude settings; when they cannot be read, English. */
 export async function suggestedLocale($: Host): Promise<Locale> {
   try {
     return suggestLocale(await $.settings.read());

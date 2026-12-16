@@ -1,4 +1,4 @@
-// Cartão de nota e cartão de ação (docs/09, seção 4.1; docs/05, seção 5.5). A nota sempre escrita; a cor só reforça.
+// Rating card and action card (docs/09, section 4.1; docs/05, section 5.5). The rating is always written; color only reinforces it.
 import type { ComponentChildren } from 'preact';
 import { Icon } from './Icon';
 import { CopyButton, Paste } from './basics';
@@ -42,7 +42,7 @@ export function comparisonText(c: Comparison, T: ReturnType<typeof useTexts>): s
   return c.thresholdsChanged ? `${line} ${T.M['evolution.thresholdsChanged']}` : line;
 }
 
-/** Ação fechada mostra número, título, risco e ganho; aberta, os cinco blocos e o comando de marcar como feita. */
+/** A collapsed action shows number, title, risk and gain; expanded, the five blocks and the command to mark it as done. */
 export function ActionCard(p: { action: SelectedAction; open?: boolean; markedOn?: string | null; comparison?: Comparison | null }) {
   const T = useTexts();
   const a = p.action;
@@ -74,7 +74,7 @@ export function ActionCard(p: { action: SelectedAction; open?: boolean; markedOn
   );
 }
 
-/** Frases prontas para colar que o próprio catálogo traz entre aspas depois de "cole:" / "paste:". */
+/** Ready-to-paste sentences that the catalog itself carries in quotes after "cole:" / "paste:". */
 export function pastes(steps: string): string[] {
   const out: string[] = [];
   for (const m of steps.matchAll(/(?:cole|paste)[^"“\n]*["“]([^"”]{4,400})["”]/gi)) out.push(m[1]!.trim());

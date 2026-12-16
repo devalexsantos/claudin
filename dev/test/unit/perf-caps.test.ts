@@ -15,8 +15,8 @@ function call(id: string, at: number, requestedAt: number | null, tool?: { start
   };
 }
 
-describe('tetos do ritmo', () => {
-  // Pedido às 12:00, chamada às 12:01 pede uma ferramenta que só volta 3 horas depois (permissão esperando).
+describe('pace caps', () => {
+  // Request at 12:00, call at 12:01 asks for a tool that only comes back 3 hours later (permission waiting).
   const s: Session = {
     id: 's', projectPath: '/p', startedAt: T, startedInWindow: true,
     calls: [call('a', T + MIN, T, { start: T + MIN, end: T + 181 * MIN }), call('b', T + 182 * MIN, T + 181 * MIN)],
@@ -25,8 +25,8 @@ describe('tetos do ritmo', () => {
   };
   const r = performanceOf([s], { from: T - 60 * MIN, to: T + 300 * MIN }, () => -180, false).metrics;
 
-  test('ferramenta parada 3 horas: não vira tempo ativo e nenhuma parte da divisão passa do total', () => {
-    expect(r.activeMinutes).toBe(2); // 12:00 a 12:01 e 15:01 a 15:02
+  test('tool stalled for 3 hours: does not become active time and no part of the split exceeds the total', () => {
+    expect(r.activeMinutes).toBe(2); // 12:00 to 12:01 and 15:01 to 15:02
     expect(r.split).not.toBeNull();
     const sp = r.split as NonNullable<typeof r.split>;
     for (const part of [sp.modelMinutes, sp.toolMinutes, sp.userMinutes]) expect(part).toBeLessThanOrEqual(r.activeMinutes as number);
@@ -34,7 +34,7 @@ describe('tetos do ritmo', () => {
     expect(sp.toolMinutes).toBe(0);
   });
 
-  test('programa mais lento conta no máximo 10 minutos por execução', () => {
+  test('slowest program counts at most 10 minutes per run', () => {
     expect(r.slowestPrograms).toEqual([{ program: 'ls', activity: 'code', runs: 1, totalMinutes: 10 }]);
   });
 });

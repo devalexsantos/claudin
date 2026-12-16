@@ -1,7 +1,7 @@
-// Painéis do ClaudIn (docs/14, seções 3.3 e 3.4; docs/12, seções 3 e 8.2): o idioma na primeira vez,
-// a pergunta sobre as análises com IA e o /claudin config. Nenhum texto escrito pela IA aparece aqui.
-// Lista com setas e Enter (`Select` com `autoFocus`), o desenho conferido pelo dono no Marco 0.
-// Nada do que se escolhe aqui vai para a conversa.
+// ClaudIn panels (docs/14, sections 3.3 and 3.4; docs/12, sections 3 and 8.2): the language the first time,
+// the question about AI analyses and /claudin config. No text written by the AI shows up here.
+// List with arrows and Enter (`Select` with `autoFocus`), the design checked by the owner in M0.
+// Nothing chosen here goes into the conversation.
 import type { EngineInterface, RenderElement } from 'claude-code';
 import type { Host } from '../host/types';
 import type { Locale } from '../model/locale';
@@ -35,19 +35,19 @@ interface PanelState {
   paths: ProductPaths;
   settings: Settings;
   suggested: Locale;
-  /** Setup: o comando que a pessoa pediu, para gerar o relatório depois da escolha. */
+  /** Setup: the command the person asked for, to build the report after the choice. */
   pending: GenerateInput | null;
-  /** Config: achados escondidos e o gasto do mês, lidos ao abrir. */
+  /** Config: hidden findings and the month's usage, read on open. */
   hiddenCount: number;
-  /** `plan`: a pessoa tem plano (D34) e o gasto do mês aparece em tokens. */
+  /** `plan`: the person has a plan (D34) and the month's usage shows in tokens. */
   month: { usd: number | null; tokens: number; calls: number; plan: boolean };
 }
 
 let panel: PanelState | null = null;
 
 /**
- * Há alguém olhando (o comando veio de uma pessoa). Então "nenhuma tela ligada" no `ui.open` quer dizer "ainda não":
- * o app se liga logo depois e desenha o painel que ficou aberto. Sem ninguém olhando (`-p`), o painel é fechado.
+ * Someone is watching (the command came from a person). So "no surface connected" in `ui.open` means "not yet":
+ * the app connects right after and draws the panel that stayed open. With nobody watching (`-p`), the panel is closed.
  */
 let screenExpected = false;
 export function expectScreen(value: boolean): void {
@@ -63,8 +63,8 @@ async function openPanel($: Host, title: string, rows: number): Promise<boolean>
     const r = await $.ui.open({ id: PANEL_ID, title, focus: true, closeOnEscape: true, holdToasts: true, rows });
     if (!r.isPlaced && screenExpected && String(r.reason ?? '').startsWith('no-surface')) return true;
     if (!r.isPlaced) {
-      // Sem tela que desenhe: o painel ficaria aberto à espera de uma. Fecha, e quem chamou usa o texto.
-      try { await $.ui.close({ id: PANEL_ID }); } catch { /* já fechado */ }
+      // No surface to draw: the panel would stay open waiting for one. Close it, and the caller uses the text.
+      try { await $.ui.close({ id: PANEL_ID }); } catch { /* already closed */ }
     }
     return r.isPlaced;
   } catch {
@@ -72,7 +72,7 @@ async function openPanel($: Host, title: string, rows: number): Promise<boolean>
   }
 }
 
-/** Primeira execução interativa: pergunta o idioma, com a sugestão marcada. */
+/** First interactive run: asks for the language, with the suggestion selected. */
 export async function openSetup($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput): Promise<boolean> {
   panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   const ok = await openPanel($, messagesFor(suggested)['setup.title'], 8);
@@ -85,7 +85,7 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   const hiddenCount = (await loadHidden($, paths)).hidden.length;
   const now = await $.clock.now();
   const usage = monthUsage(await loadUsage($, paths), new Date(now).toISOString().slice(0, 7));
-  // D34: sem ler o limite aqui, a forma de pagar vem do último limite guardado no registro diário.
+  // D34: without reading the limit here, the way of paying comes from the last limit stored in the daily record.
   const plan = billingOf(null, await loadDays($, paths), new Date(now).toISOString().slice(0, 10)).kind === 'plan';
   panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, tokens: usage.inputTokens + usage.outputTokens, calls: usage.calls, plan } };
   const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
@@ -93,7 +93,7 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   return ok;
 }
 
-/** Depois do relatório, na primeira vez: posso usar o seu Claude? (docs/12, seção 3). */
+/** After the report, the first time: may I use your Claude? (docs/12, section 3). */
 export async function openConsent($: Host, paths: ProductPaths, locale: Locale, input: AnalysisInput): Promise<boolean> {
   panel = { mode: 'consent', view: 'list', paths, settings: input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
   setAwaitingConsent(input);
@@ -102,7 +102,7 @@ export async function openConsent($: Host, paths: ProductPaths, locale: Locale, 
   return ok;
 }
 
-/** Resposta do painel de consentimento. "Sim" começa as análises; "Agora não" não pergunta mais. */
+/** Answer from the consent panel. "Yes" starts the analyses; "Not now" does not ask again. */
 async function answerConsent($: Host, p: PanelState, yes: boolean): Promise<void> {
   const now = await $.clock.now();
   const next: Settings = { ...p.settings, ai: { ...p.settings.ai, consent: yes ? 'granted' : 'declined', decidedAt: new Date(now).toISOString() } };
@@ -114,7 +114,7 @@ async function answerConsent($: Host, p: PanelState, yes: boolean): Promise<void
   else setAwaitingConsent(null);
 }
 
-/** Os valores atuais, em uma linha, no idioma da pessoa (resposta de /claudin config sem painel). */
+/** The current values, on one line, in the person's language (answer to /claudin config without a panel). */
 export function currentSettingsLine(s: Settings, locale: Locale): string {
   const M = messagesFor(locale);
   return fill(M['config.current'], {
@@ -130,7 +130,7 @@ async function store($: Host, p: PanelState, next: Settings): Promise<void> {
   await saveSettings($, p.paths, next);
 }
 
-/** Configuração inicial: grava o idioma, fecha o painel e gera o relatório que a pessoa pediu. */
+/** Initial setup: saves the language, closes the panel and builds the report the person asked for. */
 async function chooseLanguage($: Host, p: PanelState, v: Locale): Promise<void> {
   const pending = p.pending;
   await store($, p, { ...p.settings, language: v });
@@ -138,7 +138,7 @@ async function chooseLanguage($: Host, p: PanelState, v: Locale): Promise<void> 
   if (pending) $.clock.after(0, () => afterSetup($, pending));
 }
 
-/** /claudin config: grava o ajuste, volta à lista e avisa no idioma (talvez novo). */
+/** /claudin config: saves the setting, returns to the list and notifies in the (maybe new) language. */
 async function saveSetting($: Host, p: PanelState, next: Settings): Promise<void> {
   await store($, p, next);
   p.view = 'list';
@@ -157,8 +157,8 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
   const Text = els['Text'] as never;
   const Select = els['Select'] as never;
   const Button = els['Button'] as never;
-  // O terminal desenha a lista com setas; o app e a extensão desenham `Select` como um menu fechado, que esconde as
-  // opções (visto no app em 15/12/2026). Lá, cada opção vira um botão, e as dicas falam de clique.
+  // The terminal draws the list with arrows; the app and the extension draw `Select` as a closed menu, which hides the
+  // options (seen in the app on 15/12/2026). There, each option becomes a button, and the hints talk about clicking.
   const isTerminal = (e.surface ?? 'terminal') === 'terminal';
   const p = panel;
   if (!p) return h(Box, null) as RenderElement;
@@ -219,7 +219,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       if (v === 'aiShowHidden') { void showHiddenAgain($, p.paths).then(() => { p.hiddenCount = 0; void $.ui.toast(M['config.saved']); $.ui.invalidate('ui.render'); }); return; }
       if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
     });
-    // D36: o uso do mês em tokens para todos.
+    // D36: the month's usage in tokens for everyone.
     const month = fill(M['config.aiMonth'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) });
     body = h(Box, { flexDirection: 'column' }, body, h(Text, { dimColor: true }, month));
   } else if (p.view === 'ai') {

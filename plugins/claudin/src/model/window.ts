@@ -1,4 +1,4 @@
-// Períodos em hora local (docs/04, seção 0): intervalo [from, to).
+// Periods in local time (docs/04, section 0): interval [from, to).
 import { dayString, nextDay, startOfLocalDay, startOfLocalDayFromString, DAY_MS } from '../util/time';
 
 export interface TimeWindow {
@@ -18,8 +18,8 @@ export function inWindow(at: number, w: TimeWindow): boolean {
 }
 
 /**
- * Últimos n dias contados até o instante da medição: do começo do dia local de
- * (hoje − n + 1) até agora. Hoje conta como um dos n dias.
+ * Last n days counted up to the measurement instant: from the start of the local day of
+ * (today − n + 1) until now. Today counts as one of the n days.
  */
 export function lastDays(now: number, n: number, offsetAt: (at: number) => number): TimeWindow {
   const today = startOfLocalDay(now, offsetAt);
@@ -28,7 +28,7 @@ export function lastDays(now: number, n: number, offsetAt: (at: number) => numbe
   return { from, to: now };
 }
 
-/** Do começo do primeiro dia ao fim do segundo, em hora local. null se as datas forem inválidas ou invertidas. */
+/** From the start of the first day to the end of the second, in local time. null if the dates are invalid or inverted. */
 export function dayRangeWindow(fromDay: string, toDay: string, offsetAt: (at: number) => number): TimeWindow | null {
   const from = startOfLocalDayFromString(fromDay, offsetAt);
   const to = startOfLocalDayFromString(nextDay(toDay), offsetAt);
@@ -36,7 +36,7 @@ export function dayRangeWindow(fromDay: string, toDay: string, offsetAt: (at: nu
   return { from, to };
 }
 
-/** Dias locais (AAAA-MM-DD) cobertos pela janela, em ordem. */
+/** Local days (YYYY-MM-DD) covered by the window, in order. */
 export function daysOf(w: TimeWindow, offsetAt: (at: number) => number): string[] {
   const out: string[] = [];
   if (w.to <= w.from) return out;

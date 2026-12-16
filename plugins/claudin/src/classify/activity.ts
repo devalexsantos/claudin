@@ -1,5 +1,5 @@
-// Ferramenta pedida → atividade, comandos de terminal e tipo de arquivo sensível (docs/04, seção 6.1).
-// Lê a entrada da ferramenta e a descarta: devolve só a classificação.
+// Requested tool → activity, terminal commands and kind of sensitive file (docs/04, section 6.1).
+// Reads the tool input and discards it: returns only the classification.
 import type { Activity, ShellCommand, SensitiveFileKind } from '../model/types';
 import { BROWSER_MCP_HINTS, DOC_EXTENSIONS, EDIT_TOOLS, FILE_TOOLS, SHELL_TOOLS, TOOL_ACTIVITY, extensionOf } from './tables';
 import { classifyShellLine, lineActivity } from './shell';
@@ -9,7 +9,7 @@ export interface ToolClass {
   activity: Activity;
   shell: ShellCommand[] | null;
   sensitiveFile: SensitiveFileKind | null;
-  /** Nome que não está em nenhuma tabela: vai para diagnostics.unknownTools. */
+  /** Name that is in no table: goes to diagnostics.unknownTools. */
   isUnknown: boolean;
 }
 
@@ -44,7 +44,7 @@ export function classifyTool(name: string, input: unknown): ToolClass {
   return { activity: 'other', shell: null, sensitiveFile: null, isUnknown: true };
 }
 
-/** Nome de ferramenta desconhecida que pode ir para diagnóstico: só forma de identificador; servidor de extensão não. */
+/** Unknown tool name that may go to diagnostics: identifier shape only; not an extension server. */
 export function diagnosticToolName(name: string): string {
   return /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name) ? name : '(nome fora do padrão)';
 }

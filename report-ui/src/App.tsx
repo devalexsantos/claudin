@@ -1,4 +1,4 @@
-// Barra, menu e roteador por endereço (docs/09, seção 3). Estado só em memória e no endereço.
+// Bar, menu and address-based router (docs/09, section 3). State only in memory and in the address.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { TextsContext } from './context';
 import { textsFor } from './i18n';
@@ -124,13 +124,13 @@ function Section(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: {
   }
 }
 
-/** Ponto colorido e a palavra da nota ao lado de Gasto, Ritmo e Segurança: a cor nunca sozinha. */
+/** Colored dot and the rating word next to Token use, Pace and Safety: color is never alone. */
 function RatingDot({ rating }: { rating: RatingResult['rating'] }) {
   const T = useContextTexts();
   return <><span class="rword">{T.M[`rating.${rating}`]}</span><span class="dot" data-r={rating} aria-hidden="true" /></>;
 }
 
-/** Impressão (docs/09, seção 11): as seções saem em sequência, cada uma em página nova. */
+/** Printing (docs/09, section 11): sections come out in sequence, each on a new page. */
 function usePrinting(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {

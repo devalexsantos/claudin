@@ -1,5 +1,5 @@
-// Só desenvolvimento (`npm run dev`, abre /dev.html?f=full): monta a página com um pacote de fixtures/.
-// Não entra no build do relatório.
+// Development only (`npm run dev`, opens /dev.html?f=full): mounts the page with a bundle from fixtures/.
+// Not part of the report build.
 import { mount } from './mount';
 
 const fixtures = import.meta.glob('../fixtures/*.json', { query: '?raw', import: 'default' });

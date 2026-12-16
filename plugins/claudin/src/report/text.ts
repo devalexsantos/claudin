@@ -1,15 +1,15 @@
-// Monta o texto das frases e das ações a partir do catálogo (docs/05, seções 3 e 5.5).
-// Nenhuma frase é colada em pedaços no código: o catálogo recebe os valores e devolve o texto pronto.
+// Builds the text of the sentences and actions from the catalog (docs/05, sections 3 and 5.5).
+// No sentence is glued together from pieces in code: the catalog receives the values and returns the finished text.
 import type { Locale } from '../model/locale';
 import type { Headline, Values } from '../scale/ratings';
 import type { SelectedAction } from '../scale/actions/select';
 import { fill, formatDay, formatDecimal, formatInt, formatTokens, formatUsd, formatWhen } from '../util/format';
 import type { Messages, MessageId } from './messages/index';
 
-/** Chaves cujo valor é dinheiro. */
+/** Keys whose value is money. */
 const MONEY = new Set(['usd', 'usdPerDay', 'usdMonth', 'long', 'pause', 'helpers', 'rest', 'reread', 'new']);
 
-/** Chaves cujo valor é contagem de tokens: sempre escritas com a unidade (D34). */
+/** Keys whose value is a token count: always written with the unit (D34). */
 function isTokens(k: string): boolean {
   return k === 'tokens' || k.endsWith('Tokens') || k === 'tokensPerDay';
 }
@@ -26,7 +26,7 @@ export function formatValues(values: Values, locale: Locale): Record<string, str
   return out;
 }
 
-/** Versão no singular (`<id>.one`) quando a contagem principal é 1 e o catálogo tem essa versão. */
+/** Singular version (`<id>.one`) when the main count is 1 and the catalog has that version. */
 function idFor(M: Messages, id: string, values: Values): MessageId {
   const main = values['count'] ?? values['sessions'] ?? values['days'];
   const one = `${id}.one`;
@@ -43,7 +43,7 @@ export function actionTitle(M: Messages, id: string): string {
   return M[`action.${id}.title` as MessageId];
 }
 
-/** Os cinco blocos de uma ação, como texto corrido (dourado do docs/07, seção 4, e página provisória). */
+/** The five blocks of an action, as running text (golden of docs/07, section 4, and placeholder page). */
 export function actionText(M: Messages, locale: Locale, a: SelectedAction, markedOn: string | null = null): string {
   const v = formatValues(a.values, locale);
   const key = (part: string) => M[`action.${a.id}.${part}` as MessageId];

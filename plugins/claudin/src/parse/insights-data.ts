@@ -1,10 +1,10 @@
-// Dados do `/insights` (docs/03, seção 2.2; A6). Pura. Só campos de lista fechada de `facets/<sessão>.json`:
-// texto livre (objetivo, detalhe do atrito, resumo) e `goal_categories` (rótulos abertos, escritos pela
-// IA do Claude) ficam fora. `session-meta` não é lido: traz o primeiro pedido da conversa.
-// Forma conferida no Mac em 14/12/2026 (docs/formato-observado, seção 11).
+// `/insights` data (docs/03, section 2.2; A6). Pure. Only closed-list fields from `facets/<session>.json`:
+// free text (goal, friction detail, summary) and `goal_categories` (open labels, written by
+// Claude's AI) stay out. `session-meta` is not read: it carries the conversation's first request.
+// Shape checked on the Mac on 14/12/2026 (docs/observed-format, section 11).
 import type { LabelCount, OwnInsights } from '../model/claude-own';
 
-/** Valores conhecidos de cada campo; cada um tem frase em `messages/` (`own.<campo>.<valor>`). */
+/** Known values of each field; each one has a sentence in `messages/` (`own.<field>.<value>`). */
 export const KNOWN_LABELS = {
   outcome: ['fully_achieved', 'mostly_achieved', 'partially_achieved', 'not_achieved', 'unclear_from_transcript'],
   helpfulness: ['essential', 'very_helpful', 'moderately_helpful', 'slightly_helpful', 'unhelpful'],
@@ -20,7 +20,7 @@ export const KNOWN_LABELS = {
 
 export type LabelField = keyof typeof KNOWN_LABELS;
 
-/** Forma de rótulo: só assim um valor desconhecido é guardado pelo nome (para entrar na tabela). */
+/** Label shape: only then is an unknown value stored by name (to go into the table). */
 const LABEL_SHAPE = /^[a-z][a-z_]{0,39}(?![\s\S])/;
 
 type Obj = Record<string, unknown>;
@@ -57,7 +57,7 @@ function add(acc: InsightsAcc, field: LabelField, value: unknown, n: number): vo
   m.set(id, (m.get(id) ?? 0) + n);
 }
 
-/** Soma uma conversa analisada. Campo de texto livre nem é tocado. */
+/** Adds one analyzed conversation. Free-text fields are not even touched. */
 export function addFacet(acc: InsightsAcc, raw: unknown): void {
   if (!isObj(raw)) return;
   acc.sessions += 1;
@@ -91,7 +91,7 @@ export function insightsOf(acc: InsightsAcc, reportDate: string | null, reportPa
   };
 }
 
-/** Data do relatório mais recente, pelo nome `report-AAAA-MM-DD-HHMMSS.html`. */
+/** Date of the most recent report, from the name `report-YYYY-MM-DD-HHMMSS.html`. */
 export function latestReportDate(names: readonly string[]): string | null {
   let best: string | null = null;
   for (const n of names) {
@@ -101,7 +101,7 @@ export function latestReportDate(names: readonly string[]): string | null {
   return best;
 }
 
-/** Nome de arquivo de conversa: `<session_id>.json`. */
+/** Conversation file name: `<session_id>.json`. */
 export function facetSessionId(name: string): string | null {
   const m = /^([A-Za-z0-9-]{8,80})\.json(?![\s\S])/.exec(name);
   return m ? m[1]! : null;

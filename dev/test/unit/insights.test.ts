@@ -6,7 +6,7 @@ import { recordsFromText } from '../../../plugins/claudin/src/parse/file-records
 import type { ModelCall, Session } from '../../../plugins/claudin/src/model/types';
 
 const H = 3_600_000;
-const BASE = Date.parse('2026-12-07T03:00:00Z'); // segunda-feira, 00:00 em Brasília
+const BASE = Date.parse('2026-12-07T03:00:00Z'); // Monday, 00:00 in Brasília
 const brt = () => -180;
 const W = { from: BASE, to: BASE + 7 * 24 * H };
 
@@ -18,40 +18,40 @@ function session(id: string, calls: ModelCall[], extra: Partial<Session> = {}): 
   return { id, projectPath: '/p/' + id, startedAt: calls[0]?.at ?? 0, startedInWindow: true, calls, timeline: [], permissionModes: {}, compactions: 0, firstMainCallId: calls[0]?.callId ?? null, priorMainCallAt: null, compactionTimes: [], daysWithCalls: 1, secrets: [], ...extra };
 }
 
-describe('insights com amostra suficiente', () => {
-  // 60 chamadas em 5 dias, cada dia numa parte diferente; 1 milhão de tokens de entrada = US$ 4 no Opus 5.5.
+describe('insights with a sufficient sample', () => {
+  // 60 calls over 5 days, each day in a different part; 1 million input tokens = US$ 4 on Opus 5.5.
   const calls: ModelCall[] = [];
   for (let i = 0; i < 60; i++) {
     const day = i % 5;
     const hourLocal = [2, 8, 14, 20, 23][day] as number;
     const at = BASE + day * 24 * H + hourLocal * H + i * 1000;
     const model = i < 50 ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
-    const small = i < 10; // contexto pequeno, saída pequena, sem ferramenta
+    const small = i < 10; // small context, small output, no tool
     calls.push(mk(`c${i}`, at, model, small ? { input: 1000, output: 100 } : { input: 50_000, cacheRead: 50_000, output: 1000 }, { effort: i % 2 === 0 ? 'high' : 'medium' }));
   }
   const ins = spendInsights([session('a', calls)], W, brt, true, null);
 
-  test('N3: novo, releitura e regravação somam o custo', () => {
+  test('N3: new, re-read and rewrite add up to the cost', () => {
     const n = ins.newVsReread;
     expect(n).not.toBeNull();
     expect(n?.rewritePct).toBe(0);
     expect(Math.round(((n?.newWorkPct ?? 0) + (n?.rereadPct ?? 0)) * 10) / 10).toBeCloseTo(100, 0);
   });
 
-  test('N4: mapa por dia da semana e parte do dia (hora local)', () => {
+  test('N4: map by weekday and part of day (local time)', () => {
     const cells = ins.weekMap ?? [];
     expect(cells.map((c) => [c.weekday, c.part, c.calls])).toEqual([[1, 'dawn', 12], [2, 'morning', 12], [3, 'afternoon', 12], [4, 'evening', 12], [5, 'evening', 12]]);
   });
 
-  test('N8: por faixa de modelo, por esforço e modelo forte em pedido pequeno', () => {
+  test('N8: by model tier, by effort and strong model on a small request', () => {
     const m = ins.modelMix;
     expect(m?.byTier.map((t) => [t.tier, t.callsPct])).toEqual([['strongest', 83.3], ['balanced', 16.7]]);
     expect(m?.byEffort?.map((e) => [e.effort, e.callsPct]).sort()).toEqual([['high', 50], ['medium', 50]]);
-    expect(m?.smallOnStrongestPct).toBe(20); // 10 de 50
+    expect(m?.smallOnStrongestPct).toBe(20); // 10 of 50
     expect(m?.repricedOnBalancedUsd).toBeNull();
   });
 
-  test('N15: tendência contra o período anterior (mais de 10% = subiu ou desceu)', () => {
+  test('N15: trend against the previous period (more than 10% = up or down)', () => {
     const three = [1, 2, 3].map((n) => session(`s${n}`, [mk(`f${n}`, BASE + n * H, 'claude-opus-5-5', { cacheWrite5m: 40_000 })]));
     expect(spendInsights(three, W, brt, true, 30_000).startingWeight.trend).toBe('up');
     expect(spendInsights(three, W, brt, true, 50_000).startingWeight.trend).toBe('down');
@@ -59,14 +59,14 @@ describe('insights com amostra suficiente', () => {
     expect(spendInsights(three.slice(0, 2), W, brt, true, 30_000).startingWeight).toEqual({ medianTokens: null, estimatedCostPct: null, trend: null });
   });
 
-  test('custo sem preço: insights de custo saem null', () => {
+  test('cost without price: cost insights are null', () => {
     const x = spendInsights([session('a', calls)], W, brt, false, null);
     expect([x.newVsReread, x.weekMap, x.modelMix, x.topSessions]).toEqual([null, null, null, null]);
   });
 });
 
-describe('G6: limites', () => {
-  test('contexto de 50.000 exatos não conta; escrita de metade exata não conta; agente auxiliar não conta', () => {
+describe('G6: limits', () => {
+  test('context of exactly 50,000 does not count; a write of exactly half does not count; a side agent does not count', () => {
     const t0 = BASE;
     const s = session('a', [
       mk('first', t0, 'claude-opus-5-5', { cacheWrite5m: 60_000 }),
@@ -79,14 +79,14 @@ describe('G6: limites', () => {
     expect(r.map((x) => [x.call.callId, x.cause])).toEqual([['yes', 'afterPause']]);
   });
 
-  test('pausa medida desde a última chamada da conversa antes do período', () => {
+  test('pause measured from the conversation\'s last call before the period', () => {
     const s = session('a', [mk('c', BASE + 2 * 60_000, 'claude-opus-5-5', { cacheWrite5m: 60_000 })], { firstMainCallId: 'antes', priorMainCallAt: BASE });
     expect(coldResumesOf([s]).map((x) => x.cause)).toEqual(['other']);
   });
 });
 
-describe('conversa retomada', () => {
-  test('compactação repetida no arquivo da conversa retomada conta uma vez', () => {
+describe('resumed conversation', () => {
+  test('a compaction repeated in the resumed conversation\'s file counts once', () => {
     const comp = JSON.stringify({ type: 'system', subtype: 'compact_boundary', timestamp: '2026-12-09T13:40:00Z' });
     const a = recordsFromText({ sessionId: 'a', isSubagentFile: false }, comp + '\n');
     const b = recordsFromText({ sessionId: 'b', isSubagentFile: false }, comp + '\n' + JSON.stringify({ type: 'system', subtype: 'compact_boundary', timestamp: '2026-12-10T10:00:00Z' }) + '\n');

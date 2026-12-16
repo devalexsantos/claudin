@@ -7,8 +7,8 @@ import { asciiJson } from '../../../plugins/claudin/src/io/data-dir';
 import { joinPath, displayPath } from '../../../plugins/claudin/src/io/paths';
 import { runFixture } from './helpers';
 
-describe('argumentos (docs/14, seção 3.1)', () => {
-  test('comandos em inglês', () => {
+describe('arguments (docs/14, section 3.1)', () => {
+  test('commands in English', () => {
     expect(parseArgs('')).toEqual({ kind: 'report', scope: 'default' });
     expect(parseArgs('  ')).toEqual({ kind: 'report', scope: 'default' });
     expect(parseArgs('global')).toEqual({ kind: 'report', scope: 'global' });
@@ -21,9 +21,9 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('help')).toEqual({ kind: 'help' });
     expect(parseArgs('HELP')).toEqual({ kind: 'help' });
     expect(parseArgs('config')).toEqual({ kind: 'config' });
-    // Versão aberta (docs/15): os comandos da licença saíram e viram a ajuda.
+    // Open-source version (docs/15): the license commands were removed and now show the help.
     for (const old of ['activate', 'activate ABC-123', 'deactivate', 'license']) expect(parseArgs(old)).toEqual({ kind: 'help' });
-    // Marco 8: ai e hide.
+    // M8: ai and hide.
     expect(parseArgs('ai on')).toEqual({ kind: 'ai', action: 'on', analysis: null });
     expect(parseArgs('ai off')).toEqual({ kind: 'ai', action: 'off', analysis: null });
     expect(parseArgs('ai delete')).toEqual({ kind: 'ai', action: 'delete', analysis: null });
@@ -33,7 +33,7 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('hide H3')).toEqual({ kind: 'hide', code: 'H3' });
     expect(parseArgs('hide h12')).toEqual({ kind: 'hide', code: 'H12' });
     for (const bad of ['hide', 'hide X3', 'hide H0', 'hide H3 H4']) expect(parseArgs(bad)).toEqual({ kind: 'hide', code: '' });
-    // Marco 7: anon e done.
+    // M7: anon and done.
     expect(parseArgs('anon')).toEqual({ kind: 'report', scope: 'default', anon: true });
     expect(parseArgs('anon extra')).toEqual({ kind: 'help' });
     expect(parseArgs('done 2')).toEqual({ kind: 'done', target: '2' });
@@ -45,22 +45,22 @@ describe('argumentos (docs/14, seção 3.1)', () => {
     expect(parseArgs('global config')).toEqual({ kind: 'help' });
   });
 
-  test('os comandos em português saíram, sem apelido: mostram a ajuda', () => {
+  test('the Portuguese commands were removed, with no alias: they show the help', () => {
     for (const old of ['ajuda', 'periodo 2026-12-07 2026-12-12', 'tudo', 'todos', 'anonimo', 'feito', 'ativar', 'licenca', 'ajustar', 'ia apagar']) {
       expect(parseArgs(old)).toEqual({ kind: 'help' });
     }
   });
 });
 
-describe('escape e formatação', () => {
-  test('bundle com </script>, <!--, & e U+2028 gera JSON íntegro e seguro', () => {
+describe('escaping and formatting', () => {
+  test('bundle with </script>, <!--, & and U+2028 produces intact and safe JSON', () => {
     const nasty = { a: '</script><!--x-->&\u2028\u2029' };
     const out = embedJson(nasty);
     expect(out).not.toMatch(/[<>&\u2028\u2029]/);
     expect(JSON.parse(out)).toEqual(nasty);
   });
 
-  test('HTML com nome de modelo hostil continua íntegro: só dentro do bloco de dados, escapado', async () => {
+  test('HTML with a hostile model name stays intact: only inside the data block, escaped', async () => {
     const r = await runFixture('single');
     const b = structuredClone(r.bundle);
     if (!b) throw new Error('sem pacote');
@@ -75,7 +75,7 @@ describe('escape e formatação', () => {
     expect(reportHtml({ ...b, locale: 'en' })).toContain('<html lang="en">');
   });
 
-  test('padrão brasileiro sem Intl', () => {
+  test('Brazilian format without Intl', () => {
     expect(formatInt(1234567)).toBe('1.234.567');
     expect(formatInt(12)).toBe('12');
     expect(formatUsd(1234.5)).toBe('US$ 1.234,50');
@@ -84,19 +84,19 @@ describe('escape e formatação', () => {
     expect(formatDecimal(70.14, 1)).toBe('70,1');
   });
 
-  test('JSON do produto só com ASCII', () => {
+  test('product JSON with ASCII only', () => {
     const s = asciiJson({ caminho: '/trabalho/ação 😀' });
     expect(s).toMatch(/^[\x20-\x7e]*$/);
     expect(JSON.parse(s)).toEqual({ caminho: '/trabalho/ação 😀' });
   });
 
-  test('caminhos', () => {
+  test('paths', () => {
     expect(joinPath('/casa/', '.claudin', 'cache/', 'x.json')).toBe('/casa/.claudin/cache/x.json');
     expect(displayPath('/casa/.claudin/report.html', '/casa')).toBe('~/.claudin/report.html');
     expect(displayPath('/outra/x', '/casa')).toBe('/outra/x');
   });
 
-  test('resumo cortado em 8 linhas e 400 caracteres, sem perder a última', () => {
+  test('summary cut to 8 lines and 400 characters, without losing the last one', () => {
     const lines = Array.from({ length: 12 }, (_, i) => `linha ${i} ` + 'x'.repeat(60));
     const out = clampSummary(lines);
     expect(out.length).toBeLessThanOrEqual(400);

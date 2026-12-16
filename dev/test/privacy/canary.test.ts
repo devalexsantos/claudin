@@ -1,7 +1,7 @@
-// Canário (docs/07, seção 5.1). Marcadores em todo lugar onde há conteúdo; todos os comandos rodam; depois,
-// nenhum marcador em saída de comando nem em ~/.claudin. Marco 8: com as análises ligadas, o pedido ao modelo
-// leva só o que a pessoa digitou e os textos do /insights, limpos; esses dois podem voltar dentro de ai/, de
-// last.json e de report.html (blocos de IA), nunca no anônimo.
+// Canary (docs/07, section 5.1). Markers everywhere there is content; every command runs; afterwards,
+// no marker in command output or in ~/.claudin. M8: with the analyses on, the request to the model
+// carries only what the person typed and the /insights texts, cleaned; those two may come back inside ai/,
+// last.json and report.html (AI blocks), never in the anonymous report.
 import { describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? filesUnder(p) : [p]; });
 }
 
-/** Repositório do projeto: arquivo, `.env`, nome de arquivo e assunto de commit marcados. */
+/** Project repository: file, `.env`, file name and commit subject marked. */
 function makeRepo(root: string) {
   const put = (rel: string, text: string) => { const p = join(root, rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
   put('src/app.ts', `// ${CANARY.file}\nexport const x = 1;\n`);
@@ -29,14 +29,14 @@ function makeRepo(root: string) {
 
 const SECRET_PARTS = () => ['stripe', 'aws', 'github'].map((k) => fakeSecret(k as never));
 
-describe('canário: nenhum conteúdo em saída nenhuma', async () => {
+describe('canary: no content in any output', async () => {
   const home = fixtureHome('canary');
   const project = join(home, 'work', CANARY.folder);
   makeRepo(project);
   const model = createFakeModel();
   const base = { home, now: NOW, utcOffsetMinutes: BRT, quiet: true, model } as const;
   const content = Object.entries(CANARY).filter(([k]) => k !== 'folder').map(([, v]) => v);
-  /** O que pode ir ao modelo e voltar nos blocos de IA: o digitado e o /insights. */
+  /** What may go to the model and come back in the AI blocks: the typed text and /insights. */
   const toModel = new Set<string>([CANARY.prompt, CANARY.insights]);
   const outputs: { args: string; text: string }[] = [];
   const run = async (args: string) => { const r = await runNode({ ...base, args, cwd: project }); outputs.push({ args, text: r.text }); };
@@ -45,7 +45,7 @@ describe('canário: nenhum conteúdo em saída nenhuma', async () => {
   for (const args of ['ai on', '', 'global', 'period 2026-12-08 2026-12-14', 'global period 2026-12-01 2026-12-14', 'done 1', 'done x', 'done', 'config', 'help', 'xyz',
     'hide', 'hide H1', 'hide H99', 'ai off I4', 'ai on I4', 'ai', 'global anon', 'anon']) await run(args);
   const lastWithAi = JSON.parse(readFileSync(join(home, '.claudin', 'last.json'), 'utf8')) as { ai: { state: string; analyses: unknown[] } };
-  /** Arquivos de ~/.claudin com algum marcador fora do permitido. */
+  /** Files in ~/.claudin with any marker outside what is allowed. */
   const leaks = (stage: string): string[] => {
     const bad: string[] = [];
     for (const f of filesUnder(join(home, '.claudin'))) {
@@ -60,7 +60,7 @@ describe('canário: nenhum conteúdo em saída nenhuma', async () => {
   const leaksWithAi = leaks('com IA');
   const anonWithAi = readFileSync(join(home, '.claudin', 'report-anonimo.html'), 'utf8');
   for (const args of ['ai off', 'global', 'ai delete']) await run(args);
-  // Erro forçado: o arquivo de conversa fica ilegível e o cache é apagado; o erro vai para errors.log e para o texto.
+  // Forced error: the conversation file becomes unreadable and the cache is deleted; the error goes to errors.log and to the text.
   const conv = join(home, '.claude', 'projects', `-work-${CANARY.folder}`, 'sess-canario.jsonl');
   const cache = join(home, '.claudin', 'cache');
   chmodSync(conv, 0o000);
@@ -69,40 +69,40 @@ describe('canário: nenhum conteúdo em saída nenhuma', async () => {
   chmodSync(conv, 0o644);
   outputs.push({ args: 'erro forçado', text: broken.text });
 
-  test('o relatório foi gerado e achou o que devia (o teste não passa por estar vazio)', () => {
+  test('the report was built and found what it should (the test does not pass by being empty)', () => {
     const last = JSON.parse(readFileSync(join(home, '.claudin', 'last.json'), 'utf8')) as { periods: { id: string; calls: number; ratings: { safety: { findings: string[] } } }[] };
     const p7 = last.periods.find((p) => p.id === '7d');
     expect(p7?.calls).toBe(48);
     expect(p7?.ratings.safety.findings).toEqual(expect.arrayContaining(['bypass-mode', 'secret-in-repo', 'env-in-git', 'secret-in-history', 'data-sent']));
   });
-  test('o erro forçado aconteceu e foi registrado', () => {
+  test('the forced error happened and was logged', () => {
     expect(readFileSync(join(home, '.claudin', 'errors.log'), 'utf8').length).toBeGreaterThan(0);
   });
-  test('texto devolvido por cada comando: nenhum marcador, nenhuma parte de segredo', () => {
+  test('text returned by each command: no marker, no part of a secret', () => {
     for (const o of outputs) {
       for (const m of [...content, ...SECRET_PARTS()]) expect(o.text.includes(m) ? `${o.args}: ${m}` : null).toBeNull();
     }
   });
-  test('~/.claudin: nenhum marcador de conteúdo; a pasta do projeto só fora do anônimo', () => {
+  test('~/.claudin: no content marker; the project folder only outside the anonymous report', () => {
     expect(filesUnder(join(home, '.claudin')).some((f) => f.endsWith('report-anonimo.html'))).toBe(true);
     expect(leaksWithAi).toEqual([]);
     expect(leaks('depois de ai delete')).toEqual([]);
-    // Depois de apagar, nem o digitado nem o /insights sobram em lugar nenhum.
+    // After deleting, neither the typed text nor /insights is left anywhere.
     for (const f of filesUnder(join(home, '.claudin'))) for (const m of toModel) expect(readFileSync(f, 'utf8').includes(m) ? `${f.slice(home.length)}: ${m}` : null).toBeNull();
   });
-  test('modelo: nenhuma chamada antes do consentimento; depois, as análises rodaram (o teste não passa por estar vazio)', () => {
+  test('model: no call before consent; afterwards, the analyses ran (the test does not pass by being empty)', () => {
     expect(callsBeforeConsent).toBe(0);
     expect(model.calls.length).toBeGreaterThan(0);
     expect(lastWithAi.ai.state).toBe('ready');
     expect(lastWithAi.ai.analyses.length).toBeGreaterThan(0);
   });
-  test('pedido ao modelo: só o digitado e o /insights; nada de resposta, raciocínio, ferramenta, arquivo, comando, configuração ou segredo', () => {
+  test('request to the model: only the typed text and /insights; no replies, reasoning, tools, files, commands, settings or secrets', () => {
     const sent = model.calls.map((c) => `${c.system}\n${c.prompt}`).join('\n');
     expect(sent).toContain(CANARY.prompt);
     expect(sent).toContain(CANARY.insights);
     for (const m of [...content.filter((c) => !toModel.has(c)), ...SECRET_PARTS(), CANARY.folder]) expect(sent.includes(m) ? m : null).toBeNull();
   });
-  test('anônimo com as análises ligadas: nem o digitado nem o /insights', () => {
+  test('anonymous with the analyses on: neither the typed text nor /insights', () => {
     for (const m of toModel) expect(anonWithAi.includes(m) ? m : null).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-// ReportBundle: só o que já existe (docs/02, seção 10). Os demais campos chegam nos marcos seguintes.
+// ReportBundle: only what already exists (docs/02, section 10). The other fields arrive in later milestones.
 import type { Diagnostics } from '../model/types';
 import type { PeriodId, TimeWindow } from '../model/window';
 import type { SpendMetrics } from '../metrics/spend';
@@ -18,7 +18,7 @@ import type { Comparison, DayRecord } from '../store/days';
 import type { Billing } from '../metrics/billing';
 import type { Savings } from './savings';
 
-/** `costPerDelivery`: G8, com 5 entregas ou mais no período (Marco 5). */
+/** `costPerDelivery`: G8, with 5 deliveries or more in the period (M5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null; tokensPerDelivery: number | null };
 
 export interface PeriodCounters { compactions: number; multiDaySessions: number; unpairedToolUses: number; toolUses: number }
@@ -29,20 +29,20 @@ export interface PeriodReport {
   sessions: number;
   calls: number;
   spend: FullSpend;
-  /** Ritmo (Marco 3). Experimental: sem nota até a régua. */
+  /** Pace (M3). Experimental: no rating until the scale. */
   performance: PerformanceMetrics;
-  /** Segurança do jeito de trabalhar (Marco 4): S1 a S7. S8 e S9 chegam no Marco 5. */
+  /** Safety of the way of working (M4): S1 to S7. S8 and S9 arrive in M5. */
   safety: SafetyMetrics;
   insights: SpendInsights & PerformanceInsights & SafetyInsights;
-  /** Por projeto (Marco 5): custo, entregas, segredos e arquivos `.env`. Sem caminho absoluto. */
-  /** `ratings`: N7, só com 20 chamadas ou mais no projeto. */
+  /** Per project (M5): cost, deliveries, secrets and `.env` files. No absolute path. */
+  /** `ratings`: N7, only with 20 calls or more in the project. */
   projects: (ProjectReport & { ratings: Record<Pillar, RatingResult> | null })[];
   counters: PeriodCounters;
-  /** Régua (Marco 7). */
+  /** Scale (M7). */
   ratings: Record<Pillar, RatingResult>;
-  /** Ações disparadas: as três primeiras antes, depois as demais, e as "em acompanhamento" (Marco 7). */
+  /** Actions fired: the top three first, then the rest, and those "being followed" (M7). */
   actions: SelectedAction[];
-  /** D36: economia de tokens. Preenchida depois do registro diário; ausente em pacote antigo. */
+  /** D36: token savings. Filled in after the daily record; absent in an old bundle. */
   savings?: Savings;
 }
 
@@ -51,25 +51,25 @@ export interface ReportBundle {
   tool: { name: 'claudin'; version: string };
   generatedAt: string;
   locale: Locale;
-  /** Período que a página mostra primeiro (ajuste da pessoa, docs/14). */
+  /** Period the page shows first (the person's setting, docs/14). */
   defaultPeriod: DefaultPeriod;
   anonymous: boolean;
-  /** Projeto da sessão ou tudo (docs/13). Sem caminho: só identificador e nome da pasta. */
+  /** Session project or everything (docs/13). No path: only identifier and folder name. */
   scope: ScopeInfo;
-  /** Deslocamento usado para os dias locais, em minutos, no instante da medição. */
+  /** Offset used for local days, in minutes, at the measurement instant. */
   utcOffsetMinutes: number;
-  /** Plano ou pagamento pelo uso (D34; docs/04, seção 0.1): decide se a tela mostra limite e tokens ou dólar. */
+  /** Plan or pay-as-you-go (D34; docs/04, section 0.1): decides whether the screen shows limit and tokens or dollars. */
   billing: Billing;
   periods: PeriodReport[];
   prices: { verifiedAt: string };
   notVerified: string[];
-  /** O que o próprio Claude já calcula (Marco 6): limite do plano, totais e rótulos do /insights. Nulo nos testes antigos. */
+  /** What Claude itself already computes (M6): plan limit, totals and /insights labels. Null in the old tests. */
   claudeOwn: ClaudeOwnData | null;
-  /** Registro diário, até 400 dias (Marco 7). No escopo de projeto, só a parte do projeto. */
+  /** Daily record, up to 400 days (M7). In the project scope, only the project's part. */
   days: DayRecord[];
-  /** Ações marcadas como feitas e o antes e depois de cada uma (docs/05, seção 6). */
+  /** Actions marked as done and the before and after of each one (docs/05, section 6). */
   actionsLog: { id: string; markedDoneOn: string; comparison: Comparison }[];
-  /** Análises com IA (docs/12, seção 11). Sem consentimento: estado 'off', nada escrito pela IA. */
+  /** AI analyses (docs/12, section 11). Without consent: state 'off', nothing written by the AI. */
   ai: AiBundle;
   diagnostics: Diagnostics;
 }

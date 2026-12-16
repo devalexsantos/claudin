@@ -1,4 +1,4 @@
-// Custo equivalente a preço de tabela (docs/04, G2). Nunca estimar: modelo sem linha fica sem preço.
+// Cost equivalent to list price (docs/04, G2). Never estimate: a model with no row has no price.
 import type { ModelCall } from '../model/types';
 import { PRICES } from './prices.generated';
 import type { PriceRow, PriceSet, PriceTable } from './types';
@@ -9,7 +9,7 @@ export interface CallCost {
   cacheWrite: number;
   cacheRead: number;
   output: number;
-  /** Qual regra especial entrou, para `diagnostics.notes`. */
+  /** Which special rule applied, for `diagnostics.notes`. */
   rule: 'normal' | 'long-context' | 'fast';
 }
 
@@ -35,7 +35,7 @@ export function priceRowFor(model: string, table: PriceTable = PRICES): PriceRow
   return null;
 }
 
-/** Preços que valem para a chamada (regras de modo rápido e de contexto longo); null sem preço. */
+/** Prices that apply to the call (fast mode and long context rules); null with no price. */
 export function appliedPrices(call: Pick<ModelCall, 'model' | 'contextTokens' | 'speed'>, table: PriceTable = PRICES): PriceSet | null {
   const row = priceRowFor(call.model, table);
   if (!row) return null;
@@ -44,7 +44,7 @@ export function appliedPrices(call: Pick<ModelCall, 'model' | 'contextTokens' | 
   return row;
 }
 
-/** Custo de uma chamada, em dólares; null quando não há preço. */
+/** Cost of a call, in dollars; null when there is no price. */
 export function callCost(call: Pick<ModelCall, 'model' | 'tokens' | 'contextTokens' | 'speed'>, table: PriceTable = PRICES): CallCost | null {
   const row = priceRowFor(call.model, table);
   if (!row) return null;

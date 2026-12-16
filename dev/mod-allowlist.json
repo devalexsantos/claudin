@@ -1,5 +1,5 @@
 {
-  "$comment": "Lista permitida do mod (docs/06, seção 6). Durante a construção, o que a validação encontra tem de estar contido aqui; a partir do Marco 12, tem de ser igual. Mudar esta lista exige justificativa em PROGRESSO.md.",
+  "$comment": "Mod allowlist (docs/06, section 6). During construction, what validation finds had to be contained here; from M12 on, it has to be equal. Changing this list requires a justification in CHANGELOG.md.",
   "hooks": ["session.start", "command.run{command=claudin}", "ui.render{component=Pane}"],
   "calls": [
     "$.command.register", "$.fs.exists", "$.fs.stat", "$.fs.list", "$.fs.read", "$.fs.write", "$.fs.rename", "$.fs.remove",

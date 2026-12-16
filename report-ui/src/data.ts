@@ -1,10 +1,10 @@
-// Leitura do bloco de dados (docs/09, seção 9.4). A interface não calcula métrica: escolhe o período e o projeto
-// e entrega aos blocos o que o núcleo já calculou.
+// Reading of the data block (docs/09, section 9.4). The interface computes no metric: it picks the period and the project
+// and hands the blocks what the core already computed.
 import type { PeriodReport, ReportBundle } from '../../plugins/claudin/src/report/bundle';
 
 export type { PeriodReport, ReportBundle };
 
-/** Maior versão do pacote de dados que esta interface sabe mostrar. */
+/** Highest data bundle version this interface knows how to show. */
 export const KNOWN_SCHEMA = 1;
 
 export type ReadResult = { ok: true; bundle: ReportBundle } | { ok: false; reason: 'missing' | 'newer' };
@@ -27,7 +27,7 @@ export function periodOf(b: ReportBundle, id: string): PeriodReport | null {
   return b.periods.find((p) => p.id === id) ?? b.periods[0] ?? null;
 }
 
-/** Dia local de um instante do pacote (o núcleo grava o deslocamento usado). */
+/** Local day of an instant in the bundle (the core records the offset used). */
 export function localDay(b: ReportBundle, iso: string): string {
   return new Date(Date.parse(iso) + b.utcOffsetMinutes * 60_000).toISOString().slice(0, 10);
 }

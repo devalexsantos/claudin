@@ -1,4 +1,4 @@
-// Forma da tabela de preços embutida (dólares por milhão de tokens).
+// Shape of the embedded price table (dollars per million tokens).
 
 export interface PriceSet {
   input: number;
@@ -10,7 +10,7 @@ export interface PriceSet {
 
 export interface PriceRow extends PriceSet {
   name: string;
-  /** Expressão regular; a primeira linha que casar vale. */
+  /** Regular expression; the first row that matches applies. */
   match: string;
   tier: 'strongest' | 'balanced' | 'fastest';
   fast?: { input: number; output: number };

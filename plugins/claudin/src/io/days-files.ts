@@ -1,5 +1,5 @@
-// `~/.claudin/days/AAAA-MM-DD.json`: um registro por dia, os 400 mais recentes (docs/02, seção 11).
-// Dia fechado nunca é regravado. Só números e ids de projeto.
+// `~/.claudin/days/YYYY-MM-DD.json`: one record per day, the 400 most recent (docs/02, section 11).
+// A closed day is never rewritten. Only numbers and project ids.
 import type { Host } from '../host/types';
 import type { DayRecord } from '../store/days';
 import { MAX_DAYS, parseDayRecord } from '../store/days';
@@ -28,7 +28,7 @@ export async function loadDays($: Host, paths: ProductPaths): Promise<DayRecord[
   return out;
 }
 
-/** Grava os dias novos ou abertos que mudaram e apaga os que passaram de 400. */
+/** Writes the new or open days that changed and deletes those beyond 400. */
 export async function saveDays($: Host, paths: ProductPaths, stored: readonly DayRecord[], merged: readonly DayRecord[]): Promise<void> {
   const old = new Map(stored.map((d) => [d.day, JSON.stringify(d)]));
   for (const d of merged) {

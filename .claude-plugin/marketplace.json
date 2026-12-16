@@ -1,12 +1,12 @@
 {
   "name": "claudin",
-  "description": "ClaudIn: relatório do seu trabalho com o Claude Code, com foco em economia de tokens",
-  "owner": { "name": "A DEFINIR" },
+  "description": "ClaudIn: a report on your work with Claude Code, focused on token savings",
+  "owner": { "name": "Alex Santos", "email": "devalexsantos@gmail.com" },
   "plugins": [
     {
       "name": "claudin",
       "source": "./plugins/claudin",
-      "description": "Relatório do seu trabalho com o Claude Code: economia de tokens, ritmo e segurança. Feito na sua máquina."
+      "description": "A report on your work with Claude Code: token savings, pace and safety. Built on your own machine."
     }
   ]
 }

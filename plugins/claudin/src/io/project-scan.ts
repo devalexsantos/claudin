@@ -1,6 +1,6 @@
-// O que é lido de cada projeto, sem depender do histórico (docs/03, seção 4; docs/04, P7, S8, S9).
-// Só leitura: git pelo io/git.ts e arquivos versionados pelo $.fs. O que sai daqui não tem valor de
-// segredo, assunto de commit nem conteúdo de arquivo: instantes, contagens, caminhos relativos e linhas.
+// What is read from each project, without depending on the history (docs/03, section 4; docs/04, P7, S8, S9).
+// Read-only: git through io/git.ts and versioned files through $.fs. What leaves here has no secret
+// value, commit subject or file content: instants, counts, relative paths and lines.
 import type { Host } from '../host/types';
 import type { Commit } from '../project/deliveries';
 import { parseGitLog } from '../project/deliveries';
@@ -10,20 +10,20 @@ import { rootFromCommonDir } from '../store/projects';
 import { gitExit, gitRead } from './git';
 import { joinPath } from './paths';
 
-/** Limites da varredura (docs/08, seção 3). */
+/** Scan limits (docs/08, section 3). */
 export const SCAN_LIMITS = { maxFiles: 20_000, maxBytes: 1024 * 1024 } as const;
 
 export interface TrackedSecrets {
   likely: number;
   dismissed: number;
   byType: Record<string, number>;
-  /** Por que foram descartados (dependência, exemplo, teste, marcador...). Para o diagnóstico. */
+  /** Why they were discarded (dependency, example, test, placeholder...). For diagnostics. */
   dismissedBy: Record<string, number>;
-  /** Só os prováveis: caminho relativo, linha e tipo. Nunca o valor. */
+  /** Only the likely ones: relative path, line and kind. Never the value. */
   locations: { path: string; line: number; type: string }[];
   filesScanned: number;
   filesSkipped: number;
-  /** Parou no limite de arquivos. */
+  /** Stopped at the file limit. */
   truncated: boolean;
 }
 
@@ -34,7 +34,7 @@ export interface ProjectScan {
   secrets: TrackedSecrets | null;
 }
 
-/** Raiz do repositório da pasta, ou null (pasta que não existe mais, sem git ou git ausente). */
+/** Repository root of the folder, or null (folder that no longer exists, no git or git missing). */
 export async function repoIdentity($: Host, dir: string): Promise<string | null> {
   try {
     if (!(await $.fs.exists(dir))) return null;
@@ -47,8 +47,8 @@ export async function repoIdentity($: Host, dir: string): Promise<string | null>
 }
 
 /**
- * Ramo principal (docs/04, P7): o nome do ramo padrão do remoto, lido no ramo **local** de mesmo nome
- * (commit feito e ainda não enviado também é entrega); sem ele, o do remoto; senão main, master; senão o atual.
+ * Main branch (docs/04, P7): the name of the remote's default branch, read on the **local** branch with the same name
+ * (a commit made and not yet pushed is also a delivery); without it, the remote one; otherwise main, master; otherwise the current one.
  */
 async function mainBranch($: Host, root: string): Promise<string> {
   const remote = (await gitRead($, root, 'symbolic-ref', ['--short', 'refs/remotes/origin/HEAD']))?.trim();
@@ -67,7 +67,7 @@ function emptySecrets(): TrackedSecrets {
   return { likely: 0, dismissed: 0, byType: {}, dismissedBy: {}, locations: [], filesScanned: 0, filesSkipped: 0, truncated: false };
 }
 
-/** Procura segredos nos arquivos versionados. Pula link, binário, arquivo grande; para no limite. */
+/** Searches for secrets in versioned files. Skips links, binaries, large files; stops at the limit. */
 export async function scanTrackedFiles($: Host, root: string, tracked: readonly string[]): Promise<TrackedSecrets> {
   const r = emptySecrets();
   const seen = new Set<string>();
@@ -100,7 +100,7 @@ export async function scanTrackedFiles($: Host, root: string, tracked: readonly 
   return r;
 }
 
-/** Lê o projeto. `since`: instante a partir do qual os commits interessam (o período mais antigo menos 2 dias). */
+/** Reads the project. `since`: instant from which commits matter (the oldest period minus 2 days). */
 export async function scanProject($: Host, root: string, hasGit: boolean, since: number, scanSecrets = true): Promise<ProjectScan> {
   if (!hasGit) return { hasGit: false, commits: [], envFiles: { tracked: [], gitignoreCoversEnv: null }, secrets: null };
   const branch = await mainBranch($, root);

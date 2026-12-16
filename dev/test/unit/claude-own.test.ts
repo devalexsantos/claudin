@@ -1,4 +1,4 @@
-// Marco 6: o que o próprio Claude já calcula (docs/03, seção 2; docs/04, seção 5.2: A4, A5, A6).
+// M6: what Claude itself already computes (docs/03, section 2; docs/04, section 5.2: A4, A5, A6).
 import { describe, expect, test } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,9 +18,9 @@ function filesUnder(dir: string): string[] {
   });
 }
 
-describe('limite do plano (A4)', () => {
+describe('plan limit (A4)', () => {
   const h = 3_600_000;
-  test('projeção só com 20% da janela decorrida, limitada a 999', () => {
+  test('projection only with 20% of the window elapsed, capped at 999', () => {
     const p = planLimitsOf([
       { kind: 'five_hour', percentUsed: 30, resetsAt: new Date(NOW + 2 * h).toISOString() },
       { kind: 'seven_day', percentUsed: 10, resetsAt: new Date(NOW + 156 * h).toISOString() },
@@ -35,7 +35,7 @@ describe('limite do plano (A4)', () => {
     expect(planLimitsOf([{ kind: 'five_hour', percentUsed: 90, resetsAt: new Date(NOW + 3.9 * h).toISOString() }], NOW)?.windows[0]?.projectedPct).toBe(409);
     expect(planLimitsOf([{ kind: 'five_hour', percentUsed: 99, resetsAt: new Date(NOW + 4.05 * h).toISOString() }], NOW)?.windows[0]?.projectedPct).toBeNull();
   });
-  test('vazio ou estranho: sem bloco', () => {
+  test('empty or odd: no block', () => {
     expect(planLimitsOf([], NOW)).toBeNull();
     expect(planLimitsOf([{ kind: 'five_hour', percentUsed: Number.NaN }], NOW)).toBeNull();
     expect(planLimitsOf([{ kind: 'Janela Com Texto', percentUsed: 1 }], NOW)?.windows[0]?.id).toBe('other');
@@ -43,7 +43,7 @@ describe('limite do plano (A4)', () => {
 });
 
 describe('stats-cache.json (A5)', () => {
-  test('campo com tipo errado vale nulo; arquivo estranho não quebra', () => {
+  test('field with the wrong type is null; an odd file does not break', () => {
     expect(parseStatsCache(null)).toBeNull();
     expect(parseStatsCache([1, 2])).toBeNull();
     const r = parseStatsCache({ totalSessions: 'muitas', firstSessionDate: 7, hourCounts: [1], dailyActivity: 'x' });
@@ -51,8 +51,8 @@ describe('stats-cache.json (A5)', () => {
   });
 });
 
-describe('rótulos do /insights (A6)', () => {
-  test('todo rótulo conhecido tem frase nos dois idiomas', () => {
+describe('/insights labels (A6)', () => {
+  test('every known label has a sentence in both languages', () => {
     for (const [field, ids] of Object.entries(KNOWN_LABELS)) {
       for (const id of [...ids, 'other']) {
         const k = `own.${field}.${id}`;
@@ -61,7 +61,7 @@ describe('rótulos do /insights (A6)', () => {
       }
     }
   });
-  test('texto livre e categoria aberta não entram; desconhecido vira "outro"', () => {
+  test('free text and open category are left out; unknown becomes "other"', () => {
     const acc = emptyInsightsAcc();
     addFacet(acc, { outcome: 'fully_achieved', underlying_goal: 'segredo', goal_categories: { livre: 1 }, friction_counts: { 'frase inteira aqui': 2, novo_rotulo: 1 } });
     addFacet(acc, 'lixo');
@@ -73,26 +73,26 @@ describe('rótulos do /insights (A6)', () => {
     expect(JSON.stringify(r)).not.toMatch(/segredo|livre|frase inteira/);
     expect(insightsOf(emptyInsightsAcc(), null, null)).toBeNull();
   });
-  test('data do relatório mais recente pelo nome', () => {
+  test('date of the most recent report from its name', () => {
     expect(latestReportDate(['report.html', 'report-2026-12-01-101010.html', 'report-2026-12-09-080000.html', 'report-2027-01-01.html'])).toBe('2026-12-09');
     expect(latestReportDate(['report.html'])).toBeNull();
   });
 });
 
-describe('histórico claude-own', async () => {
+describe('claude-own history', async () => {
   const home = fixtureHome('claude-own');
   const h = 3_600_000;
   const glob = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'global', rateLimits: [{ kind: 'five_hour', percentUsed: 30, resetsAt: new Date(NOW + 2 * h).toISOString() }], policy: { permissions: { deny: ['x'] } } });
   const own = glob.bundle?.claudeOwn;
 
-  test('totais do próprio Claude e dias de antes do histórico', () => {
+  test('Claude\'s own totals and days before the history', () => {
     expect(own?.allTime).toEqual({ firstSessionDate: '2025-03-04', totalSessions: 420, totalMessages: 9100, busiestHours: [14, 15, 9], computedUntil: '2026-12-10' });
     expect(own?.statsDays).toEqual([
       { date: '2025-03-04', sessions: 2, messages: 50, toolCalls: 10 },
       { date: '2026-12-11', sessions: 1, messages: 30, toolCalls: 3 },
     ]);
   });
-  test('rótulos contados à mão', () => {
+  test('labels counted by hand', () => {
     const i = own?.insights;
     expect(i?.sessionsAnalyzed).toBe(3);
     expect(i?.reportDate).toBe('2026-12-09');
@@ -106,13 +106,13 @@ describe('histórico claude-own', async () => {
     expect(i?.unknownValues).toBe(2);
     expect(i?.unknownLabels).toEqual({ 'sessionType.brand_new_type': 1 });
   });
-  test('limite do plano e configuração da organização', () => {
+  test('plan limit and organization settings', () => {
     expect(own?.planLimits?.windows.map((w) => [w.id, w.usedPct, w.projectedPct])).toEqual([['five_hour', 30, 50]]);
     expect(own?.managedSettings).toEqual({ present: true });
     expect(glob.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual([]);
     expect(glob.bundle?.notVerified).toEqual(expect.arrayContaining(['usage-outside-this-machine', 'backup-and-restore', 'production-separation', 'code-vulnerabilities']));
   });
-  test('texto livre, categoria aberta e primeiro pedido não chegam a saída nenhuma', () => {
+  test('free text, open category and first request reach no output', () => {
     const files = filesUnder(join(home, '.claudin'));
     expect(files.length).toBeGreaterThan(2);
     for (const f of [...files]) {
@@ -121,7 +121,7 @@ describe('histórico claude-own', async () => {
     }
     for (const m of OWN_MARKERS) expect(glob.text.includes(m)).toBe(false);
   });
-  test('escopo do projeto: só as conversas do projeto', async () => {
+  test('project scope: only the project\'s conversations', async () => {
     const proj = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, args: '', cwd: join(home, 'work', 'alpha') });
     const i = proj.bundle?.claudeOwn?.insights;
     expect(i?.sessionsAnalyzed).toBe(1);
@@ -129,7 +129,7 @@ describe('histórico claude-own', async () => {
     expect(proj.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual(['plan-limits']);
     expect(proj.bundle?.claudeOwn?.managedSettings).toEqual({ present: false });
   });
-  test('sem os arquivos do /insights nem stats-cache: nulo, e nada quebra', async () => {
+  test('without the /insights files or stats-cache: null, and nothing breaks', async () => {
     const r = await runNode({ home: fixtureHome('single'), now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'global' });
     expect(r.bundle?.claudeOwn).toEqual({ planLimits: null, allTime: null, statsDays: [], insights: null, managedSettings: { present: false } });
     expect(r.bundle?.notVerified.filter((x) => x === 'plan-limits' || x === 'managed-settings')).toEqual(['plan-limits']);

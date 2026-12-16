@@ -1,8 +1,8 @@
-// Faixas dos estados especiais (docs/05, seção 8) que dependem da leitura do histórico. Função pura: a página só mostra.
+// Bands of the special states (docs/05, section 8) that depend on reading the history. Pure function: the page only shows.
 import type { Headline } from '../scale/ratings';
 import type { ReportBundle } from './bundle';
 
-/** Acima de 1% de arquivos pulados ou de linhas inválidas, a contagem e "atualize o ClaudIn". */
+/** Above 1% of skipped files or invalid lines, the count and "update ClaudIn". */
 export const UNREAD_SHARE = 0.01;
 
 export function readingStates(b: ReportBundle): Headline[] {

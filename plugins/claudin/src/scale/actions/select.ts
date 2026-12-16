@@ -1,11 +1,11 @@
-// Escolha das três primeiras ações (docs/05, seção 5.4). Determinística: mesma medição, mesma ordem.
+// Choice of the top three actions (docs/05, section 5.4). Deterministic: same measurement, same order.
 import type { Pillar, Rating, Values } from '../ratings';
 import type { ActionContext, ActionDefinition, ActionGain, ActionRisk } from './catalog';
 import { CATALOG } from './catalog';
 import { THRESHOLDS } from '../thresholds';
 
 export interface SelectedAction {
-  /** Número mostrado; 0 para as que estão "em acompanhamento". */
+  /** Number shown; 0 for those "being followed". */
   n: number;
   id: string;
   pillar: Pillar;
@@ -13,13 +13,13 @@ export interface SelectedAction {
   risk: ActionRisk;
   gain: ActionGain | null;
   values: Values;
-  /** Marcada como feita há menos de 14 dias: fica "em acompanhamento", fora das três primeiras. */
+  /** Marked as done less than 14 days ago: it is "being followed", outside the top three. */
   following: boolean;
 }
 
 const SEVERITY: Record<Rating, number> = { red: 0, yellow: 1, green: 2, unrated: 3 };
 
-/** `doneOn`: id da ação → último dia (AAAA-MM-DD) em que foi marcada como feita. `today`: dia local. */
+/** `doneOn`: action id → last day (YYYY-MM-DD) it was marked as done. `today`: local day. */
 export function selectActions(c: ActionContext, doneOn: ReadonlyMap<string, string>, today: string, catalog: readonly ActionDefinition[] = CATALOG): SelectedAction[] {
   const fired = catalog.flatMap((def, order) => {
     const values = def.trigger(c);
@@ -47,7 +47,7 @@ export function selectActions(c: ActionContext, doneOn: ReadonlyMap<string, stri
   if (safetyBad && top.length > 0 && !top.some((f) => f.def.pillar === 'safety')) {
     const best = open.find((f) => f.def.pillar === 'safety' && !top.includes(f));
     if (best) {
-      // Troca a última que não é de segurança, se a de segurança couber no lugar.
+      // Replaces the last one that is not about safety, if the safety one fits in its place.
       const rest = top.slice(0, top.length < 3 ? top.length : 2);
       if (fits(best, rest)) { top.length = 0; top.push(...rest, best); }
     }

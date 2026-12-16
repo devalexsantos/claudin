@@ -1,4 +1,4 @@
-// Só desenvolvimento: página de referência da direção visual (decisão D3), num build separado do relatório.
+// Development only: reference page for the visual direction (decision D3), in a build separate from the report.
 import { defineConfig } from 'vite';
 
 export default defineConfig({

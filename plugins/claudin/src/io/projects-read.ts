@@ -1,7 +1,7 @@
-// Junta as pastas das conversas em projetos e lê cada repositório (docs/03, seção 4).
-// `~/.claudin/projects.json` guarda o caminho e o nome de cada projeto (a pessoa pode trocar o nome
-// ali). A procura de segredos nos arquivos versionados fica guardada por commit em
-// `~/.claudin/cache/projects/<id>.json`, sem valor: só contagens, caminhos relativos e linhas.
+// Groups the conversation folders into projects and reads each repository (docs/03, section 4).
+// `~/.claudin/projects.json` keeps the path and name of each project (the person can change the name
+// there). The secret search in versioned files is stored per commit in
+// `~/.claudin/cache/projects/<id>.json`, with no value: only counts, relative paths and lines.
 import type { Host } from '../host/types';
 import type { ProjectGroup } from '../store/projects';
 import { groupProjects } from '../store/projects';
@@ -12,7 +12,7 @@ import { gitRead } from './git';
 import type { ProductPaths } from './paths';
 import { dataFile } from './paths';
 
-/** Muda quando a procura de segredos muda: o guardado é refeito. */
+/** Changes when the secret search changes: what is stored is redone. */
 export const SCAN_VERSION = 1;
 
 type Obj = Record<string, unknown>;
@@ -35,7 +35,7 @@ async function saveProjects($: Host, paths: ProductPaths, groups: readonly Proje
   try {
     await writeJsonAtomic($, paths.dataDir, file, { schemaVersion: 1, projects });
   } catch {
-    // Sem gravar a lista o relatório sai igual; o nome escolhido continua valendo da próxima vez.
+    // Without writing the list the report comes out the same; the chosen name still applies next time.
   }
 }
 
@@ -52,7 +52,7 @@ export interface ProjectsRead {
   scans: Map<string, ProjectScan>;
 }
 
-/** `since`: começo do período mais antigo menos 2 dias (P7). */
+/** `since`: start of the oldest period minus 2 days (P7). */
 export async function readProjects($: Host, paths: ProductPaths, dirs: readonly string[], since: number): Promise<ProjectsRead> {
   const identity = new Map<string, string | null>();
   for (const d of dirs) if (d !== '' && d !== paths.home) identity.set(d, await repoIdentity($, d));
@@ -70,7 +70,7 @@ export async function readProjects($: Host, paths: ProductPaths, dirs: readonly 
       try {
         await writeJsonAtomic($, paths.dataDir, dataFile(paths, 'cache', 'projects', `${g.id}.json`), { scanVersion: SCAN_VERSION, head: cached.head, secrets: scan.secrets });
       } catch {
-        // Sem guardar, a próxima execução procura de novo.
+        // Without storing, the next run searches again.
       }
     }
     scans.set(g.id, scan);

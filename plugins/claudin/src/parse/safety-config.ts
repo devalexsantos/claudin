@@ -1,6 +1,6 @@
-// Leitura pura da configuração de segurança (docs/03, seções 1.5 e 1.6). Recebe o JSON já lido;
-// devolve só a lista de cada regra, o programa, se é ampla, e nomes de extensão saneados.
-// Nunca guarda valor: nem texto inteiro de regra, nem comando de gancho, nem bloco `env`.
+// Pure reading of the safety settings (docs/03, sections 1.5 and 1.6). Receives the JSON already read;
+// returns only each rule's list, the program, whether it is broad, and sanitized extension names.
+// Never keeps a value: not the full text of a rule, not a hook command, not an `env` block.
 import type { ConfigOrigin, ConfigPart, Extension, ExtensionOrigin, PermissionRule } from '../model/safety';
 import { emptyPart } from '../model/safety';
 import { sanitizeText } from '../privacy/sanitize';
@@ -9,25 +9,25 @@ import { safeProgram } from '../classify/shell';
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Programas que pesam quando uma regra os libera inteiros (docs/03, seção 1.5): a régua usa `risky`. */
+/** Programs that weigh when a rule allows them entirely (docs/03, section 1.5): the scale uses `risky`. */
 export const BROAD_PROGRAMS = new Set([
   'rm', 'git', 'python', 'python3', 'node', 'bash', 'sh', 'zsh', 'curl', 'wget', 'docker', 'sudo', 'ssh', 'scp',
   'npx', 'pnpm', 'npm', 'yarn', 'bun', 'chmod', 'chown', 'mv', 'dd', 'kubectl', 'aws', 'gcloud', 'psql', 'supabase',
 ]);
 
-/** Marketplaces do fabricante (docs/03, seção 1.6). */
+/** The maker's marketplaces (docs/03, section 1.6). */
 export const VENDOR_MARKETPLACES = new Set([
   'claude-plugins-official', 'claude-code-marketplace', 'claude-code-plugins', 'anthropic-marketplace', 'anthropic-plugins',
   'agent-skills', 'anthropic-agent-skills', 'life-sciences', 'knowledge-work-plugins', 'claude-for-legal',
   'claude-for-financial-services', 'financial-services-plugins', 'first-party-plugins', 'claude-tag-plugins',
 ]);
 
-/** Eventos de gancho que recebem os dados de cada uso de ferramenta. */
+/** Hook events that receive the data of each tool use. */
 const TOOL_EVENTS = new Set(['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest']);
 
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
 
-/** 'Bash(git push *)' → ferramenta, programa e se é ampla. Regra ilegível vira null. */
+/** 'Bash(git push *)' → tool, program and whether it is broad. An unreadable rule becomes null. */
 export function ruleOf(text: string, list: PermissionRule['list'], origin: ConfigOrigin): PermissionRule | null {
   const t = text.trim();
   const m = /^([A-Za-z0-9_.-]+)(?:\(([\s\S]*)\))?(?![\s\S])/.exec(t);
@@ -38,7 +38,7 @@ export function ruleOf(text: string, list: PermissionRule['list'], origin: Confi
   if (content === '' || content === '*') return { list, tool, program: '*', origin, whole: true, broad: list === 'allow', risky: list === 'allow' };
   const first = (content.split(/\s+/)[0] ?? '').replace(/:\*(?![\s\S])/, '');
   const plain = /^[A-Za-z0-9_.+-]{1,40}(?![\s\S])/.test(first);
-  // Nome guardado só se for programa conhecido: um script ou programa próprio pode ter nome de cliente.
+  // Name kept only if it is a known program: a script or custom program may carry a client name.
   const lower = first.toLowerCase();
   const program = !plain ? '(outro)' : BROAD_PROGRAMS.has(lower) ? lower : safeProgram(lower, first);
   const wholeProgram = plain && new RegExp(`^${first.replace(/[.+]/g, '\\$&')}(\\s+\\*|:\\*)(?![\\s\\S])`).test(content);
@@ -58,9 +58,9 @@ function rulesOf(perm: unknown, origin: ConfigOrigin): PermissionRule[] {
 }
 
 /**
- * Ferramenta de um gancho: a pasta de primeiro nível da casa que o comando cita (`~/.ferramenta/bin/x`,
- * `$HOME/.ferramenta`, `/Users/u/.ferramenta`). Sem pasta citada, o gancho é um comando escrito direto
- * na configuração e entra no grupo único `inline`. Nunca guarda o comando.
+ * Tool of a hook: the first-level home folder the command cites (`~/.ferramenta/bin/x`,
+ * `$HOME/.ferramenta`, `/Users/u/.ferramenta`). With no folder cited, the hook is a command written directly
+ * in the settings and goes into the single group `inline`. Never keeps the command.
  */
 export function hookGroupName(command: string, home: string): { name: string; inline: boolean; inProject: boolean } {
   const inProject = /(\$CLAUDE_PROJECT_DIR|\$\{CLAUDE_PROJECT_DIR\}|(^|[\s"'])\.\/|(^|[\s"'])\.claude\/)/.test(command);
@@ -73,7 +73,7 @@ export function hookGroupName(command: string, home: string): { name: string; in
   return { name: '', inline: true, inProject };
 }
 
-/** Ganchos de um arquivo de configuração, agrupados pela ferramenta que chamam. */
+/** Hooks of a settings file, grouped by the tool they call. */
 export function hooksOf(hooks: unknown, origin: ConfigOrigin, home: string): Extension[] {
   if (!isObj(hooks)) return [];
   const groups = new Map<string, Extension>();
@@ -86,7 +86,7 @@ export function hooksOf(hooks: unknown, origin: ConfigOrigin, home: string): Ext
         const cmd = isObj(h) && typeof h['command'] === 'string' ? h['command'] : null;
         if (cmd === null) continue;
         const g = hookGroupName(cmd, home);
-        // Pasta de outra ferramenta: terceiro. Dentro do projeto: do próprio projeto. Escrito direto na configuração: origem desconhecida.
+        // Another tool's folder: third party. Inside the project: the project's own. Written directly in the settings: unknown origin.
         const hookOrigin: ExtensionOrigin = origin === 'project' && g.inProject ? 'own' : g.inline ? 'unknown' : 'third-party';
         const key = `${hookOrigin}:${g.inline ? '(inline)' : g.name}`;
         const prev = groups.get(key);
@@ -99,7 +99,7 @@ export function hooksOf(hooks: unknown, origin: ConfigOrigin, home: string): Ext
   return [...groups.values()];
 }
 
-/** Um settings.json (de usuário ou de projeto). `defaultMode` só vale no do usuário. */
+/** A settings.json (user or project). `defaultMode` only applies in the user one. */
 export function settingsPart(raw: unknown, origin: ConfigOrigin, home: string): ConfigPart & { enabledPlugins: string[] } {
   const part = { ...emptyPart(), enabledPlugins: [] as string[] };
   if (!isObj(raw)) return part;
@@ -115,12 +115,12 @@ export function settingsPart(raw: unknown, origin: ConfigOrigin, home: string): 
   return part;
 }
 
-/** Nomes dos servidores MCP de um objeto `mcpServers`. Só os nomes: o resto pode ter chave de acesso. */
+/** Names of the MCP servers in an `mcpServers` object. Names only: the rest may hold an access key. */
 export function mcpNames(servers: unknown): string[] {
   return isObj(servers) ? Object.keys(servers).map((k) => sanitizeText(k)) : [];
 }
 
-/** `~/.claude.json`: servidores do topo e os ligados a cada pasta de projeto. */
+/** `~/.claude.json`: top-level servers and those tied to each project folder. */
 export function claudeJsonMcp(raw: unknown): { user: string[]; byProject: Record<string, string[]> } {
   const out = { user: [] as string[], byProject: {} as Record<string, string[]> };
   if (!isObj(raw)) return out;
@@ -136,7 +136,7 @@ export function claudeJsonMcp(raw: unknown): { user: string[]; byProject: Record
 
 export interface InstalledPlugin { id: string; name: string; marketplace: string; installPath: string | null }
 
-/** `plugins/installed_plugins.json`: `plugins` com "<plugin>@<marketplace>" → lista de instalações. */
+/** `plugins/installed_plugins.json`: `plugins` with "<plugin>@<marketplace>" → list of installs. */
 export function installedPlugins(raw: unknown): InstalledPlugin[] {
   if (!isObj(raw) || !isObj(raw['plugins'])) return [];
   const out: InstalledPlugin[] = [];
@@ -151,7 +151,7 @@ export function installedPlugins(raw: unknown): InstalledPlugin[] {
   return out;
 }
 
-/** `hooks/hooks.json` de um plugin: declara mod (`modules`) ou gancho de ferramenta? */
+/** A plugin's `hooks/hooks.json`: does it declare a mod (`modules`) or a tool hook? */
 export function pluginSeesToolData(hooksJson: unknown): boolean {
   if (!isObj(hooksJson)) return false;
   if (hooksJson['modules'] !== undefined) return true;

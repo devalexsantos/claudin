@@ -1,4 +1,4 @@
-// Gasto (docs/04, seção 1): G1 a G4. G5 a G8 chegam no Marco 2.
+// Usage (docs/04, section 1): G1 to G4. G5 to G8 arrive in M2.
 import type { ModelCall, SideCallSource, TokenCounts } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { daysOf, localDayOf } from '../model/window';
@@ -22,16 +22,16 @@ export interface SpendMetrics {
   contextBands: ContextBand[];
   above150k: { calls: number; tokensPct: number; costPct: number | null };
   above200k: { calls: number; tokensPct: number; costPct: number | null };
-  /** Maior contexto de uma chamada no período. */
+  /** Largest context of one call in the period. */
   maxContextTokens: number;
   /**
-   * Das chamadas acima, as feitas fora da conversa (D35): análises do ClaudIn, compactação do Claude e
-   * outros plugins. Já estão nos totais; não entram em faixas de contexto nem na parte dos auxiliares.
+   * Of the calls above, the ones made outside the conversation (D35): ClaudIn analyses, Claude compaction and
+   * other plugins. They are already in the totals; they do not go into context bands or into the helpers' share.
    */
   sideCalls: Record<SideCallSource, { calls: number; tokens: number; costUsd: number | null }>;
 }
 
-/** Limites superiores, inclusivos: 150.000 exatos ficam em 100-150k. */
+/** Upper limits, inclusive: exactly 150,000 falls in 100-150k. */
 const BANDS: readonly [string, number][] = [
   ['0-50k', 50_000],
   ['50-100k', 100_000],
@@ -50,13 +50,13 @@ export function totalTokens(t: TokenCounts): number {
   return t.input + t.cacheWrite5m + t.cacheWrite1h + t.cacheRead + t.output;
 }
 
-/** Uma casa decimal. */
+/** One decimal place. */
 export function pct(part: number, whole: number): number {
   if (whole <= 0) return 0;
   return Math.round((part / whole) * 1000) / 10;
 }
 
-/** Acima disto de chamadas sem preço, o custo do pilar sai null (docs/04, G2). */
+/** Above this many calls without a price, the pillar's cost is null (docs/04, G2). */
 const MAX_UNPRICED_SHARE = 0.05;
 
 export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetAt: (at: number) => number): SpendMetrics {
@@ -95,7 +95,7 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
     }
     const day = localDayOf(c.at, offsetAt);
     const d = days.get(day) ?? { calls: 0, tokens: 0, cost: 0 };
-    // Chamada de fora da conversa soma tokens e custo do dia, mas não faz dele dia de trabalho nem conta como pedido (D35).
+    // A call from outside the conversation adds tokens and cost to the day, but does not make it a work day nor count as a request (D35).
     if (c.side === undefined) d.calls += 1;
     d.tokens += t;
     d.cost += costValue;
@@ -171,7 +171,7 @@ export function spendMetrics(calls: readonly ModelCall[], w: TimeWindow, offsetA
   };
 }
 
-/** Dias com pelo menos uma chamada. */
+/** Days with at least one call. */
 export function activeDaysOf(m: SpendMetrics): number {
   return m.byDay.filter((d) => d.calls > 0).length;
 }

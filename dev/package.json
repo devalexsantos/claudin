@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ferramentas de desenvolvimento do ClaudIn. Não vai para o usuário.",
+  "description": "ClaudIn development tools. Not shipped to the user.",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ../plugins/claudin/tsconfig.json && tsc --noEmit -p ../report-ui/tsconfig.json",
     "test": "vitest run",

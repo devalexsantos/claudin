@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
-// Acessibilidade automática (docs/09, seções 12 e 13): axe-core em cada seção, nos dois temas, sem erro grave
-// (impacto "serious" ou "critical"). A política da página bloqueia script de fora: só aqui o teste a ignora, para
-// injetar o verificador; a rede continua desligada.
+// Automated accessibility (docs/09, sections 12 and 13): axe-core on each section, in both themes, with no serious error
+// (impact "serious" or "critical"). The page policy blocks outside scripts: only here does the test bypass it, to
+// inject the checker; the network stays off.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,7 +21,7 @@ afterAll(async () => { await browser?.close(); });
 
 interface Violation { id: string; impact: string | null; help: string; nodes: { target: string[] }[] }
 
-describe('acessibilidade automática, sem erro grave', () => {
+describe('automated accessibility, no serious error', () => {
   for (const name of ['full', 'red', 'full-usage', 'anonymous', 'long-history']) {
     test(name, async () => {
       const file = writeReport(dir, name);

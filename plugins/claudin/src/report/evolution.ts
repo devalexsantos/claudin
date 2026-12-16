@@ -1,5 +1,5 @@
-// Séries da seção Evolução (docs/09, seção 4.5), montadas a partir do registro diário. Função pura: a página só desenha.
-// Semana começa na segunda. Volume em tokens para todos (D34, D36).
+// Series of the Evolution section (docs/09, section 4.5), built from the daily record. Pure function: the page only draws.
+// The week starts on Monday. Volume in tokens for everyone (D34, D36).
 import type { DayRecord } from '../store/days';
 import { weekWindow } from '../metrics/billing';
 
@@ -9,20 +9,20 @@ export interface TopicMonth { month: string; parts: { topic: string | null; valu
 
 export interface EvolutionSeries {
   measuredDays: number;
-  /** Custo (ou volume) por dia de trabalho, por semana. */
+  /** Cost (or volume) per work day, per week. */
   perActiveDay: SeriesPoint[];
-  /** Parte do gasto em conversas longas, por semana (percentual). */
+  /** Share of usage in long conversations, per week (percentage). */
   longShare: SeriesPoint[];
   guards: SeriesPoint[];
   broadRules: SeriesPoint[];
   deliveries: SeriesPoint[];
-  /** Leituras do limite da semana guardadas (percentual usado), por dia. */
+  /** Stored week-limit readings (percentage used), per day. */
   planWeek: SeriesPoint[];
-  /** Dias de antes do ClaudIn (contagem do próprio Claude): conversas por semana. */
+  /** Days before ClaudIn (Claude's own count): conversations per week. */
   before: SeriesPoint[];
-  /** Assuntos mês a mês: os 4 maiores do período e "outros" (topic null). */
+  /** Topics month by month: the 4 largest of the period and "others" (topic null). */
   topics: { names: string[]; months: TopicMonth[] };
-  /** Semana de cada ação marcada como feita, para as marcas verticais. */
+  /** Week of each action marked as done, for the vertical marks. */
   marks: { key: string; id: string }[];
 }
 

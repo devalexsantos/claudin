@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Interface do relatório do ClaudIn. Não vai para o usuário: o build vira dados em plugins/claudin/src/report/template.generated.ts.",
+  "description": "ClaudIn report interface. Not shipped as is: the build becomes data in plugins/claudin/src/report/template.generated.ts.",
   "scripts": {
     "dev": "vite",
     "build": "vite build"

@@ -2,7 +2,10 @@
   "name": "claudin",
   "displayName": "ClaudIn",
   "version": "0.1.0",
-  "description": "Relatório do seu trabalho com o Claude Code, feito na sua máquina: quanto dá para economizar de tokens, como o trabalho rende e que risco corre. Em português e inglês.",
-  "author": { "name": "A DEFINIR" },
-  "keywords": ["tokens", "economia", "relatorio", "seguranca", "vibe-coding"]
+  "description": "A report on your work with Claude Code, built on your own machine: how many tokens you can save, how your work is going and what risks it runs. In English and Brazilian Portuguese.",
+  "author": { "name": "Alex Santos", "email": "devalexsantos@gmail.com" },
+  "homepage": "https://github.com/devalexsantos/claudin",
+  "repository": "https://github.com/devalexsantos/claudin",
+  "license": "MIT",
+  "keywords": ["tokens", "token-savings", "usage-report", "security", "vibe-coding"]
 }

@@ -1,23 +1,23 @@
-// O que vem depois de /claudin (docs/14, seção 3.1). Comandos sempre em inglês, sem apelido em português.
+// What comes after /claudin (docs/14, section 3.1). Commands always in English, with no Portuguese alias.
 import type { AiAnalysisId } from '../ai/types';
 import { isAiAnalysisId } from '../ai/types';
 
-/** 'default': o que o ajuste "escopo padrão" disser; 'global' e 'project': pedidos pela pessoa. */
+/** 'default': whatever the "default scope" setting says; 'global' and 'project': asked for by the person. */
 export type ScopeWord = 'default' | 'global' | 'project';
 
 export type Command =
   | { kind: 'report'; scope: ScopeWord; anon?: boolean }
   | { kind: 'done'; target: string }
-  /** /claudin ai on|off|delete e ai on|off <I1…I10> (docs/14, seção 3.1). `bad`: argumento inválido. */
+  /** /claudin ai on|off|delete and ai on|off <I1…I10> (docs/14, section 3.1). `bad`: invalid argument. */
   | { kind: 'ai'; action: 'on' | 'off' | 'delete' | 'bad'; analysis: AiAnalysisId | null }
-  /** /claudin hide <código>: código vazio quando inválido. */
+  /** /claudin hide <code>: empty code when invalid. */
   | { kind: 'hide'; code: string }
   | { kind: 'period'; from: string; to: string; scope: ScopeWord }
   | { kind: 'help' }
   | { kind: 'config' }
   | { kind: 'bad-period' };
 
-/** Dica do comando: em inglês e igual nos dois idiomas. */
+/** Command hint: in English and the same in both languages. */
 export const ARGUMENT_HINT = '[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | ai on|off|delete | hide <code> | config | help';
 
 const DAY = /^\d{4}-\d{2}-\d{2}(?![\s\S])/;

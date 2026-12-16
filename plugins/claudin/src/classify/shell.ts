@@ -1,10 +1,10 @@
-// Comandos de terminal → programa, atividade e sinais de risco (docs/04, seção 6.2 e 6.3).
-// A linha é lida aqui e descartada: o resultado guarda só programa, atividade e sinais.
+// Terminal commands → program, activity and risk signals (docs/04, sections 6.2 and 6.3).
+// The line is read here and discarded: the result keeps only program, activity and signals.
 import type { Activity, ShellCommand } from '../model/types';
 import { DOC_EXTENSIONS, activityRank, extensionOf } from './tables';
 import { riskOf } from './risk';
 
-/** Separa a linha em comandos por &&, ||, ;, |, & e quebra de linha, respeitando aspas, escapes e $( ). */
+/** Splits the line into commands at &&, ||, ;, |, & and line breaks, respecting quotes, escapes and $( ). */
 export function splitCommands(line: string): string[][] {
   const commands: string[][] = [];
   let tokens: string[] = [];
@@ -46,7 +46,7 @@ export function splitCommands(line: string): string[][] {
     if (ch === '$' && line[i + 1] === '(') { depth = 1; cur += '$('; hasCur = true; i += 1; continue; }
     if (ch === ' ' || ch === '\t') { pushToken(); continue; }
     if (ch === '\n' || ch === ';' || ch === '|' || ch === '&') {
-      // "2>&1", ">&2": redirecionamento, não separador
+      // "2>&1", ">&2": redirection, not a separator
       if (ch === '&' && (cur.endsWith('>') || line[i - 1] === '>')) { cur += ch; hasCur = true; continue; }
       if (ch === '&' && line[i + 1] === '>') { cur += ch; hasCur = true; continue; }
       pushCommand();
@@ -73,7 +73,7 @@ function baseName(tok: string): string {
   return b.replace(/\.exe$/i, '');
 }
 
-/** Tira atribuições, prefixos e executores de pacote. Devolve [programa, ...argumentos] ou null se o comando é ignorado. */
+/** Strips assignments, prefixes and package runners. Returns [program, ...arguments] or null if the command is ignored. */
 export function normalizeCommand(tokens: readonly string[]): string[] | null {
   let t = [...tokens];
   for (;;) {
@@ -82,7 +82,7 @@ export function normalizeCommand(tokens: readonly string[]): string[] | null {
     const first = baseName(t[0] as string);
     if (PREFIXES.has(first)) {
       t.shift();
-      // opções do prefixo: `sudo -u x`, `timeout 30`, `env -i`
+      // prefix options: `sudo -u x`, `timeout 30`, `env -i`
       while (t.length > 0 && ((t[0] as string).startsWith('-') || /^\d+[smh]?$/.test(t[0] as string))) {
         const opt = t.shift() as string;
         if ((first === 'sudo' && (opt === '-u' || opt === '-g')) || (first === 'nice' && opt === '-n')) t.shift();
@@ -93,7 +93,7 @@ export function normalizeCommand(tokens: readonly string[]): string[] | null {
   }
   let program = baseName(t[0] as string);
   if (IGNORED.has(program)) return null;
-  // Executores de pacote: o programa é o pacote executado.
+  // Package runners: the program is the package being run.
   const runnerSkip = (n: number) => {
     t = t.slice(n);
     while (t.length > 0 && (t[0] as string).startsWith('-')) t.shift();
@@ -103,7 +103,7 @@ export function normalizeCommand(tokens: readonly string[]): string[] | null {
   else if (program === 'npm' && t[1] === 'exec') runnerSkip(2);
   else if (program === 'uv' && t[1] === 'run') runnerSkip(2);
   if (t.length === 0) return null;
-  program = baseName(t[0] as string).replace(/@[^/]*$/, ''); // pacote@versão → pacote
+  program = baseName(t[0] as string).replace(/@[^/]*$/, ''); // package@version → package
   if (program.startsWith('@') && t[0]?.includes('/')) program = baseName(t[0] as string);
   return [program.toLowerCase(), ...t.slice(1)];
 }
@@ -132,11 +132,11 @@ function isRsyncRemote(args: readonly string[]): boolean {
   return args.some((a) => !a.startsWith('-') && /^([^/\s]+@)?[A-Za-z0-9.-]+:/.test(a) && !/^[A-Za-z]:\\/.test(a));
 }
 
-/** Atividade de um comando normalizado (docs/04, seção 6.2). A primeira linha que casar vence. */
+/** Activity of a normalized command (docs/04, section 6.2). The first line that matches wins. */
 export function commandActivity(cmd: readonly string[]): Activity {
   const [p, ...args] = cmd as [string, ...string[]];
   const s = sub(args);
-  // 1. publicação
+  // 1. publish
   if (p === 'git' && s === 'push') return 'publish';
   if (p === 'gh' && ((s === 'pr' && has(args, 'create', 'merge')) || s === 'release')) return 'publish';
   if (p === 'vercel' && (s === '' || s === 'deploy' || has(args, '--prod'))) return 'publish';
@@ -147,7 +147,7 @@ export function commandActivity(cmd: readonly string[]): Activity {
   if (p === 'npm' && s === 'publish') return 'publish';
   if (p === 'docker' && s === 'push') return 'publish';
   if (p === 'eas' && (s === 'submit' || s === 'update')) return 'publish';
-  // 2. servidor remoto
+  // 2. remote server
   if (p === 'ssh' || p === 'scp' || p === 'sftp') return 'remote';
   if (p === 'rsync' && isRsyncRemote(args)) return 'remote';
   if (DB_CLIENTS.has(p) && isRemoteDbHost(args)) return 'remote';
@@ -156,7 +156,7 @@ export function commandActivity(cmd: readonly string[]): Activity {
   if (p === 'terraform' && (s === 'apply' || s === 'destroy')) return 'remote';
   // 3. web
   if (p === 'curl' || p === 'wget' || p === 'http' || p === 'https' || p === 'httpie' || p === 'xh') return 'web';
-  // 4. teste e build
+  // 4. test and build
   if (PACKAGE_MANAGERS.has(p) && (TEST_WORDS.has(s) || (s === 'run' && TEST_WORDS.has(args[args.indexOf('run') + 1] ?? '')))) return 'test-build';
   if (['tsc', 'vitest', 'jest', 'eslint', 'biome', 'pytest', 'ruff', 'mypy', 'make', 'gradle', 'gradlew', 'mvn', 'vue-tsc', 'mocha', 'tsx-test'].includes(p)) return 'test-build';
   if (p === 'playwright' && s === 'test') return 'test-build';
@@ -167,46 +167,46 @@ export function commandActivity(cmd: readonly string[]): Activity {
   if (p === 'claude' && s === 'plugin' && has(args, 'test', 'validate')) return 'test-build';
   if ((p === 'docker' || p === 'docker-compose') && (s === 'build' || (s === 'compose' && has(args, 'build')) || (p === 'docker-compose' && s === 'build'))) return 'test-build';
   if (['vite', 'next', 'webpack', 'turbo', 'nx', 'expo'].includes(p) && has(args, 'build', 'lint', 'test')) return 'test-build';
-  // 5. espera
+  // 5. wait
   if (p === 'sleep' || p === 'wait' || p === 'watch') return 'wait';
   if (p === 'gh' && s === 'run' && has(args, 'watch')) return 'wait';
   if (p === 'tail' && has(args, '-f', '-F', '--follow')) return 'wait';
-  // 6. navegador
+  // 6. browser
   if (p === 'playwright' || p === 'puppeteer' || p === 'chromium' || p === 'chromium-browser' || p === 'google-chrome') return 'browser';
   if ((p === 'open' || p === 'start' || p === 'xdg-open') && args.some((a) => /^https?:/.test(a))) return 'browser';
-  // 7. documentos
+  // 7. documents
   if (p === 'pandoc' || p === 'pdftotext' || p === 'libreoffice' || p === 'soffice') return 'docs';
   if (['cat', 'less', 'head', 'tail', 'more', 'bat'].includes(p) && args.some((a) => DOC_EXTENSIONS.has(extensionOf(a)))) return 'docs';
-  // 8. código
+  // 8. code
   if (['git', 'ls', 'cat', 'head', 'tail', 'grep', 'rg', 'find', 'fd', 'sed', 'awk', 'wc', 'diff', 'tree', 'mkdir', 'cp', 'mv', 'touch', 'rm', 'chmod', 'jq', 'sort', 'uniq', 'cut', 'tr', 'ln', 'stat', 'file', 'du', 'df', 'less', 'more', 'tee', 'xxd', 'od', 'basename', 'dirname', 'realpath', 'readlink', 'rmdir', 'tar', 'unzip', 'zip', 'gzip', 'md5sum', 'sha256sum', 'shasum', 'comm', 'paste', 'column', 'nl', 'rev', 'patch', 'gh'].includes(p)) return 'code';
   if (PACKAGE_MANAGERS.has(p) && (s === 'install' || s === 'i' || s === 'add' || s === 'ci' || s === 'remove' || s === 'uninstall' || s === 'ls' || s === 'list' || s === 'outdated' || s === 'view' || s === '')) return 'code';
   if (p === 'pip' || p === 'pip3' || p === 'brew' || p === 'rsync' || (p === 'npm' && !['run', 'start', 'dev', 'exec', 'run-script'].includes(s))) return 'code';
-  // utilitários de sistema e de processo (acréscimo de 14/12/2026, amostra do homelab)
+  // system and process utilities (added on 14/12/2026, homelab sample)
   if (['ps', 'kill', 'pkill', 'lsof', 'date', 'hostname', 'uname', 'whoami', 'dig', 'nslookup', 'ping', 'openssl', 'base64', 'gunzip', 'systemctl', 'service', 'journalctl', 'printenv', 'which', 'nc'].includes(p)) return 'code';
   // 9. script
   if (['node', 'python', 'python3', 'bash', 'sh', 'zsh', 'deno', 'ruby', 'php', 'perl', 'tsx', 'ts-node', 'osascript', 'pwsh', 'powershell'].includes(p)) return 'script';
   if (p === 'bun' && (args.length > 0)) return 'script';
-  // programas que rodam algo: contêiner, servidor de desenvolvimento, conversão de mídia, ORM, o próprio Claude
+  // programs that run something: container, dev server, media conversion, ORM, Claude itself
   if (['docker', 'docker-compose', 'vite', 'next', 'webpack', 'turbo', 'nx', 'expo', 'ffmpeg', 'magick', 'convert', 'prisma', 'drizzle-kit', 'knex', 'rails', 'rake', 'alembic', 'claude', 'pm2', 'java', 'dotnet', 'flutter', 'dart'].includes(p)) return 'script';
   if (PACKAGE_MANAGERS.has(p) && (s === 'run' || s === 'start' || s === 'dev' || s === 'exec')) return 'script';
   return 'other';
 }
 
-/** Tira redirecionamentos: `> a`, `2>&1`, `>>log`, `< in`. O alvo solto depois do operador também sai. */
+/** Strips redirections: `> a`, `2>&1`, `>>log`, `< in`. The loose target after the operator goes too. */
 export function withoutRedirections(tokens: readonly string[]): string[] {
   const out: string[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i] as string;
     const m = /^(\d?|&)(>>?|<<?<?)(&?\d*)(.*)$/.exec(t);
     if (!m) { out.push(t); continue; }
-    if ((m[4] ?? '') === '' && (m[3] ?? '') === '') i += 1; // operador solto: o próximo token é o alvo
+    if ((m[4] ?? '') === '' && (m[3] ?? '') === '') i += 1; // loose operator: the next token is the target
   }
   return out;
 }
 
 /**
- * Tira o corpo de cada heredoc: as linhas entre `<<FIM` e a linha `FIM`. O corpo é texto entregue
- * a um programa, não comando; o que vem depois do fim do bloco é comando de novo e é lido.
+ * Strips the body of each heredoc: the lines between `<<FIM` and the line `FIM`. The body is text handed
+ * to a program, not a command; what comes after the end of the block is a command again and is read.
  */
 export function withoutHeredocBodies(line: string): string {
   const out: string[] = [];
@@ -222,7 +222,7 @@ export function withoutHeredocBodies(line: string): string {
   return out.join('\n');
 }
 
-/** Linha inteira de terminal → comandos classificados. Heredoc conta como script; o corpo dele não é lido como comando. */
+/** Whole terminal line → classified commands. A heredoc counts as a script; its body is not read as a command. */
 export function classifyShellLine(line: string): ShellCommand[] {
   const out: ShellCommand[] = [];
   const heredoc = /<<-?\s*['"]?[A-Za-z_]+/.test(line);
@@ -241,8 +241,8 @@ export function classifyShellLine(line: string): ShellCommand[] {
 }
 
 /**
- * Nome de programa guardado. Só nomes da lista de conhecidos: um script local ou um programa próprio
- * pode ter nome de cliente ou de projeto. Script local vira "(script)"; o resto, "(outro)".
+ * Stored program name. Only names from the known list: a local script or a custom program
+ * may carry a client or project name. A local script becomes "(script)"; the rest, "(outro)".
  */
 export function safeProgram(p: string, raw = p): string {
   if (KNOWN_PROGRAMS.has(p)) return p;
@@ -264,7 +264,7 @@ export const KNOWN_PROGRAMS = new Set([
   'ffmpeg', 'convert', 'magick', 'sips', 'pbcopy', 'pbpaste', 'code', 'cursor', 'vim', 'nano', 'emacs', 'heredoc', 'ollama', 'stripe', 'twilio', 'ngrok', 'cloudflared', 'certbot', 'nginx', 'caddy',
 ]);
 
-/** Atividade de uma linha: a do comando de maior prioridade. Sem comando: `code` (cd, echo e parecidos). */
+/** Activity of a line: that of the highest-priority command. No command: `code` (cd, echo and the like). */
 export function lineActivity(commands: readonly ShellCommand[]): Activity {
   let best: Activity | null = null;
   for (const c of commands) if (best === null || activityRank(c.activity) < activityRank(best)) best = c.activity;

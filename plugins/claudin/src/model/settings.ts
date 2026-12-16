@@ -1,5 +1,5 @@
-// Ajustes da pessoa, em ~/.claudin/settings.json (docs/14, seção 3.4). Leitura tolerante:
-// valor desconhecido ou arquivo ilegível vira o padrão, sem erro. O bloco `ai` é do Marco 8 (docs/12, seção 9).
+// The person's settings, in ~/.claudin/settings.json (docs/14, section 3.4). Tolerant reading:
+// an unknown value or unreadable file becomes the default, with no error. The `ai` block is from M8 (docs/12, section 9).
 import type { Locale } from './locale';
 import { isLocale } from './locale';
 import type { AiAnalysisId, AiTier } from '../ai/types';
@@ -8,7 +8,7 @@ import { isAiAnalysisId } from '../ai/types';
 export interface AiSettings {
   consent: 'granted' | 'declined' | null;
   decidedAt: string | null;
-  /** Vezes que o painel de consentimento abriu sem resposta (no máximo 3; depois vale "agora não"). */
+  /** Times the consent panel opened with no answer (at most 3; after that "not now" applies). */
   askedTimes: number;
   tier: AiTier;
   disabled: AiAnalysisId[];
@@ -43,7 +43,7 @@ export type DefaultPeriod = '7d' | '30d';
 
 export interface Settings {
   schemaVersion: 1;
-  /** null: a pessoa ainda não escolheu (a configuração inicial pergunta). */
+  /** null: the person has not chosen yet (the initial setup asks). */
   language: Locale | null;
   openReport: boolean;
   defaultScope: DefaultScope;
@@ -67,7 +67,7 @@ export function parseSettings(raw: unknown): Settings {
   return out;
 }
 
-/** O idioma que vale agora: o escolhido ou, antes da escolha, a sugestão. */
+/** The language that applies now: the chosen one or, before the choice, the suggestion. */
 export function effectiveLocale(s: Settings, suggested: Locale): Locale {
   return s.language ?? suggested;
 }

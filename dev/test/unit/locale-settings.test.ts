@@ -1,4 +1,4 @@
-// Marco 3.6 (docs/14): catálogos, idioma sugerido, ajustes, formatação, trava de caminho e o relatório nos dois idiomas.
+// M3.6 (docs/14): catalogs, suggested language, settings, formatting, path lock and the report in both languages.
 import { describe, expect, test } from 'vitest';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,8 +14,8 @@ import { BRT, NOW, fixtureHome, reportDataOf, runFixture } from './helpers';
 
 const placeholders = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe('catálogos (docs/14, seção 3.2)', () => {
-  test('inglês e português têm as mesmas chaves e os mesmos marcadores', () => {
+describe('catalogs (docs/14, section 3.2)', () => {
+  test('English and Portuguese have the same keys and the same placeholders', () => {
     expect(Object.keys(EN).sort()).toEqual(Object.keys(PT_BR).sort());
     for (const k of Object.keys(PT_BR) as (keyof typeof PT_BR)[]) {
       expect(placeholders(EN[k]), k).toEqual(placeholders(PT_BR[k]));
@@ -23,9 +23,9 @@ describe('catálogos (docs/14, seção 3.2)', () => {
     }
   });
 
-  test('sem jargão na tela, nos dois idiomas (docs/05, seção 1)', () => {
-    // D36 (15/12/2026, decisão do dono): "tokens" virou palavra do produto (o argumento é a economia de tokens) e
-    // pode aparecer em qualquer frase; o glossário a explica. As outras palavras técnicas continuam fora da tela.
+  test('no jargon on screen, in both languages (docs/05, section 1)', () => {
+    // D36 (2026-12-15, owner decision): "tokens" became a product word (the pitch is token savings) and
+    // may appear in any sentence; the glossary explains it. The other technical words stay off screen.
     const jargon = /\b(cache|commits?|terminal|prompt|API)\b/i;
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       if (k.startsWith('glossary.token.')) continue;
@@ -34,12 +34,12 @@ describe('catálogos (docs/14, seção 3.2)', () => {
     }
   });
 
-  test('todo comando citado nos textos é em inglês', () => {
+  test('every command quoted in the texts is in English', () => {
     const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done', 'ai', 'hide']);
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       for (const m of v.matchAll(/\/claudin(?: ([a-z]+))?/g)) {
         if (m[1] !== undefined && !allowed.has(m[1])) {
-          // "/claudin de novo", "/claudin again": palavra comum depois do comando, não um comando
+          // "/claudin de novo", "/claudin again": an ordinary word after the command, not a command
           expect(['de', 'again', 'numa', 'in', 'mostra', 'shows', 'and', 'e', 'first', 'primeiro', 'para', 'to'], `${k}: ${m[0]}`).toContain(m[1]);
         }
       }
@@ -48,8 +48,8 @@ describe('catálogos (docs/14, seção 3.2)', () => {
   });
 });
 
-describe('idioma sugerido e ajustes', () => {
-  test('só a chave language da configuração do Claude', () => {
+describe('suggested language and settings', () => {
+  test('only the language key from Claude\'s settings', () => {
     expect(suggestLocale({ language: 'portuguese' })).toBe('pt-BR');
     expect(suggestLocale({ language: 'Português do Brasil' })).toBe('pt-BR');
     expect(suggestLocale({ language: 'pt-BR' })).toBe('pt-BR');
@@ -61,11 +61,11 @@ describe('idioma sugerido e ajustes', () => {
     expect(suggestLocale('portuguese')).toBe('en');
   });
 
-  test('leitura tolerante: valor desconhecido vira o padrão', () => {
+  test('tolerant reading: unknown value becomes the default', () => {
     expect(parseSettings(null)).toEqual(defaultSettings());
     expect(parseSettings('lixo')).toEqual(defaultSettings());
     expect(parseSettings({ language: 'fr', openReport: 'sim', defaultScope: 'tudo', defaultPeriod: '90d' })).toEqual(defaultSettings());
-    // Marco 8: o bloco `ai` (docs/12, seção 9), com os padrões da decisão D18.
+    // M8: the `ai` block (docs/12, section 9), with the defaults from decision D18.
     const ai = { consent: null, decidedAt: null, askedTimes: 0, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
     expect(parseSettings({ language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', extra: 1 })).toEqual({ schemaVersion: 1, language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', ai });
     expect(defaultSettings()).toEqual({ schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d', ai });
@@ -73,14 +73,14 @@ describe('idioma sugerido e ajustes', () => {
     expect(parseSettings({ ai: { consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' } }).ai).toEqual({ ...ai, consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' });
   });
 
-  test('idioma que vale: o escolhido; antes da escolha, a sugestão', () => {
+  test('effective language: the chosen one; before choosing, the suggestion', () => {
     expect(effectiveLocale(defaultSettings(), 'pt-BR')).toBe('pt-BR');
     expect(effectiveLocale({ ...defaultSettings(), language: 'en' }, 'pt-BR')).toBe('en');
   });
 });
 
-describe('números e datas por idioma', () => {
-  test('pt-BR e inglês', () => {
+describe('numbers and dates by language', () => {
+  test('pt-BR and English', () => {
     expect(formatInt(1234567)).toBe('1.234.567');
     expect(formatInt(1234567, 'en')).toBe('1,234,567');
     expect(formatDecimal(1234.5, 2, 'en')).toBe('1,234.50');
@@ -94,8 +94,8 @@ describe('números e datas por idioma', () => {
   });
 });
 
-describe('trava de caminho para renomear e apagar (docs/14, seção 3.5)', () => {
-  test('só dentro da pasta de dados', () => {
+describe('path lock for rename and delete (docs/14, section 3.5)', () => {
+  test('only inside the data folder', () => {
     const d = '/casa/.claudin';
     expect(isInsideDataDir('/casa/.claudin/report.html', d)).toBe(true);
     expect(isInsideDataDir('/casa/.claudin/cache/files/ab.json', d)).toBe(true);
@@ -112,7 +112,7 @@ describe('trava de caminho para renomear e apagar (docs/14, seção 3.5)', () =>
     expect(isInsideDataDir('relativo/a', 'relativo')).toBe(false);
   });
 
-  test('renomear e apagar só aparecem em io/data-dir.ts', () => {
+  test('rename and delete only appear in io/data-dir.ts', () => {
     const root = join(__dirname, '..', '..', '..', 'plugins', 'claudin');
     const bad: string[] = [];
     const walk = (dir: string) => {
@@ -129,8 +129,8 @@ describe('trava de caminho para renomear e apagar (docs/14, seção 3.5)', () =>
   });
 });
 
-describe('relatório nos dois idiomas', () => {
-  test('em inglês: resumo, página e pacote', async () => {
+describe('report in both languages', () => {
+  test('in English: summary, page and bundle', async () => {
     const r = await runFixture('single', { locale: 'en' });
     expect(r.text).toMatch(/Last 7 days: 5 requests to the AI · \S+ tokens/);
     expect(r.text).not.toContain('$');
@@ -140,7 +140,7 @@ describe('relatório nos dois idiomas', () => {
     expect(JSON.parse(reportDataOf(html)).locale).toBe('en');
   });
 
-  test('o idioma não muda nenhum número: pacotes iguais, fora o idioma', async () => {
+  test('the language changes no number: bundles equal, except the language', async () => {
     for (const name of ['long-session', 'high-impact', 'projects']) {
       const pt = await runFixture(name);
       const en = await runFixture(name, { locale: 'en' });
@@ -148,14 +148,14 @@ describe('relatório nos dois idiomas', () => {
     }
   });
 
-  test('em português, os mesmos números', async () => {
+  test('in Portuguese, the same numbers', async () => {
     const r = await runFixture('single');
     expect(r.text).toMatch(/Últimos 7 dias: 5 pedidos à IA · .+ tokens/);
     expect(r.text).not.toContain('US$');
     expect(r.bundle?.locale).toBe('pt-BR');
   });
 
-  test('ajustes salvos: escopo padrão todos os projetos e período de 30 dias primeiro', async () => {
+  test('saved settings: default scope all projects and 30-day period first', async () => {
     const home = fixtureHome('projects');
     mkdirSync(join(home, '.claudin'), { recursive: true });
     writeFileSync(join(home, '.claudin', 'settings.json'), JSON.stringify({ schemaVersion: 1, language: 'en', defaultScope: 'global', defaultPeriod: '30d' }));
@@ -169,14 +169,14 @@ describe('relatório nos dois idiomas', () => {
     expect(forced.bundle?.scope).toMatchObject({ kind: 'project', name: 'shop' });
   });
 
-  test('relatório e pacote trocados de uma vez: nenhum .tmp sobra', async () => {
+  test('report and bundle swapped at once: no .tmp left', async () => {
     const r = await runFixture('single');
     const files = readdirSync(join(r.home, '.claudin'));
     expect(files).toContain('report.html');
     expect(files.some((f) => f.endsWith('.tmp'))).toBe(false);
   });
 
-  test('conversa que sumiu do histórico: a entrada do cache é apagada de verdade', async () => {
+  test('conversation gone from the history: its cache entry is really deleted', async () => {
     const home = fixtureHome('projects');
     await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true });
     const cacheDir = join(home, '.claudin', 'cache', 'files');

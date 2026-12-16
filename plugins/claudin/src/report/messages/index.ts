@@ -1,4 +1,4 @@
-// Catálogo do idioma escolhido (docs/14, seção 3.2).
+// Catalog of the chosen language (docs/14, section 3.2).
 import type { Locale } from '../../model/locale';
 import { EN } from './en';
 import { PT_BR } from './pt-BR';

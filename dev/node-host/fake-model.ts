@@ -1,7 +1,8 @@
-// Modelo de mentira (docs/12, seção 13): responde de forma determinística a partir de marcas plantadas nos
-// históricos sintéticos e guarda cada pedido, para os testes conferirem o que foi enviado.
-// Marcas, dentro do que a pessoa "digitou": ASSUNTO=…; TIPO=…; REPETIDO=…; NAOERA; VAGO; REGRA=…; PENDENTE=…;
-// ARRISCADO=…; FORMATO-RUIM (a primeira resposta vem fora do formato).
+// Fake model (docs/12, section 13): answers deterministically from marks planted in the synthetic
+// histories and keeps each request, so the tests can check what was sent.
+// Marks, inside what the person "typed": ASSUNTO=…; TIPO=…; REPETIDO=…; NAOERA; VAGO; REGRA=…; PENDENTE=…;
+// ARRISCADO=…; FORMATO-RUIM (the first answer comes back out of format).
+// The answers use the Portuguese JSON keys and text that the real prompts ask for: they are data, not comments.
 import type { HostModelRequest, HostModelResult } from '../../plugins/claudin/src/host/types';
 import { LABELS_SYSTEM } from '../../plugins/claudin/src/ai/prompts/labels';
 import { WEEK_SYSTEM } from '../../plugins/claudin/src/ai/prompts/week';
@@ -11,21 +12,21 @@ import { TRANSLATE_SYSTEM } from '../../plugins/claudin/src/ai/prompts/translate
 export interface FakeCall {
   model: string;
   system: string;
-  /** Pedido inteiro (as partes juntas), para procurar marcadores. */
+  /** Whole request (parts joined), to search for markers. */
   prompt: string;
-  /** Só a parte variável. */
+  /** Only the variable part. */
   dynamic: string;
   maxTokens: number | undefined;
 }
 
 export interface FakeModelOptions {
-  /** 'blocked': a chamada rejeita (organização bloqueia); 'api-error': responde sem resposta. */
+  /** 'blocked': the call rejects (the organization blocks it); 'api-error': returns with no answer. */
   fail?: 'blocked' | 'api-error';
-  /** Leitura da semana com um número que não foi enviado: 'once' na primeira, 'always' em todas. */
+  /** Week reading with a number that was not sent: 'once' on the first, 'always' on all. */
   inventNumber?: 'once' | 'always';
-  /** D34: a leitura da semana fala em dólar para quem tem plano. */
+  /** D34: the week reading talks about dollars to someone on a plan. */
   moneyOnPlan?: 'once' | 'always';
-  /** Leitura da semana perto do limite de tamanho (entre 600 e 900 caracteres), como sai com muitos projetos. */
+  /** Week reading near the size limit (between 600 and 900 characters), as it comes out with many projects. */
   longWeek?: boolean;
 }
 
@@ -78,7 +79,7 @@ function weekAnswer(dynamic: string, opts: FakeModelOptions, state: { invented: 
   const input = JSON.parse(json) as { forma_de_pagar?: string; custo_usd?: number | null; tokens?: string; limite_semana?: { usado_pct: number }; dias_de_trabalho: number };
   const invent = opts.inventNumber === 'always' || (opts.inventNumber === 'once' && state.invented === 0);
   if (invent) state.invented += 1;
-  // D34: quem tem plano não recebe dólar; `moneyOnPlan` simula a IA falando em dinheiro mesmo assim.
+  // D34: someone on a plan gets no dollars; `moneyOnPlan` simulates the AI talking about money anyway.
   const plan = input.forma_de_pagar === 'plano';
   const money = plan && (opts.moneyOnPlan === 'always' || (opts.moneyOnPlan === 'once' && state.invented === 0));
   if (money) state.invented += 1;
@@ -127,7 +128,7 @@ export function createFakeModel(opts: FakeModelOptions = {}): FakeModel {
       const dynamic = blocks[blocks.length - 1]?.text ?? '';
       const prompt = blocks.map((b) => b.text).join('\n');
       calls.push({ model: req.model, system: req.system ?? '', prompt, dynamic, maxTokens: req.maxTokens });
-      if (opts.fail === 'blocked') throw new Error('fake: modelo bloqueado pela organização');
+      if (opts.fail === 'blocked') throw new Error('fake: model blocked by the organization');
       if (opts.fail === 'api-error') return { isAnswered: false, reason: 'api-error', usage: usage(prompt, '') };
       const text = req.system === LABELS_SYSTEM ? labelsAnswer(dynamic, state)
         : req.system === WEEK_SYSTEM ? weekAnswer(dynamic, opts, state)

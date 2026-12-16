@@ -1,17 +1,17 @@
-// Limpeza antes de enviar ao modelo (docs/12, seção 4.3), nesta ordem: segredos, e-mails e números longos,
-// endereços só com o domínio, caracteres de controle.
+// Cleaning before sending to the model (docs/12, section 4.3), in this order: secrets, e-mails and long numbers,
+// addresses with only the domain, control characters.
 import { SECRET_PATTERNS } from '../project/secrets';
 
 export interface RedactLabels { secret: string; email: string; number: string }
 
-/** Antes do `@`: letras, dígitos e `._%+-`. Depois: o domínio, com ponto e final de 2 letras ou mais. */
+/** Before the `@`: letters, digits and `._%+-`. After: the domain, with a dot and an ending of 2 letters or more. */
 const EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
 const EMAIL_DOMAIN = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/y;
 
 /**
- * E-mails, procurados a partir de cada `@`. Mesmo resultado da expressão
- * `[A-Za-z0-9._%+-]+@domínio` (o começo mais à esquerda), mas em tempo linear: a expressão recomeçava de cada letra
- * de um texto longo sem `@`, e uma colagem de 50 mil caracteres levava cerca de 2 segundos.
+ * E-mails, searched from each `@`. Same result as the expression
+ * `[A-Za-z0-9._%+-]+@domain` (the leftmost start), but in linear time: the expression restarted from each letter
+ * of a long text without `@`, and a 50,000-character paste took about 2 seconds.
  */
 function redactEmails(text: string, label: string): string {
   let out = '';
@@ -30,15 +30,15 @@ function redactEmails(text: string, label: string): string {
   }
   return out + text.slice(from);
 }
-/** Sequência de dígitos com pontos, traços, barras ou espaços no meio (CPF, telefone, cartão). */
+/** A run of digits with dots, dashes, slashes or spaces in the middle (CPF, phone, card). */
 const DIGITS = /\d(?:[\d.\-/ ]*\d)?/g;
 const URL = /\bhttps?:\/\/([A-Za-z0-9.-]+)(?::\d+)?[^\s"'<>)\]]*/g;
-/** C0 menos tab e quebra de linha, DEL, C1 e os separadores de linha e parágrafo. */
+/** C0 except tab and line break, DEL, C1 and the line and paragraph separators. */
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u2028\u2029]/g;
 
 export function redact(text: string, labels: RedactLabels): string {
   let out = text.replace(/\r\n?/g, '\n');
-  // Sem o limite de palavra dos padrões: aqui, limpar demais é melhor que deixar passar uma chave colada a outro texto.
+  // Without the patterns' word boundary: here, cleaning too much is better than letting through a key stuck to other text.
   for (const p of SECRET_PATTERNS) out = out.replace(new RegExp(p.re.source.split('\\b').join(''), 'g'), labels.secret);
   out = redactEmails(out, labels.email);
   out = out.replace(DIGITS, (m) => (m.replace(/\D/g, '').length >= 9 ? labels.number : m));

@@ -18,21 +18,21 @@ export function register(on: On) {
         argumentHint: ARGUMENT_HINT,
       });
     } catch {
-      // nome ocupado ou registro recusado: o comando não aparece; nada mais a fazer aqui
+      // name taken or registration refused: the command does not show up; nothing more to do here
     }
     return next(e);
   });
 
   on('command.run', { command: 'claudin' }, async ($, e) => {
-    // O app de computador e a extensão rodam pelo SDK: no session.start vêm como um `-p` (sem tela) e só se ligam
-    // quando algo pede para desenhar (medido no app em 15/12/2026: liga-se em menos de 0,3 s depois do pedido).
-    // Há alguém olhando quando: o início disse, já há tela na lista, ou o comando foi digitado por uma pessoa
-    // (`composer`, ou `bridge` pelo Remote Control). Num `-p` a origem é `sdk` e a lista é vazia.
+    // The desktop app and the extension run through the SDK: on session.start they arrive as a `-p` (no surface) and only connect
+    // when something asks to draw (measured in the app on 15/12/2026: it connects in under 0.3 s after the request).
+    // Someone is watching when: the start said so, there is already a surface in the list, or the command was typed by a person
+    // (`composer`, or `bridge` through Remote Control). In a `-p` the origin is `sdk` and the list is empty.
     let surfaces: readonly string[] = [];
     try {
       surfaces = await $.session.surfaces();
     } catch {
-      // versão do Claude Code sem a lista: fica o que o session.start disse
+      // Claude Code version without the list: keep what session.start said
     }
     const here = surfaces[0] ?? surface;
     const kind = (e as { origin?: { kind?: string } }).origin?.kind;

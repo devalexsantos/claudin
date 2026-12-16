@@ -1,5 +1,5 @@
-// Peças comuns às seções das partes 2 (Gasto, Ritmo, Segurança): cabeçalho, nota do pilar, frase de insight e o aviso
-// dos blocos que só existem para todos os projetos (docs/09, seção 4.10).
+// Pieces shared by the part 2 sections (Token use, Pace, Safety): header, pillar rating, insight sentence and the notice
+// for blocks that exist only for all projects (docs/09, section 4.10).
 import type { ComponentChildren } from 'preact';
 import { useTexts } from '../context';
 import type { PeriodReport, ReportBundle } from '../data';
@@ -27,7 +27,7 @@ export function SectionHead(p: { b: ReportBundle; project: Project | null; title
   );
 }
 
-/** Cartão da nota do pilar e as ações dele, com ligação para cada uma. */
+/** Pillar rating card and its actions, with a link to each. */
 export function PillarSummary(p: { b: ReportBundle; period: PeriodReport; route: Route; pillar: Pillar; project: Project | null }) {
   const T = useTexts();
   const result = p.project ? p.project.ratings?.[p.pillar] ?? null : p.period.ratings[p.pillar];
@@ -45,20 +45,20 @@ export function PillarSummary(p: { b: ReportBundle; period: PeriodReport; route:
   );
 }
 
-/** Frase de insight; sem dado, "sem dado suficiente". */
+/** Insight sentence; without data, "not enough data". */
 export function Line(p: { h: Headline | null; lead?: boolean }) {
   const T = useTexts();
   return <p class={p.lead === false ? undefined : 'block-lead'}>{p.h ? capitalize(T.headline(p.h)) : <span class="muted">{T.M['insight.missing']}</span>}</p>;
 }
 
-/** Com um projeto escolhido, o bloco que só existe para todos os projetos mostra o título e o aviso. */
+/** With a project selected, a block that exists only for all projects shows its title and the notice. */
 export function Scoped(p: { project: Project | null; perProject: boolean; id: string; title: string; children: ComponentChildren }) {
   const T = useTexts();
   if (p.project && !p.perProject) return <Block id={p.id} title={p.title}><p class="muted">{T.M['ui.allProjects']}</p></Block>;
   return <>{p.children}</>;
 }
 
-/** Frase que começa com nome de dia ("sábado, manhã…") começa em maiúscula. */
+/** A sentence that starts with a day name ("sábado, manhã…") starts with a capital letter. */
 export function capitalize(s: string): string {
   return s.charAt(0).toLocaleUpperCase() + s.slice(1);
 }

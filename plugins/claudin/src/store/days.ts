@@ -1,5 +1,5 @@
-// Registro diário (docs/02, seção 10; docs/05, seção 6). Pura: monta os dias, decide quais fecham,
-// junta com os já gravados e compara o antes e depois de uma ação. Só números e ids de projeto.
+// Daily record (docs/02, section 10; docs/05, section 6). Pure: builds the days, decides which close,
+// joins with the ones already written and compares the before and after of an action. Only numbers and project ids.
 import type { Session, TokenCounts } from '../model/types';
 import type { TimeWindow } from '../model/window';
 import { dayRangeWindow, localDayOf } from '../model/window';
@@ -23,7 +23,7 @@ import type { IndicatorId } from '../scale/actions/catalog';
 import { THRESHOLDS_VERSION } from '../scale/thresholds';
 
 export const MAX_DAYS = 400;
-/** Dia com 2 dias ou mais de idade, com a leitura completa, fecha e não é mais recalculado. */
+/** A day 2 days old or more, with a complete read, closes and is no longer recomputed. */
 export const CLOSE_AFTER_DAYS = 2;
 
 export interface DayProject {
@@ -71,7 +71,7 @@ export interface DayRecord {
   overlappingPublishes: number;
   snapshot: DaySnapshot | null;
   planLimits: PlanLimits | null;
-  /** Versão da régua que avaliou o dia. */
+  /** Version of the scale that rated the day. */
   thresholdsVersion: number;
 }
 
@@ -115,7 +115,7 @@ function projectDay(id: string, sessions: Session[], w: TimeWindow, offsetAt: (a
 
 export interface DaysInput {
   all: Assembled;
-  /** Dias locais a medir (os que ainda têm histórico e não estão fechados). */
+  /** Local days to measure (those that still have history and are not closed). */
   days: readonly string[];
   offsetAt: (at: number) => number;
   groups: readonly ProjectGroup[];
@@ -125,7 +125,7 @@ export interface DaysInput {
   syncComplete: boolean;
 }
 
-/** Mede cada dia pedido. O dia de hoje ganha o retrato da configuração (`snapshot`) e o limite do plano. */
+/** Measures each requested day. Today gets the settings snapshot (`snapshot`) and the plan limit. */
 export function measureDays(i: DaysInput, snapshot: Omit<DaySnapshot, 'thresholdsVersion'> | null, planLimits: PlanLimits | null): DayRecord[] {
   const out: DayRecord[] = [];
   const dayOf = (at: number) => localDayOf(at, i.offsetAt);
@@ -176,8 +176,8 @@ export function statsDayRecord(d: ClaudeStatsDay): DayRecord {
 }
 
 /**
- * Junta o que estava gravado com o que foi medido agora. Dia fechado nunca é trocado; dia medido troca
- * o aberto; dia do Claude só entra onde não há nada. No dia de hoje, leitura do limite vazia não apaga a anterior.
+ * Joins what was written with what was measured now. A closed day is never replaced; a measured day replaces
+ * an open one; a Claude day only goes where there is nothing. On today, an empty limit reading does not erase the previous one.
  */
 export function mergeDays(stored: readonly DayRecord[], measured: readonly DayRecord[], stats: readonly DayRecord[]): DayRecord[] {
   const m = new Map<string, DayRecord>();
@@ -192,7 +192,7 @@ export function mergeDays(stored: readonly DayRecord[], measured: readonly DayRe
   return [...m.values()].sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-MAX_DAYS);
 }
 
-/** Registro lido do disco: forma conferida por cima; o que não bate é descartado. */
+/** Record read from disk: shape checked on the surface; whatever does not match is discarded. */
 export function parseDayRecord(raw: unknown): DayRecord | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Partial<DayRecord>;
@@ -201,13 +201,13 @@ export function parseDayRecord(raw: unknown): DayRecord | null {
   return r as DayRecord;
 }
 
-// ---------- Antes e depois (docs/05, seção 6) ----------
+// ---------- Before and after (docs/05, section 6) ----------
 
 export type Comparison =
   | { state: 'early'; daysLeft: number }
   | { state: 'compared'; before: number | null; after: number | null; direction: 'better' | 'worse' | 'same' | 'unknown'; thresholdsChanged: boolean };
 
-/** Indicadores em que mais é melhor; nos demais, menos é melhor. */
+/** Indicators where more is better; in the others, less is better. */
 const HIGHER_IS_BETTER = new Set<IndicatorId>(['guards']);
 
 function indicatorOf(id: IndicatorId, days: readonly DayRecord[]): number | null {
@@ -243,7 +243,7 @@ function indicatorOf(id: IndicatorId, days: readonly DayRecord[]): number | null
 
 const shift = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-/** Compara os 7 dias antes da marca com os 7 dias depois. Nunca diz que foi a ação que causou. */
+/** Compares the 7 days before the mark with the 7 days after. Never says the action caused it. */
 export function compareAround(days: readonly DayRecord[], indicator: IndicatorId, markedOn: string, today: string): Comparison {
   const elapsed = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${markedOn}T00:00:00Z`)) / 86_400_000);
   const before = days.filter((d) => d.day >= shift(markedOn, -7) && d.day < markedOn);
@@ -262,7 +262,7 @@ export function compareAround(days: readonly DayRecord[], indicator: IndicatorId
   return { state: 'compared', before: b, after: a, direction, thresholdsChanged: versions.size > 1 };
 }
 
-/** Para os testes e para a seção Evolução: o retrato de hoje a partir das métricas de segurança e dos projetos. */
+/** For the tests and the Evolution section: today's snapshot from the safety metrics and the projects. */
 export function snapshotOf(safety: SafetyMetrics, envFilesTracked: number, secretsLikely: number): Omit<DaySnapshot, 'thresholdsVersion'> {
   return { guards: safety.guards, broadRules: safety.rules.broadRules, thirdPartyExtensions: safety.thirdPartyExtensions.total, envFilesTracked, secretsLikely };
 }

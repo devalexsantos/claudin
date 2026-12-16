@@ -1,11 +1,11 @@
-// O que a pessoa digitou (docs/12, seção 4.1; resposta da Q30). Regra estrita: na dúvida, fica de fora.
-// Vale: linha `user` de arquivo principal, com `origin.kind` = 'human' e `promptSource` 'typed' ou 'queued',
-// sem `isMeta`, sem `isCompactSummary`, sem `tool_result`, só blocos de texto. Sugestão aceita fica de fora.
+// What the person typed (docs/12, section 4.1; answer to Q30). Strict rule: when in doubt, leave it out.
+// Counts: a `user` line of a main file, with `origin.kind` = 'human' and `promptSource` 'typed' or 'queued',
+// no `isMeta`, no `isCompactSummary`, no `tool_result`, text blocks only. An accepted suggestion stays out.
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Texto digitado pela pessoa nesta linha de conversa, ou null. O texto nunca é guardado: vive só na chamada. */
+/** Text typed by the person in this conversation line, or null. The text is never kept: it lives only in the call. */
 export function typedPromptText(line: unknown): string | null {
   if (!isObj(line) || line['type'] !== 'user') return null;
   if (line['isSidechain'] === true || line['isMeta'] === true || line['isCompactSummary'] === true) return null;

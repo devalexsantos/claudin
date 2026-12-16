@@ -1,5 +1,5 @@
-// O que o próprio Claude já calcula (docs/03, seção 2). Só leitura de ~/.claude; nunca roda /insights
-// nem chama a IA. Sai daqui só número e rótulo de lista fechada (o resto fica em parse/).
+// What Claude itself already computes (docs/03, section 2). Read-only on ~/.claude; never runs /insights
+// nor calls the AI. Only numbers and closed-list labels leave here (the rest stays in parse/).
 import type { Host } from '../host/types';
 import type { ClaudeOwnData, ClaudeStatsDay } from '../model/claude-own';
 import { planLimitsOf } from '../metrics/plan-limits';
@@ -9,13 +9,13 @@ import { readJson } from './data-dir';
 import { joinPath } from './paths';
 import type { ProductPaths } from './paths';
 
-/** Teto de conversas lidas do `/insights` (o próprio Claude analisa até 200 por vez). */
+/** Cap on conversations read from `/insights` (Claude itself analyzes up to 200 at a time). */
 const MAX_FACETS = 2000;
 
 export interface ClaudeOwnOptions {
-  /** Só as conversas destes ids (escopo de projeto); null = todas. */
+  /** Only the conversations with these ids (project scope); null = all. */
   sessionIds: ReadonlySet<string> | null;
-  /** Primeiro dia (AAAA-MM-DD) do histórico que ainda existe: os dias do Claude antes dele viram `statsDays`. */
+  /** First day (YYYY-MM-DD) of the history that still exists: Claude's days before it become `statsDays`. */
   firstHistoryDay: string | null;
   now: number;
 }
@@ -30,7 +30,7 @@ async function names($: Host, dir: string): Promise<string[]> {
 }
 
 export async function readClaudeOwn($: Host, paths: ProductPaths, o: ClaudeOwnOptions): Promise<ClaudeOwnData> {
-  // A4: o Claude Code responde; vazio em `claude -p` e fora de assinatura.
+  // A4: Claude Code answers; empty in `claude -p` and without a subscription.
   let planLimits = null;
   try {
     planLimits = planLimitsOf((await $.session.usage()).rateLimits ?? [], o.now);
@@ -38,7 +38,7 @@ export async function readClaudeOwn($: Host, paths: ProductPaths, o: ClaudeOwnOp
     planLimits = null;
   }
 
-  // Configuração da organização: só se existe alguma chave. Nenhum valor é lido.
+  // Organization settings: only whether some key exists. No value is read.
   let managedSettings: ClaudeOwnData['managedSettings'] = null;
   try {
     const policy = await $.settings.read({ source: 'policy' });
@@ -51,7 +51,7 @@ export async function readClaudeOwn($: Host, paths: ProductPaths, o: ClaudeOwnOp
   const stats = parseStatsCache(await readJson($, joinPath(paths.claudeDir, 'stats-cache.json')));
   const statsDays: ClaudeStatsDay[] = stats && o.firstHistoryDay !== null ? stats.days.filter((d) => d.date < o.firstHistoryDay!) : [];
 
-  // A6: `usage-data/facets`, só campos de lista fechada.
+  // A6: `usage-data/facets`, closed-list fields only.
   const usage = joinPath(paths.claudeDir, 'usage-data');
   const acc = emptyInsightsAcc();
   let read = 0;

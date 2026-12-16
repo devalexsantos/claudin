@@ -1,5 +1,5 @@
-// Assuntos estáveis por projeto (docs/12, seção 5.5): até 30 por projeto; sai o que não aparece há 90 dias.
-// Comparação sem diferenciar maiúsculas nem acentos; o primeiro jeito de escrever é o que fica.
+// Stable topics per project (docs/12, section 5.5): up to 30 per project; whatever has not appeared in 90 days goes.
+// Comparison ignores case and accents; the first spelling is the one that stays.
 
 export const MAX_TOPICS = 30;
 export const TOPIC_TTL_DAYS = 90;
@@ -32,14 +32,14 @@ export function parseTopics(raw: unknown): TopicsFile {
   return out;
 }
 
-/** Os assuntos em uso de um projeto, para mandar na chamada. */
+/** The topics in use in a project, to send in the call. */
 export function topicsOf(f: TopicsFile, projectId: string, now: number): string[] {
   return (f.byProject[projectId] ?? []).filter((e) => now - e.lastSeenAt <= TOPIC_TTL_DAYS * 86_400_000).map((e) => e.topic);
 }
 
 /**
- * Registra o assunto devolvido para uma conversa. Devolve a grafia que vale (a já existente, se houver).
- * Muda `f` no lugar.
+ * Records the topic returned for a conversation. Returns the spelling that applies (the existing one, if any).
+ * Changes `f` in place.
  */
 export function useTopic(f: TopicsFile, projectId: string, topic: string, at: number, now: number): string {
   const fresh = (f.byProject[projectId] ?? []).filter((e) => now - e.lastSeenAt <= TOPIC_TTL_DAYS * 86_400_000);

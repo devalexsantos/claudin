@@ -1,4 +1,4 @@
-// Ações marcadas como feitas (`~/.claudin/actions.json`, docs/05, seção 6). Pura: ler, acrescentar, resumir.
+// Actions marked as done (`~/.claudin/actions.json`, docs/05, section 6). Pure: read, append, summarize.
 
 export interface ActionMark { id: string; markedDoneOn: string }
 export interface ActionsLog { schemaVersion: 1; done: ActionMark[] }
@@ -10,7 +10,7 @@ export function emptyActionsLog(): ActionsLog {
   return { schemaVersion: 1, done: [] };
 }
 
-/** Arquivo ilegível ou de outra forma vale como vazio; entrada estranha é descartada. */
+/** An unreadable file or one with another shape counts as empty; an odd entry is discarded. */
 export function parseActionsLog(raw: unknown): ActionsLog {
   if (typeof raw !== 'object' || raw === null) return emptyActionsLog();
   const done = (raw as { done?: unknown }).done;
@@ -24,13 +24,13 @@ export function parseActionsLog(raw: unknown): ActionsLog {
   return { schemaVersion: 1, done: out };
 }
 
-/** Marca de novo no mesmo dia não duplica. Até 500 marcas, as mais recentes. */
+/** Marking again on the same day does not duplicate. Up to 500 marks, the most recent. */
 export function markDone(log: ActionsLog, id: string, day: string): ActionsLog {
   if (log.done.some((d) => d.id === id && d.markedDoneOn === day)) return log;
   return { schemaVersion: 1, done: [...log.done, { id, markedDoneOn: day }].slice(-500) };
 }
 
-/** id → último dia marcado. */
+/** id → last day marked. */
 export function lastDoneOn(log: ActionsLog): Map<string, string> {
   const m = new Map<string, string>();
   for (const d of log.done) if ((m.get(d.id) ?? '') < d.markedDoneOn) m.set(d.id, d.markedDoneOn);

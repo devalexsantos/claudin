@@ -1,7 +1,7 @@
-// Só desenvolvimento: abre o relatório montado com um pacote de report-ui/fixtures/ num Chromium sem tela, com rede
-// desligada, e grava capturas. Conta pedidos de rede, erros e violações da política de isolamento.
+// Development only: opens the report built from a report-ui/fixtures/ bundle in a headless Chromium, with the network
+// off, and saves screenshots. Counts network requests, errors and isolation policy violations.
 //
-//   npx tsx scripts/shot-report.ts <pasta de saída> [fixture ...]
+//   npx tsx scripts/shot-report.ts <output folder> [fixture ...]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -22,7 +22,7 @@ export function chromiumPath(): string {
       if (existsSync(p)) return p;
     }
   }
-  throw new Error('Chromium sem tela não encontrado no cache do Playwright');
+  throw new Error('headless Chromium not found in the Playwright cache');
 }
 
 export function writeReport(dir: string, name: string, mutate?: (b: ReportBundle) => void): string {
@@ -33,7 +33,7 @@ export function writeReport(dir: string, name: string, mutate?: (b: ReportBundle
   return file;
 }
 
-/** Página de referência (decisão D3): build separado, com o script e o estilo embutidos para abrir do disco. */
+/** Reference page (decision D3): separate build, with the script and the style inlined so it opens from disk. */
 export function writeReference(dir: string): string {
   const ui = fileURLToPath(new URL('../../report-ui/', import.meta.url));
   execFileSync('npx', ['vite', 'build', '--config', 'vite.reference.config.ts', '--logLevel', 'error'], { cwd: ui, stdio: 'inherit' });
@@ -59,7 +59,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && pro
   await page.goto(`file://${file}`);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: join(out, 'reference.png'), fullPage: true });
-  console.log('referência', problems.length === 0 ? 'ok' : problems.join(' | '), file);
+  console.log('reference', problems.length === 0 ? 'ok' : problems.join(' | '), file);
   await browser.close();
   process.exit(0);
 }
@@ -75,9 +75,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const ctx = await browser.newContext({ offline: true, viewport, colorScheme: scheme, deviceScaleFactor: 2 });
       const page = await ctx.newPage();
       const problems: string[] = [];
-      page.on('request', (r) => { if (!r.url().startsWith('file://')) problems.push(`rede: ${r.url().slice(0, 60)}`); });
+      page.on('request', (r) => { if (!r.url().startsWith('file://')) problems.push(`network: ${r.url().slice(0, 60)}`); });
       page.on('console', (m) => { if (m.type() === 'error' || /Content Security Policy/i.test(m.text())) problems.push(`console: ${m.text().slice(0, 160)}`); });
-      page.on('pageerror', (e) => problems.push(`erro: ${e.message.slice(0, 160)}`));
+      page.on('pageerror', (e) => problems.push(`error: ${e.message.slice(0, 160)}`));
       for (const hash of process.env['HASHES']?.split(',') ?? ['']) {
         await page.goto(`file://${file}${hash ? `#${hash}` : ''}`);
         await page.waitForTimeout(900);

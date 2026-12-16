@@ -1,4 +1,4 @@
-// I1 · Leitura da semana (docs/12, seção 6.1). A entrada é JSON montado pelo programa, sem texto de conversa.
+// I1 · Reading of the week (docs/12, section 6.1). The input is JSON built by the program, with no conversation text.
 import type { Locale } from '../../model/locale';
 import { languageName } from './language';
 

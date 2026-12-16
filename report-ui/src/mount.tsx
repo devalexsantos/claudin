@@ -1,4 +1,4 @@
-// Monta a página a partir do texto do bloco de dados. Sem dados ou com versão mais nova: uma frase, nunca tela quebrada.
+// Mounts the page from the data block's text. No data or a newer version: one sentence, never a broken screen.
 import { render } from 'preact';
 import { App } from './App';
 import { readBundle } from './data';

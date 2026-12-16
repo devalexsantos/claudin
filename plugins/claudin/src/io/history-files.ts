@@ -1,4 +1,4 @@
-// Arquivos de conversa a ler (docs/03, seção 1.2). Só lista; não abre nada.
+// Conversation files to read (docs/03, section 1.2). Only lists; opens nothing.
 import type { Host } from '../host/types';
 import { joinPath } from './paths';
 
@@ -6,14 +6,14 @@ export interface HistoryFile {
   path: string;
   size: number;
   mtimeMs: number;
-  /** Conversa: nome do arquivo principal, ou a pasta acima de subagents/. */
+  /** Conversation: name of the main file, or the folder above subagents/. */
   sessionId: string;
   isSubagentFile: boolean;
-  /** `subagents/model-calls/*.jsonl.record`: chamadas feitas fora da conversa (Q33; D35). */
+  /** `subagents/model-calls/*.jsonl.record`: calls made outside the conversation (Q33; D35). */
   isModelCallsFile?: boolean;
 }
 
-/** Pastas que nunca são abertas: sem contagem de tokens e com conteúdo. */
+/** Folders that are never opened: no token count and they hold content. */
 const SKIP_DIRS = new Set(['tool-results', 'file-history', 'paste-cache', 'memory']);
 
 function isConversationFile(name: string): boolean {
@@ -41,7 +41,7 @@ export async function listHistory($: Host, projectsPath: string): Promise<Histor
   return out;
 }
 
-/** subagents/**\/*.jsonl, até 4 níveis. */
+/** subagents/**\/*.jsonl, up to 4 levels. */
 export async function collectSubagents($: Host, dir: string, sessionId: string, out: HistoryFile[], depth: number): Promise<void> {
   if (depth > 4) return;
   const entries = await $.fs.list(dir);

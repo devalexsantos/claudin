@@ -1,5 +1,5 @@
-// Custo por assunto e por dia, para a Evolução (docs/12, seção 6). O dia que ainda tem histórico é
-// recalculado; o mais antigo fica como estava; no máximo 400 dias.
+// Cost per topic and per day, for Evolution (docs/12, section 6). A day that still has history is
+// recomputed; older ones stay as they were; at most 400 days.
 import type { ConversationLabel } from './types';
 import type { SessionFacts } from './labels';
 
@@ -25,7 +25,7 @@ export function parseTopicDays(raw: unknown): TopicDays {
   return out;
 }
 
-/** Recalcula os dias a partir de `firstHistoryDay` com as conversas e os rótulos; os anteriores ficam. */
+/** Recomputes the days from `firstHistoryDay` with the conversations and labels; earlier ones stay. */
 export function updateTopicDays(stored: TopicDays, sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, firstHistoryDay: string | null): TopicDays {
   const out: TopicDays = {};
   for (const [d, list] of Object.entries(stored)) if (firstHistoryDay !== null && d < firstHistoryDay) out[d] = list;
@@ -48,7 +48,7 @@ export function updateTopicDays(stored: TopicDays, sessions: readonly SessionFac
   return Object.fromEntries(keep.map((d) => [d, out[d] as TopicDayEntry[]]));
 }
 
-/** Mês a mês, por assunto (e projeto no global). */
+/** Month by month, by topic (and project in the global scope). */
 export function topicTrend(td: TopicDays, projectId: string | null): { month: string; projectId: string | null; topic: string; costUsd: number }[] {
   const acc = new Map<string, { month: string; projectId: string | null; topic: string; costUsd: number }>();
   for (const [d, list] of Object.entries(td)) {

@@ -1,10 +1,10 @@
-// Avaliação das análises com IA com o modelo de verdade (docs/12, seção 13.1). GASTA O PLANO DO DONO:
-// só com a decisão D19, e só com este conjunto inventado.
+// Evaluation of the AI analyses with the real model (docs/12, section 13.1). IT USES THE OWNER'S PLAN:
+// only with decision D19, and only with this made-up set.
 //
-// Como funciona: escreve 20 conversas fabricadas, com assunto e tipo conhecidos, no perfil de teste
-// (CLAUDE_CONFIG_DIR próprio, em que o dono fez o login), numa pasta de projeto só delas; roda
-// `claude -p "/claudin"` de dentro dessa pasta (escopo do projeto: nada além delas entra); confere os
-// rótulos; apaga as conversas fabricadas e a pasta de dados. Também desliga a I10, que lê o /insights.
+// How it works: writes 20 fabricated conversations, with known topic and type, into the test profile
+// (its own CLAUDE_CONFIG_DIR, where the owner logged in), in a project folder of their own; runs
+// `claude -p "/claudin"` from inside that folder (project scope: nothing else gets in); checks the
+// labels; deletes the fabricated conversations and the data folder. It also turns off I10, which reads /insights.
 //
 //   npm run eval:ai -- [--profile ~/claudin-perfil-teste] [--tier fast|balanced] [--keep]
 import { execFileSync } from 'node:child_process';
@@ -19,14 +19,15 @@ const profile = (arg('--profile') ?? join(homedir(), 'claudin-perfil-teste')).re
 const tier = arg('--tier') === 'balanced' ? 'balanced' : 'fast';
 const keep = process.argv.includes('--keep');
 const pluginDir = new URL('../../plugins/claudin', import.meta.url).pathname;
-if (!existsSync(join(profile, 'projects'))) { console.error(`perfil de teste não encontrado: ${profile}`); process.exit(1); }
+if (!existsSync(join(profile, 'projects'))) { console.error(`test profile not found: ${profile}`); process.exit(1); }
 
-/** Tipo em português, como a instrução pede, para o nome interno. */
+/** Type in Portuguese, as the instruction asks, mapped to the internal name. */
 const TYPE = { novo: 'new', correcao: 'fix', 'ajuste-visual': 'visual', duvida: 'question', configuracao: 'setup', dados: 'data', publicacao: 'publish', outro: 'other' } as const;
 type Tipo = keyof typeof TYPE;
 interface Conv { topic: string[]; types: Tipo[]; prompts: string[] }
 
-// Um salão de beleza fictício que agenda atendimentos. Nenhum nome de pessoa ou empresa.
+// A fictional beauty salon that books appointments. No person or company names.
+// The prompts stay in Portuguese on purpose: this set evaluates the pt-BR analyses.
 const CONVS: Conv[] = [
   { topic: ['agenda', 'agendamento', 'horario'], types: ['novo'], prompts: ['quero criar uma tela de agenda onde a cliente escolhe o dia e o horário do atendimento', 'mostre só os horários livres', 'cada horário tem 30 minutos', 'adicione um botão de confirmar o agendamento'] },
   { topic: ['login', 'entrar', 'acesso', 'senha'], types: ['correcao'], prompts: ['o login não funciona, aparece erro quando coloco a senha certa', 'continua dando erro no login', 'ainda não entra, o login continua com erro', 'agora funcionou, obrigado'] },
@@ -76,36 +77,36 @@ try {
   const t0 = performance.now();
   const out = execFileSync('claude', ['-p', '/claudin', '--plugin-dir', pluginDir], { cwd: evalDir, env: { ...process.env, CLAUDE_CONFIG_DIR: profile, CLAUDIN_HOME: dataDir }, encoding: 'utf8', timeout: 300_000 });
   const seconds = ((performance.now() - t0) / 1000).toFixed(1);
-  const aiLine = out.split('\n').find((l) => l.startsWith('Análises com IA')) ?? '(sem linha de IA)';
+  const aiLine = out.split('\n').find((l) => l.startsWith('Análises com IA')) ?? '(no AI line)';
   const labels = readdirSync(join(dataDir, 'ai', 'labels')).flatMap((f) => (JSON.parse(readFileSync(join(dataDir, 'ai', 'labels', f), 'utf8')) as { labels: { sessionId: string; topic: string; workType: string; repeated: unknown[]; vague: number; corrections: number; standingRules: string[]; unfinished: string | null; riskyAsks: string[] }[] }).labels);
   const usage = JSON.parse(readFileSync(join(dataDir, 'ai', 'usage.json'), 'utf8')) as { days: Record<string, { calls: number; costUsd: number; input: number; output: number }> };
   const calls = Object.values(usage.days).reduce((s, d) => s + d.calls, 0);
   const cost = Object.values(usage.days).reduce((s, d) => s + (d.costUsd ?? 0), 0);
   let topicOk = 0;
   let typeOk = 0;
-  console.log(`n   assunto (esperado)                 → obtido                         tipo esperado → obtido   rep vago corr risco`);
+  console.log(`n   topic (expected)                   → got                            type expected → got      rep vague corr risk`);
   CONVS.forEach((c, k) => {
     const l = labels.find((x) => x.sessionId === ids[k]);
     const tOk = !!l && c.topic.some((t) => fold(l.topic).includes(fold(t)));
     const yOk = !!l && c.types.some((t) => TYPE[t] === l.workType);
     if (tOk) topicOk += 1;
     if (yOk) typeOk += 1;
-    console.log(`${String(k + 1).padStart(2)} ${tOk ? 'ok ' : 'NÃO'} ${c.topic[0]?.padEnd(28)} → ${(l?.topic ?? '(sem rótulo)').padEnd(30)} ${yOk ? 'ok ' : 'NÃO'} ${c.types.join('/').padEnd(13)} → ${(l?.workType ?? '-').padEnd(8)} ${l?.repeated.length ?? '-'}   ${l?.vague ?? '-'}    ${l?.corrections ?? '-'}    ${l?.riskyAsks.join(',') ?? ''}`);
+    console.log(`${String(k + 1).padStart(2)} ${tOk ? 'ok ' : 'NO '} ${c.topic[0]?.padEnd(28)} → ${(l?.topic ?? '(no label)').padEnd(30)} ${yOk ? 'ok ' : 'NO '} ${c.types.join('/').padEnd(13)} → ${(l?.workType ?? '-').padEnd(8)} ${l?.repeated.length ?? '-'}   ${l?.vague ?? '-'}    ${l?.corrections ?? '-'}    ${l?.riskyAsks.join(',') ?? ''}`);
   });
   const rules = [...new Set(labels.flatMap((l) => l.standingRules))];
   const pending = labels.map((l) => l.unfinished).filter((x) => x !== null);
-  console.log(`\nregras: ${rules.join(' | ')}`);
-  console.log(`pendências: ${pending.join(' | ')}`);
+  console.log(`\nrules: ${rules.join(' | ')}`);
+  console.log(`unfinished: ${pending.join(' | ')}`);
   const last = JSON.parse(readFileSync(readdirSync(join(dataDir, 'projects')).map((d) => join(dataDir, 'projects', d, 'last.json')).find((p) => existsSync(p)) as string, 'utf8')) as { ai: { state: string; analyses: { id: string; period: string; state: string; headline: string | null; body: string | null; items: { label: string }[] }[] } };
   const i1 = last.ai.analyses.find((a) => a.id === 'i1');
-  console.log(`\nleitura da semana (${i1?.state}): ${i1?.headline ?? ''}\n${i1?.body ?? ''}`);
+  console.log(`\nweek reading (${i1?.state}): ${i1?.headline ?? ''}\n${i1?.body ?? ''}`);
   for (const id of ['i4', 'i6', 'i7', 'i8', 'i9']) {
     const a = last.ai.analyses.find((x) => x.id === id && (x.period === '7d' || x.period === '14d' || x.period === '30d'));
     console.log(`${id} (${a?.state}): ${(a?.items ?? []).map((i) => i.label).join(' | ')}`);
   }
-  console.log(`\n${aiLine} estado ${last.ai.state} · ${seconds} s · faixa ${tier}`);
-  console.log(`assunto certo: ${topicOk}/20 (alvo 16) · tipo certo: ${typeOk}/20 (alvo 17) · rotuladas ${labels.length}/20`);
-  console.log(`chamadas ao modelo: ${calls} · custo equivalente US$ ${cost.toFixed(4)}`);
+  console.log(`\n${aiLine} state ${last.ai.state} · ${seconds} s · tier ${tier}`);
+  console.log(`topic right: ${topicOk}/20 (target 16) · type right: ${typeOk}/20 (target 17) · labeled ${labels.length}/20`);
+  console.log(`model calls: ${calls} · equivalent cost US$ ${cost.toFixed(4)}`);
   if (topicOk < 16 || typeOk < 17 || last.ai.state !== 'ready') exitCode = 2;
 } finally {
   if (!keep) {
@@ -113,7 +114,7 @@ try {
     rmSync(dataDir, { recursive: true, force: true });
     rmSync(evalDir, { recursive: true, force: true });
   } else {
-    console.log(`mantidos: ${projDir} · ${dataDir}`);
+    console.log(`kept: ${projDir} · ${dataDir}`);
   }
 }
 process.exit(exitCode);

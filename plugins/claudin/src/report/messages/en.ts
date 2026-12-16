@@ -103,7 +103,7 @@ export const EN: Record<MessageId, string> = {
   'debug.following': 'Being followed',
   'debug.numbers': 'Measured numbers',
 
-  // O que o Claude diz (A6, Marco 6): rótulos de lista fechada do /insights, traduzidos por tabela.
+  // What Claude says (A6, M6): closed-list labels from /insights, translated by table.
   'own.outcome.fully_achieved': 'Got everything done',
   'own.outcome.mostly_achieved': 'Got most of it done',
   'own.outcome.partially_achieved': 'Got part of it done',
@@ -151,7 +151,7 @@ export const EN: Record<MessageId, string> = {
   'own.friction.slow_or_verbose': 'Slow or too wordy',
   'own.friction.other': 'Other',
 
-  // Régua, frases, ações, glossário e estados especiais (Marco 7; docs/05).
+  // Scale, sentences, actions, glossary and special states (M7; docs/05).
   'rating.green': 'GREEN',
   'rating.yellow': 'YELLOW',
   'rating.red': 'RED',

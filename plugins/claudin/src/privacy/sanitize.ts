@@ -1,5 +1,5 @@
-// Texto que vem de fora (nome de pasta, de extensão, de programa): sem caracteres de controle
-// nem quebra de linha, cortado no limite com reticências (docs/08, seção 2.3).
+// Text that comes from outside (folder, extension or program name): no control characters
+// and no line breaks, cut at the limit with an ellipsis (docs/08, section 2.3).
 
 export const NAME_MAX = 60;
 

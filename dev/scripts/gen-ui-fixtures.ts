@@ -1,6 +1,6 @@
-// docs/09, seção 9.5: um ReportBundle por estado, para desenvolver e testar a interface sem medir nada.
-// Tudo sintético: os históricos de gen-fixtures.ts, rodados pelo substituto em Node, com o modelo de mentira.
-// Alguns estados (análises em andamento, leitura incompleta, formato novo) são o pacote real com um campo trocado.
+// docs/09, section 9.5: one ReportBundle per state, to develop and test the interface without measuring anything.
+// All synthetic: the histories from gen-fixtures.ts, run by the Node stand-in, with the fake model.
+// Some states (analyses in progress, incomplete reading, new format) are the real bundle with one field swapped.
 //
 //   npx tsx scripts/gen-ui-fixtures.ts
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { savingsOf } from '../../plugins/claudin/src/report/savings';
 
 const OUT = fileURLToPath(new URL('../../report-ui/fixtures/', import.meta.url));
 const DAY = 86_400_000;
-/** Limite do plano como o Claude Code devolve: semana em 62%, projeção acima de 80%. */
+/** Plan limit as Claude Code returns it: week at 62%, projection above 80%. */
 export const PLAN = [
   { kind: 'five_hour', percentUsed: 34, resetsAt: new Date(NOW + 2 * 3_600_000).toISOString() },
   { kind: 'seven_day', percentUsed: 62, resetsAt: new Date(NOW + 2.5 * DAY).toISOString() },
@@ -29,8 +29,8 @@ async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null
   if (o.side) addModelCalls(home, NOW - DAY);
   const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, model: createFakeModel(), ...(o.plan ? { rateLimits: PLAN } : {}), ...(o.locale ? { locale: o.locale } : {}), ...o.extra });
   rmSync(home, { recursive: true, force: true });
-  if (!r.bundle) throw new Error(`sem pacote: ${fixture}`);
-  // Sem caminho da máquina de quem gerou.
+  if (!r.bundle) throw new Error(`no bundle: ${fixture}`);
+  // No path from the machine that generated it.
   return JSON.parse(JSON.stringify(r.bundle).split(home).join('/home/exemplo')) as ReportBundle;
 }
 
@@ -39,14 +39,14 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
   const usage = await bundleOf('ai-prompts', { ai: 'granted', side: true });
   const running: ReportBundle = { ...full, ai: { ...full.ai, state: 'running', analyses: full.ai.analyses.map((a) => (a.id === 'i1' ? { ...a, state: 'pending', headline: null, body: null } : a)) } };
   const syncing: ReportBundle = { ...full, diagnostics: { ...full.diagnostics, syncIncomplete: true } };
-  // Estados especiais (docs/05, seção 8) que só dependem da leitura: derivados do pacote completo.
+  // Special states (docs/05, section 8) that depend only on reading: derived from the full bundle.
   const reading: ReportBundle = {
     ...usage,
     diagnostics: { ...usage.diagnostics, filesRead: 40, filesSkipped: 5, invalidLines: 3 },
     periods: usage.periods.map((p) => ({ ...p, spend: { ...p.spend, byModel: [...p.spend.byModel, { model: 'claude-futuro-9', tier: 'unknown', calls: 2, tokens: 3000, costUsd: null }] } })),
   };
-  // Economia de tokens (D36): nenhum histórico de teste chega a 5% de economia possível. Derivado do completo: uma
-  // ação de uso com economia estimada na frente; a economia é recalculada pela mesma função do núcleo.
+  // Token savings (D36): no test history reaches 5% possible savings. Derived from the full bundle: a usage
+  // action with estimated savings in front; savings are recalculated by the same core function.
   const savings: ReportBundle = {
     ...full,
     periods: full.periods.map((p) => {

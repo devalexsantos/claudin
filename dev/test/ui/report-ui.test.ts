@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-// Testes da interface do relatório (docs/09, seção 13), sobre o arquivo de verdade: o modelo gerado com um pacote de
-// report-ui/fixtures/, aberto do disco num Chromium sem tela, com a rede desligada.
+// Report UI tests (docs/09, section 13), on the real file: the generated template with a bundle from
+// report-ui/fixtures/, opened from disk in a headless Chromium, with the network off.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -39,7 +39,7 @@ const load = (name: string) => JSON.parse(readFileSync(join(FIX, `${name}.json`)
 beforeAll(async () => { browser = await chromium.launch({ executablePath: chromiumPath() }); });
 afterAll(async () => { await browser?.close(); });
 
-describe('cada estado renderiza sem erro, sem rede e sem violar a política', () => {
+describe('each state renders without error, without network and without violating the policy', () => {
   for (const name of fixtures) {
     test(name, async () => {
       const file = writeReport(dir, name);
@@ -49,7 +49,7 @@ describe('cada estado renderiza sem erro, sem rede e sem violar a política', ()
           await o.page.evaluate((h) => { location.hash = h; }, hash);
           await o.page.waitForFunction((h) => document.querySelector('main .section, main .empty') !== null && location.hash.startsWith(`#${h}`), hash);
           expect(await o.page.locator('main h1').count(), `${name} #${hash}`).toBe(1);
-          // Todo gráfico tem nome e tabela equivalente (docs/09, seção 5, regra 3).
+          // Every chart has a name and an equivalent table (docs/09, section 5, rule 3).
           expect(await o.page.locator('main figure:not([aria-label])').count(), `${name} #${hash} figura sem nome`).toBe(0);
           expect(await o.page.locator('main figure').count(), `${name} #${hash}`).toBe(await o.page.locator('main figure:has(table)').count());
         }
@@ -60,8 +60,8 @@ describe('cada estado renderiza sem erro, sem rede e sem violar a política', ()
   }
 });
 
-describe('Início', () => {
-  test('três notas escritas, ações e o que não foi verificado', async () => {
+describe('Home', () => {
+  test('three written grades, actions and what was not checked', async () => {
     const b = load('red');
     const o = await open(writeReport(dir, 'red'));
     const cards = o.page.locator('.rating-card .rating');
@@ -71,7 +71,7 @@ describe('Início', () => {
     expect(await o.page.locator('#not-verified li').count()).toBe(b.notVerified.length);
     await o.close();
   });
-  test('quem tem plano: limite e tokens no cartão de Gasto, nenhum dólar na tela Início', async () => {
+  test('plan users: limit and tokens on the usage card, no dollars on the Home screen', async () => {
     const o = await open(writeReport(dir, 'full'));
     const text = await o.page.locator('main').innerText();
     expect(text).toContain('do limite da semana');
@@ -79,14 +79,14 @@ describe('Início', () => {
     expect(await o.page.locator('.progress[role="meter"]').count()).toBe(1);
     await o.close();
   });
-  test('quem paga pelo uso: tokens no cartão de Uso de tokens, sem dólar (D36)', async () => {
+  test('pay-as-you-go: tokens on the Token usage card, no dollars (D36)', async () => {
     const o = await open(writeReport(dir, 'full-usage'));
     const card = await o.page.locator('.rating-card').first().innerText();
     expect(card).toContain(PT_BR['pillar.spend'].toUpperCase());
     expect(card).not.toMatch(/US\$/);
     await o.close();
   });
-  test('economia de tokens (D36): possível no topo do Início, com o link da ação; conquistada com antes e depois', async () => {
+  test('token savings (D36): possible at the top of Home, with the action link; achieved with before and after', async () => {
     const o = await open(writeReport(dir, 'savings'));
     const hero = o.page.locator('#savings');
     await expect.poll(() => hero.innerText()).toContain('Dá para economizar pelo menos 32% do seu uso');
@@ -104,7 +104,7 @@ describe('Início', () => {
     expect(await n.page.locator('#savings').innerText()).toContain(PT_BR['ui.save.none']);
     await n.close();
   });
-  test('troca de período e de projeto: o endereço acompanha e a tela muda', async () => {
+  test('switching period and project: the address follows and the screen changes', async () => {
     const o = await open(writeReport(dir, 'projects'));
     const before = await o.page.locator('main .lede').first().innerText();
     await o.page.getByRole('button', { name: PT_BR['ui.period.30d'] }).click();
@@ -123,8 +123,8 @@ describe('Início', () => {
   });
 });
 
-describe('Sobre', () => {
-  test('uso fora das conversas (D35): três linhas, em tokens para todos (D36)', async () => {
+describe('About', () => {
+  test('usage outside conversations (D35): three lines, in tokens for everyone (D36)', async () => {
     const plan = await open(writeReport(dir, 'full'), 'about');
     const t = await plan.page.locator('#about-side').innerText();
     expect(t).toContain(PT_BR['ui.about.side.claudin']);
@@ -142,8 +142,8 @@ describe('Sobre', () => {
   });
 });
 
-describe('movimento (docs/09, seção 7)', () => {
-  test('com menos movimento, nada anima e o número aparece pronto', async () => {
+describe('motion (docs/09, section 7)', () => {
+  test('with reduced motion, nothing animates and the number appears ready', async () => {
     const ctx = await browser.newContext({ offline: true, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     await page.goto(`file://${writeReport(dir, 'full')}`);
@@ -152,7 +152,7 @@ describe('movimento (docs/09, seção 7)', () => {
     expect(await page.locator('.progress-labels span[aria-hidden="true"]').first().innerText()).toContain('62%');
     await ctx.close();
   });
-  test('sem preferência: tudo termina em até 1 s, nada em laço, número final escrito e o cartão não muda de lugar', async () => {
+  test('no preference: everything ends within 1 s, nothing loops, final number written and the card does not move', async () => {
     const o = await open(writeReport(dir, 'full'));
     const card = o.page.locator('.rating-card').first();
     await card.scrollIntoViewIfNeeded();
@@ -169,8 +169,8 @@ describe('movimento (docs/09, seção 7)', () => {
   });
 });
 
-describe('blocos de IA', () => {
-  test('todo texto vindo de ai fica dentro de um bloco com o selo; nenhum bloco de IA tem nota', async () => {
+describe('AI blocks', () => {
+  test('all text from ai stays inside a block with the badge; no AI block has a grade', async () => {
     const b = load('full');
     const o = await open(writeReport(dir, 'full'));
     const i1 = b.ai.analyses.find((a) => a.id === 'i1');
@@ -185,7 +185,7 @@ describe('blocos de IA', () => {
     }
     await o.close();
   });
-  test('analisando: esqueleto e recarga agendada; pronto: nenhuma recarga', async () => {
+  test('analyzing: skeleton and scheduled reload; ready: no reload', async () => {
     const run = await open(writeReport(dir, 'ai-running'));
     expect(await run.page.locator('[data-ai="true"] .skeleton').count()).toBe(1);
     await run.page.waitForFunction(() => location.hash.includes('r=1'), null, { timeout: 8000 });
@@ -195,7 +195,7 @@ describe('blocos de IA', () => {
     expect(await ready.page.evaluate(() => location.hash)).not.toContain('r=');
     await ready.close();
   }, 20_000);
-  test('desligado, bloqueado e anônimo: nenhum texto de IA', async () => {
+  test('off, blocked and anonymous: no AI text', async () => {
     for (const name of ['ai-off', 'ai-blocked', 'anonymous']) {
       const o = await open(writeReport(dir, name));
       expect(await o.page.locator('main').innerText(), name).not.toContain('RESPOSTA-SEMANA-MENTIRA');
@@ -204,8 +204,8 @@ describe('blocos de IA', () => {
   });
 });
 
-describe('arquivo e isolamento', () => {
-  test('sem o marcador de fim, a página se recarrega; com ele, não', async () => {
+describe('file and isolation', () => {
+  test('without the end marker, the page reloads; with it, it does not', async () => {
     const html = reportHtml(load('full'));
     const cut = join(dir, 'cut.html');
     writeFileSync(cut, html.slice(0, Math.floor(html.length * 0.9)));
@@ -220,7 +220,7 @@ describe('arquivo e isolamento', () => {
     await ctx.close();
     await o?.close();
   }, 15_000);
-  test('nome hostil no pacote não executa nada nem quebra a página', async () => {
+  test('a hostile name in the bundle runs nothing and does not break the page', async () => {
     const b = load('projects');
     const p = b.periods[0]!;
     if (p.projects[0]) p.projects[0].name = '</script><img src=x onerror="window.__pwn=1"><!-- ';
@@ -232,7 +232,7 @@ describe('arquivo e isolamento', () => {
     expect(o.problems).toEqual([]);
     await o.close();
   });
-  test('código da interface: nenhum pedido de rede e nenhum armazenamento do navegador', () => {
+  test('UI code: no network request and no browser storage', () => {
     const files: string[] = [];
     const walk = (d: string) => { for (const f of readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(join(d, f.name)) : files.push(join(d, f.name)); };
     walk(SRC);
@@ -241,18 +241,18 @@ describe('arquivo e isolamento', () => {
       expect(s, f).not.toMatch(/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|document\.cookie|indexedDB|https?:\/\//);
     }
   });
-  test('nenhum texto de tela fora do catálogo: JSX sem texto literal nas seções e componentes do relatório', () => {
+  test('no screen text outside the catalog: no literal JSX text in the report sections and components', () => {
     const files: string[] = [];
     const walk = (d: string) => { for (const f of readdirSync(d, { withFileTypes: true })) f.isDirectory() ? walk(join(d, f.name)) : files.push(join(d, f.name)); };
     walk(SRC);
     for (const f of files.filter((x) => x.endsWith('.tsx') && !/reference|dev\.tsx/.test(x))) {
       const s = readFileSync(f, 'utf8');
-      // Texto entre > e < que tenha letra: texto literal em JSX.
+      // Text between > and < that has letters: literal text in JSX.
       const literal = [...s.matchAll(/>([^<>{}\n]*[A-Za-zÀ-ú]{2,}[^<>{}\n]*)</g)].map((m) => m[1]!.trim()).filter((t) => t !== '' && t !== 'ClaudIn' && !/^[\s·]*$/.test(t) && !/=>|&&|\?|\)\s*\{|\bconst\b|\breturn\b/.test(t));
       expect(literal, f).toEqual([]);
     }
   });
-  test('cópia: os botões levam exatamente o comando com o número da ação', async () => {
+  test('copy: the buttons carry exactly the command with the action number', async () => {
     const o = await open(writeReport(dir, 'red'), 'actions');
     const labels = await o.page.locator('.action[open] .copy-row .btn').allInnerTexts();
     expect(labels.map((x) => x.trim())).toContain('/claudin done 1');
@@ -260,15 +260,15 @@ describe('arquivo e isolamento', () => {
   });
 });
 
-describe('seções do Marco 10', () => {
-  /** Troca a área de transferência por um registro, para ler o que o botão copiou. */
+describe('M10 sections', () => {
+  /** Replaces the clipboard with a recorder, to read what the button copied. */
   async function copied(page: Page, button: ReturnType<Page['locator']>): Promise<string> {
     await page.evaluate(() => { (window as unknown as { __c: string }).__c = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t: string) => { (window as unknown as { __c: string }).__c = t; return Promise.resolve(); } } }); });
     await button.click();
     return page.evaluate(() => (window as unknown as { __c: string }).__c);
   }
 
-  test('menu: Gasto, Ritmo e Segurança com a palavra da nota, igual à do cartão', async () => {
+  test('menu: Usage, Pace and Safety with the grade word, same as on the card', async () => {
     const b = load('red');
     const o = await open(writeReport(dir, 'red'));
     for (const [sec, pillar] of [['spend', 'spend'], ['performance', 'performance'], ['safety', 'safety']] as const) {
@@ -278,7 +278,7 @@ describe('seções do Marco 10', () => {
     await o.close();
   });
 
-  test('D36: tokens para todos; dólar só em "ver detalhes" do Uso de tokens e no Sobre, em todas as seções', async () => {
+  test('D36: tokens for everyone; dollars only in "see details" of Token usage and in About, in every section', async () => {
     for (const name of ['full', 'full-usage', 'savings']) {
       const o = await open(writeReport(dir, name), 'home');
       for (const hash of SECTIONS) {
@@ -296,7 +296,7 @@ describe('seções do Marco 10', () => {
     }
   });
 
-  test('texto da IA só dentro de bloco com selo em todas as seções; "não mostrar mais" e "desligar" copiam o comando certo', async () => {
+  test('AI text only inside a badged block in every section; "don\'t show again" and "turn off" copy the right command', async () => {
     const b = load('full');
     const i4 = b.ai.analyses.find((a) => a.id === 'i4' && a.period === b.defaultPeriod)!;
     const i8 = b.ai.analyses.find((a) => a.id === 'i8')!;
@@ -317,7 +317,7 @@ describe('seções do Marco 10', () => {
     await o.close();
   });
 
-  test('versão para compartilhar e IA desligada: nenhum bloco de IA nas seções; Seus pedidos explica como ligar', async () => {
+  test('shareable version and AI off: no AI block in the sections; Your requests explains how to turn it on', async () => {
     for (const name of ['anonymous', 'ai-off']) {
       const o = await open(writeReport(dir, name));
       for (const hash of ['spend', 'performance', 'safety', 'asks', 'evolution', 'claude']) {
@@ -332,7 +332,7 @@ describe('seções do Marco 10', () => {
     await off.close();
   });
 
-  test('com um projeto escolhido, bloco que só existe para todos avisa', async () => {
+  test('with a project chosen, a block that only exists for all projects shows a notice', async () => {
     const b = load('projects');
     const id = b.periods.find((p) => p.id === b.defaultPeriod)!.projects[0]!.id;
     const o = await open(writeReport(dir, 'projects'), `spend?proj=${id}`);
@@ -341,13 +341,13 @@ describe('seções do Marco 10', () => {
     await o.close();
   });
 
-  test('Segurança: rodapé fixo e nenhum valor de chave', async () => {
+  test('Safety: fixed footer and no key value', async () => {
     const o = await open(writeReport(dir, 'red'), 'safety');
     expect(await o.page.locator('.footnote').innerText()).toBe(PT_BR['ui.safety.footer']);
     await o.close();
   });
 
-  test('Evolução: escala própria troca as séries sem erro', async () => {
+  test('Trend: own scale switches the series without error', async () => {
     const o = await open(writeReport(dir, 'long-history'), 'evolution');
     for (const label of ['6 meses', 'tudo', '3 meses']) {
       await o.page.getByRole('button', { name: label }).click();
@@ -358,7 +358,7 @@ describe('seções do Marco 10', () => {
     await o.close();
   });
 
-  test('impressão: todas as seções em sequência, sem botões; a captura em PDF sai', async () => {
+  test('print: all sections in sequence, without buttons; the PDF capture works', async () => {
     const o = await open(writeReport(dir, 'full'), 'spend');
     await o.page.emulateMedia({ media: 'print' });
     await o.page.waitForFunction(() => document.querySelectorAll('main .section').length > 5);
@@ -374,7 +374,7 @@ describe('seções do Marco 10', () => {
     await o.close();
   }, 30_000);
 
-  test('estados especiais da leitura (docs/05, seção 8): uma faixa para cada um', async () => {
+  test('special reading states (docs/05, section 8): one banner for each', async () => {
     const r = await open(writeReport(dir, 'reading-issues'));
     const t = await r.page.locator('main .banner').allInnerTexts();
     expect(t.join('\n')).toContain('8 arquivos ou linhas não foram lidos');

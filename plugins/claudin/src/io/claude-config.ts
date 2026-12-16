@@ -1,6 +1,6 @@
-// Lê a configuração de segurança do Claude (docs/03, seções 1.5 e 1.6). Só leitura; nunca grava
-// nada em ~/.claude nem nos projetos. O que sai daqui já passou por parse/safety-config.ts:
-// listas de regras, programas e nomes de extensão saneados. Nenhum valor de configuração.
+// Reads Claude's safety settings (docs/03, sections 1.5 and 1.6). Read-only; never writes
+// anything in ~/.claude or in the projects. What leaves here has already gone through parse/safety-config.ts:
+// lists of rules, programs and sanitized extension names. No settings value.
 import type { Host } from '../host/types';
 import type { ConfigPart, Extension, SafetyConfig } from '../model/safety';
 import { emptyPart, mergeParts } from '../model/safety';
@@ -23,12 +23,12 @@ async function listSkills($: Host, dir: string): Promise<string[]> {
   }
 }
 
-/** Arquivo `~/.claude.json`: ao lado da pasta do Claude quando ela é a padrão; dentro dela com CLAUDE_CONFIG_DIR. */
+/** The `~/.claude.json` file: next to Claude's folder when it is the default; inside it with CLAUDE_CONFIG_DIR. */
 function claudeJsonPath(paths: ProductPaths): string {
   return paths.claudeDir === joinPath(paths.home, '.claude') ? joinPath(paths.home, '.claude.json') : joinPath(paths.claudeDir, '.claude.json');
 }
 
-/** Raiz do repositório git que contém a pasta (a própria pasta, ou acima dela, sem passar da casa). */
+/** Root of the git repository that contains the folder (the folder itself, or above it, without going past home). */
 async function repoRootOf($: Host, dir: string, home: string): Promise<string | null> {
   let cur = dir.replace(/[/\\]+(?![\s\S])/, '');
   for (let i = 0; i < 40 && cur.length > 1 && cur !== home; i++) {
@@ -45,8 +45,8 @@ async function repoRootOf($: Host, dir: string, home: string): Promise<string | 
 }
 
 /**
- * Arquivos de um projeto. `seen` guarda os já lidos: duas pastas do mesmo repositório não contam
- * o arquivo local da raiz duas vezes (as listas se somam, mas cada arquivo entra uma vez).
+ * Files of a project. `seen` keeps the ones already read: two folders of the same repository do not count
+ * the root's local file twice (the lists add up, but each file enters once).
  */
 async function projectPart($: Host, dir: string, home: string, seen: Set<string>): Promise<ConfigPart & { enabledPlugins: string[] }> {
   const once = async (path: string): Promise<unknown> => {
@@ -54,7 +54,7 @@ async function projectPart($: Host, dir: string, home: string, seen: Set<string>
     seen.add(path);
     return readJson($, path);
   };
-  // O arquivo local fica ao lado do settings.json e, dentro de um repositório git, na raiz dele (docs/03, seção 1.5).
+  // The local file sits next to settings.json and, inside a git repository, at its root (docs/03, section 1.5).
   const root = await repoRootOf($, dir, home);
   const files = [joinPath(dir, '.claude', 'settings.json'), joinPath(dir, '.claude', 'settings.local.json')];
   if (root !== null && root !== dir) files.push(joinPath(root, '.claude', 'settings.local.json'));
@@ -75,9 +75,9 @@ async function projectPart($: Host, dir: string, home: string, seen: Set<string>
 }
 
 /**
- * Configuração do usuário e de cada pasta de projeto pedida. Arquivo ausente ou ilegível vale vazio.
- * Os servidores MCP que `~/.claude.json` liga a uma pasta ficam à parte: são pessoais, não do
- * repositório (docs/13, seção 3.2), e só contam no global para as pastas das conversas.
+ * User settings and those of each requested project folder. A missing or unreadable file counts as empty.
+ * The MCP servers that `~/.claude.json` ties to a folder are kept apart: they are personal, not the
+ * repository's (docs/13, section 3.2), and only count in the global scope for the conversation folders.
  */
 export async function readSafetyConfig($: Host, paths: ProductPaths, projectDirs: readonly string[]): Promise<SafetyConfig> {
   const user = settingsPart(await readJson($, joinPath(paths.claudeDir, 'settings.json')), 'user', paths.home);
@@ -105,7 +105,7 @@ export async function readSafetyConfig($: Host, paths: ProductPaths, projectDirs
     if (!scope) continue;
     const hooks = plugin.installPath ? await readJson($, joinPath(plugin.installPath, 'hooks', 'hooks.json')) : null;
     const ext: Extension = pluginExtension(plugin, pluginSeesToolData(hooks), 'user');
-    // Plugin ligado só num projeto ainda é instalação do usuário: entra no global.
+    // A plugin enabled only in one project is still a user install: it goes into the global scope.
     userPart.extensions.push(ext);
   }
   return { user: userPart, projects, personalMcp };

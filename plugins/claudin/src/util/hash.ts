@@ -1,4 +1,4 @@
-// Hash curto e determinístico para nomes de arquivo do cache. Não é criptográfico.
+// Short, deterministic hash for cache file names. Not cryptographic.
 
 function fnv1a(text: string, seed: number): number {
   let h = seed >>> 0;
@@ -15,7 +15,7 @@ function hex8(n: number): string {
   return s;
 }
 
-/** 16 caracteres hexadecimais. */
+/** 16 hexadecimal characters. */
 export function shortHash(text: string): string {
   return hex8(fnv1a(text, 0x811c9dc5)) + hex8(fnv1a(text, 0x01234567));
 }

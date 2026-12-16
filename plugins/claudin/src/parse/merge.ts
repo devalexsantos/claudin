@@ -1,4 +1,4 @@
-// Junção de linhas com o mesmo message.id (docs/03, seção 1.4, regra 1).
+// Merging lines with the same message.id (docs/03, section 1.4, rule 1).
 import type { ModelCall, TokenCounts, ToolUse } from '../model/types';
 import { contextOf } from './session-line';
 
@@ -32,8 +32,8 @@ function mergeTools(a: ToolUse[], b: ToolUse[]): ToolUse[] {
 }
 
 /**
- * Junta duas ocorrências da mesma chamada: blocos de ferramenta somados, o maior valor de cada
- * campo de `usage`, o maior instante. Conversa e "é agente auxiliar" ficam os da primeira.
+ * Merges two occurrences of the same call: tool blocks added up, the largest value of each
+ * `usage` field, the latest instant. Conversation and "is helper agent" stay those of the first.
  */
 export function mergeCall(first: ModelCall, other: ModelCall): ModelCall {
   const tokens = maxTokens(first.tokens, other.tokens);

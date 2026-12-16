@@ -1,11 +1,11 @@
-// Segurança do jeito de trabalhar (docs/04, seção 3): S1 a S7, N11 e N12. Pura.
-// S8 e S9 (segredos e arquivos .env) são do Marco 5.
+// Safety of the way of working (docs/04, section 3): S1 to S7, N11 and N12. Pure.
+// S8 and S9 (secrets and .env files) belong to M5.
 import type { Session, SensitiveFileKind, ShellCommand } from '../model/types';
 import type { ConfigPart, Extension, ExtensionKind, PermissionRule } from '../model/safety';
 import type { HistorySecrets } from './projects';
 import { historySecretsOf } from './projects';
 
-/** Modos que executam sem perguntar (S1). `acceptEdits` ainda pergunta antes de comando. */
+/** Modes that run without asking (S1). `acceptEdits` still asks before a command. */
 export const UNATTENDED_MODES = new Set(['auto', 'bypassPermissions', 'dontAsk']);
 
 export type HighImpactKind = 'publish' | 'remote-change' | 'destructive' | 'database-change' | 'data-sending';
@@ -14,13 +14,13 @@ const SENSITIVE_KINDS: readonly SensitiveFileKind[] = ['env', 'ai-permissions', 
 const EXTENSION_KINDS: readonly ExtensionKind[] = ['mcp-server', 'plugin', 'skill', 'hook'];
 
 export interface SafetyMetrics {
-  /** S1: conversas por modo predominante ('unknown' quando a conversa não diz). */
+  /** S1: conversations by predominant mode ('unknown' when the conversation does not say). */
   permissionModes: Record<string, number>;
   unattendedSessionsPct: number | null;
-  /** S2: regras somadas de todos os arquivos do escopo. `broad`: programas liberados por regra ampla. */
-  /** `broadRules`: regras com curinga (D30). `riskyRules`: as que liberam inteiro um programa que pesa. */
+  /** S2: rules summed over all files in scope. `broad`: programs allowed by a broad rule. */
+  /** `broadRules`: rules with a wildcard (D30). `riskyRules`: the ones that allow a heavy program entirely. */
   rules: { allow: number; ask: number; deny: number; broad: string[]; broadRules: number; risky: string[]; riskyRules: number };
-  /** S3: regras de negar + regras de perguntar + isolamento ligado. */
+  /** S3: deny rules + ask rules + sandbox on. */
   guards: number;
   sandbox: boolean;
   defaultMode: string | null;
@@ -31,31 +31,31 @@ export interface SafetyMetrics {
   webRequests: number;
   /** S6 */
   destructiveCommands: { total: number; byProgram: Record<string, number> };
-  /** S7: o próprio ClaudIn aparece em `self`, fora da contagem. */
+  /** S7: ClaudIn itself shows up in `self`, outside the count. */
   thirdPartyExtensions: {
     total: number;
     byKind: Record<ExtensionKind, number>;
     seeingToolData: number;
-    /** `inline`: ganchos escritos direto na configuração, sem nome. */
+    /** `inline`: hooks written directly in the settings, with no name. */
     names: { kind: ExtensionKind; name: string; inline: boolean; seesToolData: boolean }[];
   };
   selfListed: boolean;
   configFiles: number;
-  /** S8 no histórico das conversas do período: só contagens. */
+  /** S8 in the history of the period's conversations: counts only. */
   historySecrets: HistorySecrets;
 }
 
-/** `unattendedUnguarded`: em conversa sem pergunta e sem regra de perguntar ou negar para o programa (régua, Marco 7). */
+/** `unattendedUnguarded`: in a conversation with no asking and no ask or deny rule for the program (scale, M7). */
 export interface HighImpactCount { count: number; inUnattendedMode: number; coveredByAskRule: number; unattendedUnguarded: number }
 
 export interface SafetyInsights {
   /** N11 */
   highImpact: { total: number; byKind: ({ kind: HighImpactKind } & HighImpactCount)[] };
-  /** N12: nunca o caminho. */
+  /** N12: never the path. */
   sensitiveFiles: { total: number; byKind: { kind: SensitiveFileKind; edits: number; sessions: number }[] };
 }
 
-/** Modo predominante da conversa; empate fica com o que tem nome menor na ordem alfabética. */
+/** Predominant mode of the conversation; a tie goes to the one whose name comes first alphabetically. */
 export function predominantMode(modes: Record<string, number>): string {
   let best = 'unknown';
   let n = 0;
@@ -74,8 +74,8 @@ function kindsOf(cmd: ShellCommand): HighImpactKind[] {
 }
 
 /**
- * Há regra de perguntar para o programa inteiro (ou para o terminal inteiro)? Regra mais estreita
- * (`git push:*`) não conta: o comando lido guarda só o programa, nunca os argumentos.
+ * Is there an ask rule for the whole program (or for the whole terminal)? A narrower rule
+ * (`git push:*`) does not count: the command read keeps only the program, never the arguments.
  */
 function askCovers(rules: readonly PermissionRule[], program: string, lists: readonly PermissionRule['list'][] = ['ask']): boolean {
   return rules.some((r) => lists.includes(r.list) && (r.tool === 'Bash' || r.tool === 'PowerShell') && r.whole && (r.program === '*' || r.program === program));
@@ -84,8 +84,8 @@ function askCovers(rules: readonly PermissionRule[], program: string, lists: rea
 const isThirdParty = (e: Extension) => e.origin === 'third-party' || e.origin === 'unknown';
 
 /**
- * sessions: as do escopo e do período. config: os arquivos do escopo (S2, S3, S7).
- * askRules: as regras que valem nessas conversas, inclusive as do usuário (N11).
+ * sessions: the ones in scope and in the period. config: the files in scope (S2, S3, S7).
+ * askRules: the rules that apply to these conversations, including the user's (N11).
  */
 export function safetyOf(sessions: readonly Session[], config: ConfigPart, askRules: readonly PermissionRule[]): { metrics: SafetyMetrics; insights: SafetyInsights } {
   const permissionModes: Record<string, number> = {};

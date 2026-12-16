@@ -1,7 +1,7 @@
-// Testes dourados (docs/07, seção 4): o pacote em JSON com chaves em ordem fixa, o resumo da conversa e o
-// texto completo de cada ação disparada. Atualizar um dourado é decisão consciente: `npm test -- -u` só
-// depois de ler a diferença linha a linha, e nunca no mesmo commit de uma mudança de cálculo.
-// O histórico `ai-prompts` e os pedidos ao modelo entram no Marco 8.
+// Golden tests (docs/07, section 4): the JSON bundle with keys in a fixed order, the chat summary and the
+// full text of each triggered action. Updating a golden file is a deliberate decision: `npm test -- -u` only
+// after reading the diff line by line, and never in the same commit as a calculation change.
+// The `ai-prompts` history and the requests to the model come in M8.
 import { describe, expect, test } from 'vitest';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ import { runNode } from '../../node-host/run';
 import { messagesFor } from '../../../plugins/claudin/src/report/messages/index';
 import { actionText } from '../../../plugins/claudin/src/report/text';
 
-/** JSON com as chaves em ordem alfabética, a versão do produto e a casa temporária trocadas por marcas fixas. */
+/** JSON with keys in alphabetical order, the product version and the temporary home replaced by fixed markers. */
 export function stableJson(value: unknown, home: string): string {
   const sort = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(sort);
@@ -23,17 +23,17 @@ export function stableJson(value: unknown, home: string): string {
 }
 
 for (const name of ['single', 'unsafe', 'high-impact', 'empty']) {
-  describe(`dourado: ${name}`, async () => {
-    // Casa de caminho fixo: o identificador de cada projeto sai do caminho da pasta e entra no pacote.
+  describe(`golden: ${name}`, async () => {
+    // Home with a fixed path: each project's identifier comes from the folder path and goes into the bundle.
     const home = writeFixture(name, FIXTURES[name]!(), join(tmpdir(), 'claudin-golden'));
     const r = await runNode({ home, now: NOW, utcOffsetMinutes: BRT, quiet: true, args: 'global' });
-    test('pacote de dados', async () => {
+    test('data bundle', async () => {
       await expect(stableJson(r.bundle, home)).toMatchFileSnapshot(`./${name}.bundle.json`);
     });
-    test('resumo da conversa', async () => {
+    test('chat summary', async () => {
       await expect(r.text.split(home).join('<HOME>') + '\n').toMatchFileSnapshot(`./${name}.summary.txt`);
     });
-    test('texto de cada ação disparada, nos dois idiomas', async () => {
+    test('text of each triggered action, in both languages', async () => {
       const out: string[] = [];
       for (const p of r.bundle?.periods ?? []) {
         for (const locale of ['pt-BR', 'en'] as const) {

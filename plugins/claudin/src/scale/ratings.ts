@@ -1,5 +1,5 @@
-// Notas dos três pilares (docs/05, seção 2) e frases de cada pilar (seção 3.1). Pura e determinística.
-// Nenhum número vem da IA. A nota diz o que aconteceu, nunca por quê.
+// Ratings of the three pillars (docs/05, section 2) and sentences for each pillar (section 3.1). Pure and deterministic.
+// No number comes from the AI. The rating says what happened, never why.
 import type { SpendMetrics } from '../metrics/spend';
 import type { SpendDetails } from '../metrics/spend-details';
 import type { PerformanceInsights, PerformanceMetrics } from '../metrics/performance';
@@ -21,13 +21,13 @@ export interface Headline { id: string; values: Values }
 
 export interface RatingResult {
   rating: Rating;
-  /** Até duas frases (id do catálogo e os números que entram nela), em ordem de prioridade. */
+  /** Up to two sentences (catalog id and the numbers that go into it), in priority order. */
   headlines: Headline[];
-  /** Achados da régua que dispararam, para auditoria e para as ações. */
+  /** Scale findings that fired, for auditing and for the actions. */
   findings: string[];
 }
 
-/** Tudo que a régua lê de um escopo (período inteiro ou um projeto). */
+/** Everything the scale reads from a scope (whole period or one project). */
 export interface RatingInput {
   calls: number;
   spend: SpendMetrics & SpendDetails;
@@ -36,11 +36,11 @@ export interface RatingInput {
   safety: SafetyMetrics;
   safetyInsights: SafetyInsights;
   projects: readonly ProjectReport[];
-  /** Forma de pagar (D34). Ausente: pagamento pelo uso, como antes. */
+  /** Way of paying (D34). Absent: pay-as-you-go, as before. */
   billing?: Billing;
-  /** Limite da semana lido nesta execução, só no escopo de tudo. Com ele, a régua de quem tem plano usa a projeção. */
+  /** Week limit read in this run, only in the all-projects scope. With it, the scale for people on a plan uses the projection. */
   planWeek?: PlanWindow | null;
-  /** Para escrever a hora em que o limite volta a zero no fuso da pessoa. */
+  /** To write the time when the limit resets in the person's time zone. */
   utcOffsetMinutes?: number;
 }
 
@@ -48,7 +48,7 @@ const T = THRESHOLDS;
 const round = (n: number) => Math.round(n);
 const usd = (n: number) => Math.round(n * 100) / 100;
 
-/** "Espera e verificação": tempo de ferramenta em `wait` e `test-build`, por dia ativo. */
+/** "Waiting and checking": tool time in `wait` and `test-build`, per active day. */
 export function waitingPerActiveDay(p: PerformanceMetrics, activeDays: number): number | null {
   if (activeDays <= 0 || p.split === null) return null;
   const m = p.toolMinutesByActivity.filter((x) => x.activity === 'wait' || x.activity === 'test-build').reduce((a, x) => a + x.minutes, 0);
@@ -59,7 +59,7 @@ export function activeDaysOf(s: SpendMetrics): number {
   return s.byDay.filter((d) => d.calls > 0).length;
 }
 
-// ---------- Gasto ----------
+// ---------- Usage ----------
 
 export function rateSpend(i: Pick<RatingInput, 'calls' | 'spend' | 'billing' | 'planWeek' | 'utcOffsetMinutes'>): RatingResult {
   const s = i.spend;
@@ -72,7 +72,7 @@ export function rateSpend(i: Pick<RatingInput, 'calls' | 'spend' | 'billing' | '
   const findings = found.map((h) => h.id.slice('spend.'.length));
   const rating: Rating = perDay > T.spend.redPerActiveDay ? 'red' : perDay >= T.spend.yellowPerActiveDay || findings.length > 0 ? 'yellow' : 'green';
   if (perDay >= T.spend.yellowPerActiveDay) findings.push('high-daily');
-  // D36: a régua de quem paga pelo uso segue em dólar por dia de trabalho (docs/05, seção 2.1), mas a frase é em tokens.
+  // D36: the pay-as-you-go scale stays in dollars per work day (docs/05, section 2.1), but the sentence is in tokens.
   const days = activeDaysOf(s);
   const first: Headline = { id: 'spend.period-tokens', values: { tokens: s.tokens.total, days: s.byDay.length, tokensPerDay: days > 0 ? Math.round(s.tokens.total / days) : 0 } };
   const second = found[0] ?? (rating === 'green' ? { id: 'spend.default', values: {} } : null);
@@ -80,8 +80,8 @@ export function rateSpend(i: Pick<RatingInput, 'calls' | 'spend' | 'billing' | '
 }
 
 /**
- * Quem tem plano (D34; docs/05, seção 2.1): o dólar por dia não entra. Vermelho e amarelo pela projeção da semana,
- * só com o limite lido nesta execução; sem ele, só os achados. A primeira frase é o limite ou, sem ele, os tokens.
+ * People on a plan (D34; docs/05, section 2.1): dollars per day do not count. Red and yellow from the week projection,
+ * only with the limit read in this run; without it, only the findings. The first sentence is the limit or, without it, the tokens.
  */
 function ratePlanSpend(s: RatingInput['spend'], found: Headline[], week: PlanWindow | null, offset: number): RatingResult {
   const findings = found.map((h) => h.id.slice('spend.'.length));
@@ -107,7 +107,7 @@ function spendFindings(s: RatingInput['spend']): Headline[] {
   return found;
 }
 
-// ---------- Ritmo ----------
+// ---------- Pace ----------
 
 export function ratePerformance(i: Pick<RatingInput, 'spend' | 'performance' | 'perfInsights'>): RatingResult {
   const p = i.performance;
@@ -129,26 +129,26 @@ export function ratePerformance(i: Pick<RatingInput, 'spend' | 'performance' | '
   return { rating, headlines, findings: found.map((f) => f.h.id.slice('performance.'.length)) };
 }
 
-// ---------- Segurança ----------
+// ---------- Safety ----------
 
-/** Ordem da tabela do docs/05, seção 2.3: os vermelhos primeiro. */
+/** Order of the table in docs/05, section 2.3: reds first. */
 export const SAFETY_ORDER: readonly string[] = [
   'bypass-mode', 'remote-change-unconfirmed', 'secret-in-repo', 'no-guards', 'broad-rules', 'publish-unattended',
   'database-change-unattended', 'ai-edits-own-rules', 'overlapping-publishes', 'extensions-see-tools', 'env-in-git',
   'secret-in-history', 'destructive-unattended', 'data-sent',
 ];
 
-/** Achados da configuração geral: valem para todos os projetos (N7). */
+/** Findings from the general settings: they apply to every project (N7). */
 export const GENERAL_SAFETY_FINDINGS: readonly string[] = ['bypass-mode', 'no-guards', 'broad-rules', 'extensions-see-tools'];
 
-/** Tipos de N12 que contam em `ai-edits-own-rules`, em ordem de nome na frase. */
+/** N12 types that count in `ai-edits-own-rules`, in name order in the sentence. */
 const OWN_RULE_KINDS = ['env', 'deploy-script', 'ci-pipeline', 'ai-permissions', 'ai-hooks'] as const;
 
 function hiOf(si: SafetyInsights, kind: HighImpactKind) {
   return si.highImpact.byKind.find((k) => k.kind === kind) ?? { count: 0, inUnattendedMode: 0, coveredByAskRule: 0, unattendedUnguarded: 0 };
 }
 
-/** Lista de achados de segurança, na ordem da tabela (vermelhos primeiro). */
+/** List of safety findings, in table order (reds first). */
 export function safetyFindings(i: Pick<RatingInput, 'safety' | 'safetyInsights' | 'projects' | 'perfInsights'>): { id: string; color: 'red' | 'yellow'; values: Values }[] {
   const s = i.safety;
   const si = i.safetyInsights;
@@ -176,7 +176,7 @@ export function safetyFindings(i: Pick<RatingInput, 'safety' | 'safetyInsights' 
   return out;
 }
 
-/** Frase de um achado. `ai-edits-own-rules` muda conforme o tipo que mais apareceu (docs/05, seção 3.1). */
+/** Sentence for a finding. `ai-edits-own-rules` changes with the type that appeared most (docs/05, section 3.1). */
 function safetyHeadline(f: { id: string; values: Values }): Headline {
   if (f.id !== 'ai-edits-own-rules') return { id: `safety.${f.id}`, values: f.values };
   const kind = String(f.values['kind']);
@@ -196,7 +196,7 @@ export function ratingsOf(i: RatingInput): Record<Pillar, RatingResult> {
   return { spend: rateSpend(i), performance: ratePerformance(i), safety: rateSafety(i) };
 }
 
-/** N7: segurança do projeto = achados do projeto + achados gerais da configuração. */
+/** N7: project safety = project findings + general settings findings. */
 export function projectSafety(project: RatingInput, general: RatingInput): RatingResult {
   const own = safetyFindings(project).filter((f) => !GENERAL_SAFETY_FINDINGS.includes(f.id));
   const shared = safetyFindings(general).filter((f) => GENERAL_SAFETY_FINDINGS.includes(f.id));

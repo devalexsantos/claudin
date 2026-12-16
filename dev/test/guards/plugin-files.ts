@@ -1,4 +1,4 @@
-// Lê os arquivos .ts do plugin para os testes de guarda. Só código nosso.
+// Reads the plugin's .ts files for the guard tests. Only our own code.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,14 +16,14 @@ function walk(dir: string, out: string[]): void {
   }
 }
 
-/** Código do produto: hooks/ e src/ (os testes do mod ficam de fora). */
+/** Product code: hooks/ and src/ (the mod tests are left out). */
 export function productSources(): SourceFile[] {
   const files: string[] = [];
   for (const d of ['hooks', 'src']) walk(join(PLUGIN_DIR, d), files);
   return files.map((p) => ({ rel: relative(PLUGIN_DIR, p).split(sep).join('/'), text: readFileSync(p, 'utf8') }));
 }
 
-/** Tira comentários e textos entre aspas, para a guarda olhar só código. */
+/** Strips comments and quoted strings, so the guard looks only at code. */
 export function codeOnly(text: string): string {
   return text
     .replace(/\/\*[\s\S]*?\*\//g, ' ')

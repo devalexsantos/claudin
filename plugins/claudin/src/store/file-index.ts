@@ -1,11 +1,11 @@
-// Índice dos arquivos de conversa já lidos (docs/02, seção 12): só arquivo novo ou alterado é relido.
+// Index of the conversation files already read (docs/02, section 12): only new or changed files are reread.
 import type { HistoryFile } from '../io/history-files';
 import { shortHash } from '../util/hash';
 
 export interface IndexEntry {
   size: number;
   mtimeMs: number;
-  /** Nome do arquivo em cache/files/, sem extensão. */
+  /** File name in cache/files/, without extension. */
   cacheKey: string;
   parserVersion: number;
 }
@@ -25,7 +25,7 @@ function isEntry(v: unknown): v is IndexEntry {
   return typeof e['size'] === 'number' && typeof e['mtimeMs'] === 'number' && typeof e['cacheKey'] === 'string' && typeof e['parserVersion'] === 'number';
 }
 
-/** Índice gravado → índice válido; o que não tiver a forma certa é descartado. */
+/** Stored index → valid index; whatever does not have the right shape is discarded. */
 export function parseIndex(raw: unknown): FileIndex {
   const out = emptyIndex();
   if (typeof raw !== 'object' || raw === null) return out;
@@ -40,19 +40,19 @@ export function cacheKeyOf(path: string): string {
 }
 
 export interface SyncPlan {
-  /** Arquivos que entram na medição (alterados depois de minMtime). */
+  /** Files that go into the measurement (changed after minMtime). */
   inScope: HistoryFile[];
   toRead: HistoryFile[];
   fromCache: HistoryFile[];
-  /** Entradas do índice cujo arquivo sumiu do histórico. */
+  /** Index entries whose file disappeared from the history. */
   gone: string[];
   pendingBytes: number;
   totalBytes: number;
 }
 
 /**
- * Arquivo alterado antes de `minMtime` não pode ter chamada dentro dos períodos e fica de fora.
- * Os demais saem do cache se tamanho, data e versão do leitor batem; senão são relidos inteiros.
+ * A file changed before `minMtime` cannot have a call within the periods and stays out.
+ * The others come from the cache if size, date and reader version match; otherwise they are reread whole.
  */
 export function planSync(index: FileIndex, files: readonly HistoryFile[], minMtime: number, parserVersion: number): SyncPlan {
   const inScope = files.filter((f) => f.mtimeMs >= minMtime);

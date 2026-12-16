@@ -1,4 +1,4 @@
-// Sinais de uma linha do histórico que não dependem do resto do arquivo.
+// Signals of a history line that do not depend on the rest of the file.
 import type { TokenCounts } from '../model/types';
 
 type Obj = Record<string, unknown>;
@@ -11,7 +11,7 @@ function num(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
 }
 
-/** Tokens normalizados (docs/03, seção 1.4, regra 10). */
+/** Normalized tokens (docs/03, section 1.4, rule 10). */
 export function normalizeUsage(usage: Obj): { tokens: TokenCounts; splitKnown: boolean } {
   const cc = usage['cache_creation'];
   const input = num(usage['input_tokens']);

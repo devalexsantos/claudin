@@ -1,7 +1,7 @@
-// Todo caminho do produto nasce aqui. Nunca juntar texto à mão: ~/.claudin e ~/.claude diferem por duas letras.
+// Every product path is born here. Never join text by hand: ~/.claudin and ~/.claude differ by two letters.
 import type { Host } from '../host/types';
 
-/** Junta partes com '/', sem barras repetidas. */
+/** Joins parts with '/', with no repeated slashes. */
 export function joinPath(...parts: string[]): string {
   const cleaned = parts.filter((p) => p.length > 0);
   if (cleaned.length === 0) return '';
@@ -13,9 +13,9 @@ export function joinPath(...parts: string[]): string {
 
 export interface ProductPaths {
   home: string;
-  /** Pasta do Claude: só leitura. */
+  /** Claude's folder: read-only. */
   claudeDir: string;
-  /** Pasta do ClaudIn: a única em que o produto escreve. */
+  /** ClaudIn's folder: the only one the product writes to. */
   dataDir: string;
 }
 
@@ -38,7 +38,7 @@ export function dataFile(p: ProductPaths, ...rest: string[]): string {
   return joinPath(p.dataDir, ...rest);
 }
 
-/** Caminho para mostrar: a casa do usuário vira '~'. */
+/** Path for display: the user's home becomes '~'. */
 export function displayPath(path: string, home: string): string {
   if (home.length > 0 && path.startsWith(home + '/')) return '~' + path.slice(home.length);
   return path;

@@ -1,114 +1,132 @@
 # ClaudIn
 
-**Descubra quanto dá para economizar de tokens no seu trabalho com o Claude Code.** O ClaudIn lê o histórico que o próprio Claude Code guarda no seu computador e monta um relatório em português (ou inglês) para quem nunca viu código: quanto do seu uso dá para economizar e como, como o trabalho rende e que riscos aparecem.
+**Find out how many tokens you can save in your work with Claude Code.** ClaudIn reads the history Claude Code already keeps on your computer and builds a report in English or Portuguese for people who have never seen code: how much of your usage you can save and how, how the work is going, and what risks show up.
 
-![O início do relatório do ClaudIn, com dados de exemplo](assets/relatorio-pt.png)
+Free and open source (MIT). Everything runs on your computer.
 
-*Imagem feita com dados de exemplo, inventados.* · [Read in English](README.en.md)
+![The top of the ClaudIn report, with example data](assets/report-en.png)
 
-## O que ele faz e o que não faz
+*Picture made with made-up example data.* · [Leia em português](README.pt-BR.md)
 
-- **Só lê.** O ClaudIn lê o histórico do Claude Code e grava apenas na pasta dele, `~/.claudin/`. A pasta do Claude nunca é alterada.
-- **Nada passa por nós.** O relatório é montado no seu computador e abre no seu navegador. A única conexão com a gente é a conferência da licença, que leva só a chave, um número aleatório desta instalação e o nome do produto.
-- **Os números saem de um programa**, não de uma IA: tokens, porcentagem do uso, parte do limite do plano, tempo e conversas.
-- **As análises com IA são opcionais** e usam o **seu próprio Claude**, só depois que você autoriza (detalhes abaixo). O relatório funciona sem elas.
-- **Não é auditoria de código** e não garante segurança. Ele mostra sinais no jeito de trabalhar.
+## What it does and doesn't do
 
-## O que você precisa
+- **It only reads.** ClaudIn reads Claude Code's history and writes only to its own folder, `~/.claudin/`. Claude's folder is never changed.
+- **No network.** ClaudIn makes no network calls. The report is built on your computer and opens in your browser.
+- **The numbers come from a program**, not from an AI: tokens, share of usage, share of the plan limit, time and conversations.
+- **The AI analyses are optional** and use **your own Claude**, only after you allow it (details below). The report works without them.
+- **It is not a code audit** and does not guarantee safety. It shows signs in how you work.
 
-- **Claude Code 2.1.326 ou mais novo** (recomendado: 2.1.339 ou mais novo). Para ver a sua versão, digite `/status` no Claude. No app, ele se atualiza sozinho; no terminal, rode `claude update`.
-- Um navegador.
-- Uma licença do ClaudIn. **Não há versão gratuita:** sem licença, o ClaudIn não lê nada nem gera relatório.
+## What you need
 
-## Instalar
+- **Claude Code 2.1.326 or newer** (recommended: 2.1.339 or newer). To see your version, type `/status` in Claude. The app updates itself; in the terminal, run `claude update`.
+- A browser.
 
-Numa conversa do Claude Code, digite os dois comandos:
+## Install
+
+In a Claude Code conversation, type the two commands:
 
 ```text
-/plugin marketplace add A-DEFINIR/claudin
+/plugin marketplace add devalexsantos/claudin
 /plugin install claudin@claudin
 ```
 
-**Ligue a atualização automática:** digite `/plugin`, abra a aba **Marketplaces**, escolha `claudin` e ligue a atualização automática. O Claude Code muda o jeito de guardar o histórico sem aviso, e o ClaudIn precisa acompanhar. Sem isso, atualize à mão com `/plugin marketplace update claudin`.
+Or, in a terminal:
 
-## Primeiro uso
+```text
+claude plugin marketplace add devalexsantos/claudin
+claude plugin install claudin@claudin
+```
 
-Digite `/claudin`. Abre um painel com dois passos:
+**Turn on automatic updates:** type `/plugin`, open the **Marketplaces** tab, pick `claudin` and turn on automatic updates. Claude Code changes how it keeps history without notice, and ClaudIn needs to keep up. Otherwise, update by hand with `/plugin marketplace update claudin`.
 
-1. **Idioma:** português ou inglês, com o do seu Claude já marcado.
-2. **Chave da licença:** cole a chave que chegou no e-mail de compra e aperte Enter. No campo aparecem só asteriscos, e a chave colada ali não vai para a conversa com a IA.
+## First use
 
-O relatório sai logo depois e abre no navegador.
+Type `/claudin`. The first time, a panel asks for the language (English or Portuguese, with your Claude's language already selected). The report comes right after and opens in your browser.
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | :- | :- |
-| `/claudin` | relatório do projeto da pasta em que você abriu o Claude, dos últimos 7 e 30 dias |
-| `/claudin global` | relatório de todos os projetos juntos |
-| `/claudin period 2026-12-01 2026-12-15` | acrescenta um período escolhido por você |
-| `/claudin done 1` | marca a ação 1 como feita; o relatório passa a medir a economia conquistada |
-| `/claudin anon` | grava uma versão sem nomes de projeto, para mostrar a alguém |
-| `/claudin config` | idioma, abrir a página sozinho, escopo e período padrão, análises com IA |
-| `/claudin activate` | ativa a licença: abre o campo para colar a chave |
-| `/claudin deactivate` | libera a licença deste computador, para usar em outro |
-| `/claudin license` | mostra se a licença está ativa |
-| `/claudin help` | lista os comandos |
+| `/claudin` | report for the project of the folder where you opened Claude, last 7 and 30 days |
+| `/claudin global` | report for all projects together |
+| `/claudin period 2026-12-01 2026-12-15` | adds a period you choose |
+| `/claudin done 1` | marks action 1 as done; the report starts measuring the savings achieved |
+| `/claudin anon` | saves a version without project names, to show someone |
+| `/claudin config` | language, opening the page by itself, default scope and period, AI analyses |
+| `/claudin ai on` · `ai off` · `ai delete` | turns the AI analyses on or off, or deletes what the AI wrote |
+| `/claudin help` | lists the commands |
 
-Os comandos são sempre em inglês, nos dois idiomas.
+## Examples
 
-## Como ler o relatório
+1. **"Where can I save tokens?"** Open Claude in your project folder and type `/claudin`. The top of the report shows the action that saves the most, as a share of your usage.
+2. **"How am I doing across all my projects?"** Type `/claudin global`. Ratings for Token use, Pace and Safety, for all projects together.
+3. **"Did that change help?"** Do one of the report's actions, then type `/claudin done 1`. The next reports measure how much your usage per work day went down.
 
-- **Economia de tokens**, no topo: quanto do seu uso dá para economizar com a ação que mais economiza e, depois que você marca uma ação como feita, quanto o uso por dia de trabalho caiu.
-- **Três notas**, verde, amarelo ou vermelho: **Uso de tokens**, **Ritmo** e **Segurança**. "Sem nota" quando ainda não há dado suficiente.
-- **Ações**: o que fazer primeiro, com a economia estimada de cada uma.
-- **Valor em dólar**: aparece só em "ver detalhes" e no Sobre, a preço de tabela. **Não é a sua fatura.** Quem tem plano mensal não paga esse valor.
-- **Não verificado**: o que o ClaudIn não tem como conferir, como uso em outro computador ou a sua fatura de verdade.
+## How to read the report
 
-## Análises com IA
+- **Token savings**, at the top: how much of your usage the action that saves the most can save and, after you mark an action as done, how much your usage per work day went down.
+- **Three ratings**, green, yellow or red: **Token use**, **Pace** and **Safety**. "No rating" when there isn't enough data yet.
+- **Actions**: what to do first, with the estimated savings of each.
+- **Dollar amounts**: only in "see details" and in About, at list price. **It is not your bill.** If you have a monthly plan, you don't pay that amount.
+- **Not verified**: what ClaudIn has no way to check, such as usage on another computer or your real bill.
 
-São opcionais. Na primeira vez, o ClaudIn pergunta num painel se pode usar o seu Claude.
+## What ClaudIn reads, writes and sends
 
-- **O que é lido:** só o que você digitou nas conversas, cortado e limpo de senhas e chaves, os números do relatório e os textos do `/insights` do próprio Claude. Nunca as respostas da IA, arquivos, comandos ou configurações.
-- **Para onde vai:** para o provedor de IA que você já usa no Claude Code, pela sua própria conta. Não passa por nós.
-- **Quanto usa:** uma parte pequena do seu plano, no modelo rápido, com no máximo 12 pedidos por relatório. O relatório mostra quanto usou, em tokens. Se o limite do seu plano passar de 85%, as análises param sozinhas.
-- **Desligar:** `/claudin ai off`. Para ligar de novo: `/claudin ai on`.
-- **Apagar o que a IA escreveu:** `/claudin ai delete`. Funciona com ou sem licença.
+| | What |
+| :- | :- |
+| **Reads** | Claude Code's history and settings under `~/.claude/` (or `CLAUDE_CONFIG_DIR`); the texts of Claude's own `/insights`, if they exist; in the current project, the git history and the names of `.env` files, to look for exposed secrets |
+| **Runs** | `git` (read-only commands) in the current project, and the command that opens the report in your browser |
+| **Writes** | only in `~/.claudin/` (or `CLAUDIN_HOME`): the report, a summary per day, your settings and, if you turned them on, what the AI wrote |
+| **Sends** | nothing over the network. With the AI analyses turned on, a trimmed and cleaned excerpt goes to **your own Claude**, through Claude Code (see below) |
 
-## Limites
+Secret values never appear in the report, in any file or in a request to the model. Details: [docs/08-security-and-privacy.md](docs/08-security-and-privacy.md) and [PRIVACY.md](PRIVACY.md).
 
-- Só Claude Code e só o que está neste computador.
-- O Claude Code guarda cerca de 30 dias de detalhe. O ClaudIn guarda um resumo por dia a partir da primeira vez que roda, e a evolução cresce com o tempo.
-- O Ritmo é experimental.
-- Não é auditoria de código.
+## AI analyses
 
-## "O comando /claudin não aparece"
+They are optional. The first time, ClaudIn asks in a panel whether it may use your Claude.
 
-- **Versão antiga do Claude Code:** atualize (veja "O que você precisa"). Em algumas versões antigas o comando aparece e responde "Atualize o Claude Code".
-- **Modo seguro:** o Claude aberto com `--safe-mode` ou `--bare`, ou com os ganchos desligados, não carrega o ClaudIn.
-- **Empresa que bloqueia plugins:** algumas organizações não permitem plugins instalados pela pessoa. Fale com quem cuida do Claude na sua empresa.
-- **Sessão por WSL, SSH ou na nuvem:** o ClaudIn não roda nesses casos.
+- **What is read:** only what you typed in conversations, trimmed and cleaned of passwords and keys, the report's numbers and the texts from Claude's own `/insights`. Never the AI's answers, files, commands or settings.
+- **Where it goes:** to the AI provider you already use in Claude Code, through your own account.
+- **How much it uses:** a small part of your plan, on the fast model, with at most 12 requests per report. The report shows how much it used, in tokens. If your plan's limit goes above 85%, the analyses stop by themselves.
+- **Turn off:** `/claudin ai off`. To turn back on: `/claudin ai on`.
+- **Delete what the AI wrote:** `/claudin ai delete`.
 
-## Como conferir o que o plugin faz
+## Limits
 
-O código está todo neste repositório, em `plugins/claudin/`. O próprio Claude Code mostra tudo o que o plugin pode chamar:
+- Only Claude Code, and only what is on this computer.
+- Claude Code keeps about 30 days of detail. ClaudIn keeps a summary per day from the first time it runs, and the history grows over time.
+- Pace is experimental.
+- It is not a code audit.
+
+## "The /claudin command doesn't show up"
+
+- **Old Claude Code:** update (see "What you need"). On some old versions the command shows up and answers "Update Claude Code".
+- **Safe mode:** Claude opened with `--safe-mode` or `--bare`, or with hooks turned off, doesn't load ClaudIn.
+- **A company that blocks plugins:** some organizations don't allow plugins installed by the person. Talk to whoever manages Claude at your company.
+- **Sessions over WSL, SSH or in the cloud:** ClaudIn doesn't run there.
+- **Something else:** [open an issue](https://github.com/devalexsantos/claudin/issues).
+
+## How to check what the plugin does
+
+All the code is in this repository, in `plugins/claudin/`. Claude Code itself shows everything the plugin can call:
 
 ```text
 claude plugin validate ./plugins/claudin
 ```
 
-Leia as linhas `hooks:`, `calls:` e `env reads:`. A única chamada de rede (`$.http.fetch`) fica em `src/io/license-http.ts` e só fala com o serviço de licença.
+Read the `hooks:`, `calls:` and `env reads:` lines. There is no network call (`$.http`) in the list.
 
-## Desinstalar e onde ficam os dados
+## Uninstall, and where the data lives
 
-- Desinstalar: `/plugin uninstall claudin@claudin`.
-- Os dados ficam em `~/.claudin/` (no Windows, `C:\Users\<você>\.claudin\`): o relatório, os registros diários, os ajustes, a licença e, se você ligou, o que a IA escreveu. Desinstalar não apaga essa pasta; apague-a você mesmo, se quiser.
+- Uninstall: `/plugin uninstall claudin@claudin`, then `/plugin marketplace remove claudin`.
+- The data lives in `~/.claudin/` (on Windows, `C:\Users\<you>\.claudin\`). Uninstalling doesn't delete that folder; delete it yourself if you want.
 
-## Licença
+## Contributing
 
-- O ClaudIn é **só pago**, com licença vitalícia: sem licença ativa, ele não faz nada.
-- **Comprar:** A DEFINIR.
-- **Máquinas:** a chave vale em até 3 computadores ao mesmo tempo. Para trocar de computador, rode `/claudin deactivate` no antigo e `/claudin activate` no novo.
-- **O que "vitalício" cobre:** todas as atualizações da versão 1, inclusive as que acompanham mudanças do Claude Code, enquanto a versão 1 for mantida, com no mínimo 12 meses a partir da compra.
-- **Sem internet:** depois de ativada, a licença continua valendo neste computador.
-- O código está visível, mas isso não o torna livre: veja o arquivo `LICENSE`.
+Bug reports, translations and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). The design is documented in [docs/](docs/), starting with [docs/01-product.md](docs/01-product.md) and [docs/02-architecture.md](docs/02-architecture.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Alex Santos.
+
+ClaudIn is an independent project. It is not made, endorsed or supported by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.
