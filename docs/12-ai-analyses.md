@@ -544,7 +544,7 @@ export interface AiItem {
 | The organization blocks the model | "AI analyses are not available on this account." Nothing else is tried in this run |
 | The call did not answer | the block shows "could not analyze this time"; tries again on the next run |
 | Plan limit near the end | "Your limit is almost used up, so I did not use the AI this time." |
-| Answer out of format, twice | the conversations stay pending; counted in `diagnostics` |
+| Answer out of format, twice | the conversations stay pending; counted in `diagnostics`; `errors.log` gets `CL-AI labels out-of-format, <n> conversations` (a code and a count, nothing else). A label batch that fails for another reason logs `limit`, `timeout`, `not-answered`, `refused` or `blocked` the same way |
 | A number that was not sent appeared in the text | the text is dropped |
 | There is no answer to Q30 | only I1 and I10 run |
 

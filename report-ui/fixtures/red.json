@@ -427,7 +427,7 @@
    },
    "projects": [
     {
-     "id": "30094307",
+     "id": "e467917d",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -456,7 +456,7 @@
      "ratings": null
     },
     {
-     "id": "ad5337cc",
+     "id": "fd987482",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1280,7 +1280,7 @@
    },
    "projects": [
     {
-     "id": "30094307",
+     "id": "e467917d",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -1309,7 +1309,7 @@
      "ratings": null
     },
     {
-     "id": "ad5337cc",
+     "id": "fd987482",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1630,7 +1630,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "30094307",
+     "projectId": "e467917d",
      "calls": 14,
      "sessions": 1,
      "costUsd": 0.15,
@@ -1690,7 +1690,7 @@
      "toolFailures": 0
     },
     {
-     "projectId": "ad5337cc",
+     "projectId": "fd987482",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.02,

@@ -450,7 +450,7 @@ export const PT_BR = {
   'ai.badge': 'escrito por IA',
   'ai.badge-tip': 'Feito pelo seu Claude a partir do que você digitou. Pode errar. Os números são calculados pelo ClaudIn.',
   'ai.running': 'Analisando com o seu Claude…',
-  'ai.partial': 'Li {done} de {total} conversas. O resto entra nas próximas vezes.',
+  'ai.partial': 'A IA ainda não conseguiu ler {pending} de {total} conversas. Ela tenta de novo na próxima vez que você rodar o /claudin.',
   'ai.off': 'Análises com IA desligadas. Para ligar: /claudin ai on',
   'ai.limit': 'Seu limite está quase no fim, então não usei a IA desta vez.',
   'ai.blocked': 'As análises com IA não estão disponíveis nesta conta.',

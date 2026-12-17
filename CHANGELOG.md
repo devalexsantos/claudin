@@ -2,6 +2,11 @@
 
 All notable changes to ClaudIn. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- When the AI cannot label a batch of conversations, `errors.log` now says why, as a code with a count and no content. Before, the failure left no trace.
+- The notice about conversations still unread is plainer: "The AI could not read 3 of 3 conversations yet. It tries again the next time you run /claudin."
+
 ## 1.0.1 (2026-12-16)
 
 - While the AI analyses run, the report reloads itself only until you start using it. After the first scroll, tap or change of section, it stays still and offers an "update the page" button instead of blinking under you.

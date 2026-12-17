@@ -357,7 +357,12 @@ export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]
     r = await callModel($, job, { ...req, dynamicPrompt: req.dynamicPrompt + RETRY_SUFFIX });
     check = r && r.ok ? checkLabels(r.text, shown) : null;
   }
-  if (!r || !r.ok || !check || !check.usable) return queue.length > 0 && !job.blocked && job.tasks.length > 0;
+  if (!r || !r.ok || !check || !check.usable) {
+    // Why the batch got no label, in a code: never the request, the answer or a name (docs/08).
+    const why = !r ? 'limit' : !r.ok ? r.reason : 'out-of-format';
+    await logAi($, job, `labels ${why}, ${batch.length} conversations`);
+    return queue.length > 0 && !job.blocked && job.tasks.length > 0;
+  }
   job.invalidValues += check.invalidValues;
   const now = await $.clock.now();
   for (const [n, l] of check.labels) {

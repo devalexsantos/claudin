@@ -179,6 +179,18 @@ describe('budget, limit, block and failures', () => {
     expect(r.bundle?.ai.state).toBe('failed');
     expect(r.bundle?.ai.coverage.pending).toBe(5);
   });
+  test('labels out of format twice: pending, and errors.log says why in a code, with no content', async () => {
+    const home = aiHome();
+    const m = fake({ labelsBad: true });
+    const r = await runAi(home, m);
+    expect(m.calls.filter((c) => c.system === LABELS_SYSTEM).length).toBe(2);
+    expect(r.bundle?.ai.state).toBe('partial');
+    expect(r.bundle?.ai.coverage.labeled).toBe(0);
+    const log = readFileSync(join(home, '.claudin', 'errors.log'), 'utf8');
+    expect(log).toMatch(/CL-AI labels out-of-format, \d+ conversations/);
+    expect(log).not.toContain('Claro');
+    for (const mark of Object.values(AI_MARKS)) expect(log).not.toContain(mark);
+  });
   test('made-up number in the week reading: retry; if it repeats, the analysis does not appear', async () => {
     const once = fake({ inventNumber: 'once' });
     const r1 = await runAi(aiHome(), once);

@@ -451,7 +451,7 @@ export const EN: Record<MessageId, string> = {
   'ai.badge': 'written by AI',
   'ai.badge-tip': 'Made by your Claude from what you typed. It can be wrong. The numbers are calculated by ClaudIn.',
   'ai.running': 'Analyzing with your Claude…',
-  'ai.partial': 'I read {done} of {total} conversations. The rest comes in the next runs.',
+  'ai.partial': 'The AI could not read {pending} of {total} conversations yet. It tries again the next time you run /claudin.',
   'ai.off': 'AI analyses are off. To turn them on: /claudin ai on',
   'ai.limit': 'Your limit is almost used up, so I did not use the AI this time.',
   'ai.blocked': 'AI analyses are not available on this account.',

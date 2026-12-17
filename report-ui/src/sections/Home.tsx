@@ -50,7 +50,7 @@ export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; a
       </div>
       {project ? <p class="muted small">{T.M['ui.project.generalNote']}</p> : null}
 
-      {aiLine ? <Banner>{T.t(aiLine, { done: b.ai.coverage.labeled, total: b.ai.coverage.labeled + b.ai.coverage.pending })}</Banner> : null}
+      {aiLine ? <Banner>{T.t(aiLine, { done: b.ai.coverage.labeled, pending: b.ai.coverage.pending, total: b.ai.coverage.labeled + b.ai.coverage.pending })}</Banner> : null}
       <WeekReading b={b} ai={p.ai} />
 
       <Block id="do-first" title={T.M['ui.home.doFirst']} lead={first.length > 0 ? T.M['ui.home.doFirstLead'] : T.M['ui.actions.none']}

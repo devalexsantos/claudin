@@ -22,6 +22,8 @@ export interface FakeCall {
 export interface FakeModelOptions {
   /** 'blocked': the call rejects (the organization blocks it); 'api-error': returns with no answer. */
   fail?: 'blocked' | 'api-error';
+  /** Labels always out of format, retry included. */
+  labelsBad?: boolean;
   /** Week reading with a number that was not sent: 'once' on the first, 'always' on all. */
   inventNumber?: 'once' | 'always';
   /** D34: the week reading talks about dollars to someone on a plan. */
@@ -130,7 +132,7 @@ export function createFakeModel(opts: FakeModelOptions = {}): FakeModel {
       calls.push({ model: req.model, system: req.system ?? '', prompt, dynamic, maxTokens: req.maxTokens });
       if (opts.fail === 'blocked') throw new Error('fake: model blocked by the organization');
       if (opts.fail === 'api-error') return { isAnswered: false, reason: 'api-error', usage: usage(prompt, '') };
-      const text = req.system === LABELS_SYSTEM ? labelsAnswer(dynamic, state)
+      const text = req.system === LABELS_SYSTEM ? (opts.labelsBad ? 'Claro! (sem JSON)' : labelsAnswer(dynamic, state))
         : req.system === WEEK_SYSTEM ? weekAnswer(dynamic, opts, state)
           : req.system === RULES_SYSTEM ? rulesAnswer(dynamic)
             : req.system === TRANSLATE_SYSTEM ? translateAnswer(dynamic) : '{}';
