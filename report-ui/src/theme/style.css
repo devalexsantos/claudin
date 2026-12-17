@@ -1,4 +1,5 @@
-/* Appearance (docs/09, section 6). System font, soft cards, three levels of emphasis.
+/* Appearance (docs/09, section 6). System font, soft cards, three levels of emphasis. The accent is ClaudIn's orange,
+   close to Claude's; quantity charts stay blue, so they never read as a rating.
    Rating colors appear only on ratings and findings; quantity charts use shades of a single color. */
 :root {
   color-scheme: light;
@@ -9,9 +10,9 @@
   --ink-2: #57544e;
   --ink-3: #6b675f;
   --line: #e3e0d8;
-  --accent: #2d5b88;
+  --accent: #a84a27;
   --accent-ink: #ffffff;
-  --accent-soft: #e4ecf4;
+  --accent-soft: #faeee8;
   --data-1: #2f6db0;
   --data-2: #5f93cf;
   --data-3: #93b8e2;
@@ -33,7 +34,7 @@
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --bg: #131416; --surface: #1b1d20; --surface-2: #23262a; --ink: #ecebe7; --ink-2: #b4b0a8; --ink-3: #8b877f;
-    --line: #2f3236; --accent: #8db7e4; --accent-ink: #10161d; --accent-soft: #1e2a37;
+    --line: #2f3236; --accent: #e8875f; --accent-ink: #1a0f0a; --accent-soft: #2e1f18;
     --data-1: #6ea8e6; --data-2: #4f86c2; --data-3: #3a6596; --data-4: #2b4a6d; --data-track: #2a2d31;
     --green: #63c98e; --green-bg: #16301f; --yellow: #e6b84d; --yellow-bg: #332811; --red: #f2836f; --red-bg: #3a1c18;
     --unrated: #b4b0a8; --unrated-bg: #2a2c30; --ai: #b9a3ec; --ai-bg: #231e30; --ai-line: #3d3354;
@@ -43,7 +44,7 @@
 :root[data-theme="dark"], [data-theme-scope="dark"] {
   color-scheme: dark;
   --bg: #131416; --surface: #1b1d20; --surface-2: #23262a; --ink: #ecebe7; --ink-2: #b4b0a8; --ink-3: #8b877f;
-  --line: #2f3236; --accent: #8db7e4; --accent-ink: #10161d; --accent-soft: #1e2a37;
+  --line: #2f3236; --accent: #e8875f; --accent-ink: #1a0f0a; --accent-soft: #2e1f18;
   --data-1: #6ea8e6; --data-2: #4f86c2; --data-3: #3a6596; --data-4: #2b4a6d; --data-track: #2a2d31;
   --green: #63c98e; --green-bg: #16301f; --yellow: #e6b84d; --yellow-bg: #332811; --red: #f2836f; --red-bg: #3a1c18;
   --unrated: #b4b0a8; --unrated-bg: #2a2c30; --ai: #b9a3ec; --ai-bg: #231e30; --ai-line: #3d3354;
@@ -74,6 +75,9 @@ p { margin: 0; }
   border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; margin-right: auto; }
 .brand-mark { width: 22px; height: 22px; color: var(--accent); }
+.brand-word { font-weight: 800; letter-spacing: -.02em; }
+.brand-in { color: var(--accent); }
+.brand-spark { color: var(--accent); font-size: .62em; vertical-align: super; margin-left: 1px; }
 .segmented { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
 .segmented button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-size: .9rem; }
 .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }

@@ -8,6 +8,9 @@ import { periodOf } from './data';
 import { parseRoute, routeHash, SECTIONS } from './route';
 import type { Route, SectionId } from './route';
 import { Icon } from './components/Icon';
+
+/** The product name is not translated: CLAUD from Claude, IN from insights, drawn as in the README's logo. */
+const BRAND = ['Claud', 'In'] as const;
 import { useAutoReload } from './components/ai';
 import { Home } from './sections/Home';
 import { Actions } from './sections/Actions';
@@ -68,7 +71,7 @@ export function App({ b }: { b: ReportBundle }) {
     <TextsContext.Provider value={T}>
       <a class="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>{T.M['ui.skip']}</a>
       <header class="topbar">
-        <div class="brand"><span class="brand-mark"><Icon name="logo" /></span>ClaudIn</div>
+        <div class="brand"><span class="brand-word">{BRAND[0]}<span class="brand-in">{BRAND[1]}</span><span class="brand-spark" aria-hidden="true">✦</span></span></div>
         <div class="segmented" role="group" aria-label={T.M['ui.period.label']}>
           {b.periods.map((p) => (
             <button key={p.id} type="button" aria-pressed={route.period === p.id} onClick={() => go({ period: p.id, section: route.section })}>{T.M[`ui.period.${p.id}` as MessageId]}</button>

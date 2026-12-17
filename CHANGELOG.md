@@ -2,6 +2,11 @@
 
 All notable changes to ClaudIn. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- The report takes ClaudIn's look: an orange accent close to Claude's, and the name drawn as Claud**In**✦ at the top. Charts stay blue, so they never read as a rating.
+- A new README, with a logo, pictures of the report and big-number cards, all from made-up example data.
+
 ## 1.0.0 (2026-12-16)
 
 First public version, free and open source under the MIT license.
