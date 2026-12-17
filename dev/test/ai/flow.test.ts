@@ -175,9 +175,11 @@ describe('budget, limit, block and failures', () => {
     expect(r.bundle?.periods.map((p) => [p.calls, p.ratings])).toEqual(plain.bundle?.periods.map((p) => [p.calls, p.ratings]));
   });
   test('call without reply: failed state; the conversations stay pending', async () => {
-    const r = await runAi(aiHome(), fake({ fail: 'api-error' }));
+    const home = aiHome();
+    const r = await runAi(home, fake({ fail: 'api-error' }));
     expect(r.bundle?.ai.state).toBe('failed');
     expect(r.bundle?.ai.coverage.pending).toBe(5);
+    expect(readFileSync(join(home, '.claudin', 'errors.log'), 'utf8')).toMatch(/CL-AI labels api-error 529, \d+ conversations/);
   });
   test('labels out of format twice: pending, and errors.log says why in a code, with no content', async () => {
     const home = aiHome();

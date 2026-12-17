@@ -47,7 +47,7 @@ export interface ModelUsage { input: number; output: number; cacheRead: number; 
 
 export type ModelAnswer =
   | { ok: true; text: string; usage: ModelUsage; modelId: string }
-  | { ok: false; reason: 'blocked' | 'not-answered' | 'timeout' | 'refused'; usage: ModelUsage | null };
+  | { ok: false; reason: 'blocked' | 'api-error' | 'empty-reply' | 'timeout' | 'refused'; usage: ModelUsage | null; status?: number | null };
 
 export interface AiUsage { calls: number; inputTokens: number; outputTokens: number; costUsd: number | null }
 

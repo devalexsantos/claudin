@@ -50,7 +50,7 @@ export interface HostModelRequest {
 /** Part of the result the product reads. `isAnswered` false: read `reason`. */
 export type HostModelResult =
   | { isAnswered: true; text: string; usage: HostModelUsage; model?: string; isSchemaApplied?: boolean }
-  | { isAnswered: false; reason: 'api-error' | 'empty-reply' | 'aborted'; usage: HostModelUsage };
+  | { isAnswered: false; reason: 'api-error' | 'empty-reply' | 'aborted'; usage: HostModelUsage; /** HTTP status of an API error; null when no response arrived. */ status?: number | null };
 
 export interface HostRateLimit {
   /** 'five_hour', 'seven_day' or 'spend_limit'. */

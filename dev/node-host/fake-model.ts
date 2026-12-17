@@ -131,7 +131,7 @@ export function createFakeModel(opts: FakeModelOptions = {}): FakeModel {
       const prompt = blocks.map((b) => b.text).join('\n');
       calls.push({ model: req.model, system: req.system ?? '', prompt, dynamic, maxTokens: req.maxTokens });
       if (opts.fail === 'blocked') throw new Error('fake: model blocked by the organization');
-      if (opts.fail === 'api-error') return { isAnswered: false, reason: 'api-error', usage: usage(prompt, '') };
+      if (opts.fail === 'api-error') return { isAnswered: false, reason: 'api-error', status: 529, usage: usage(prompt, '') };
       const text = req.system === LABELS_SYSTEM ? (opts.labelsBad ? 'Claro! (sem JSON)' : labelsAnswer(dynamic, state))
         : req.system === WEEK_SYSTEM ? weekAnswer(dynamic, opts, state)
           : req.system === RULES_SYSTEM ? rulesAnswer(dynamic)

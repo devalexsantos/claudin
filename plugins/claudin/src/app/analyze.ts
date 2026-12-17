@@ -359,7 +359,7 @@ export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]
   }
   if (!r || !r.ok || !check || !check.usable) {
     // Why the batch got no label, in a code: never the request, the answer or a name (docs/08).
-    const why = !r ? 'limit' : !r.ok ? r.reason : 'out-of-format';
+    const why = !r ? 'limit' : !r.ok ? (r.reason === 'api-error' ? `api-error ${r.status ?? 'no-status'}` : r.reason) : 'out-of-format';
     await logAi($, job, `labels ${why}, ${batch.length} conversations`);
     return queue.length > 0 && !job.blocked && job.tasks.length > 0;
   }

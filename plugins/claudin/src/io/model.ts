@@ -18,7 +18,8 @@ export async function askModel($: Host, req: ModelRequest): Promise<ModelAnswer>
     if (r.isAnswered) {
       return { ok: true, text: r.text, usage: usage ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, modelId: typeof r.model === 'string' && r.model.length <= 80 ? r.model : (req.tier === 'balanced' ? 'sonnet' : 'haiku') };
     }
-    return { ok: false, reason: r.reason === 'aborted' ? 'timeout' : 'not-answered', usage };
+    if (r.reason === 'api-error') return { ok: false, reason: 'api-error', usage, status: typeof r.status === 'number' ? r.status : null };
+    return { ok: false, reason: r.reason === 'aborted' ? 'timeout' : 'empty-reply', usage };
   } catch {
     // Rejects when Claude Code refuses to send (for example, a model blocked by the organization).
     return { ok: false, reason: 'blocked', usage: null };
