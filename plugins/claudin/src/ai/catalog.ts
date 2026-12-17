@@ -163,7 +163,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
     risky.set(k, e);
   }
   const i9 = withFindings(input, [...risky.values()].sort((a, b) => b.count - a.count || a.type.localeCompare(b.type))
-    .map((e) => ({ item: { label: input.text.risky[e.type], detail: null, values: { count: e.count } }, key: `i9:${e.projectId}:${e.type}`, evidenceAt: e.lastAt })));
+    .map((e) => ({ item: { label: input.text.risky[e.type], detail: null, values: { count: e.count, project: e.projectId } }, key: `i9:${e.projectId}:${e.type}`, evidenceAt: e.lastAt })));
   if (rows.length === 0) out.push(waitingOrEmpty(input, 'i9', p.id));
   else { const a = blank('i9', p.id, i9.length > 0 ? 'ready' : 'no-finding'); a.items = i9; out.push(a); }
 

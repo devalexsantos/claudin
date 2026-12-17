@@ -225,7 +225,16 @@ export function Risky(p: { c: AiCtx }) {
   const T = useTexts();
   return (
     <Shell c={p.c} id="i9" title="ai.i9.title">
-      {(a) => <Findings id="i9" items={a.items} row={(i) => T.t('ai.i9.line', { count: i.values['count'] ?? 0, type: i.label })} />}
+      {(a) => {
+        // One line per kind and project: with more than one project, the project's name tells the lines apart.
+        const names = new Map((p.c.b.periods.find((x) => x.id === p.c.periodId)?.projects ?? []).map((x) => [x.id, x.name]));
+        const many = new Set(a.items.map((i) => String(i.values['project'] ?? ''))).size > 1;
+        return <Findings id="i9" items={a.items} row={(i) => {
+          const line = Number(i.values['count']) === 1 ? T.t('ai.i9.lineOne', { type: i.label }) : T.t('ai.i9.line', { count: i.values['count'] ?? 0, type: i.label });
+          const name = many ? names.get(String(i.values['project'] ?? '')) : undefined;
+          return name ? <>{line}<span class="muted small"> · {name}</span></> : line;
+        }} />;
+      }}
     </Shell>
   );
 }

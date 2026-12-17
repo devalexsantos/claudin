@@ -243,7 +243,7 @@ All in SVG, drawn by our own components in `report-ui/src/charts/`. No chart lib
 
 Rules:
 
-1. Value written on the chart itself whenever it fits; a tooltip on hover and on keyboard focus.
+1. Value written on the chart itself whenever it fits, and **every point** shows its value as a tip (`charts/tip.tsx`, 2026-12-17). Lines, bars and the mini chart: the pointer anywhere over the chart picks the nearest point (a dashed line and a larger dot, or the other bars dimmed), a tap does the same on a phone, and on the keyboard the chart takes focus (starting at the last point) and the arrows, Home and End move along it; the tip is also read out by screen readers. Week grid, day squares and stacked rows: the tip follows the cell under the pointer or in focus. Horizontal and split bars already write every value. Printing leaves the tip out. Before this, only the browser's own tooltip on a 4-pixel dot, slow and hard to hit.
 2. Color is never the only way to tell things apart: slices have labels, lines have markers.
 3. Each chart has a title that is a sentence ("Thursday night was the most expensive period") and an equivalent table for screen readers and for printing.
 4. A money axis starts at zero.

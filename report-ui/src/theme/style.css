@@ -197,6 +197,19 @@ main { min-width: 0; }
 
 /* Charts */
 .chart { display: block; width: 100%; height: auto; overflow: visible; }
+/* The value of each point on hover, touch and keyboard (docs/09, section 5, rule 7). */
+.tip-host { position: relative; }
+.chart-scrub { cursor: crosshair; touch-action: pan-y; border-radius: var(--radius-sm); }
+.chart-scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.chart-tip { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; z-index: 5;
+  background: var(--ink); color: var(--surface); font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+  padding: 4px 9px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.chart-tip[data-edge="start"] { transform: translate(-6px, calc(-100% - 10px)); }
+.chart-tip[data-edge="end"] { transform: translate(calc(-100% + 6px), calc(-100% - 10px)); }
+.scrub-line { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.scrubbing .bar:not(.on) { opacity: .45; }
+.trend-dot.on { fill: var(--data-1); }
+.wg-cell:hover, .dc-day:hover, .stack-row .split > span:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
 .chart text { fill: var(--ink-2); font: 12px var(--font); font-variant-numeric: tabular-nums; }
 .bar { fill: var(--data-1); transform-box: fill-box; transform-origin: bottom; animation: grow .4s var(--ease) both; }
 .bar.zero { fill: var(--data-track); }
@@ -250,7 +263,7 @@ main { min-width: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 @media print {
-  .topbar, .nav, .skip, .btn, .icon-btn, .segmented { display: none !important; }
+  .topbar, .nav, .skip, .btn, .icon-btn, .segmented, .chart-tip { display: none !important; }
   .ai-item.more-extra { display: flex !important; }
   .more-row { display: none !important; }
   .layout { display: block; padding: 0; }

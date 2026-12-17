@@ -1,8 +1,18 @@
 import type { ComponentChildren } from 'preact';
+import { useTexts } from '../context';
+import { Tip, useCellTip, useScrub } from './tip';
 // Charts (docs/09, section 5), no library. SVG and CSS; each has an accessible name equal to the title sentence and an
 // equivalent table for screen readers and printing. Quantity uses shades of a single color; ratings never appear here.
 
 export interface Point { label: string; value: number; shown: string }
+
+const tipText = (x: Point) => `${x.label}: ${x.shown}`;
+
+/** The area that shows the tip: the whole chart, focusable, with how to use the arrows for keyboard and screen readers. */
+function ScrubArea(p: { title: string; handlers: Record<string, unknown>; class?: string | undefined; children: ComponentChildren }) {
+  const T = useTexts();
+  return <div class={`tip-host chart-scrub${p.class ? ` ${p.class}` : ''}`} role="group" aria-label={`${p.title}. ${T.M['ui.chart.arrows']}`} {...p.handlers}>{p.children}</div>;
+}
 
 /** Equivalent table, off screen. */
 function ChartTable(p: { caption: string; head: [string, string]; rows: Point[] }) {
@@ -23,12 +33,18 @@ export function Spark(p: { title: string; head: [string, string]; points: Point[
   const xy = p.points.map((x, i) => [n <= 1 ? w / 2 : pad + (i * (w - 2 * pad)) / (n - 1), h - pad - (x.value / max) * (h - 2 * pad)] as const);
   const line = xy.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   const area = xy.length > 0 ? `${line} L${xy[xy.length - 1]![0].toFixed(1)},${h} L${xy[0]![0].toFixed(1)},${h} Z` : '';
+  const s = useScrub(n, (fx) => Math.round(fx * (n - 1)));
+  const on = s.active !== null ? xy[s.active] : undefined;
   return (
     <figure class="spark" aria-label={p.title}>
-      <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title} preserveAspectRatio="none">
-        <path class="spark-area" d={area} />
-        <path class="spark-line" d={line} pathLength={1} />
-      </svg>
+      <ScrubArea title={p.title} handlers={s.handlers}>
+        <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title} preserveAspectRatio="none">
+          <path class="spark-area" d={area} />
+          <path class="spark-line" d={line} pathLength={1} />
+          {on ? <line class="scrub-line" x1={on[0]} x2={on[0]} y1={0} y2={h} vector-effect="non-scaling-stroke" /> : null}
+        </svg>
+        <Tip at={on && s.active !== null ? { x: (100 * on[0]) / w, y: (100 * on[1]) / h, text: tipText(p.points[s.active]!) } : null} />
+      </ScrubArea>
       <ChartTable caption={p.title} head={p.head} rows={p.points} />
     </figure>
   );
@@ -42,16 +58,18 @@ export function DayBars(p: { title: string; head: [string, string]; points: Poin
   const max = Math.max(1, ...p.points.map((x) => x.value));
   const peak = p.points.reduce((a, x, i) => (x.value > (p.points[a]?.value ?? -1) ? i : a), 0);
   const every = n > 14 ? Math.ceil(n / 7) : 1;
+  const bar = (i: number) => { const v = p.points[i]?.value ?? 0; return v > 0 ? Math.max(3, (v / max) * (h - top - bottom)) : 3; };
+  const s = useScrub(p.points.length, (fx) => Math.floor(fx * p.points.length));
   return (
     <figure aria-label={p.title}>
+      <ScrubArea title={p.title} handlers={s.handlers} class={s.active !== null ? 'scrubbing' : undefined}>
       <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title}>
         {p.points.map((x, i) => {
-          const bh = x.value > 0 ? Math.max(3, (x.value / max) * (h - top - bottom)) : 3;
+          const bh = bar(i);
           const xx = i * (bw + gap);
-          const cls = x.value <= 0 ? 'bar zero' : p.neutral ? 'bar neutral' : x.label === p.todayLabel ? 'bar today' : 'bar';
+          const cls = (x.value <= 0 ? 'bar zero' : p.neutral ? 'bar neutral' : x.label === p.todayLabel ? 'bar today' : 'bar') + (i === s.active ? ' on' : '');
           return (
             <g key={x.label}>
-              <title>{`${x.label}: ${x.shown}`}</title>
               <rect class={cls} x={xx} y={h - bottom - bh} width={bw} height={bh} rx={Math.min(4, bw / 2)} style={{ animationDelay: `${Math.min(i * 25, 300)}ms` }} />
               {i === peak && x.value > 0 ? <text x={xx + bw / 2} y={h - bottom - bh - 6} text-anchor="middle">{x.shown}</text> : null}
               {i % every === 0 || i === n - 1 ? <text x={xx + bw / 2} y={h - 6} text-anchor="middle">{x.label}</text> : null}
@@ -59,6 +77,8 @@ export function DayBars(p: { title: string; head: [string, string]; points: Poin
           );
         })}
       </svg>
+      <Tip at={s.active !== null ? { x: (100 * (s.active * (bw + gap) + bw / 2)) / w, y: (100 * (h - bottom - bar(s.active))) / h, text: tipText(p.points[s.active]!) } : null} />
+      </ScrubArea>
       <ChartTable caption={p.title} head={p.head} rows={p.points} />
     </figure>
   );
@@ -126,8 +146,10 @@ export function WeekGrid(p: { title: string; head: [string, string]; rows: strin
   const max = Math.max(0, ...p.cells.map((c) => c.value));
   const at = new Map(p.cells.map((c) => [`${c.row}:${c.col}`, c]));
   const level = (v: number) => (v <= 0 || max <= 0 ? 0 : Math.min(4, 1 + Math.floor((3.999 * v) / max)));
+  const t = useCellTip();
   return (
     <figure aria-label={p.title}>
+      <div class="tip-host">
       <div class="week-grid" style={{ '--cols': String(p.cols.length) }}>
         <span aria-hidden="true" />
         {p.cols.map((c) => <span key={c} class="wg-col" aria-hidden="true">{c}</span>)}
@@ -137,11 +159,13 @@ export function WeekGrid(p: { title: string; head: [string, string]; rows: strin
             {p.cols.map((_, ci) => {
               const c = at.get(`${ri}:${ci}`);
               return c && c.value > 0
-                ? <span key={`${ri}:${ci}`} class="wg-cell" data-level={level(c.value)} tabIndex={0} role="img" aria-label={c.label} title={c.label} />
+                ? <span key={`${ri}:${ci}`} class="wg-cell" data-level={level(c.value)} tabIndex={0} role="img" aria-label={c.label} {...t.on(c.label)} />
                 : <span key={`${ri}:${ci}`} class="wg-cell" data-level={0} aria-hidden="true" />;
             })}
           </>
         ))}
+      </div>
+      <Tip at={t.at} />
       </div>
       <ChartTable caption={p.title} head={p.head} rows={p.cells.filter((c) => c.value > 0).map((c) => ({ label: c.label.split(':')[0] ?? c.label, value: c.value, shown: c.shown }))} />
     </figure>
@@ -166,23 +190,28 @@ export function Trend(p: { title: string; head: [string, string]; points: Point[
   });
   const peak = p.points.reduce((a, pt, i) => (pt.value > (p.points[a]?.value ?? -1) ? i : a), 0);
   const every = n > 8 ? Math.ceil(n / 6) : 1;
+  const s = useScrub(n, (fx) => Math.round(fx * (n - 1)));
+  const act = s.active !== null ? p.points[s.active] : undefined;
   return (
     <figure aria-label={p.title}>
+      <ScrubArea title={p.title} handlers={s.handlers}>
       <svg class="chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={p.title}>
         <line class="axis" x1={0} x2={w} y1={h - bottom} y2={h - bottom} />
         {(p.marks ?? []).filter((m) => m.index >= 0 && m.index < n).map((m) => (
           <g key={`m${m.index}${m.label}`}><title>{m.label}</title><line class="trend-mark" x1={x(m.index)} x2={x(m.index)} y1={top - 8} y2={h - bottom} /></g>
         ))}
+        {act && s.active !== null ? <line class="scrub-line" x1={x(s.active)} x2={x(s.active)} y1={top - 8} y2={h - bottom} /> : null}
         {n > 1 ? <path class="trend-line" d={d} pathLength={1} /> : null}
         {p.points.map((pt, i) => (
           <g key={pt.label}>
-            <title>{`${pt.label}: ${pt.shown}`}</title>
-            <circle class="trend-dot" cx={x(i)} cy={y(pt.value)} r={n > 40 ? 2.5 : 4} />
+            <circle class={i === s.active ? 'trend-dot on' : 'trend-dot'} cx={x(i)} cy={y(pt.value)} r={i === s.active ? 6 : n > 40 ? 2.5 : 4} />
             {(i === peak || i === n - 1) && pt.value > 0 ? <text x={x(i)} y={y(pt.value) - 9} text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{pt.shown}</text> : null}
             {(i % every === 0 && n - 1 - i >= Math.ceil(every / 2)) || i === n - 1 ? <text class="tick" x={x(i)} y={h - 6} text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{pt.label}</text> : null}
           </g>
         ))}
       </svg>
+      <Tip at={act && s.active !== null ? { x: (100 * x(s.active)) / w, y: (100 * y(act.value)) / h, text: tipText(act) } : null} />
+      </ScrubArea>
       <ChartTable caption={p.title} head={p.head} rows={p.points} />
     </figure>
   );
@@ -191,12 +220,16 @@ export function Trend(p: { title: string; head: [string, string]; points: Point[
 /** Day squares, one row per week (Sunday to Saturday); a day with usage in full shade, without usage in background shade. */
 export function DayCalendar(p: { title: string; head: [string, string]; weekdays: string[]; days: { label: string; weekday: number; active: boolean; shown: string }[] }) {
   const first = p.days[0]?.weekday ?? 0;
+  const t = useCellTip();
   return (
     <figure aria-label={p.title}>
+      <div class="tip-host">
       <div class="day-cal" aria-hidden="true">
         {p.weekdays.map((w) => <span key={`h${w}`} class="dc-head">{w}</span>)}
         {Array.from({ length: first }, (_, i) => <span key={`pad${i}`} class="dc-pad" />)}
-        {p.days.map((d) => <span key={d.label} class="dc-day" data-on={d.active ? 'true' : 'false'} title={`${d.label}: ${d.shown}`} />)}
+        {p.days.map((d) => <span key={d.label} class="dc-day" data-on={d.active ? 'true' : 'false'} {...t.on(`${d.label}: ${d.shown}`)} />)}
+      </div>
+      <Tip at={t.at} />
       </div>
       <ChartTable caption={p.title} head={p.head} rows={p.days.map((d) => ({ label: d.label, value: d.active ? 1 : 0, shown: d.shown }))} />
     </figure>
@@ -230,16 +263,20 @@ const STACK_COLORS = ['var(--data-1)', 'var(--data-2)', 'var(--data-3)', 'var(--
  * never the size order; the legend writes the names and the table holds the values.
  */
 export function StackRows(p: { title: string; names: string[]; rows: { label: string; parts: { value: number; shown: string }[] }[]; head: [string, string] }) {
+  const t = useCellTip();
   return (
     <figure aria-label={p.title}>
       <ul class="split-legend" aria-hidden="true">{p.names.map((n, i) => <li key={n} style={{ '--c': STACK_COLORS[i] }}><i />{n}</li>)}</ul>
+      <div class="tip-host">
       <div class="stack-rows" aria-hidden="true">
         {p.rows.map((r) => (
           <div key={r.label} class="stack-row">
             <span class="muted small">{r.label}</span>
-            <div class="split">{r.parts.map((x, i) => (x.value > 0 ? <span key={i} title={`${p.names[i]}: ${x.shown}`} style={{ '--w': `${x.value}%`, '--c': STACK_COLORS[i] }} /> : null))}</div>
+            <div class="split">{r.parts.map((x, i) => (x.value > 0 ? <span key={i} style={{ '--w': `${x.value}%`, '--c': STACK_COLORS[i] }} {...t.on(`${r.label} · ${p.names[i]}: ${x.shown}`)} /> : null))}</div>
           </div>
         ))}
+      </div>
+      <Tip at={t.at} />
       </div>
       <ChartTable caption={p.title} head={p.head} rows={p.rows.flatMap((r) => r.parts.map((x, i) => ({ label: `${r.label} · ${p.names[i]}`, value: x.value, shown: x.shown })))} />
     </figure>

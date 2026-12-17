@@ -16,6 +16,8 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 - New setting in `/claudin config`: detail per conversation. The AI notes up to 3 repeated requests and 3 rules per conversation by default; choose 5 or 10 to note more. It uses more tokens, the question shows the estimate first, and the next run reads the period again with the new limit. The blocks of repeated requests and rules say the limit and where to change it.
 - The plan limit block shows the current 5-hour session and the current week as two bars, each with when it resets, and the time the limit was read. It shows in any project, since the limit is the account's. The line charts of the limit on past days are gone: the limit is only known on the days a report ran, so the line drew a curve that did not happen.
 - Kind of work now shows every kind with some usage, one bar each. Before, it showed only the 4 largest, so the shares did not add up to 100%.
+- Every point of every chart now shows its value: hover anywhere over a line or bar chart (or tap on a phone) and the nearest day lights up with its value; on the keyboard, the arrows move along the points. Before, only the last and highest points had a number.
+- Risky requests say "once" instead of "1 times", and when the same kind shows up in two projects each line says which project.
 
 ## 1.0.1 (2026-12-16)
 

@@ -279,6 +279,55 @@ describe('AI blocks', () => {
     expect(o.problems).toEqual([]);
     await o.close();
   }, 20_000);
+  test('every point shows its value on hover and with the arrows, not only the last one', async () => {
+    const o = await open(writeReport(dir, 'long-history'), 'evolution');
+    await o.page.waitForSelector('main .chart-scrub');
+    const area = o.page.locator('main .chart-scrub').first();
+    await area.scrollIntoViewIfNeeded();
+    const box = (await area.boundingBox())!;
+    await o.page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+    await expect.poll(() => o.page.locator('.chart-tip').count()).toBe(1);
+    expect(await o.page.locator('.chart-tip').innerText()).toMatch(/^\d{2}\/\d{2}: .+/);
+    await o.page.mouse.move(0, 0);
+    await expect.poll(() => o.page.locator('.chart-tip').count()).toBe(0);
+    // Keyboard: focus starts on the last point; the arrow goes back one.
+    await area.focus();
+    const last = await o.page.locator('.chart-tip').innerText();
+    await o.page.keyboard.press('ArrowLeft');
+    expect(await o.page.locator('.chart-tip').innerText()).not.toBe(last);
+    expect(await o.page.locator('.chart-tip-live').first().innerText()).toBe(await o.page.locator('.chart-tip').innerText());
+    // Bars too.
+    await o.page.evaluate(() => { location.hash = 'spend'; });
+    const bars = o.page.locator('main svg .bar').first().locator('xpath=ancestor::div[contains(@class,"chart-scrub")][1]');
+    await bars.scrollIntoViewIfNeeded();
+    await bars.hover({ position: { x: 20, y: 60 } });
+    await expect.poll(() => o.page.locator('.chart-tip').count()).toBe(1);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  }, 20_000);
+  test('risky requests: "uma vez" for one, and the project name when the same kind is in two projects', async () => {
+    const file = writeReport(dir, 'full', (b) => {
+      // A second, made-up project, so the same kind shows up in two.
+      for (const per of b.periods) per.projects.push({ ...per.projects[0]!, id: 'beef0001', name: 'loja-inventada' });
+      const ids = b.periods[0]!.projects.map((x) => x.id);
+      for (const a of b.ai.analyses) {
+        if (a.id !== 'i9') continue;
+        a.state = 'ready';
+        a.items = [
+          { code: null, label: 'pedir para apagar', detail: null, values: { count: 1, project: ids[0]! }, returned: false },
+          { code: null, label: 'pedir para apagar', detail: null, values: { count: 3, project: ids[1]! }, returned: false },
+        ];
+      }
+    });
+    const o = await open(file, 'safety');
+    await o.page.waitForFunction(() => document.querySelector('#ai-i9') !== null);
+    const rows = await o.page.locator('#ai-i9 .ai-item').allInnerTexts();
+    expect(rows[0]).toMatch(/^uma vez: pedir para apagar · \S+/);
+    expect(rows[1]).toMatch(/^3 vezes: pedir para apagar · loja-inventada/);
+    expect(rows[0]).not.toBe(rows[1]);
+    expect(rows.join()).not.toContain('1 vezes');
+    await o.close();
+  }, 20_000);
   test('plan limit: the session and the week as they are now, when they were read, and no history line', async () => {
     const o = await open(writeReport(dir, 'full'), 'spend');
     await o.page.waitForFunction(() => document.querySelector('#spend-plan') !== null);
