@@ -41,6 +41,7 @@ import type { ProjectsRead } from '../io/projects-read';
 import { deliveryTotals, projectReports, sessionsByGroup } from '../metrics/projects';
 import { callCost, PRICES_VERIFIED_AT } from '../pricing/cost';
 import { periodReport, isoOf } from '../report/bundle';
+import type { DayRange } from '../report/compare';
 import type { Scope } from '../model/scope';
 import { GLOBAL, inScope, projectScope, scopeInfo } from '../model/scope';
 import { resolveProject } from '../io/project-root';
@@ -136,6 +137,8 @@ interface RunState {
   inlineAi: boolean;
   /** `/claudin period …` (or a custom period in dev): the AI question always shows (D38). */
   customPeriod: boolean;
+  /** D40: `/claudin compare …`, the two periods asked for. */
+  compare: { a: DayRange; b: DayRange } | null;
 }
 
 /** Read in progress in this load of the mod. Goes back to null when the mod reloads. */
@@ -162,6 +165,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     expectScreen(input.isInteractive);
     if (cmd.kind === 'ai' && cmd.action === 'delete') return { text: await aiCommand($, paths, settings, cmd.action, cmd.analysis, M, clockNow), bundle: null };
     if (cmd.kind === 'bad-period') return { text: M['summary.badPeriod'], bundle: null };
+    if (cmd.kind === 'bad-compare') return { text: M['summary.badCompare'], bundle: null };
     if (cmd.kind === 'config') {
       const line = currentSettingsLine(settings, locale);
       if (!canAsk) return { text: `${line}\n${M['config.nonInteractive']}`, bundle: null };
@@ -194,6 +198,9 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
       const w = dayRangeWindow(cmd.from, cmd.to, offsetAt);
       if (!w) return { text: M['summary.badPeriod'], bundle: null };
       periods.push({ id: 'custom', window: w });
+    } else if (cmd.kind === 'compare') {
+      // D40: a period that starts after today has nothing to compare.
+      if (cmd.b.from > localDayOf(now, offsetAt)) return { text: M['summary.badCompare'], bundle: null };
     } else if (dev.customFrom !== undefined && dev.customTo !== undefined) {
       periods.push({ id: 'custom', window: { from: dev.customFrom, to: dev.customTo } });
     }
@@ -210,7 +217,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (files.length === 0) return { text: prefix + M['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true, interactive: input.isInteractive, inlineAi: !input.isInteractive || dev.runAll === true, customPeriod: periods.some((p) => p.id === 'custom') };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true, interactive: input.isInteractive, inlineAi: !input.isInteractive || dev.runAll === true, customPeriod: periods.some((p) => p.id === 'custom'), compare: cmd.kind === 'compare' ? { a: cmd.a, b: cmd.b } : null };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
@@ -500,6 +507,7 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
   const today = localDayOf(state.now, state.offsetAt);
   const scopeId = state.scope.kind === 'project' ? state.scope.id : null;
   bundle.days = scopeId === null ? days : days.map((d) => ({ ...d, byProject: d.byProject.filter((p) => p.projectId === scopeId) }));
+  if (state.compare) bundle.compare = { custom: state.compare };
   bundle.actionsLog = actionsLog.done.map((m) => {
     const def = CATALOG.find((a) => a.id === m.id);
     return { ...m, comparison: def ? compareAround(days, def.indicator, m.markedDoneOn, today) : { state: 'early' as const, daysLeft: 7 } };

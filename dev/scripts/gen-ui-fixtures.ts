@@ -73,6 +73,8 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
     syncing,
     red: await bundleOf('unsafe', { plan: true }),
     'long-history': await bundleOf('ninety-days', { plan: true }),
+    // D40: the report after `/claudin compare 2026-10 2026-11`, over 90 made-up days.
+    compare: await bundleOf('ninety-days', { plan: true, extra: { args: 'global compare 2026-10 2026-11' } }),
     projects: await bundleOf('projects', { plan: true }),
     anonymous: await bundleOf('ai-prompts', { ai: 'granted', plan: true, extra: { args: 'anon' } }),
     'ai-loading': loading,

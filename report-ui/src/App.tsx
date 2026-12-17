@@ -20,6 +20,7 @@ import { Performance } from './sections/Performance';
 import { Safety } from './sections/Safety';
 import { Asks } from './sections/Asks';
 import { Evolution } from './sections/Evolution';
+import { Compare } from './sections/Compare';
 import { ClaudeSays } from './sections/ClaudeSays';
 import { useTexts as useContextTexts } from './context';
 import { Banner } from './components/basics';
@@ -28,7 +29,7 @@ import type { PeriodReport } from './data';
 
 const NAV: Record<SectionId, MessageId> = {
   home: 'ui.nav.home', spend: 'ui.nav.spend', performance: 'ui.nav.performance', safety: 'ui.nav.safety', asks: 'ui.nav.asks',
-  evolution: 'ui.nav.evolution', actions: 'ui.nav.actions', claude: 'ui.nav.claude', glossary: 'ui.nav.glossary', about: 'ui.nav.about',
+  evolution: 'ui.nav.evolution', compare: 'ui.nav.compare', actions: 'ui.nav.actions', claude: 'ui.nav.claude', glossary: 'ui.nav.glossary', about: 'ui.nav.about',
 };
 const PILLAR_OF: Partial<Record<SectionId, Pillar>> = { spend: 'spend', performance: 'performance', safety: 'safety' };
 
@@ -36,7 +37,11 @@ export function App({ b }: { b: ReportBundle }) {
   const T = useMemo(() => textsFor(b.locale), [b.locale]);
   const periods = b.periods.map((p) => p.id);
   const projects = (periodOf(b, b.defaultPeriod)?.projects ?? []).map((p) => p.id);
-  const read = () => parseRoute(location.hash, { period: b.defaultPeriod, periods, projects });
+  // D40: after /claudin compare the page opens on the comparison asked for.
+  const read = () => {
+    const r = parseRoute(location.hash, { period: b.defaultPeriod, periods, projects });
+    return location.hash === '' && b.compare?.custom ? { ...r, section: 'compare' as const } : r;
+  };
   const [route, setRoute] = useState<Route>(read);
   const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
   const printing = usePrinting();
@@ -119,6 +124,7 @@ function Section(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
     case 'safety': return <Safety b={p.b} period={p.period} route={p.route} />;
     case 'asks': return <Asks b={p.b} period={p.period} />;
     case 'evolution': return <Evolution b={p.b} route={p.route} />;
+    case 'compare': return <Compare b={p.b} route={p.route} />;
     case 'actions': return <Actions b={p.b} period={p.period} anchor={p.route.anchor} />;
     case 'claude': return <ClaudeSays b={p.b} />;
     case 'glossary': return <Glossary />;

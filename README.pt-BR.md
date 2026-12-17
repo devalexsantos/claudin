@@ -159,6 +159,7 @@ Pronto. Seus tokens agradecem. Em silêncio. Em porcentagem.
 | `/claudin` | relatório do projeto da pasta onde você abriu o Claude, dos últimos 7 e 30 dias |
 | `/claudin global` | relatório de todos os projetos juntos |
 | `/claudin period 2026-12-01 2026-12-15` | acrescenta um período que você escolhe |
+| `/claudin compare 2026-10 2026-11` | compara dois meses, dois dias ou dois intervalos de datas, do mesmo projeto ou de todos os projetos; o relatório abre na aba Comparar |
 | `/claudin done 1` | marca a ação 1 como feita; o relatório passa a medir a economia alcançada |
 | `/claudin anon` | grava uma versão sem os nomes dos projetos, para mostrar a alguém |
 | `/claudin config` | idioma, abrir a página sozinho, escopo e período padrão, análises com IA |

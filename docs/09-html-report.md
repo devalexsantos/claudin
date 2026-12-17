@@ -226,9 +226,9 @@ Fixed band at the top: "This was written by your Claude, reading only what you t
 
 Without consent, the section appears in the menu and explains in two lines what it would show and how to turn it on.
 
-### 4.13 Compare (D40, planned)
+### 4.13 Compare (D40)
 
-**Decided 2026-12-17, not built.** A tab that answers "am I saving more than before?" by putting two periods of **the same scope** side by side. Never two different projects: they do different work, and the comparison would mislead.
+**Decided and built 2026-12-17.** A tab that answers "am I saving more than before?" by putting two periods of **the same scope** side by side. Never two different projects: they do different work, and the comparison would mislead.
 
 **Where.** A new tab in the menu, "Compare" / "Comparar", between Over time and Actions. Route `#compare`, with the period and project in the `#` as in the other tabs.
 
@@ -243,9 +243,9 @@ Without consent, the section appears in the menu and explains in two lines what 
    - `/claudin compare 2026-11-01 2026-11-15 2026-11-16 2026-11-30`: two ranges of dates, inclusive;
    - `global` in front, as with `period`, for all projects.
 
-   The report opens on the Compare tab with this comparison selected, next to the ready ones. Like a custom period, it lasts until the next plain `/claudin`. A range that starts in the future, a range with no day in the daily record, or an end before the start gets the command's help, with no report. Any length is accepted, a single day included. The two ranges may have different lengths and may touch; they cannot overlap.
+   The report opens on the Compare tab with this comparison selected, next to the ready ones. Like a custom period, it lasts until the next plain `/claudin`. Any length is accepted, a single day included; the two ranges may have different lengths and may touch. The command's usage line, with no report, answers dates it does not understand, a range that ends before it starts, two ranges that overlap, and a second range that starts after today. A range that reaches past today counts only up to today.
 
-**Where the numbers come from.** Only the daily record (`store/days.ts`, up to 400 days, per day and per project). It holds the days `/claudin` measured while Claude still kept the conversation, so it may have gaps: Claude deletes conversations after `cleanupPeriodDays` (30 by default), and a day deleted before any run is not there. Each side says how many work days it has, and the tab says when part of a range has no record ("No record for 12 of these 30 days.").
+**Where the numbers come from.** Only the daily record (`store/days.ts`, up to 400 days, per day and per project). A day with no conversation has no record, so a missing day inside the record means no use. Days before the first day this machine ever measured are not known: Claude deletes conversations after `cleanupPeriodDays` (30 by default), and the tab says so ("No record for 12 of these 30 days."). A gap in the middle of the record (no run for more than 30 days) reads as no use; the record cannot tell the two apart.
 
 **What it shows.** One row per indicator, "before → after" and the change, in this order and, within each group, from the largest change to the smallest:
 
@@ -258,11 +258,11 @@ Without consent, the section appears in the menu and explains in two lines what 
 | Savings | Requests per work day | `userPrompts`, work days | number |
 | Pace | Work time per work day | `activeMinutes` | minutes |
 | Pace | Time waiting per work day | `waitingMinutes` | minutes |
-| Pace | Deliveries per work week | `deliveries` | number |
+| Pace | Deliveries per work day | `deliveries` | number |
 | Pace | Commands that failed | `toolFailures ÷ toolResults` | share |
-| Safety | Publishes without checking | `publishesWithoutCheck` | count |
-| Safety | Hard-to-undo actions with confirmations off | `highImpact[].inUnattendedMode` | count |
-| Safety | Edits to sensitive files | `sensitiveFileEdits` | count |
+| Safety | Publishes without checking | `publishesWithoutCheck` | count, whole period |
+| Safety | Hard-to-undo actions in the no-ask mode | `highImpact[].inUnattendedMode` | count, whole period |
+| Safety | Changes to sensitive files | `sensitiveFileEdits` | count, whole period |
 
 Shares use the same definitions as "Where it went" (section 4.2), so the numbers agree with the rest of the report. A work day is a day with at least one request to the AI in the scope. The safety snapshot (broad rules, guards, likely keys) is left out: it is taken only on days `/claudin` ran, and it belongs to the machine, not to a period.
 
@@ -278,9 +278,9 @@ Shares use the same definitions as "Where it went" (section 4.2), so the numbers
 
 **Out of it.** AI analyses (labels last 90 days and depend on each reading); the plan limit (known only on days the report ran); dollars (D36); any comparison between projects.
 
-**Bundle.** `compare: { ready: Comparison[]; custom: Comparison | null }`, where `Comparison = { id: '1d' | '7d' | '30d' | 'custom'; a: Side; b: Side; byScope: { projectId: string | null; fewA: boolean; fewB: boolean; rows: CompareRow[]; actionsDone: { actionId: string; day: string }[] }[] }`, `Side = { from: string; to: string; days: number; workDays: number; recordedDays: number; requests: number; includesToday: boolean }` and `CompareRow = { id: string; group: 'savings' | 'pace' | 'safety'; unit: 'tokens' | 'share' | 'minutes' | 'count'; a: number | null; b: number | null; change: number | null }`. `projectId: null` is the total; in a one-project report there is only that project. Built by a pure function, `report/compare.ts`, from the daily records; `app/` only reads them. In anonymous mode the tab stays (it has no content), with project names hidden as everywhere else.
+**Where it is computed.** Like Over time, by a pure core function, `report/compare.ts` (`comparePeriods`, `readyRanges`, `compareRanges`), that the page calls on `days` and `actionsLog`, which the bundle already carries. The bundle only gains `compare?: { custom: { a: DayRange; b: DayRange } | null }`, present after `/claudin compare`. The page computes no number of its own: it picks the comparison and the project and shows what the function returns. The conversation summary uses the same function for its line (`summary.compare`), and `report/compare-text.ts` holds the words both share. In anonymous mode the tab stays (it has no content). Above 10 times, a change is written in words ("went up more than 10 times") instead of a percentage nobody can read.
 
-**Texts.** New keys in `en.ts` and `pt-BR.ts` (`ui.compare.*`, `summary.compare`), the tab's name in the menu, and the command in the help and the README. "Work day" is already in the glossary. The summary in the conversation after `/claudin compare` has one line with the headline and the report path, nothing else.
+**Texts.** New keys in `en.ts` and `pt-BR.ts` (`ui.compare.*`, `compare.*`, `summary.compare`, `summary.badCompare`), the tab's name in the menu, and the command in the help and the README. "Work day" is already in the glossary. The summary in the conversation after `/claudin compare` has one line with the headline and the report path, nothing else.
 
 **Tests.**
 - Unit, `report/compare.ts`: ready ranges (today/yesterday, 7 and 30 days) at the edges of a day and of a month; per-work-day normalization; shares equal to "Where it went" for the same days; the few-use warning at its edges (2 and 3 work days, 19 and 20 requests); no use on one side; a share with a zero base; today under way; gaps in the record; unpriced days; actions done in between; the order of the rows; never a row whose scope differs between the two sides.
@@ -356,7 +356,7 @@ Removed when ClaudIn went free and open source; see `docs/15-open-source.md`. Th
 | :- | :- |
 | Code | React with TypeScript, in `report-ui/src/` |
 | Bundling | Vite, output in **one** HTML file with JavaScript and CSS inlined and minified |
-| Size | template up to 250 KB. To fit, use Preact with the compatibility layer instead of React (a one-line change in the Vite config; the component code does not change). If an incompatibility shows up, go back to React and record the new size |
+| Size | template up to 250 KB. The page's copy of the catalog leaves out the texts only the conversation and the terminal panel use (`report-ui/page-catalog.ts`; a test checks the page names none of them). To fit, use Preact with the compatibility layer instead of React (a one-line change in the Vite config; the component code does not change). If an incompatibility shows up, go back to React and record the new size |
 | Style | our own CSS with variables; no runtime CSS framework |
 | State | in memory and in the address. No `localStorage`, no `sessionStorage`, no cookies |
 | Data | read once from `<script type="application/json" id="claudin-data">` |

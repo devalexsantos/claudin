@@ -17,6 +17,7 @@ import type { SelectedAction } from '../scale/actions/select';
 import type { Comparison, DayRecord } from '../store/days';
 import type { Billing } from '../metrics/billing';
 import type { Savings } from './savings';
+import type { DayRange } from './compare';
 
 /** `costPerDelivery`: G8, with 5 deliveries or more in the period (M5). */
 export type FullSpend = SpendMetrics & SpendDetails & { costPerDelivery: number | null; tokensPerDelivery: number | null };
@@ -69,6 +70,8 @@ export interface ReportBundle {
   days: DayRecord[];
   /** Actions marked as done and the before and after of each one (docs/05, section 6). */
   actionsLog: { id: string; markedDoneOn: string; comparison: Comparison }[];
+  /** D40: the two periods asked for with `/claudin compare`; the ready comparisons come from `days`. Absent in an old bundle. */
+  compare?: { custom: { a: DayRange; b: DayRange } | null };
   /** AI analyses (docs/12, section 11). Without consent: state 'off', nothing written by the AI. */
   ai: AiBundle;
   diagnostics: Diagnostics;

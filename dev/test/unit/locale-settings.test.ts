@@ -35,7 +35,7 @@ describe('catalogs (docs/14, section 3.2)', () => {
   });
 
   test('every command quoted in the texts is in English', () => {
-    const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done', 'ai', 'hide']);
+    const allowed = new Set(['global', 'project', 'period', 'config', 'help', 'anon', 'done', 'ai', 'hide', 'compare']);
     for (const [k, v] of [...Object.entries(EN), ...Object.entries(PT_BR)]) {
       for (const m of v.matchAll(/\/claudin(?: ([a-z]+))?/g)) {
         if (m[1] !== undefined && !allowed.has(m[1])) {
@@ -44,7 +44,7 @@ describe('catalogs (docs/14, section 3.2)', () => {
         }
       }
     }
-    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD] | anon | done <n> | ai on|off|delete | hide <code> | config | help');
+    expect(ARGUMENT_HINT).toBe('[global|project] [period YYYY-MM-DD YYYY-MM-DD | compare <from> <to>] | anon | done <n> | ai on|off|delete | hide <code> | config | help');
   });
 });
 

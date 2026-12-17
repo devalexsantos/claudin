@@ -4,6 +4,8 @@ import { weekWindow } from '../metrics/billing';
 import { messagesFor } from './messages/index';
 import type { ReportBundle } from './bundle';
 import { actionTitle } from './text';
+import { comparePeriods } from './compare';
+import { rangeText, tokensChangeText } from './compare-text';
 
 export const SUMMARY_MAX_CHARS = 400;
 
@@ -36,6 +38,12 @@ export function reportSummary(b: ReportBundle, opened: boolean, reportPath: stri
     } else {
       lines.push(p.id === '7d' && week ? fill(M['summary.period.planWeek'], { ...values, pct: Math.round(week.usedPct) }) : fill(M['summary.period'], values));
     }
+  }
+  // D40: after /claudin compare, one line with the headline of the comparison.
+  const custom = b.compare?.custom ?? null;
+  if (custom) {
+    const c = comparePeriods({ id: 'custom', days: b.days, a: custom.a, b: custom.b, projectId: null, today: localDayOfIso(b.generatedAt, off), marks: b.actionsLog });
+    lines.splice(lines.length > 0 ? 1 : 0, 0, fill(M['summary.compare'], { a: rangeText(M, custom.a, L), b: rangeText(M, { from: custom.b.from, to: c.b.to }, L), change: tokensChangeText(M, c.headline, L) }));
   }
   const main = b.periods.find((p) => p.id === b.defaultPeriod) ?? p7;
   if (main) {

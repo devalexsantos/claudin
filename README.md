@@ -159,6 +159,7 @@ That was it. Your tokens will thank you. Quietly. In percentages.
 | `/claudin` | report for the project of the folder where you opened Claude, last 7 and 30 days |
 | `/claudin global` | report for all projects together |
 | `/claudin period 2026-12-01 2026-12-15` | adds a period you choose |
+| `/claudin compare 2026-10 2026-11` | compares two months, two days or two ranges of dates, for the same project or all projects; the report opens on the Compare tab |
 | `/claudin done 1` | marks action 1 as done; the report starts measuring the savings achieved |
 | `/claudin anon` | saves a version without project names, to show someone |
 | `/claudin config` | language, opening the page by itself, default scope and period, AI analyses |

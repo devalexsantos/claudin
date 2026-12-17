@@ -1,6 +1,6 @@
 // Address (docs/09, section 3): section, period and project live in the `#`, nothing in the browser.
 // `#inicio?p=30d&proj=ab12`. An unknown value falls back to the default, without error.
-export const SECTIONS = ['home', 'spend', 'performance', 'safety', 'asks', 'evolution', 'actions', 'claude', 'glossary', 'about'] as const;
+export const SECTIONS = ['home', 'spend', 'performance', 'safety', 'asks', 'evolution', 'compare', 'actions', 'claude', 'glossary', 'about'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
 export interface Route {

@@ -13,6 +13,8 @@ import { reportHtml } from '../../../plugins/claudin/src/report/html';
 import type { ReportBundle } from '../../../plugins/claudin/src/report/bundle';
 import { PT_BR } from '../../../plugins/claudin/src/report/messages/pt-BR';
 import { SECTIONS } from '../../../report-ui/src/route';
+import { comparePeriods, readyRanges } from '../../../plugins/claudin/src/report/compare';
+import { tokensChangeText } from '../../../plugins/claudin/src/report/compare-text';
 
 const FIX = fileURLToPath(new URL('../../../report-ui/fixtures/', import.meta.url));
 const SRC = fileURLToPath(new URL('../../../report-ui/src/', import.meta.url));
@@ -546,3 +548,57 @@ describe('M10 sections', () => {
   });
 });
 
+describe('Compare (D40)', () => {
+  test('after /claudin compare the page opens on the comparison asked for; the headline is the core\'s', async () => {
+    const b = load('compare');
+    const c = comparePeriods({ id: 'custom', days: b.days, a: b.compare!.custom!.a, b: b.compare!.custom!.b, projectId: null, today: '2026-12-14', marks: b.actionsLog });
+    const o = await open(writeReport(dir, 'compare'));
+    await o.page.waitForSelector('.compare-headline');
+    expect(await o.page.locator('main h1').innerText()).toBe(PT_BR['ui.compare.title']);
+    expect(await o.page.locator('.nav a[aria-current="page"]').innerText()).toContain(PT_BR['ui.nav.compare']);
+    expect(await o.page.locator('.compare-headline').innerText()).toContain(tokensChangeText(PT_BR, c.headline, 'pt-BR'));
+    expect(await o.page.locator('.segmented.wrap button').allInnerTexts()).toEqual(['01/10 a 31/10 × 01/11 a 30/11', PT_BR['ui.compare.choice.1d'], PT_BR['ui.compare.choice.7d'], PT_BR['ui.compare.choice.30d']]);
+    expect(await o.page.locator('.compare-table tbody tr').count()).toBe(12);
+    // Words beside every change: never color or an arrow alone.
+    for (const t of await o.page.locator('.compare-change').allInnerTexts()) expect(t).toMatch(/caiu|subiu|igual|—/);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  });
+
+  test('today × yesterday: one day each, the few-use warning, today under way; 7 days: the action marked in between', async () => {
+    const o = await open(writeReport(dir, 'compare'), 'compare');
+    await o.page.getByRole('button', { name: PT_BR['ui.compare.choice.1d'] }).click();
+    await o.page.waitForSelector('.compare-side .banner');
+    expect(await o.page.locator('.compare-side-range').allInnerTexts()).toEqual(['13/12', '14/12']);
+    expect(await o.page.locator('.compare-side').filter({ hasText: PT_BR['ui.compare.few'] }).count()).toBe(2);
+    expect(await o.page.locator('.compare-side').nth(1).innerText()).toContain(PT_BR['ui.compare.today']);
+    expect(await o.page.locator('.compare-side').nth(0).innerText()).not.toContain(PT_BR['ui.compare.today']);
+    expect(await o.page.locator('.compare-table tbody tr').count()).toBe(12);
+    await o.page.getByRole('button', { name: PT_BR['ui.compare.choice.7d'] }).click();
+    await o.page.waitForSelector('.compare-actions');
+    expect(await o.page.locator('.compare-actions').innerText()).toContain('04/12');
+    expect(await o.page.locator('.compare-actions').innerText()).not.toMatch(/porque|por causa/);
+    await o.close();
+  });
+
+  test('a period with no use shows "sem uso" and no number; days before the record are counted as unknown', async () => {
+    const first = readyRanges('2026-12-14')[2]!;
+    const o = await open(writeReport(dir, 'compare', (x) => { x.compare = { custom: { a: { from: '2026-08-01', to: '2026-08-31' }, b: first.b } }; }), 'compare');
+    await o.page.waitForSelector('.compare-headline');
+    expect(await o.page.locator('.compare-headline').innerText()).toBe(PT_BR['ui.compare.headline.none']);
+    expect(await o.page.locator('.compare-side').nth(0).innerText()).toContain(PT_BR['ui.compare.noUse']);
+    expect(await o.page.locator('.compare-side').nth(0).innerText()).toContain('Sem registro de 31 destes 31 dias.');
+    expect(await o.page.locator('.compare-table tbody tr td:nth-child(2)').allInnerTexts()).toEqual(Array(12).fill(PT_BR['ui.compare.noUseCell']));
+    await o.close();
+  });
+
+  test('a normal report opens on Home, and the tab still offers the ready comparisons', async () => {
+    const o = await open(writeReport(dir, 'long-history'));
+    expect(await o.page.locator('main h1').innerText()).not.toBe(PT_BR['ui.compare.title']);
+    await o.page.evaluate(() => { location.hash = 'compare'; });
+    await o.page.waitForSelector('.compare-headline');
+    expect(await o.page.locator('.segmented.wrap button').count()).toBe(3);
+    expect(await o.page.locator('.segmented.wrap button[aria-pressed="true"]').innerText()).toBe(PT_BR['ui.compare.choice.7d']);
+    await o.close();
+  });
+});

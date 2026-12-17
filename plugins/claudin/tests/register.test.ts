@@ -47,6 +47,22 @@ test('/claudin with the single history: summary with the numbers, report and bun
   expect(full.periods.map((p) => ({ id: p.id, calls: p.calls, sessions: p.sessions, costUsd: p.spend.costUsd.total, ratings: p.ratings, actions: p.actions }))).toEqual(SINGLE_PARITY);
 });
 
+test('/claudin compare (D40): the report carries the two periods and the summary has the comparison line', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  const r = await $.command.run(run('global compare 2026-12-13 2026-12-14'));
+  expect(r.text).toContain('13/12 × 14/12: tokens por dia de trabalho');
+  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { compare?: unknown };
+  expect(last.compare).toEqual({ custom: { a: { from: '2026-12-13', to: '2026-12-13' }, b: { from: '2026-12-14', to: '2026-12-14' } } });
+  expect(disk.writes.has(`${HOME}/.claudin/report.html`)).toBe(true);
+  const bad = await $.command.run(run('global compare 2026-12-15 2026-12-16'));
+  expect(bad.text).toContain('Não entendi os períodos');
+  const plain = await $.command.run(run());
+  expect((JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { compare?: unknown }).compare).toBeUndefined();
+  expect(plain.text).not.toContain('tokens por dia de trabalho');
+});
+
 test('no conversations: friendly sentence and nothing written', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
