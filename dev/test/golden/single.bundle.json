@@ -8,6 +8,7 @@
       "labeled": 0,
       "pending": 0
     },
+    "perConversation": 3,
     "progress": null,
     "state": "off",
     "tier": "fast",

@@ -18,7 +18,9 @@ const NAME_FIELDS = new Set(['name', 'program', 'model', 'id', 'kind', 'type', '
 const MAX_NAME = 120;
 const MAX_TEXT = 600;
 /** Fields that may be long on purpose: the text of an AI analysis (`docs/12`, section 5; `TEXT_LIMITS.week`). */
-const LONG_FIELDS: ReadonlyMap<string, number> = new Map([['body', TEXT_LIMITS.week]]);
+// `copyText` (I8): every rule joined in one sentence to paste (D39); with 600 the block left once there were 4 rules.
+export const COPY_TEXT_MAX = 4000;
+const LONG_FIELDS: ReadonlyMap<string, number> = new Map([['body', TEXT_LIMITS.week], ['copyText', COPY_TEXT_MAX]]);
 
 export function checkOutput(value: unknown): void {
   const walk = (v: unknown, key: string): void => {

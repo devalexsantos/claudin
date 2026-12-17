@@ -22,17 +22,24 @@ import { deleteAi, showHiddenAgain } from './ai-commands';
 import { loadHidden, loadUsage } from '../io/ai-files';
 import { monthUsage } from '../ai/usage';
 import type { AiAnalysisId } from '../ai/types';
-import { AI_ANALYSES, isAiAnalysisId } from '../ai/types';
+import type { PerConversation } from '../ai/types';
+import { AI_ANALYSES, DEFAULT_PER_CONVERSATION, PER_CONVERSATION_OPTIONS, isAiAnalysisId, isPerConversation } from '../ai/types';
 import { formatInt, formatTokens, formatUsd } from '../util/format';
 import { loadDays } from '../io/days-files';
 import { billingOf } from '../metrics/billing';
 
 export const PANEL_ID = 'claudin-panel';
 
+/** "up to 5 repeated requests and 5 rules", with "(default)" on 3 (D39). */
+function detailLabel(M: ReturnType<typeof messagesFor>, n: PerConversation): string {
+  const text = fill(M['config.aiDetailValue'], { n });
+  return n === DEFAULT_PER_CONVERSATION ? `${text} ${M['config.default']}` : text;
+}
+
 /** How each stored choice reads in the settings (D38). */
 const CHOICE_LABEL = { ask: 'config.aiAsk', always: 'config.aiAlways', never: 'config.aiNever' } as const;
 
-type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
+type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiDetail' | 'aiTypes' | 'aiDelete';
 
 interface PanelState {
   mode: 'setup' | 'config' | 'question';
@@ -95,7 +102,7 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   // D34: without reading the limit here, the way of paying comes from the last limit stored in the daily record.
   const plan = billingOf(null, await loadDays($, paths), new Date(now).toISOString().slice(0, 10)).kind === 'plan';
   panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, tokens: usage.inputTokens + usage.outputTokens, calls: usage.calls, plan }, question: null };
-  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
+  const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 17);
   if (!ok) panel = null;
   return ok;
 }
@@ -237,6 +244,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       { value: 'defaultPeriod', label: fill(M['config.defaultPeriod'], { value: s.defaultPeriod === '7d' ? M['config.period7'] : M['config.period30'] }) },
       { value: 'ai', label: fill(M['config.ai'], { value: M[CHOICE_LABEL[s.ai.choice]] }) },
       { value: 'aiTier', label: fill(M['config.aiTier'], { value: s.ai.tier === 'balanced' ? M['config.tierBalanced'] : M['config.tierFast'] }) },
+      { value: 'aiDetail', label: fill(M['config.aiDetail'], { value: detailLabel(M, s.ai.perConversation) }) },
       { value: 'aiTypes', label: M['config.aiTypes'] },
       { value: 'aiShowHidden', label: fill(M['config.aiShowHidden'], { count: p.hiddenCount }) },
       { value: 'aiDelete', label: M['config.aiDelete'] },
@@ -245,7 +253,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
     body = pick('setting', items, 'language', (v: string) => {
       if (v === 'close') { void close($); return; }
       if (v === 'aiShowHidden') { void showHiddenAgain($, p.paths).then(() => { p.hiddenCount = 0; void $.ui.toast(M['config.saved']); $.ui.invalidate('ui.render'); }); return; }
-      if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
+      if (v === 'language' || v === 'openReport' || v === 'defaultScope' || v === 'defaultPeriod' || v === 'ai' || v === 'aiTier' || v === 'aiDetail' || v === 'aiTypes' || v === 'aiDelete') { p.view = v; $.ui.invalidate('ui.render'); }
     });
     // D36: the month's usage in tokens for everyone.
     const month = fill(M['config.aiMonth'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) });
@@ -259,6 +267,14 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
     body = pick('aiTier', [{ value: 'fast', label: M['config.tierFast'] }, { value: 'balanced', label: M['config.tierBalanced'] }, back], s.ai.tier, (v: string) => {
       if (v === 'fast' || v === 'balanced') save({ ...s, ai: { ...s.ai, tier: v } }); else goBack();
     });
+  } else if (p.view === 'aiDetail') {
+    const options = PER_CONVERSATION_OPTIONS.map((n) => ({ value: String(n), label: detailLabel(M, n) }));
+    body = h(Box, { flexDirection: 'column' },
+      h(Text, { dimColor: true }, M['config.aiDetailNote']),
+      pick('aiDetail', [...options, back], String(s.ai.perConversation), (v: string) => {
+        const n = Number(v);
+        if (isPerConversation(n)) save({ ...s, ai: { ...s.ai, perConversation: n } }); else goBack();
+      }));
   } else if (p.view === 'aiTypes') {
     const off = new Set<AiAnalysisId>(s.ai.disabled);
     const items = [...AI_ANALYSES.map((id) => ({ value: id, label: fill(M['config.aiType'], { name: `${id.toUpperCase()} · ${M[`ai.name.${id}`]}`, value: off.has(id) ? M['config.typeOff'] : M['config.typeOn'] }) })), back];

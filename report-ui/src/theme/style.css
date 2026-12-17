@@ -151,6 +151,9 @@ main { min-width: 0; }
 
 /* Copy button and snippets to paste */
 .copy-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+/* D39: findings past the first wait behind "see all"; printing shows every one. */
+.ai-item.more-extra { display: none; }
+.more-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .paste { font-family: var(--mono); font-size: .9rem; background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 12px; flex: 1 1 260px; overflow-wrap: anywhere; }
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-sm); padding: 7px 14px; cursor: pointer; font-size: .9rem; display: inline-flex; gap: 8px; align-items: center; }
 .btn:hover { background: var(--surface-2); }
@@ -246,6 +249,8 @@ main { min-width: 0; }
 }
 @media print {
   .topbar, .nav, .skip, .btn, .icon-btn, .segmented { display: none !important; }
+  .ai-item.more-extra { display: flex !important; }
+  .more-row { display: none !important; }
   .layout { display: block; padding: 0; }
   body { background: #fff; }
   .block, .rating-card, .action, .ai-block { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
@@ -324,4 +329,3 @@ figure { margin: 0; }
 .savings-achieved.good { color: var(--green); }
 @media print { .savings-hero { background: none; border: 1px solid var(--line); } }
 
-/* "Update the page" inside the paused-analyses bar: a link-looking button (docs/09, section 4.11). */

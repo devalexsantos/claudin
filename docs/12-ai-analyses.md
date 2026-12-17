@@ -352,15 +352,17 @@ Most of it **needs no new call**: it comes from the labels, summed by the progra
 | I1 | The week in a few lines | Home | the model writes 3 to 5 sentences from the numbers and subjects | yes, 1 | 20 calls in the period |
 | I2 | Cost by subject | Token use | cost of each conversation summed by `topic` | no | 3 labeled conversations |
 | I3 | What kind of work the spend went to | Token use | cost and time summed by `workType` | no | 3 labeled conversations |
-| I4 | Requests you had to repeat | Pace | sum of `repeated`, with the cases from the most expensive conversations | no | 1 case |
+| I4 | Requests you had to repeat | Pace | every `repeated` case, the most repeated first (ties: the most expensive conversation) | no | 1 case |
 | I5 | "That is not it" | Pace | sum of `corrections`, per project and per subject | no | 5 labeled conversations |
-| I6 | What was left half done | Pace | list of `unfinished` from the conversations of the last 14 days | no | 1 case |
-| I7 | How you ask | Your requests | up to 3 `example`, from the most expensive conversations; share of vague requests | no | 1 example |
+| I6 | What was left half done | Pace | every `unfinished` from the conversations of the last 14 days, the most recent first | no | 1 case |
+| I7 | How you ask | Your requests | every `example`, from the most expensive conversations; share of vague requests | no | 1 example |
 | I8 | Rules you repeat | Your requests | the model groups similar `standingRules`; the program counts in how many conversations each group appeared | yes, 1 | one rule in 2 conversations |
 | I9 | Risky requests | Safety | count of `riskyAsks` by kind | no | 1 case |
 | I10 | What Claude says, in plain words | What Claude says | the model translates and simplifies the `/insights` texts | yes, 1 per 10 new texts | `usage-data/facets/` exists |
 
 Each analysis has its own switch (section 8).
+
+**Nothing is cut (D39).** The catalog keeps every finding; the report shows the first few and "Showing 5 of 23." with "see all (23)" (`FIRST_SHOWN` in `report-ui/src/components/ai-blocks.tsx`: I2 8, I4 5, I5 8, I6 5, I7 3, I8 8, I9 8, I10 10). The only limit that saves tokens is per conversation: the AI notes up to `ai.perConversation` repeated requests and rules in each one (3 by default; 5 or 10 in `/claudin config`). With 3 the label instruction is the stored text of section 5.3 word for word; with 5 or 10 only the two "até 3" change, the reply cap goes from 350 to 450 or 700 tokens per conversation, each label records the limit it was made with, and a label made with a smaller limit than the chosen one is read again (the question shows the estimate first). Labels made with a larger limit are cut to the chosen one when shown. The I8 sentence to paste takes as many rules as fit in 4000 characters.
 
 Period of each one:
 
@@ -554,6 +556,7 @@ export interface Settings {
     choice: 'ask' | 'always' | 'never';   // D38; read from the old `consent` once
     decidedAt: string | null;
     tier: 'fast' | 'balanced';
+    perConversation: 3 | 5 | 10;     // 3: repeated requests and rules noted per conversation (D39)
     disabled: AiAnalysisId[];
     maxCallsPerRun: number;          // 12
     skipAbovePlanUsagePct: number;   // 85

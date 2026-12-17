@@ -65,7 +65,7 @@ export interface LabelsCheck {
 }
 
 /** `shown[k]` = how many excerpts conversation k+1 showed. */
-export function checkLabels(text: string, shown: readonly number[]): LabelsCheck {
+export function checkLabels(text: string, shown: readonly number[], perConversation = 3): LabelsCheck {
   const raw = parseJsonAnswer(text);
   const out: LabelsCheck = { labels: new Map(), invalidValues: 0, usable: false };
   if (!Array.isArray(raw)) return out;
@@ -80,7 +80,7 @@ export function checkLabels(text: string, shown: readonly number[]): LabelsCheck
     if (tipo === undefined) invalid.n += 1;
     const repeated: { gist: string; times: number }[] = [];
     if (Array.isArray(o['repetidos'])) {
-      for (const r of o['repetidos'].slice(0, 3)) {
+      for (const r of o['repetidos'].slice(0, perConversation)) {
         const gist = isObj(r) ? cleanText(r['pedido'], TEXT_LIMITS.gist) : null;
         const times = isObj(r) ? count(r['vezes'], invalid) : 0;
         if (gist !== null && times >= 2) repeated.push({ gist, times }); else invalid.n += 1;
@@ -88,7 +88,7 @@ export function checkLabels(text: string, shown: readonly number[]): LabelsCheck
     } else if (o['repetidos'] !== undefined) invalid.n += 1;
     const rules: string[] = [];
     if (Array.isArray(o['regras'])) {
-      for (const r of o['regras'].slice(0, 3)) { const t = cleanText(r, TEXT_LIMITS.rule); if (t !== null) rules.push(t); else invalid.n += 1; }
+      for (const r of o['regras'].slice(0, perConversation)) { const t = cleanText(r, TEXT_LIMITS.rule); if (t !== null) rules.push(t); else invalid.n += 1; }
     } else if (o['regras'] !== undefined) invalid.n += 1;
     const risky: RiskyAsk[] = [];
     if (Array.isArray(o['arriscados'])) {

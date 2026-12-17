@@ -66,11 +66,15 @@ describe('suggested language and settings', () => {
     expect(parseSettings('lixo')).toEqual(defaultSettings());
     expect(parseSettings({ language: 'fr', openReport: 'sim', defaultScope: 'tudo', defaultPeriod: '90d' })).toEqual(defaultSettings());
     // M8 and D38: the `ai` block (docs/12, section 9), with the defaults from decisions D18 and D38.
-    const ai = { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+    const ai = { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], perConversation: 3, maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
     expect(parseSettings({ language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', extra: 1 })).toEqual({ schemaVersion: 1, language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', ai });
     expect(defaultSettings()).toEqual({ schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d', ai });
     expect(parseSettings({ ai: { choice: 'sim', consent: 'sim', tier: 'opus', disabled: ['i1', 'i99', 'i1'], askedTimes: 9, maxCallsPerRun: -1, decidedAt: 'ontem' } }).ai).toEqual({ ...ai, disabled: ['i1'] });
     expect(parseSettings({ ai: { choice: 'always', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' } }).ai).toEqual({ ...ai, choice: 'always', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' });
+    // D39: only 3, 5 or 10 per conversation.
+    expect(parseSettings({ ai: { perConversation: 5 } }).ai.perConversation).toBe(5);
+    expect(parseSettings({ ai: { perConversation: 10 } }).ai.perConversation).toBe(10);
+    for (const bad of [7, 0, -3, '5', 100, null]) expect(parseSettings({ ai: { perConversation: bad } }).ai.perConversation).toBe(3);
   });
 
   test('D38: the old consent becomes the choice, keeping what each person chose', () => {

@@ -1,5 +1,6 @@
 // Stage 2: the ten analyses built for each report (docs/12, section 6). I2 to I7 and I9 are sums of labels,
 // with no call. I1, I8 and I10 get what the calls returned. All the numbers come from the program.
+import { COPY_TEXT_MAX } from '../privacy/output-guard';
 import type { AiAnalysis, AiAnalysisId, AiItem, ConversationLabel, RiskyAsk, WorkType } from './types';
 import type { SessionFacts } from './labels';
 import type { HiddenEntry } from './findings';
@@ -29,6 +30,8 @@ export interface CatalogInput {
   translations: readonly Translation[] | null;
   /** I10 only translates when the language is pt-BR (docs/14). */
   translateOn: boolean;
+  /** Repeated requests and rules per conversation shown (D39): a label made with more is cut to it. */
+  perConversation: number;
   /** Fixed labels from the message catalog: kind of work, risky request and copy texts. */
   text: {
     work: Record<WorkType, string>;
@@ -54,7 +57,9 @@ function labeledIn(input: CatalogInput, from: number, to: number, periodKey: str
     if (s.lastAt < from || s.startedAt > to) continue;
     const l = input.labels.get(s.sessionId);
     if (!l) continue;
-    out.push({ s, l, cost: periodKey === null ? 0 : s.costByPeriod[periodKey] ?? 0 });
+    const per = input.perConversation;
+    const cut = l.repeated.length > per || l.standingRules.length > per ? { ...l, repeated: l.repeated.slice(0, per), standingRules: l.standingRules.slice(0, per) } : l;
+    out.push({ s, l: cut, cost: periodKey === null ? 0 : s.costByPeriod[periodKey] ?? 0 });
   }
   return out.sort((a, b) => b.cost - a.cost || b.s.lastAt - a.s.lastAt || a.s.sessionId.localeCompare(b.s.sessionId));
 }
@@ -96,7 +101,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
   if (rows.length < MIN_LABELED.i2) out.push(waitingOrEmpty(input, 'i2', p.id));
   else {
     const a = blank('i2', p.id, 'ready');
-    a.items = byGroup(rows, (r) => topicKey(r.l.topic), (r) => r.l.topic).slice(0, 8)
+    a.items = byGroup(rows, (r) => topicKey(r.l.topic), (r) => r.l.topic)
       .map((g) => ({ code: null, label: g.label, detail: null, values: { usd: r2(g.cost), pct: pct(g.cost, total), sessions: g.sessions }, returned: false }));
     a.values = { sessions: rows.length };
     out.push(a);
@@ -113,7 +118,8 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
 
   // I4 · Repeated requests (from the most expensive conversations)
   const rep = rows.flatMap((r) => r.l.repeated.map((x, pos) => ({ item: { label: x.gist, detail: r.l.topic, values: { times: x.times } }, key: `i4:${r.s.sessionId}:${pos}`, evidenceAt: r.s.startedAt })));
-  const i4 = withFindings(input, rep).slice(0, 5);
+  // D39: every finding, the most repeated first (ties: the most expensive conversation first, as `rows` comes).
+  const i4 = withFindings(input, [...rep].sort((a, b) => Number(b.item.values['times']) - Number(a.item.values['times'])));
   if (rep.length === 0) out.push(rows.length === 0 ? waitingOrEmpty(input, 'i4', p.id) : blank('i4', p.id, 'no-finding'));
   else { const a = blank('i4', p.id, i4.length > 0 ? 'ready' : 'no-finding'); a.items = i4; a.values = { cases: rep.length }; out.push(a); }
 
@@ -130,7 +136,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
       e.sessions += 1;
       acc.set(k, e);
     }
-    a.items = [...acc.values()].sort((x, y) => y.count - x.count || x.label.localeCompare(y.label)).slice(0, 8)
+    a.items = [...acc.values()].sort((x, y) => y.count - x.count || x.label.localeCompare(y.label))
       .map((e) => ({ code: null, label: e.label, detail: null, values: { count: e.count, sessions: e.sessions }, returned: false }));
     a.values = { count: corr.reduce((s, r) => s + r.l.corrections, 0), sessions: rows.length };
     out.push(a);
@@ -143,7 +149,7 @@ function periodAnalyses(input: CatalogInput, p: CatalogPeriod): AiAnalysis[] {
     item: { label: (r.l.example as NonNullable<ConversationLabel['example']>).original, detail: (r.l.example as NonNullable<ConversationLabel['example']>).better, values: { why: (r.l.example as NonNullable<ConversationLabel['example']>).why } },
     key: `i7:${r.s.sessionId}`, evidenceAt: r.s.startedAt,
   }));
-  const i7 = withFindings(input, ex).slice(0, 3);
+  const i7 = withFindings(input, ex);
   if (rows.length === 0) out.push(waitingOrEmpty(input, 'i7', p.id));
   else { const a = blank('i7', p.id, i7.length > 0 ? 'ready' : 'no-finding'); a.items = i7; a.values = { vaguePct: pct(vague, prompts), vague }; out.push(a); }
 
@@ -178,7 +184,8 @@ export function buildAnalyses(input: CatalogInput): AiAnalysis[] {
   // I6 · What was left half-done (14 days)
   const rows14 = labeledIn(input, input.now - 14 * DAY, input.now, '30d');
   const unf = withFindings(input, rows14.filter((r) => r.l.unfinished !== null)
-    .map((r) => ({ item: { label: r.l.unfinished as string, detail: r.l.topic, values: {} }, key: `i6:${r.s.sessionId}`, evidenceAt: r.s.startedAt }))).slice(0, 5);
+    .map((r) => ({ item: { label: r.l.unfinished as string, detail: r.l.topic, values: {} }, key: `i6:${r.s.sessionId}`, evidenceAt: r.s.startedAt }))
+    .sort((a, b) => b.evidenceAt - a.evidenceAt));
   if (rows14.length === 0) out.push(waitingOrEmpty(input, 'i6', '14d'));
   else { const a = blank('i6', '14d', unf.length > 0 ? 'ready' : 'no-finding'); a.items = unf; out.push(a); }
 
@@ -189,7 +196,12 @@ export function buildAnalyses(input: CatalogInput): AiAnalysis[] {
     const items = withFindings(input, groups.map((g) => ({ item: { label: g.text, detail: null, values: { sessions: new Set(g.sessionIds).size } }, key: rulesGroupKey(g.text), evidenceAt: g.lastStartedAt })));
     const a = blank('i8', '30d', items.length > 0 ? 'ready' : 'no-finding');
     a.items = items;
-    if (items.length > 0) a.copyText = `${input.text.rulesCopy} ${items.map((i) => i.label).join('; ')}`;
+    if (items.length > 0) {
+      // As many rules as fit under the output limit (about 25 at their longest): the block never leaves for it.
+      let text = `${input.text.rulesCopy} ${items[0]!.label}`;
+      for (const i of items.slice(1)) if (text.length + 2 + i.label.length <= COPY_TEXT_MAX) text += `; ${i.label}`;
+      a.copyText = text;
+    }
     out.push(a);
   }
 
@@ -197,7 +209,7 @@ export function buildAnalyses(input: CatalogInput): AiAnalysis[] {
   if (!input.translateOn) out.push(blank('i10', null, 'off'));
   else if (input.translations === null) out.push(blank('i10', null, 'not-enough-data'));
   else if (input.translations.length === 0) out.push(blank('i10', null, 'pending'));
-  else { const a = blank('i10', null, 'ready'); a.items = input.translations.slice(0, 10).map((t) => ({ code: null, label: t.text, detail: null, values: {}, returned: false })); out.push(a); }
+  else { const a = blank('i10', null, 'ready'); a.items = input.translations.map((t) => ({ code: null, label: t.text, detail: null, values: {}, returned: false })); out.push(a); }
 
   // Kind turned off: does not show up, no items.
   return out.map((a) => (input.disabled.has(a.id) ? blank(a.id, a.period, 'off') : a));

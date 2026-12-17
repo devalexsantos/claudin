@@ -165,7 +165,7 @@ describe('stable topics (docs/12, section 5.5)', () => {
 });
 
 const facts = (id: string, prompts: number, lastAt: number, cost = 1): SessionFacts => ({ sessionId: id, projectId: 'p', startedAt: lastAt - 1000, lastAt, prompts, costByPeriod: { '30d': cost, '7d': cost }, costByDay: {} });
-const label = (id: string, promptsSeen: number, labeledAt: number, version = LABEL_VERSION): ConversationLabel => ({ sessionId: id, projectId: 'p', startedAt: 0, labelVersion: version, modelId: 'm', labeledAt, promptsSeen, topic: 't', workType: 'other', repeated: [], corrections: 0, vague: 0, standingRules: [], unfinished: null, riskyAsks: [], example: null });
+const label = (id: string, promptsSeen: number, labeledAt: number, version = LABEL_VERSION, perConversation: ConversationLabel['perConversation'] = 3): ConversationLabel => ({ sessionId: id, projectId: 'p', startedAt: 0, labelVersion: version, modelId: 'm', labeledAt, promptsSeen, topic: 't', workType: 'other', repeated: [], corrections: 0, vague: 0, standingRules: [], unfinished: null, riskyAsks: [], example: null, perConversation });
 
 describe('when to label (docs/12, section 5.1)', () => {
   const now = 100 * DAY;

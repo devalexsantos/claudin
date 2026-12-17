@@ -1541,7 +1541,8 @@
    }
   },
   "window": null,
-  "progress": null
+  "progress": null,
+  "perConversation": 3
  },
  "diagnostics": {
   "filesRead": 3,

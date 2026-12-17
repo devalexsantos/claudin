@@ -12,6 +12,15 @@ export const WORK_TYPES: readonly WorkType[] = ['new', 'fix', 'visual', 'questio
 export type RiskyAsk = 'publish-unchecked' | 'delete' | 'paste-secret' | 'skip-confirmation';
 export const RISKY_ASKS: readonly RiskyAsk[] = ['publish-unchecked', 'delete', 'paste-secret', 'skip-confirmation'];
 
+/** How many repeated requests and standing rules the AI notes per conversation (D39): 3 by default. */
+export const PER_CONVERSATION_OPTIONS = [3, 5, 10] as const;
+export type PerConversation = (typeof PER_CONVERSATION_OPTIONS)[number];
+export const DEFAULT_PER_CONVERSATION: PerConversation = 3;
+
+export function isPerConversation(v: unknown): v is PerConversation {
+  return PER_CONVERSATION_OPTIONS.includes(v as PerConversation);
+}
+
 export interface ConversationLabel {
   sessionId: string;
   /** Project and conversation start, to sum by project and by period after the history is gone. */
@@ -31,6 +40,8 @@ export interface ConversationLabel {
   riskyAsks: RiskyAsk[];
   /** `original` is the excerpt the program cut and cleaned; the model only returns the excerpt number. */
   example: { original: string; better: string; why: string } | null;
+  /** The per-conversation limit asked of the AI (D39); labels from before it were made with 3. */
+  perConversation: PerConversation;
 }
 
 export interface ModelRequest {
@@ -107,6 +118,8 @@ export interface AiBundle {
   window: { from: string; to: string } | null;
   /** Only on the loading page, while a reading runs; null in the report. */
   progress: AiProgress | null;
+  /** Repeated requests and rules the AI notes per conversation (D39), for the line under those blocks. */
+  perConversation: PerConversation;
 }
 
 export function emptyUsage(): AiUsage {
@@ -115,5 +128,5 @@ export function emptyUsage(): AiUsage {
 
 /** AI bundle with nothing written by the AI (no consent, turned off, anonymous, deleted). */
 export function emptyAiBundle(consent: AiBundle['consent'], tier: AiTier, state: AiState = 'off'): AiBundle {
-  return { consent, state, tier, coverage: { labeled: 0, pending: 0 }, analyses: [], topicTrend: [], codes: {}, usage: { thisRun: emptyUsage(), thisMonth: emptyUsage() }, window: null, progress: null };
+  return { consent, state, tier, coverage: { labeled: 0, pending: 0 }, analyses: [], topicTrend: [], codes: {}, usage: { thisRun: emptyUsage(), thisMonth: emptyUsage() }, window: null, progress: null, perConversation: DEFAULT_PER_CONVERSATION };
 }

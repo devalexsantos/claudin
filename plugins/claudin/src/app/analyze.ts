@@ -54,7 +54,7 @@ import type { WeekInput } from '../ai/week-input';
 import { allowedNumbers, mentionsMoney } from '../ai/week-input';
 import { checkLabels, checkRuleGroups, checkTranslations, checkWeek, onlyKnownNumbers } from '../ai/validate';
 import { LABEL_VERSION } from '../ai/prompts/version';
-import { LABELS_SYSTEM, LABELS_TIMEOUT_MS, LABELS_TOKENS_PER_CONVERSATION, RETRY_SUFFIX, labelsDynamic, labelsStatic } from '../ai/prompts/labels';
+import { LABELS_SYSTEM, LABELS_TIMEOUT_MS, RETRY_SUFFIX, labelsDynamic, labelsStatic, labelsTokensPerConversation } from '../ai/prompts/labels';
 import { WEEK_MAX_TOKENS, WEEK_RETRY_SUFFIX, WEEK_SYSTEM, WEEK_TIMEOUT_MS, weekStatic } from '../ai/prompts/week';
 import { RULES_MAX_TOKENS, RULES_SYSTEM, RULES_TIMEOUT_MS, rulesDynamic, rulesStatic } from '../ai/prompts/rules';
 import { TRANSLATE_BATCH, TRANSLATE_MAX_TOKENS, TRANSLATE_STATIC, TRANSLATE_SYSTEM, TRANSLATE_TIMEOUT_MS, translateDynamic } from '../ai/prompts/translate';
@@ -150,7 +150,7 @@ export async function loadStores($: Host, paths: ProductPaths): Promise<Stores> 
 export async function prepareAnalyses($: Host, input: AnalysisInput, opts: { budget?: Budget; loading?: boolean } = {}): Promise<{ ai: AiBundle; job: AnalysisJob | null }> {
   const s = input.settings.ai;
   const stores = await loadStores($, input.paths);
-  const queue = labelQueue(input.facts, stores.labels, input.now, input.window);
+  const queue = labelQueue(input.facts, stores.labels, input.now, input.window, s.perConversation);
   const job: AnalysisJob = {
     ...input,
     stores,
@@ -233,9 +233,9 @@ export function planIsHigh(input: AnalysisInput): boolean {
  */
 export async function questionFor($: Host, input: AnalysisInput, planWeekUsd: number | null): Promise<Question> {
   const stores = await loadStores($, input.paths);
-  const q = labelQueue(input.facts, stores.labels, input.now, input.window);
+  const q = labelQueue(input.facts, stores.labels, input.now, input.window, input.settings.ai.perConversation);
   const past = pastOutput(stores.usage, input.dayOf(input.now));
-  const estimate = estimateAnalyses({ queue: [...q.first, ...q.rest], locale: input.locale, tier: input.settings.ai.tier, disabled: input.settings.ai.disabled, past });
+  const estimate = estimateAnalyses({ queue: [...q.first, ...q.rest], locale: input.locale, tier: input.settings.ai.tier, disabled: input.settings.ai.disabled, past, perConversation: input.settings.ai.perConversation });
   const week = input.bundle.billing?.kind === 'plan' ? weekWindow(input.bundle.claudeOwn?.planLimits ?? null) : null;
   const share = week && planWeekUsd !== null ? planShare(estimate.costUsd, planWeekUsd, week.usedPct) : null;
   const days = Math.round((input.window.to - input.window.from) / 86_400_000);
@@ -445,17 +445,17 @@ export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]
   const req: ModelRequest = {
     tier: job.settings.ai.tier,
     system: LABELS_SYSTEM,
-    staticPrompt: labelsStatic(job.locale),
+    staticPrompt: labelsStatic(job.locale, job.settings.ai.perConversation),
     dynamicPrompt: labelsDynamic(batch, topicsByLetter),
-    maxTokens: LABELS_TOKENS_PER_CONVERSATION * batch.length,
+    maxTokens: labelsTokensPerConversation(job.settings.ai.perConversation) * batch.length,
     timeoutMs: LABELS_TIMEOUT_MS,
   };
   const shown = batch.map((e) => e.items.length);
   let r = await callModel($, job, req);
-  let check = r && r.ok ? checkLabels(r.text, shown) : null;
+  let check = r && r.ok ? checkLabels(r.text, shown, job.settings.ai.perConversation) : null;
   if (r && r.ok && check && !check.usable) {
     r = await callModel($, job, { ...req, dynamicPrompt: req.dynamicPrompt + RETRY_SUFFIX });
-    check = r && r.ok ? checkLabels(r.text, shown) : null;
+    check = r && r.ok ? checkLabels(r.text, shown, job.settings.ai.perConversation) : null;
   }
   if (!r || !r.ok || !check || !check.usable) {
     // Why the batch got no label, in a code: never the request, the answer or a name (docs/08).
@@ -478,6 +478,7 @@ export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]
       promptsSeen: f.prompts, topic, workType: l.workType, repeated: l.repeated, corrections: l.corrections, vague: l.vague,
       standingRules: l.standingRules, unfinished: l.unfinished, riskyAsks: l.riskyAsks,
       example: l.example && original !== '' ? { original, better: l.example.better, why: l.example.why } : null,
+      perConversation: job.settings.ai.perConversation,
     });
   }
   await saveLabels($, job.paths, job.stores.labels, job.now);
@@ -598,7 +599,7 @@ function rulesOf(job: AnalysisJob): RuleRef[] {
     if (f.lastAt < since) continue;
     const l = job.stores.labels.get(f.sessionId);
     if (!l) continue;
-    for (const t of l.standingRules) out.push({ id: out.length + 1, text: t, sessionId: f.sessionId, startedAt: f.startedAt });
+    for (const t of l.standingRules.slice(0, job.settings.ai.perConversation)) out.push({ id: out.length + 1, text: t, sessionId: f.sessionId, startedAt: f.startedAt });
   }
   return out;
 }
@@ -683,7 +684,7 @@ function coverageOf(job: AnalysisJob): { labeled: number; pending: number } {
   for (const f of job.facts) {
     if (f.lastAt < job.window.from || f.startedAt >= job.window.to || f.startedAt <= kept) continue;
     if (f.prompts < 2 || job.unlabelable.has(f.sessionId)) continue;
-    if (needsLabel(f, job.stores.labels.get(f.sessionId), job.now)) pending += 1;
+    if (needsLabel(f, job.stores.labels.get(f.sessionId), job.now, job.settings.ai.perConversation)) pending += 1;
     else labeled += 1;
   }
   return { labeled, pending };
@@ -722,6 +723,7 @@ export function buildAiBundle(job: AnalysisJob, state: AiState): AiBundle {
     ruleGroups: job.ruleGroups,
     translations: job.locale === 'pt-BR' ? translationsShown(job) : null,
     translateOn: job.locale === 'pt-BR',
+    perConversation: job.settings.ai.perConversation,
     text: {
       work: { new: M['ai.work.new'], fix: M['ai.work.fix'], visual: M['ai.work.visual'], question: M['ai.work.question'], setup: M['ai.work.setup'], data: M['ai.work.data'], publish: M['ai.work.publish'], other: M['ai.work.other'] },
       risky: { 'publish-unchecked': M['ai.risky.publish-unchecked'], delete: M['ai.risky.delete'], 'paste-secret': M['ai.risky.paste-secret'], 'skip-confirmation': M['ai.risky.skip-confirmation'] },
@@ -742,6 +744,7 @@ export function buildAiBundle(job: AnalysisJob, state: AiState): AiBundle {
     usage: { thisRun: { ...job.run }, thisMonth: monthUsage(job.stores.usage, monthOf(job.dayOf(job.now))) },
     window: windowDays(job.window, job.dayOf),
     progress: null,
+    perConversation: job.settings.ai.perConversation,
   };
 }
 

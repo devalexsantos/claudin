@@ -2,8 +2,8 @@
 // an unknown value or unreadable file becomes the default, with no error. The `ai` block is from M8 (docs/12, section 9).
 import type { Locale } from './locale';
 import { isLocale } from './locale';
-import type { AiAnalysisId, AiTier } from '../ai/types';
-import { isAiAnalysisId } from '../ai/types';
+import type { AiAnalysisId, AiTier, PerConversation } from '../ai/types';
+import { DEFAULT_PER_CONVERSATION, isAiAnalysisId, isPerConversation } from '../ai/types';
 
 /**
  * Whether to run the AI analyses (D38): ask before each run (with the estimate), always, or never.
@@ -16,13 +16,15 @@ export interface AiSettings {
   decidedAt: string | null;
   tier: AiTier;
   disabled: AiAnalysisId[];
+  /** Repeated requests and standing rules the AI notes per conversation: 3, 5 or 10 (D39). */
+  perConversation: PerConversation;
   maxCallsPerRun: number;
   skipAbovePlanUsagePct: number;
   monthlyWarnUsd: number;
 }
 
 export function defaultAiSettings(): AiSettings {
-  return { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+  return { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], perConversation: DEFAULT_PER_CONVERSATION, maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
 }
 
 function parseAi(raw: unknown): AiSettings {
@@ -34,6 +36,7 @@ function parseAi(raw: unknown): AiSettings {
   else if (r['consent'] === 'declined') out.choice = 'never';
   if (typeof r['decidedAt'] === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z(?![\s\S])/.test(r['decidedAt'])) out.decidedAt = r['decidedAt'];
   if (r['tier'] === 'fast' || r['tier'] === 'balanced') out.tier = r['tier'];
+  if (isPerConversation(r['perConversation'])) out.perConversation = r['perConversation'];
   if (Array.isArray(r['disabled'])) out.disabled = [...new Set(r['disabled'].filter(isAiAnalysisId))];
   if (typeof r['maxCallsPerRun'] === 'number' && Number.isInteger(r['maxCallsPerRun']) && r['maxCallsPerRun'] >= 0 && r['maxCallsPerRun'] <= 100) out.maxCallsPerRun = r['maxCallsPerRun'];
   if (typeof r['skipAbovePlanUsagePct'] === 'number' && r['skipAbovePlanUsagePct'] > 0 && r['skipAbovePlanUsagePct'] <= 100) out.skipAbovePlanUsagePct = r['skipAbovePlanUsagePct'];

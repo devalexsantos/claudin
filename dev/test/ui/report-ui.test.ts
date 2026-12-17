@@ -236,6 +236,32 @@ describe('AI blocks', () => {
       await o.close();
     }
   });
+  test('D39: the first findings, "Showing 5 of 7", see all, and the per-conversation line', async () => {
+    const file = writeReport(dir, 'full', (b) => {
+      b.ai.perConversation = 5;
+      for (const a of b.ai.analyses) {
+        if (a.id !== 'i4') continue;
+        a.state = 'ready';
+        a.items = Array.from({ length: 7 }, (_, k) => ({ code: null, label: `pedido inventado ${k}`, detail: 'login', values: { times: 2 }, returned: false }));
+      }
+    });
+    const o = await open(file, 'performance');
+    await o.page.waitForFunction(() => document.querySelector('#ai-i4') !== null);
+    const block = o.page.locator('#ai-i4');
+    expect(await block.locator('.ai-item:visible').count()).toBe(5);
+    expect(await block.innerText()).toContain('Mostrando 5 de 7.');
+    expect(await block.innerText()).toContain('A IA anota até 5 pedidos repetidos por conversa. Para anotar mais, mude em /claudin config.');
+    await block.getByRole('button', { name: 'ver todos (7)' }).click();
+    expect(await block.locator('.ai-item:visible').count()).toBe(7);
+    expect(await block.innerText()).toContain('Mostrando 7 de 7.');
+    await block.getByRole('button', { name: 'mostrar menos' }).click();
+    expect(await block.locator('.ai-item:visible').count()).toBe(5);
+    // On paper every finding is there.
+    await o.page.emulateMedia({ media: 'print' });
+    expect(await block.locator('.ai-item:visible').count()).toBe(7);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  }, 20_000);
   test('off, blocked and anonymous: no AI text', async () => {
     for (const name of ['ai-off', 'ai-blocked', 'anonymous']) {
       const o = await open(writeReport(dir, name));

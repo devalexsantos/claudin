@@ -1,6 +1,6 @@
 // Stage 1: which conversations to label and in what order (docs/12, section 5.1), and where each label lives.
-import type { ConversationLabel, RiskyAsk, WorkType } from './types';
-import { RISKY_ASKS, WORK_TYPES } from './types';
+import type { ConversationLabel, PerConversation, RiskyAsk, WorkType } from './types';
+import { DEFAULT_PER_CONVERSATION, RISKY_ASKS, WORK_TYPES, isPerConversation } from './types';
 import { LABEL_VERSION } from './prompts/version';
 
 /** What the program knows about each main conversation, with no content. */
@@ -20,9 +20,11 @@ export const RELABEL_MIN_NEW_PROMPTS = 5;
 export const RELABEL_MIN_AGE_MS = 24 * 3_600_000;
 export const LABEL_TTL_DAYS = 90;
 
-export function needsLabel(s: SessionFacts, label: ConversationLabel | undefined, now: number): boolean {
+/** `perConversation` (D39): a label made with a smaller limit than the one chosen now is read again. */
+export function needsLabel(s: SessionFacts, label: ConversationLabel | undefined, now: number, perConversation: PerConversation = DEFAULT_PER_CONVERSATION): boolean {
   if (s.prompts < 2) return false;
   if (!label || label.labelVersion !== LABEL_VERSION) return true;
+  if (label.perConversation < perConversation) return true;
   return s.prompts - label.promptsSeen >= RELABEL_MIN_NEW_PROMPTS && now - label.labeledAt >= RELABEL_MIN_AGE_MS;
 }
 
@@ -42,19 +44,19 @@ export function aiWindowOf(now: number, custom: { from: number; to: number } | n
 }
 
 /** Conversations of the window that still need a label (the queue, in no order). */
-export function toLabel(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number }): SessionFacts[] {
+export function toLabel(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number }, perConversation: PerConversation = DEFAULT_PER_CONVERSATION): SessionFacts[] {
   // A label is dropped 90 days after the conversation started (io/ai-files.ts): an older start would be read for nothing.
   const kept = now - LABEL_TTL_DAYS * 86_400_000;
-  return sessions.filter((s) => s.lastAt >= window.from && s.startedAt < window.to && s.startedAt > kept && needsLabel(s, labels.get(s.sessionId), now));
+  return sessions.filter((s) => s.lastAt >= window.from && s.startedAt < window.to && s.startedAt > kept && needsLabel(s, labels.get(s.sessionId), now, perConversation));
 }
 
 /**
  * Label queue: first the conversations of the last 7 days of the window, from the most to the least expensive; then
  * the rest of the window. Tie: the most recent first, then the id (same order in every run).
  */
-export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number } = { from: now - 30 * 86_400_000, to: now }): { first: SessionFacts[]; rest: SessionFacts[] } {
+export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number } = { from: now - 30 * 86_400_000, to: now }, perConversation: PerConversation = DEFAULT_PER_CONVERSATION): { first: SessionFacts[]; rest: SessionFacts[] } {
   const week = window.to - 7 * 86_400_000;
-  const todo = toLabel(sessions, labels, now, window);
+  const todo = toLabel(sessions, labels, now, window, perConversation);
   const cost = (s: SessionFacts) => s.costByPeriod['30d'] ?? 0;
   const order = (a: SessionFacts, b: SessionFacts) => cost(b) - cost(a) || b.lastAt - a.lastAt || a.sessionId.localeCompare(b.sessionId);
   return {
@@ -90,11 +92,13 @@ export function parseLabelsFile(raw: unknown): ConversationLabel[] {
     const nums = ['startedAt', 'labelVersion', 'labeledAt', 'promptsSeen', 'corrections', 'vague'].map((k) => int(o[k]));
     if (!sessionId || !projectId || !topic || !workType || nums.some((n) => n === null)) continue;
     const [startedAt, labelVersion, labeledAt, promptsSeen, corrections, vague] = nums as number[];
+    // D39: labels from before it carry no limit and were made with 3.
+    const perConversation = isPerConversation(o['perConversation']) ? o['perConversation'] : DEFAULT_PER_CONVERSATION;
     const repeated = Array.isArray(o['repeated']) ? o['repeated'].flatMap((r) => {
       const g = str((r as Record<string, unknown>)?.['gist'], 90); const t = int((r as Record<string, unknown>)?.['times']);
       return g && t ? [{ gist: g, times: t }] : [];
-    }).slice(0, 3) : [];
-    const rules = Array.isArray(o['standingRules']) ? o['standingRules'].flatMap((r) => { const t = str(r, 90); return t ? [t] : []; }).slice(0, 3) : [];
+    }).slice(0, perConversation) : [];
+    const rules = Array.isArray(o['standingRules']) ? o['standingRules'].flatMap((r) => { const t = str(r, 90); return t ? [t] : []; }).slice(0, perConversation) : [];
     const risky = Array.isArray(o['riskyAsks']) ? o['riskyAsks'].filter((r): r is RiskyAsk => RISKY_ASKS.includes(r as RiskyAsk)) : [];
     const ex = o['example'] as Record<string, unknown> | null | undefined;
     const example = ex && typeof ex === 'object' && str(ex['original'], 500) && str(ex['better'], 300) && str(ex['why'], 160)
@@ -103,7 +107,7 @@ export function parseLabelsFile(raw: unknown): ConversationLabel[] {
       sessionId, projectId, startedAt: startedAt as number, labelVersion: labelVersion as number,
       modelId: str(o['modelId'], 80) ?? 'unknown', labeledAt: labeledAt as number, promptsSeen: promptsSeen as number,
       topic, workType, repeated, corrections: corrections as number, vague: vague as number, standingRules: rules,
-      unfinished: str(o['unfinished'], 120), riskyAsks: risky, example,
+      unfinished: str(o['unfinished'], 120), riskyAsks: risky, example, perConversation,
     });
   }
   return out;

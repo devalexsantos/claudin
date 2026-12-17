@@ -233,6 +233,27 @@ test('/claudin config interactive: changes the language through the panel and th
   expect(disk.calls.some((c) => c.startsWith('xdg-open'))).toBe(false);
 });
 
+// D39: detail per conversation, 3 by default, 5 or 10 through the panel.
+test('/claudin config: detail per conversation goes from 3 to 10 and is saved', async ($, on) => {
+  mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, SINGLE);
+  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  await $.session.start(start(true));
+  await $.command.run(run('config'));
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'setting', value: 'aiDetail' });
+  await $.ui.select({ plugin: 'claudin', key: 'aiDetail', value: '10' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}').ai).toMatchObject({ perConversation: 10 });
+  await $.ui.select({ plugin: 'claudin', key: 'setting', value: 'aiDetail' });
+  await $.ui.select({ plugin: 'claudin', key: 'aiDetail', value: 'back' });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}').ai).toMatchObject({ perConversation: 10 });
+});
+
 // Seen in the app on 15/12/2026: `Select` becomes a closed menu that hides the settings. In the app, each option is a button.
 test('/claudin config in the app: each setting is a button, the hint talks about clicking and the setting is saved', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });

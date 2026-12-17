@@ -427,7 +427,7 @@
    },
    "projects": [
     {
-     "id": "e0cc364a",
+     "id": "92873ca9",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -456,7 +456,7 @@
      "ratings": null
     },
     {
-     "id": "bfd08f1b",
+     "id": "178822a6",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1280,7 +1280,7 @@
    },
    "projects": [
     {
-     "id": "e0cc364a",
+     "id": "92873ca9",
      "name": "app",
      "costUsd": 0.15,
      "costPct": 87.5,
@@ -1309,7 +1309,7 @@
      "ratings": null
     },
     {
-     "id": "bfd08f1b",
+     "id": "178822a6",
      "name": "other",
      "costUsd": 0.02,
      "costPct": 12.5,
@@ -1630,7 +1630,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bfd08f1b",
+     "projectId": "178822a6",
      "calls": 2,
      "sessions": 1,
      "costUsd": 0.02,
@@ -1690,7 +1690,7 @@
      "toolFailures": 0
     },
     {
-     "projectId": "e0cc364a",
+     "projectId": "92873ca9",
      "calls": 14,
      "sessions": 1,
      "costUsd": 0.15,
@@ -1827,7 +1827,8 @@
    }
   },
   "window": null,
-  "progress": null
+  "progress": null,
+  "perConversation": 3
  },
  "diagnostics": {
   "filesRead": 2,
