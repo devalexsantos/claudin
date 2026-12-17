@@ -523,6 +523,7 @@ export const EN: Record<MessageId, string> = {
   'ai.note.off': 'AI insights turned off. To turn them on: /claudin config.',
   'ai.windowRead': 'The AI read the conversations from {from} to {to}.',
   'ui.loading.title': 'AI insights',
+  'ui.loading.window': 'Conversations from {from} to {to}.',
   'ui.loading.reading': 'Reading {done} of {total} conversations…',
   'ui.loading.writing': 'Writing the insights…',
   'ui.loading.keepOpen': 'Do not close Claude Code meanwhile. You can keep using it as usual.',

@@ -198,7 +198,7 @@ describe('AI blocks', () => {
     const text = await o.page.locator('main').innerText();
     expect(text).toContain('Lendo 3 de 10 conversas…');
     expect(text).toContain('Não feche o Claude Code enquanto isso. Você pode continuar usando normalmente.');
-    expect(text).toContain('A IA leu as conversas de 15/11 a 14/12.');
+    expect(text).toContain('Conversas de 15/11 a 14/12.');
     expect(await o.page.locator('nav, [data-ai="true"]').count()).toBe(0);
     await o.page.waitForTimeout(5000);
     expect(loads).toBeGreaterThan(0);

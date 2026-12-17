@@ -522,6 +522,7 @@ export const PT_BR = {
   'ai.note.off': 'Insights com IA desligados. Para ligar: /claudin config.',
   'ai.windowRead': 'A IA leu as conversas de {from} a {to}.',
   'ui.loading.title': 'Insights com IA',
+  'ui.loading.window': 'Conversas de {from} a {to}.',
   'ui.loading.reading': 'Lendo {done} de {total} conversas…',
   'ui.loading.writing': 'Escrevendo os insights…',
   'ui.loading.keepOpen': 'Não feche o Claude Code enquanto isso. Você pode continuar usando normalmente.',

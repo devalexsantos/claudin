@@ -81,7 +81,7 @@ export function LoadingPage({ b }: { b: ReportBundle }) {
             <p role="status">{status}</p>
             <p class="muted small">{T.M['ui.loading.keepOpen']}</p>
           </>}
-      {w ? <p class="muted small">{T.t('ai.windowRead', { from: T.shortDay(w.from), to: T.shortDay(w.to) })}</p> : null}
+      {w ? <p class="muted small">{T.t('ui.loading.window', { from: T.shortDay(w.from), to: T.shortDay(w.to) })}</p> : null}
     </main>
   );
 }
