@@ -216,6 +216,8 @@ main { min-width: 0; }
 .split-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
 .split-legend b { color: var(--ink); font-weight: 600; }
 .progress { position: relative; height: 12px; border-radius: 999px; background: var(--data-track); }
+.plan-window + .plan-window { margin-top: 18px; }
+.plan-name { font-size: .95rem; font-weight: 600; margin: 0 0 8px; }
 .progress > .fill { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: var(--data-1); animation: growx .4s var(--ease) both; transform-origin: left; }
 .progress > .mark { position: absolute; top: -5px; bottom: -5px; left: var(--m); width: 2px; background: var(--ink); border-radius: 1px; }
 .progress[data-level="yellow"] > .fill { background: var(--yellow); }

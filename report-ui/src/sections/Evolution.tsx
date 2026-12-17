@@ -20,7 +20,6 @@ export function Evolution(p: { b: ReportBundle; route: Route }) {
   const T = useTexts();
   const { b } = p;
   const [range, setRange] = useState<EvolutionRange>('3m');
-  const plan = b.billing?.kind === 'plan';
   const project = p.route.project;
   const s = evolutionSeries({ days: b.days, range, today: localDay(b, b.generatedAt), projectId: project, marks: b.actionsLog, topicTrend: b.anonymous ? [] : b.ai.topicTrend });
   const week = (k: string) => T.shortDay(k);
@@ -71,12 +70,6 @@ export function Evolution(p: { b: ReportBundle; route: Route }) {
         </AiBlock>
       ) : null}
 
-      {plan && !project && s.planWeek.length > 0 ? (
-        <Block id="evo-plan" title={T.M['ui.evo.plan.title']}>
-          {s.planWeek.length > 1 ? <Trend title={T.M['ui.evo.plan.title']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} points={pts(s.planWeek, (v) => T.pct(v))} max={100} /> : none}
-          <p class="muted small">{T.M['ui.spend.plan.historyNote']}</p>
-        </Block>
-      ) : null}
 
       {!project && s.before.length > 0 ? (
         <Block id="evo-before" title={T.M['ui.evo.before.title']}>

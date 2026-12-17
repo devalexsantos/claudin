@@ -87,6 +87,8 @@ export function fill(template: string, values: Record<string, string | number>):
 export function formatWhen(stamp: string, locale: Locale = 'pt-BR'): string {
   const day = formatShortDay(stamp.slice(0, 10), locale);
   const h = Number(stamp.slice(11, 13));
-  if (locale === 'en') return `${day}, ${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
-  return `${day}, ${h}h`;
+  // With minutes ('…T14:32'): '17/12, 14h32' / 'Dec 17, 2:32 PM'.
+  const m = stamp.length >= 16 ? stamp.slice(14, 16) : null;
+  if (locale === 'en') return `${day}, ${h % 12 === 0 ? 12 : h % 12}${m ? `:${m}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${day}, ${h}h${m ?? ''}`;
 }

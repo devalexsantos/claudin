@@ -39,3 +39,8 @@ function shiftDay(day: string, delta: number): string {
 export function localHourStamp(iso: string, offsetMinutes: number): string {
   return new Date(Date.parse(iso) + offsetMinutes * 60_000).toISOString().slice(0, 13);
 }
+
+/** The same with the minutes ('2026-12-18T14:32'), for when the limit was read. */
+export function localMinuteStamp(iso: string, offsetMinutes: number): string {
+  return new Date(Date.parse(iso) + offsetMinutes * 60_000).toISOString().slice(0, 16);
+}

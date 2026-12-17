@@ -1,7 +1,6 @@
 // Series of the Evolution section (docs/09, section 4.5), built from the daily record. Pure function: the page only draws.
 // The week starts on Monday. Volume in tokens for everyone (D34, D36).
 import type { DayRecord } from '../store/days';
-import { weekWindow } from '../metrics/billing';
 
 export type EvolutionRange = '3m' | '6m' | 'all';
 export interface SeriesPoint { key: string; value: number }
@@ -17,7 +16,6 @@ export interface EvolutionSeries {
   broadRules: SeriesPoint[];
   deliveries: SeriesPoint[];
   /** Stored week-limit readings (percentage used), per day. */
-  planWeek: SeriesPoint[];
   /** Days before ClaudIn (Claude's own count): conversations per week. */
   before: SeriesPoint[];
   /** Topics month by month: the 4 largest of the period and "others" (topic null). */
@@ -92,7 +90,6 @@ export function evolutionSeries(input: {
     guards: measured.filter((d) => d.snapshot !== null).map((d) => ({ key: d.day, value: d.snapshot!.guards })),
     broadRules: measured.filter((d) => d.snapshot !== null).map((d) => ({ key: d.day, value: d.snapshot!.broadRules })),
     deliveries: ordered.map(([key, w]) => ({ key, value: w.deliveries })),
-    planWeek: days.flatMap((d) => { const w = weekWindow(d.planLimits); return w ? [{ key: d.day, value: w.usedPct }] : []; }),
     before: [...before.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([key, value]) => ({ key, value })),
     topics: { names, months },
     marks: input.marks.filter((m) => from === null || m.markedDoneOn >= from).map((m) => ({ key: weekKey(m.markedDoneOn), id: m.id })),

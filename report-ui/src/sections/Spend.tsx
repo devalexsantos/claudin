@@ -6,12 +6,12 @@ import type { PeriodReport, ReportBundle } from '../data';
 import { localDay } from '../data';
 import type { Route } from '../route';
 import { Block, Details, EmptyState } from '../components/basics';
-import { DayBars, HBars, Progress, SplitBar, Stats, Table, Trend, WeekGrid } from '../charts/charts';
+import { DayBars, HBars, Progress, SplitBar, Stats, Table, WeekGrid } from '../charts/charts';
 import type { AiCtx } from '../components/ai-blocks';
 import { TopicCost, WorkTypes } from '../components/ai-blocks';
 import { capitalize, Line, PillarSummary, projectOf, Scoped, SectionHead } from './common';
 import { insightLines, spendTotals } from '../../../plugins/claudin/src/report/insight-lines';
-import { weekWindow, localHourStamp } from '../../../plugins/claudin/src/metrics/billing';
+import { weekWindow, localHourStamp, localMinuteStamp } from '../../../plugins/claudin/src/metrics/billing';
 import { formatWhen } from '../../../plugins/claudin/src/util/format';
 
 const PARTS = ['dawn', 'morning', 'afternoon', 'evening'] as const;
@@ -49,7 +49,7 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route }
     <div class="section enter">
       <SectionHead b={b} project={project} title={T.M['ui.spend.title']} lead={T.M[plan ? 'ui.spend.lead.plan' : 'ui.spend.lead']} />
       <PillarSummary b={b} period={period} route={p.route} pillar="spend" project={project} />
-      {plan ? <PlanLimit b={b} period={period} project={project} /> : null}
+      {plan ? <PlanLimit b={b} period={period} oneProject={b.scope.kind === 'project' || project !== null} /> : null}
       {total}
 
       <Scoped project={project} perProject={false} id="spend-where" title={T.M['ui.spend.where.title']}>
@@ -154,29 +154,38 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route }
   );
 }
 
-/** Plan limit: now (bar with the projection) and on the days the report ran. Only in the all-projects report. */
-function PlanLimit(p: { b: ReportBundle; period: PeriodReport; project: unknown }) {
+/**
+ * Plan limit, as Claude reported it when the report was made: the 5-hour session and the week, each with when it
+ * resets (the week also with the pace). No history: the limit is only known on the days a report ran, so a line
+ * between those days would draw a curve that did not happen. It is the account's limit, in any project.
+ */
+function PlanLimit(p: { b: ReportBundle; period: PeriodReport; oneProject: boolean }) {
   const T = useTexts();
-  const week = p.b.scope.kind === 'global' ? weekWindow(p.b.claudeOwn?.planLimits ?? null) : null;
-  const history = p.b.days.map((d) => ({ day: d.day, w: weekWindow(d.planLimits) })).filter((x) => x.w !== null);
-  if (!week && history.length === 0) return null;
-  if (p.project) return <Block id="spend-plan" title={T.M['ui.spend.plan.title']}><p class="muted">{T.M['ui.allProjects']}</p></Block>;
+  const limits = p.b.claudeOwn?.planLimits ?? null;
+  const session = limits?.windows.find((w) => w.id === 'five_hour') ?? null;
+  const week = weekWindow(limits);
+  if (!limits || (!session && !week)) return null;
   const r = p.period.ratings.spend;
-  const level = r.rating === 'red' ? 'red' : r.rating === 'yellow' && r.findings.includes('plan-pace') ? 'yellow' : 'normal';
+  const weekLevel = r.rating === 'red' ? 'red' : r.rating === 'yellow' && r.findings.includes('plan-pace') ? 'yellow' : 'normal';
+  const resets = (w: { resetsAt: string | null }) => (w.resetsAt ? T.t('ui.plan.resets', { when: formatWhen(localHourStamp(w.resetsAt, p.b.utcOffsetMinutes), T.L) }) : '');
   return (
     <Block id="spend-plan" title={T.M['ui.spend.plan.title']}>
+      {session ? (
+        <div class="plan-window">
+          <h3 class="plan-name">{T.M['ui.plan.session']}</h3>
+          <Progress title={T.M['ui.plan.session']} usedPct={session.usedPct} projectedPct={null} level="normal"
+            left={T.t('ui.plan.used', { pct: Math.round(session.usedPct) })} right={resets(session)} />
+        </div>
+      ) : null}
       {week ? (
-        <Progress title={T.M['ui.plan.title']} usedPct={week.usedPct} projectedPct={week.projectedPct} level={level}
-          left={T.t('ui.plan.used', { pct: Math.round(week.usedPct) })}
-          right={week.projectedPct !== null && week.projectedPct > week.usedPct ? T.t('ui.plan.pace', { pct: week.projectedPct }) : week.resetsAt ? T.t('ui.plan.resets', { when: formatWhen(localHourStamp(week.resetsAt, p.b.utcOffsetMinutes), T.L) }) : ''} />
+        <div class="plan-window">
+          <h3 class="plan-name">{T.M['ui.plan.week']}</h3>
+          <Progress title={T.M['ui.plan.week']} usedPct={week.usedPct} projectedPct={week.projectedPct} level={weekLevel}
+            left={T.t('ui.plan.used', { pct: Math.round(week.usedPct) })}
+            right={[week.projectedPct !== null && week.projectedPct > week.usedPct ? T.t('ui.plan.pace', { pct: week.projectedPct }) : '', resets(week)].filter(Boolean).join(' · ')} />
+        </div>
       ) : null}
-      {history.length > 1 ? (
-        <>
-          <Trend title={T.M['ui.spend.plan.history']} head={[T.M['ui.table.day'], T.M['ui.table.value']]} max={100}
-            points={history.map((x) => ({ label: T.shortDay(x.day), value: x.w!.usedPct, shown: T.pct(x.w!.usedPct) }))} />
-          <p class="muted small">{T.M['ui.spend.plan.historyNote']}</p>
-        </>
-      ) : null}
+      <p class="muted small">{T.t('ui.plan.readAt', { when: formatWhen(localMinuteStamp(limits.readAt, p.b.utcOffsetMinutes), T.L) })}{p.oneProject ? ` ${T.M['ui.plan.account']}` : ''}</p>
     </Block>
   );
 }

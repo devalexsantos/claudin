@@ -29,6 +29,9 @@ describe('billing mode', () => {
     expect(localHourStamp('2026-12-18T17:00:00.000Z', -180)).toBe('2026-12-18T14');
     expect(formatWhen('2026-12-18T14', 'pt-BR')).toBe('18/12, 14h');
     expect(formatWhen('2026-12-18T14', 'en')).toBe('12/18, 2 PM');
+    // When the limit was read: with the minutes.
+    expect(formatWhen('2026-12-18T14:05', 'pt-BR')).toBe('18/12, 14h05');
+    expect(formatWhen('2026-12-18T00:32', 'en')).toBe('12/18, 12:32 AM');
     expect(formatWhen('2026-12-18T00', 'en')).toBe('12/18, 12 AM');
   });
 });

@@ -262,6 +262,31 @@ describe('AI blocks', () => {
     expect(o.problems).toEqual([]);
     await o.close();
   }, 20_000);
+  test('plan limit: the session and the week as they are now, when they were read, and no history line', async () => {
+    const o = await open(writeReport(dir, 'full'), 'spend');
+    await o.page.waitForFunction(() => document.querySelector('#spend-plan') !== null);
+    const block = o.page.locator('#spend-plan');
+    const text = await block.innerText();
+    expect(text).toContain('Sessão atual (5 horas)');
+    expect(text).toContain('Semana atual');
+    expect(text).toContain('34% usado');
+    expect(text).toContain('62% usado');
+    expect(text).toMatch(/Lido em 14\/12, \d{1,2}h\d{2}\./);
+    // The whole-account sentence only in a one-project report.
+    expect(text).not.toContain('não só este projeto');
+    const one = await open(writeReport(dir, 'full', (b) => { b.scope = { ...b.scope, kind: 'project' } as typeof b.scope; }), 'spend');
+    await one.page.waitForFunction(() => document.querySelector('#spend-plan') !== null);
+    expect(await one.page.locator('#spend-plan').innerText()).toContain('Vale para a sua conta toda, não só este projeto.');
+    await one.close();
+    expect(text).not.toContain('guardado');
+    expect(await block.locator('[role="meter"]').count()).toBe(2);
+    expect(await block.locator('figure').count()).toBe(0);
+    await o.page.evaluate(() => { location.hash = 'evolution'; });
+    await o.page.waitForFunction(() => location.hash === '#evolution');
+    expect(await o.page.locator('#evo-plan').count()).toBe(0);
+    expect(o.problems).toEqual([]);
+    await o.close();
+  }, 20_000);
   test('off, blocked and anonymous: no AI text', async () => {
     for (const name of ['ai-off', 'ai-blocked', 'anonymous']) {
       const o = await open(writeReport(dir, name));

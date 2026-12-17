@@ -102,7 +102,7 @@ Blocks: header with the period, work days and the source sentence; three cards (
 | Block | Content | Chart |
 | :- | :- | :- |
 | How much it cost (pay-per-use) · How much you used (on a plan) | cost for the period, per work day, per work hour (N17); for someone on a plan, the same numbers in tokens | bars per day |
-| Plan limit | A4: how much has been used, when it resets, projection. For someone on a plan, it is the first block of the section; history of the limit on the days `/claudin` ran (daily log), with the sentence "the limit is only stored on the days you generated the report" | progress bar with projection mark; dots per day |
+| Plan limit | A4, as Claude reported it when the report was made: "Current session (5 hours)" and "Current week", each with how much is used and when it resets; the week also with the pace projection. Below, "Read on 17/12, 14h32."; in a one-project report, also "It applies to your whole account, not just this project." For someone on a plan, it is the first block of the section, in any project. No history (2026-12-17): the limit is only known on the days a report ran, so a line between them drew a curve that did not happen | two progress bars, the week's with the projection mark |
 | Where it went | A1 | one bar split into four slices, with the values written |
 | Cost by subject | I2 (AI block) | horizontal bars: the subject name comes from the AI, the value comes from the program |
 | What kind of work the spend went to | I3 (AI block) | one bar split by kind |
@@ -160,7 +160,6 @@ Each finding carries the sentence, the written color and the link to the matchin
 | Locks and rules allowed | on the measured days | step line |
 | Deliveries | per week | bars |
 | Subjects over time | cost per subject, month by month (`ai.topicTrend`; part of analysis I2; AI block) | stacked bars, up to 5 subjects and "others" |
-| Plan limit | stored readings | line |
 | Before ClaudIn | days from the `claude-stats` source: conversations and messages per week, labeled "Claude's own count" | bars in a neutral tone |
 | Actions being followed | before and after each action marked done (`05`, section 6) | two numbers and an arrow |
 
