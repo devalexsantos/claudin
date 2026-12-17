@@ -22,6 +22,7 @@ ClaudIn was first planned as a paid product with a lifetime license. It is now f
 | A8 · Publish | To do (maintainer) |
 | B1 · Ask before the AI analyses, with an estimate (D38) | Built, not released (2026-12-17) |
 | B2 · Every AI finding and the detail per conversation (D39) | Built, not released (2026-12-17) |
+| B3 · Compare two periods of the same scope (D40) | Planned (2026-12-17) |
 
 ## Build milestones (M0 to M13)
 
@@ -108,6 +109,7 @@ Full plan: [docs/15-open-source.md](15-open-source.md).
 | A8 · Publish (owner only) | To do | Create the public GitHub repository and push; test `claude plugin marketplace add devalexsantos/claudin` and `claude plugin install claudin@claudin` on a clean profile; optional announcement. |
 | B1 · Ask before the AI analyses (D38) | Built (2026-12-17), waiting for the maintainer's local test before 1.0.2 | The question with the period and the estimate (Yes this time / No this time / Always yes / Never), `/claudin period …` always asks, the loading page with no total time limit and a 2-minute limit without progress, a custom period read up to its last 90 days. Plan: [docs/12](12-ai-analyses.md), section 3.1. |
 | B2 · Every AI finding (D39) | Built (2026-12-17), waiting for the maintainer's local test before 1.0.2 | No AI block cuts what was found: the first few, "Showing 5 of 23." and "see all". Detail per conversation (3, 5 or 10) in `/claudin config`, said under repeated requests and rules. [docs/12](12-ai-analyses.md), section 6. |
+| B3 · Compare (D40) | Planned (2026-12-17), waiting for the maintainer's review of the plan | A "Compare" tab: the same project, or all projects, in two periods (last 7 against the 7 before, last 30 against the 30 before, or any two through `/claudin compare`). From the daily record, per work day, savings first. Never two projects. Plan: [docs/09](09-html-report.md), section 4.13. |
 
 A pilot with people who do not write code can run at any point from A2 on. The question is now "would you use it and recommend it?".
 

@@ -226,6 +226,64 @@ Fixed band at the top: "This was written by your Claude, reading only what you t
 
 Without consent, the section appears in the menu and explains in two lines what it would show and how to turn it on.
 
+### 4.13 Compare (D40, planned)
+
+**Decided 2026-12-17, not built.** A tab that answers "am I saving more than before?" by putting two periods of **the same scope** side by side. Never two different projects: they do different work, and the comparison would mislead.
+
+**Where.** A new tab in the menu, "Compare" / "Comparar", between Over time and Actions. Route `#compare`, with the period and project in the `#` as in the other tabs.
+
+**Scope.** It follows the report. In a one-project report, that project in both periods. In the all-projects report, the total in both periods, or the project picked in the existing project selector, in both periods. There is no control that puts two projects side by side, and the bundle has no comparison between projects.
+
+**Which periods.** The page computes no numbers (section 9), so the plugin writes the comparisons ready in the bundle:
+
+1. **Ready in every report:** the last 7 local days (today included) against the 7 before them, and the last 30 against the 30 before. A selector at the top of the tab switches between them.
+2. **Any two periods, by command**, in the same form as `/claudin period`:
+   - `/claudin compare 2026-10 2026-11`: one month against the other (whole calendar months, local time);
+   - `/claudin compare 2026-11-01 2026-11-15 2026-11-16 2026-11-30`: two ranges of dates, inclusive;
+   - `global` in front, as with `period`, for all projects.
+
+   The report opens on the Compare tab with this comparison selected, next to the ready ones. Like a custom period, it lasts until the next plain `/claudin`. A range in the future, a range with no day in the daily record, or an end before the start gets the command's help, with no report. The two ranges may have different lengths and may touch; they cannot overlap.
+
+**Where the numbers come from.** Only the daily record (`store/days.ts`, up to 400 days, per day and per project). It holds the days `/claudin` measured while Claude still kept the conversation, so it may have gaps: Claude deletes conversations after `cleanupPeriodDays` (30 by default), and a day deleted before any run is not there. Each side says how many work days it has, and the tab says when part of a range has no record ("No record for 12 of these 30 days.").
+
+**What it shows.** One row per indicator, "before → after" and the change, in this order and, within each group, from the largest change to the smallest:
+
+| Group | Indicator | From `DayProject` | Shown as |
+| :- | :- | :- | :- |
+| Savings | Tokens per work day | `tokens`, work days | tokens; change in % |
+| Savings | Usage in long conversations | `longContextCostUsd ÷ costUsd` | share of usage, both sides |
+| Savings | Storing again after a pause | `rereadExtraCostUsd ÷ costUsd` | share of usage |
+| Savings | Helper agents | `helperCostUsd ÷ costUsd` | share of usage |
+| Savings | Requests per work day | `userPrompts`, work days | number |
+| Pace | Work time per work day | `activeMinutes` | minutes |
+| Pace | Time waiting per work day | `waitingMinutes` | minutes |
+| Pace | Deliveries per work week | `deliveries` | number |
+| Pace | Commands that failed | `toolFailures ÷ toolResults` | share |
+| Safety | Publishes without checking | `publishesWithoutCheck` | count |
+| Safety | Hard-to-undo actions with confirmations off | `highImpact[].inUnattendedMode` | count |
+| Safety | Edits to sensitive files | `sensitiveFileEdits` | count |
+
+Shares use the same definitions as "Where it went" (section 4.2), so the numbers agree with the rest of the report. A work day is a day with at least one request to the AI in the scope. The safety snapshot (broad rules, guards, likely keys) is left out: it is taken only on days `/claudin` ran, and it belongs to the machine, not to a period.
+
+**How a row reads.** "Tokens per work day · 310K → 225K · down 27%". Shares go "62% → 41% · down"; the word says the direction and the numbers say the rest (no "percentage points", a term readers do not know). Up and down are written in words and with an arrow; the three rating colors stay reserved for ratings, and no row is called good or bad. The headline of the tab is the change in tokens per work day: "Tokens per work day went down 27% compared with the 30 days before."
+
+**Too little to compare.** A side with fewer than 3 work days or fewer than 20 requests to the AI shows "Too little use in this period to compare." instead of the rows. A share whose base is too small on either side (`costUsd` under 1% of the period's total) shows "—" with "too little to compare" in the table. Unpriced days (unknown model) leave the shares out and keep tokens.
+
+**Actions between the two periods.** If an action was marked done (`/claudin done N`) after the first period started and before the second ended, one line says so: "You marked 'One conversation per task' as done on 11/12." A fact, never a cause: the tab never says the change happened because of it.
+
+**Out of it.** AI analyses (labels last 90 days and depend on each reading); the plan limit (known only on days the report ran); dollars (D36); any comparison between projects.
+
+**Bundle.** `compare: { ready: Comparison[]; custom: Comparison | null }`, where `Comparison = { id: '7d' | '30d' | 'custom'; a: Side; b: Side; byScope: { projectId: string | null; enough: boolean; rows: CompareRow[]; actionsDone: { actionId: string; day: string }[] }[] }`, `Side = { from: string; to: string; days: number; workDays: number; recordedDays: number }` and `CompareRow = { id: string; group: 'savings' | 'pace' | 'safety'; unit: 'tokens' | 'share' | 'minutes' | 'count'; a: number | null; b: number | null; change: number | null }`. `projectId: null` is the total; in a one-project report there is only that project. Built by a pure function, `report/compare.ts`, from the daily records; `app/` only reads them. In anonymous mode the tab stays (it has no content), with project names hidden as everywhere else.
+
+**Texts.** New keys in `en.ts` and `pt-BR.ts` (`ui.compare.*`, `summary.compare`), the tab's name in the menu, and the command in the help and the README. "Work day" is already in the glossary. The summary in the conversation after `/claudin compare` has one line with the headline and the report path, nothing else.
+
+**Tests.**
+- Unit, `report/compare.ts`: ready ranges at the edges of a day and of a month; per-work-day normalization; shares equal to "Where it went" for the same days; too-little rules; gaps in the record; unpriced days; actions done in between; the order of the rows; never a row whose scope differs between the two sides.
+- Arguments: `compare` with two months, four dates, `global`, and the invalid cases (future, overlap, end before start, no record).
+- Golden: the `compare` field in the bundle.
+- Interface: the tab renders in every fixture (light and dark, phone width), the selector switches comparisons, "too little to compare", the actions line, no network, no literal text; a new fixture `compare.json` with a clear before and after (made-up history).
+- Mod: `/claudin compare …` writes the report and opens it on the tab; plain `/claudin` drops the custom comparison.
+
 ## 5. Charts
 
 All in SVG, drawn by our own components in `report-ui/src/charts/`. No chart library.
