@@ -45,6 +45,18 @@ export interface ModelRequest {
 
 export interface ModelUsage { input: number; output: number; cacheRead: number; cacheWrite: number }
 
+/**
+ * Room for the model's thinking, on top of the reply's own cap. Some models think even when not asked, and the
+ * thinking spends from the same cap: with no room, a label batch came back empty after 3,098 output tokens against
+ * a cap of 1,050 (seen 2026-12-17). Calls also ask for low effort, so the room is rarely used.
+ */
+export const THINKING_ROOM_TOKENS = 4096;
+
+/** The cap actually sent: the reply's own cap plus the room for thinking. */
+export function replyCap(maxTokens: number): number {
+  return maxTokens + THINKING_ROOM_TOKENS;
+}
+
 export type ModelAnswer =
   | { ok: true; text: string; usage: ModelUsage; modelId: string }
   | { ok: false; reason: 'blocked' | 'api-error' | 'empty-reply' | 'timeout' | 'refused'; usage: ModelUsage | null; status?: number | null };

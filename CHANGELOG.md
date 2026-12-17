@@ -4,6 +4,7 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+- Fix: the AI analyses could come back empty. Some models think even when not asked, and the thinking used up the whole reply (3,098 tokens against a cap of 1,050), so the conversations were never labeled. Calls now ask for low effort and leave room for thinking.
 - When the AI cannot label a batch of conversations, `errors.log` now says why, as a code with a count and no content. Before, the failure left no trace An API error keeps its HTTP status (`api-error 529`), apart from an empty reply.
 - The notice about conversations still unread is plainer: "The AI could not read 3 of 3 conversations yet. It tries again the next time you run /claudin."
 

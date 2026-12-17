@@ -2,7 +2,7 @@
 // The request is written as a literal inside the call (the mod validation lists $.model.fork otherwise).
 // API failure, timeout and refusal become a ModelAnswer; nothing leaves here as an exception.
 import type { Host } from '../host/types';
-import type { ModelAnswer, ModelRequest } from '../ai/types';
+import { replyCap, type ModelAnswer, type ModelRequest } from '../ai/types';
 
 export async function askModel($: Host, req: ModelRequest): Promise<ModelAnswer> {
   try {
@@ -10,7 +10,8 @@ export async function askModel($: Host, req: ModelRequest): Promise<ModelAnswer>
       model: req.tier === 'balanced' ? 'sonnet' : 'haiku',
       system: req.system,
       prompt: [{ text: req.staticPrompt, cache: true }, { text: req.dynamicPrompt }],
-      maxTokens: req.maxTokens,
+      maxTokens: replyCap(req.maxTokens),
+      effort: 'low',
       timeoutMs: req.timeoutMs,
     });
     const u = r.usage;
