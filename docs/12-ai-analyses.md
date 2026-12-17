@@ -93,6 +93,114 @@ How it is done **[doc]**: `$.ui.open({ id: 'claudin-consent', title: 'ClaudIn', 
 
 `/claudin ai on`, typed by the user, counts as consent. `/claudin ai off` turns it off at once and keeps what has already been written. `/claudin ai delete` deletes everything the AI wrote **and turns it off** (section 9); to come back, `/claudin ai on`.
 
+### 3.1 Planned: asking before each analysis, with an estimate (D38)
+
+**Status: planned, not built.** When it is built, this section replaces the panel and the table above, and section 7 changes as described in 3.1.6.
+
+#### 3.1.1 The question
+
+Before the analyses, `/claudin` opens a panel in the terminal (same `$.ui.open` path as today, `Box`, `Text` and `Button` only):
+
+```text
+ClaudIn · AI insights
+
+Do you want detailed insights written by the AI?
+It analyzes your latest requests, without showing or storing answers,
+files or passwords, and gives you insights to improve.
+Period: last 30 days (60 conversations).
+
+Estimated usage: about 80 to 120 thousand tokens
+(about 1 to 2% of your weekly limit).
+The first reading is the longest; after that, only new conversations.
+
+[ Yes, this time ]  [ No, this time ]  [ Always yes ]  [ Never ]
+```
+
+Brazilian Portuguese, with the same keys:
+
+```text
+ClaudIn · Insights com IA
+
+Quer insights detalhados escritos pela IA?
+Ela analisa seus últimos pedidos, sem exibir nem gravar respostas,
+arquivos ou senhas e te dá insights de melhoria.
+Período: últimos 30 dias (60 conversas).
+
+Gasto estimado: cerca de 80 a 120 mil tokens
+(cerca de 1 a 2% do seu limite semanal).
+A primeira leitura é a mais longa; depois, só as conversas novas.
+
+[ Sim, desta vez ]  [ Não, desta vez ]  [ Sempre sim ]  [ Nunca ]
+```
+
+When nothing is left to read (every conversation in the period already labeled), the estimate line says so and the week reading is the only cost.
+
+#### 3.1.2 When it asks
+
+| Command | Choice stored | What happens |
+| :- | :- | :- |
+| `/claudin` | ask (default for new people) | asks, over the last 30 days |
+| `/claudin` | always yes | does not ask; reads the last 30 days |
+| `/claudin` | never | does not ask; report without AI |
+| `/claudin period …` | ask or always yes | **always asks**, with the estimate for that period |
+| `/claudin period …` | never | does not ask; report without AI |
+| any, with no panel (`claude -p`, schedule) | always yes | reads, inside the command |
+| any, with no panel | ask or never | report without AI; the summary says how to turn it on |
+
+`settings.json` keeps `ai.choice: 'ask' | 'always' | 'never'` in place of `ai.consent`. Migration: `consent: 'granted'` becomes `'always'`, `'declined'` becomes `'never'`, `null` becomes `'ask'`. The settings panel (`/claudin config`) offers the three values. `/claudin ai on` sets `'always'`, `/claudin ai off` sets `'never'`. "Yes, this time" and "No, this time" change nothing stored.
+
+#### 3.1.3 The estimate
+
+Computed by the program, never by the AI (rule 4 of section 1):
+
+- **Conversations:** the label queue for the period (section 5.1), the count shown in the question.
+- **Input:** the size of each excerpt (section 4.2) and of the instructions, turned into tokens by a fixed ratio of characters per token, plus the week reading, the rules and the translation.
+- **Output:** the reply cap per conversation and per analysis, plus the thinking room; shown as a range from what past runs actually spent (`ai/usage.json`), falling back to a fixed spread with no history.
+- **Share of the plan:** only for people on a plan, and only as a rounded range with "about". It comes from the tokens measured in the current window against the share of the limit Claude Code reports for it. It is a rough figure: the limit does not weigh every model and every cached token the same, so the text never shows a single exact number.
+- Never in dollars (D36).
+
+#### 3.1.4 The period read
+
+- `/claudin`: the last 30 days.
+- `/claudin period …`: the conversations inside that period, up to its **last 90 days** (labels are kept 90 days, section 9). The question says the exact dates read, for example "Period: 18/09 to 17/12, the last 90 days of the period you chose".
+- The AI blocks in the report say the period they come from, so a one-year report never suggests the AI read the whole year.
+
+#### 3.1.5 What the page shows
+
+| Situation | Page |
+| :- | :- |
+| "No, this time" or "Never" | the report with the numbers; each AI block says "AI insights not generated this time, by your choice" (or "turned off" under Never) |
+| "Yes", reading | a loading page: the orange spinner, "Reading 28 of 60 conversations…", and below it, smaller: "Do not close Claude Code meanwhile. You can keep using it as usual." |
+| "Yes", done | the full report, numbers and AI blocks together |
+| "Yes", the ceiling was reached (estimate plus a margin, or the plan above 85%) | the report with what was read; the AI line says the rest comes in the next runs |
+| "Yes", 2 minutes without progress | "The reading stopped. Claude Code may have been closed. Run /claudin again: it picks up where it stopped." |
+
+How it is done:
+
+- On "Yes", the plugin writes the loading page to `report.html` and opens it. The analyses run in scheduled steps (`$.clock.after`, section 7), so Claude Code stays free.
+- After each batch the plugin rewrites the loading page (atomic replace, as today) with the progress and the time of that write.
+- The loading page reloads itself every few seconds. It has **no total time limit**; it compares the time of the last write with the computer's clock, with no network, and after 2 minutes without a new write it shows the "reading stopped" message and stops reloading.
+- When the reading ends, the plugin writes the full report in place of the loading page; the next reload shows it, and the toast says it is ready.
+- The current "analyzing" blocks inside the report and their reload (`09-html-report.md`, section 4.11) go away: the report never shows half-written AI blocks.
+
+#### 3.1.6 Limits (extends D18)
+
+- With "Yes" and the estimate on screen, the 12 calls and the 90 seconds per run do not apply. The ceiling is the estimate plus a margin (to be set when built, for example +50%), so the run never spends much more than what the person saw.
+- The 85% plan rule stays: checked before asking (above it, no question, the report says why) and between batches.
+- With no panel and "always yes", the current per-run limits stay (12 calls, 90 seconds); the queue continues on the next run.
+- Each batch is stored as soon as it is ready (section 9): closing Claude Code loses only the batch in flight.
+
+#### 3.1.7 Tests to add
+
+- The question is not shown under "always" or "never" for plain `/claudin`; it is always shown for `/claudin period …` except under "never".
+- With no panel, "ask" gives a report without AI and never calls the fake model.
+- Migration of `consent` to `choice` keeps what each person chose.
+- The estimate is a range from the program; its input part matches, within a tolerance, the characters actually sent to the fake model.
+- The question and the AI blocks name the period read; a one-year custom period reads only its last 90 days.
+- The loading page: progress shown; full report after the last batch; "reading stopped" after 2 minutes without a write (clock moved in the test), and no reload after that; no network, under the page policy.
+- The ceiling stops the reading and leaves the rest pending.
+- Every new sentence exists in English and Brazilian Portuguese, with the same keys.
+
 ## 4. What goes to the model
 
 | Stage | Goes | Does not go |

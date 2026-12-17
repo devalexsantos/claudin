@@ -5,7 +5,7 @@ A Claude Code plugin (a mod) that builds, on the user's computer, an HTML report
 ## Before anything
 
 1. Read `docs/ROADMAP.md` to see where the project is, and `CHANGELOG.md` for what changed recently.
-2. Read only the documents in `docs/` that your change touches. Decisions (D1…D37 and the founding decisions) are in `docs/decisions.md`.
+2. Read only the documents in `docs/` that your change touches. Decisions (D1…D38 and the founding decisions) are in `docs/decisions.md`.
 3. One milestone or one change per conversation. When done, update `docs/ROADMAP.md` or `CHANGELOG.md`, commit, and stop.
 
 ## Rules that are not negotiable
