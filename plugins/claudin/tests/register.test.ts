@@ -311,7 +311,7 @@ test('interactive, no consent: the report comes out and the panel asks; "yes" sa
   expect(new Set(requests.map((q) => q.model))).toEqual(new Set(['haiku']));
   const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { consent: string; state: string } };
   expect(last.ai).toMatchObject({ consent: 'granted', state: 'ready' });
-  expect(toasts).toContain('ClaudIn: as análises com IA terminaram. A página já mostra.');
+  expect(toasts).toContain('ClaudIn: as análises com IA terminaram. Atualize a página do relatório para ver.');
 });
 
 test('failure at the end of the analyses: the report goes from "analyzing" to "did not work", with the reason in errors.log', async ($, on) => {

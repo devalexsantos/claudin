@@ -11,7 +11,7 @@ import { Icon } from './components/Icon';
 
 /** The product name is not translated: CLAUD from Claude, IN from insights, drawn as in the README's logo. */
 const BRAND = ['Claud', 'In'] as const;
-import { useAutoReload } from './components/ai';
+import { AiPausedBar, useAutoReload } from './components/ai';
 import { Home } from './sections/Home';
 import { Actions } from './sections/Actions';
 import { Glossary } from './sections/Glossary';
@@ -102,6 +102,7 @@ export function App({ b }: { b: ReportBundle }) {
           ))}
         </nav>
         <main id="main" tabIndex={-1}>
+          {ai.running && ai.paused && !ai.stalled && !printing ? <AiPausedBar /> : null}
           {!period ? <div class="section"><h1>{T.M['ui.home.title']}</h1>{readingStates(b).map((h) => <Banner key={h.id} kind="warn">{T.headline(h)}</Banner>)}<p class="empty">{T.M['state.noConversations']}</p></div>
             : printing
               ? SECTIONS.filter((s) => s !== 'glossary').map((s) => <Section key={`print-${s}`} b={b} period={period} route={{ ...route, section: s, anchor: null }} ai={ai} />)

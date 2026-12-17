@@ -195,6 +195,17 @@ describe('AI blocks', () => {
     expect(await ready.page.evaluate(() => location.hash)).not.toContain('r=');
     await ready.close();
   }, 20_000);
+  test('analyzing: once the person uses the page, no more reloads, and an "update" button', async () => {
+    const run = await open(writeReport(dir, 'ai-running'));
+    expect(await run.page.locator('.ai-paused').count()).toBe(0);
+    await run.page.mouse.wheel(0, 400);
+    await run.page.waitForSelector('.ai-paused', { timeout: 2000 });
+    await run.page.waitForTimeout(5600);
+    expect(await run.page.evaluate(() => location.hash)).not.toContain('r=');
+    expect(await run.page.locator('.ai-paused button').count()).toBe(1);
+    expect(run.problems).toEqual([]);
+    await run.close();
+  }, 20_000);
   test('off, blocked and anonymous: no AI text', async () => {
     for (const name of ['ai-off', 'ai-blocked', 'anonymous']) {
       const o = await open(writeReport(dir, name));

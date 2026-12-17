@@ -46,23 +46,48 @@ export function aiStateLine(b: ReportBundle): MessageId | null {
 
 const RELOAD_EVERY_MS = 5000;
 const MAX_RELOADS = 36;
+/** What counts as the person using the page. `scroll` is left out: the page itself scrolls on mount. */
+const USE_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange'] as const;
 
-/** Reload only when `ai.state` is `running` (docs/09, section 4.11): every 5 s, for up to 3 minutes. */
-export function useAutoReload(running: boolean): { stalled: boolean } {
+/**
+ * Reload only when `ai.state` is `running` (docs/09, section 4.11): every 5 s, for up to 3 minutes, and only while
+ * the person has not used the page. The first scroll, tap, key or change of section stops it for good (`paused`):
+ * the page offers "update now" instead, so it never blinks under someone who is reading.
+ */
+export function useAutoReload(running: boolean): { stalled: boolean; paused: boolean } {
   const n = reloadCount();
   const [stalled] = useState(running && n >= MAX_RELOADS);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (!running || n >= MAX_RELOADS) return;
+    if (!running || paused || n >= MAX_RELOADS) return;
+    let leaving = false;
+    const stop = () => { if (!leaving) setPaused(true); };
+    for (const e of USE_EVENTS) addEventListener(e, stop, { passive: true });
     const id = window.setTimeout(() => {
+      leaving = true;
       const [path = '', query = ''] = location.hash.replace(/^#/, '').split('?');
       const q = new URLSearchParams(query);
       q.set('r', String(n + 1));
       location.hash = `${path}?${q.toString()}`;
       location.reload();
     }, RELOAD_EVERY_MS);
-    return () => clearTimeout(id);
-  }, [running, n]);
-  return { stalled };
+    return () => {
+      clearTimeout(id);
+      for (const e of USE_EVENTS) removeEventListener(e, stop);
+    };
+  }, [running, paused, n]);
+  return { stalled, paused };
+}
+
+/** Shown once the automatic reload stopped because the person is using the page. */
+export function AiPausedBar() {
+  const T = useTexts();
+  return (
+    <div class="banner ai-paused" data-kind="info" role="status">
+      <Icon name="spark" />
+      <div>{T.M['ui.ai.paused']} <button type="button" class="link-btn" onClick={() => location.reload()}>{T.M['ui.ai.reloadNow']}</button></div>
+    </div>
+  );
 }
 
 function reloadCount(): number {

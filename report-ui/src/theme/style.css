@@ -319,3 +319,7 @@ figure { margin: 0; }
 .savings-achieved { margin: 6px 0 0; color: var(--ink-2); font-weight: 600; }
 .savings-achieved.good { color: var(--green); }
 @media print { .savings-hero { background: none; border: 1px solid var(--line); } }
+
+/* "Update the page" inside the paused-analyses bar: a link-looking button (docs/09, section 4.11). */
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+.ai-paused { margin-bottom: 24px; }
