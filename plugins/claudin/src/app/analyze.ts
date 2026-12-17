@@ -360,7 +360,9 @@ export async function labelStep($: Host, job: AnalysisJob, queue: SessionFacts[]
   if (!r || !r.ok || !check || !check.usable) {
     // Why the batch got no label, in a code: never the request, the answer or a name (docs/08).
     const why = !r ? 'limit' : !r.ok ? (r.reason === 'api-error' ? `api-error ${r.status ?? 'no-status'}` : r.reason) : 'out-of-format';
-    await logAi($, job, `labels ${why}, ${batch.length} conversations`);
+    // Output tokens against the cap tell a reply spent on thinking (at the cap) from one that stopped early (near 0).
+    const spent = r && !r.ok && r.usage ? `, output ${r.usage.output} of ${req.maxTokens} tokens` : '';
+    await logAi($, job, `labels ${why}, ${batch.length} conversations${spent}`);
     return queue.length > 0 && !job.blocked && job.tasks.length > 0;
   }
   job.invalidValues += check.invalidValues;

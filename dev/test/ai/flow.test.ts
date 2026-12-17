@@ -179,7 +179,7 @@ describe('budget, limit, block and failures', () => {
     const r = await runAi(home, fake({ fail: 'api-error' }));
     expect(r.bundle?.ai.state).toBe('failed');
     expect(r.bundle?.ai.coverage.pending).toBe(5);
-    expect(readFileSync(join(home, '.claudin', 'errors.log'), 'utf8')).toMatch(/CL-AI labels api-error 529, \d+ conversations/);
+    expect(readFileSync(join(home, '.claudin', 'errors.log'), 'utf8')).toMatch(/CL-AI labels api-error 529, \d+ conversations, output 0 of \d+ tokens/);
   });
   test('labels out of format twice: pending, and errors.log says why in a code, with no content', async () => {
     const home = aiHome();

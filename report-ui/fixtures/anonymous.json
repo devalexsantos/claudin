@@ -325,7 +325,7 @@
    },
    "projects": [
     {
-     "id": "bb78ca91",
+     "id": "c904d6c0",
      "name": "projeto 1",
      "costUsd": 1.36,
      "costPct": 100,
@@ -405,7 +405,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.8700000000000006,
       "tokens": 732000,
       "activeMinutes": 89,
@@ -417,7 +417,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.17400000000000002,
       "tokens": 146400,
       "activeMinutes": 16,
@@ -429,7 +429,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.116,
       "tokens": 97600,
       "activeMinutes": 11,
@@ -1121,7 +1121,7 @@
    },
    "projects": [
     {
-     "id": "bb78ca91",
+     "id": "c904d6c0",
      "name": "projeto 1",
      "costUsd": 1.36,
      "costPct": 100,
@@ -1201,7 +1201,7 @@
      {
       "rank": 1,
       "day": "2026-12-12",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.8700000000000006,
       "tokens": 732000,
       "activeMinutes": 89,
@@ -1213,7 +1213,7 @@
      {
       "rank": 2,
       "day": "2026-12-08",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.17400000000000002,
       "tokens": 146400,
       "activeMinutes": 16,
@@ -1225,7 +1225,7 @@
      {
       "rank": 3,
       "day": "2026-12-09",
-      "projectId": "bb78ca91",
+      "projectId": "c904d6c0",
       "costUsd": 0.116,
       "tokens": 97600,
       "activeMinutes": 11,
@@ -1537,7 +1537,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 6,
      "sessions": 1,
      "costUsd": 0.17,
@@ -1615,7 +1615,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 4,
      "sessions": 1,
      "costUsd": 0.12,
@@ -1693,7 +1693,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1771,7 +1771,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 3,
      "sessions": 1,
      "costUsd": 0.09,
@@ -1849,7 +1849,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 30,
      "sessions": 1,
      "costUsd": 0.87,
@@ -1927,7 +1927,7 @@
    "claudeStats": null,
    "byProject": [
     {
-     "projectId": "bb78ca91",
+     "projectId": "c904d6c0",
      "calls": 1,
      "sessions": 1,
      "costUsd": 0.03,
