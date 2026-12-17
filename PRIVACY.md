@@ -21,13 +21,13 @@ Everything is in `~/.claudin/` (or the folder in `CLAUDIN_HOME`), on your comput
 - the report (`report.html`) and a version without project names, if you ask for one;
 - a summary per day: numbers only, no conversation content;
 - your settings;
-- if you turned on the AI analyses, what your Claude wrote about your work (`~/.claudin/ai/`).
+- if you said yes to the AI insights, what your Claude wrote about your work (`~/.claudin/ai/`).
 
 It is kept until you delete it. `/claudin ai delete` deletes what the AI wrote. Uninstalling the plugin doesn't delete the folder; you can delete it yourself at any time.
 
 ## What leaves your computer
 
-Only if you turn on the AI analyses (you are asked first, and can turn them off with `/claudin ai off`):
+Only after your yes to the AI insights (ClaudIn asks before each reading, with an estimate in tokens, unless you chose Always yes or Never; `/claudin ai off` means Never):
 
 - a trimmed excerpt of **what you typed** in conversations, cleaned of passwords, keys and e-mail addresses;
 - the report's numbers;

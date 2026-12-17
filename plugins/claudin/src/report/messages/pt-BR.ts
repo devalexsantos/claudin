@@ -40,7 +40,12 @@ export const PT_BR = {
     '/claudin project · só este projeto, mesmo se o padrão for todos os projetos\n' +
     '/claudin period AAAA-MM-DD AAAA-MM-DD · acrescenta um período escolhido por você (vale também depois de global)\n' +
     '/claudin compare 2026-10 2026-11 · compara dois meses, dois dias (AAAA-MM-DD) ou dois intervalos de datas (vale também depois de global)\n' +
-    '/claudin config · idioma e outros ajustes\n' +
+    '/claudin done 1 · marca a ação 1 do relatório como feita; daqui a 7 dias o relatório mostra quanto economizou\n' +
+    '/claudin anon · grava uma versão sem os nomes dos projetos, para mostrar a alguém\n' +
+    '/claudin ai on · insights com IA sempre, sem perguntar · ai off: nunca · ai delete: apaga o que a IA escreveu\n' +
+    '/claudin ai off I4 · desliga um tipo de análise (I1 a I10); ai on I4 liga de novo\n' +
+    '/claudin hide H3 · esconde um achado da IA pelo código que aparece no relatório\n' +
+    '/claudin config · idioma, pergunta dos insights com IA, detalhe por conversa e outros ajustes\n' +
     '/claudin help · mostra esta lista',
 
   'setup.reply': 'Escolha o idioma do ClaudIn no painel. O relatório sai logo depois.',

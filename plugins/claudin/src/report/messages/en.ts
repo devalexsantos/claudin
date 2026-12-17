@@ -41,7 +41,12 @@ export const EN: Record<MessageId, string> = {
     '/claudin project · only this project, even if the default is all projects\n' +
     '/claudin period YYYY-MM-DD YYYY-MM-DD · adds a period you choose (also works after global)\n' +
     '/claudin compare 2026-10 2026-11 · compares two months, two days (YYYY-MM-DD) or two ranges of dates (also works after global)\n' +
-    '/claudin config · language and other settings\n' +
+    '/claudin done 1 · marks action 1 of the report as done; in 7 days the report shows how much it saved\n' +
+    '/claudin anon · saves a version without project names, to show someone\n' +
+    '/claudin ai on · AI insights always, without the question · ai off: never · ai delete: deletes what the AI wrote\n' +
+    '/claudin ai off I4 · turns off one kind of analysis (I1 to I10); ai on I4 turns it back on\n' +
+    '/claudin hide H3 · hides an AI finding by the code shown in the report\n' +
+    '/claudin config · language, the AI insights question, detail per conversation and other settings\n' +
     '/claudin help · shows this list',
 
   'setup.reply': 'Choose the ClaudIn language in the panel. The report comes right after.',

@@ -158,12 +158,15 @@ Pronto. Seus tokens agradecem. Em silêncio. Em porcentagem.
 | :- | :- |
 | `/claudin` | relatório do projeto da pasta onde você abriu o Claude, dos últimos 7 e 30 dias |
 | `/claudin global` | relatório de todos os projetos juntos |
+| `/claudin project` | só este projeto, mesmo se o padrão for todos os projetos |
 | `/claudin period 2026-12-01 2026-12-15` | acrescenta um período que você escolhe |
 | `/claudin compare 2026-10 2026-11` | compara dois meses, dois dias ou dois intervalos de datas, do mesmo projeto ou de todos os projetos; o relatório abre na aba Comparar |
 | `/claudin done 1` | marca a ação 1 como feita; o relatório passa a medir a economia alcançada |
 | `/claudin anon` | grava uma versão sem os nomes dos projetos, para mostrar a alguém |
-| `/claudin config` | idioma, abrir a página sozinho, escopo e período padrão, análises com IA |
-| `/claudin ai on` · `ai off` · `ai delete` | liga ou desliga as análises com IA, ou apaga o que a IA escreveu |
+| `/claudin config` | idioma, abrir a página sozinho, escopo e período padrão, a pergunta dos insights com IA (perguntar antes, sempre sim ou nunca) e o detalhe por conversa |
+| `/claudin ai on` · `ai off` · `ai delete` | insights com IA sempre, sem perguntar; nunca; ou apaga o que a IA escreveu |
+| `/claudin ai off I4` · `ai on I4` | desliga ou liga de novo um tipo de análise com IA (I1 a I10) |
+| `/claudin hide H3` | esconde um achado da IA, pelo código que aparece no relatório |
 | `/claudin help` | lista os comandos |
 
 ## Para onde vão os meus dados?
@@ -176,8 +179,8 @@ Pronto. Seus tokens agradecem. Em silêncio. Em porcentagem.
 | :- | :- |
 | **Lê** | o histórico e as configurações do Claude Code em `~/.claude/` (ou `CLAUDE_CONFIG_DIR`); os textos do `/insights` do próprio Claude, se existirem; no projeto atual, o histórico do git e os nomes dos arquivos `.env`, para procurar chaves expostas |
 | **Executa** | `git` (só comandos de leitura) no projeto atual, e o comando que abre o relatório no navegador |
-| **Grava** | só em `~/.claudin/` (ou `CLAUDIN_HOME`): o relatório, um resumo por dia, as suas configurações e, se você ligou, o que a IA escreveu |
-| **Envia** | nada pela rede. Com as análises com IA ligadas, um trecho cortado e limpo vai para **o seu próprio Claude**, pelo Claude Code |
+| **Grava** | só em `~/.claudin/` (ou `CLAUDIN_HOME`): o relatório, um resumo por dia, as suas configurações e, se você disse sim aos insights com IA, o que a IA escreveu |
+| **Envia** | nada pela rede. Depois do seu sim aos insights com IA, um trecho cortado e limpo vai para **o seu próprio Claude**, pelo Claude Code |
 
 Não precisa acreditar na nossa palavra. O próprio Claude Code lista tudo o que o plugin pode chamar:
 
@@ -192,8 +195,8 @@ Não há nenhuma chamada de rede (`$.http`) na lista. Detalhes: [PRIVACY.md](PRI
 **Meu histórico vai para algum lugar?**
 Não. O ClaudIn não faz nenhuma conexão de rede. O relatório é um arquivo no seu computador.
 
-**E as análises com IA?**
-Ficam desligadas até você dizer sim, num painel. Elas leem só o que você digitou (cortado e limpo de senhas e chaves), os números do relatório e os textos do `/insights` do próprio Claude. Nunca as respostas da IA, os seus arquivos ou os seus comandos. No máximo 12 pedidos por relatório, no modelo rápido, e elas param sozinhas se o limite do seu plano passar de 85%. `/claudin ai off` desliga; `/claudin ai delete` apaga o que elas escreveram.
+**E os insights com IA?**
+Só rodam depois do seu sim. Antes de cada leitura, um painel mostra os dias que a IA vai ler e uma estimativa em tokens calculada pelo programa; você responde Sim ou Não desta vez, Sempre sim ou Nunca (dá para mudar em `/claudin config`). Eles leem só o que você digitou (cortado e limpo de senhas, chaves e e-mails), os números do relatório e os textos do `/insights` do próprio Claude. Nunca as respostas da IA, os seus arquivos ou os seus comandos. A leitura para na estimativa mais 50%, e também se o limite do seu plano passar de 85%. `/claudin ai off` quer dizer Nunca; `/claudin ai delete` apaga o que eles escreveram.
 
 **O valor em dólar do "ver detalhes" é a minha conta?**
 Não. É o preço de tabela dos tokens, para referência. Se você tem um plano mensal, não paga esse valor. Por isso o relatório fala em tokens e porcentagens.

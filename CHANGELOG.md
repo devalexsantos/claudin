@@ -20,6 +20,7 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 - Risky requests say "once" instead of "1 times", and when the same kind shows up in two projects each line says which project.
 - New Compare tab (decision D40): the same project, or all projects, in two periods side by side. Ready in every report: today against yesterday, the last 7 days against the 7 before, the last 30 against the 30 before. `/claudin compare 2026-10 2026-11` compares any two months, days or ranges of dates, and the report opens on the tab. Savings first (tokens per work day, share of usage in long conversations…), then pace and safety, per work day, from the daily record; with few requests the numbers stay, with a warning that they can swing. Never two different projects, never the AI, never dollars.
 - The page no longer carries the texts only the conversation and the terminal panel use, which keeps it within its 250 KB budget.
+- `/claudin help` lists every command: done, anon, ai on/off/delete, turning one kind of analysis off, hide, and the new compare. The READMEs and PRIVACY.md follow the ask-first AI insights (D38): the old "at most 12 requests" is gone, replaced by the estimate plus 50%.
 - README: a diagram of how ClaudIn works, with and without the AI, and new pictures: where the usage went with usage by subject, pace, requests you had to repeat and risky requests. All from made-up example data.
 
 ## 1.0.1 (2026-12-16)

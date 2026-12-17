@@ -158,12 +158,15 @@ That was it. Your tokens will thank you. Quietly. In percentages.
 | :- | :- |
 | `/claudin` | report for the project of the folder where you opened Claude, last 7 and 30 days |
 | `/claudin global` | report for all projects together |
+| `/claudin project` | only this project, even if the default is all projects |
 | `/claudin period 2026-12-01 2026-12-15` | adds a period you choose |
 | `/claudin compare 2026-10 2026-11` | compares two months, two days or two ranges of dates, for the same project or all projects; the report opens on the Compare tab |
 | `/claudin done 1` | marks action 1 as done; the report starts measuring the savings achieved |
 | `/claudin anon` | saves a version without project names, to show someone |
-| `/claudin config` | language, opening the page by itself, default scope and period, AI analyses |
-| `/claudin ai on` · `ai off` · `ai delete` | turns the AI analyses on or off, or deletes what the AI wrote |
+| `/claudin config` | language, opening the page by itself, default scope and period, the AI insights question (ask first, always yes or never) and the detail per conversation |
+| `/claudin ai on` · `ai off` · `ai delete` | AI insights always, without the question; never; or deletes what the AI wrote |
+| `/claudin ai off I4` · `ai on I4` | turns one kind of AI analysis off or back on (I1 to I10) |
+| `/claudin hide H3` | hides one AI finding, by the code shown in the report |
 | `/claudin help` | lists the commands |
 
 ## Where does my data go?
@@ -176,8 +179,8 @@ That was it. Your tokens will thank you. Quietly. In percentages.
 | :- | :- |
 | **Reads** | Claude Code's history and settings under `~/.claude/` (or `CLAUDE_CONFIG_DIR`); the texts of Claude's own `/insights`, if they exist; in the current project, the git history and the names of `.env` files, to look for exposed keys |
 | **Runs** | `git` (read-only commands) in the current project, and the command that opens the report in your browser |
-| **Writes** | only in `~/.claudin/` (or `CLAUDIN_HOME`): the report, a summary per day, your settings and, if you turned them on, what the AI wrote |
-| **Sends** | nothing over the network. With the AI analyses on, a trimmed and cleaned excerpt goes to **your own Claude**, through Claude Code |
+| **Writes** | only in `~/.claudin/` (or `CLAUDIN_HOME`): the report, a summary per day, your settings and, if you said yes to the AI insights, what the AI wrote |
+| **Sends** | nothing over the network. After your yes to the AI insights, a trimmed and cleaned excerpt goes to **your own Claude**, through Claude Code |
 
 Don't take our word for it. Claude Code itself lists everything the plugin can call:
 
@@ -192,8 +195,8 @@ There is no network call (`$.http`) in the list. Details: [PRIVACY.md](PRIVACY.m
 **Does my history go anywhere?**
 No. ClaudIn makes no network calls. The report is a file on your computer.
 
-**And the AI analyses?**
-Off until you say yes, in a panel. They read only what you typed (trimmed and cleaned of passwords and keys), the report's numbers and the texts of Claude's own `/insights`. Never the AI's answers, your files or your commands. At most 12 requests per report, on the fast model, and they stop by themselves if your plan's limit goes above 85%. `/claudin ai off` turns them off; `/claudin ai delete` deletes what they wrote.
+**And the AI insights?**
+They only run after your yes. Before each reading, a panel shows the days the AI will read and an estimate in tokens computed by the program; you answer Yes or No this time, Always yes or Never (change it in `/claudin config`). They read only what you typed (trimmed and cleaned of passwords, keys and e-mails), the report's numbers and the texts of Claude's own `/insights`. Never the AI's answers, your files or your commands. The reading stops at the estimate plus 50%, and also if your plan's limit goes above 85%. `/claudin ai off` means Never; `/claudin ai delete` deletes what they wrote.
 
 **Is the dollar amount in "see details" my bill?**
 No. It is the list price of the tokens, for reference. If you have a monthly plan, you don't pay that amount. That's why the report talks in tokens and percentages.
