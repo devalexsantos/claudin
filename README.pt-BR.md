@@ -40,6 +40,10 @@ O ClaudIn lê esse histórico no seu computador e devolve em palavras simples, p
   <img src="assets/card-economia-pt.png" width="100%" alt="Para onde foram meus tokens? Cada mensagem relê a conversa inteira. O ClaudIn mostra onde começar outra. Uma conversa longa: 290 mil tokens. Uma conversa por tarefa: menos 32% do uso. Dados de exemplo, inventados.">
 </p>
 
+<p align="center">
+  <img src="assets/como-funciona-pt.png" width="100%" alt="Como o ClaudIn funciona. Seu histórico entra, um relatório sai, nada passa por nós. Você digita /claudin; o ClaudIn, no seu computador, lê os arquivos do próprio Claude sem alterar nada e conta tokens, ritmo e segurança com um programa. Insights com IA só com o seu sim: o ClaudIn pergunta antes, com os dias e uma estimativa em tokens; você responde Sim, Não, Sempre ou Nunca; com o sim, ele recorta o que você digitou, tirando chaves e e-mails, e o seu próprio Claude lê esses trechos no seu plano; o ClaudIn confere cada resposta, e a IA nunca escreve um número. Com o não, o relatório vem sem as notas da IA. O ClaudIn grava o relatório no seu computador e você abre no navegador. O plugin não faz nenhuma conexão de rede; o único pedido que sai é o que o seu próprio Claude faz, depois do seu sim.">
+</p>
+
 ## Para onde vão os tokens
 
 <p align="center">
@@ -125,10 +129,6 @@ Digite `/claudin` e a versão curta aparece ali mesmo, enquanto o relatório com
 </p>
 
 ## Como funciona
-
-<p align="center">
-  <img src="assets/como-funciona-pt.png" width="100%" alt="Como o ClaudIn funciona. Seu histórico entra, um relatório sai, nada passa por nós. Você digita /claudin; o ClaudIn, no seu computador, lê os arquivos do próprio Claude sem alterar nada e conta tokens, ritmo e segurança com um programa. Insights com IA só com o seu sim: o ClaudIn pergunta antes, com os dias e uma estimativa em tokens; você responde Sim, Não, Sempre ou Nunca; com o sim, ele recorta o que você digitou, tirando chaves e e-mails, e o seu próprio Claude lê esses trechos no seu plano; o ClaudIn confere cada resposta, e a IA nunca escreve um número. Com o não, o relatório vem sem as notas da IA. O ClaudIn grava o relatório no seu computador e você abre no navegador. O plugin não faz nenhuma conexão de rede; o único pedido que sai é o que o seu próprio Claude faz, depois do seu sim.">
-</p>
 
 1. **Ele lê.** O histórico e as configurações do Claude Code em `~/.claude/`, no seu computador. Nunca altera nada lá.
 2. **Um programa conta.** Tokens, porcentagem do uso, parte do limite do plano, conversas, configurações arriscadas. **Nenhum número vem de uma IA.**

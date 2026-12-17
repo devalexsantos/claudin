@@ -40,6 +40,10 @@ ClaudIn reads that history on your computer and gives it back in plain words, fo
   <img src="assets/card-savings-en.png" width="100%" alt="Where did my tokens go? Every message rereads the whole conversation. ClaudIn shows where to start a new one. One long conversation: 290K tokens. One conversation per task: minus 32% usage. Made-up example data.">
 </p>
 
+<p align="center">
+  <img src="assets/how-it-works-en.png" width="100%" alt="How ClaudIn works. Your history in, a report out, nothing goes through us. You type /claudin; ClaudIn, on your computer, reads Claude’s own files without changing them and counts tokens, pace and safety with a program. AI insights only with your yes: ClaudIn asks first, with the days and an estimate in tokens; you answer Yes, No, Always or Never; with a yes it trims what you typed, removing keys and e-mails, and your own Claude reads those excerpts on your plan; ClaudIn checks every answer, and the AI never writes a number. With a no, the report comes without AI notes. ClaudIn writes the report on your computer and you open it in your browser. The plugin makes no network calls; the only request that leaves is the one your own Claude makes, after your yes.">
+</p>
+
 ## Where the tokens go
 
 <p align="center">
@@ -125,10 +129,6 @@ Type `/claudin` and the short version shows up right there, while the full repor
 </p>
 
 ## How it works
-
-<p align="center">
-  <img src="assets/how-it-works-en.png" width="100%" alt="How ClaudIn works. Your history in, a report out, nothing goes through us. You type /claudin; ClaudIn, on your computer, reads Claude’s own files without changing them and counts tokens, pace and safety with a program. AI insights only with your yes: ClaudIn asks first, with the days and an estimate in tokens; you answer Yes, No, Always or Never; with a yes it trims what you typed, removing keys and e-mails, and your own Claude reads those excerpts on your plan; ClaudIn checks every answer, and the AI never writes a number. With a no, the report comes without AI notes. ClaudIn writes the report on your computer and you open it in your browser. The plugin makes no network calls; the only request that leaves is the one your own Claude makes, after your yes.">
-</p>
 
 1. **It reads.** Claude Code's history and settings under `~/.claude/`, on your computer. It never changes them.
 2. **A program counts.** Tokens, share of usage, share of your plan's limit, conversations, risky settings. **No number comes from an AI.**
