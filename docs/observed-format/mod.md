@@ -105,7 +105,7 @@ Test in `dev/spike/reload/q35.ts`, with headless Chromium (Playwright, a local c
 
 All answered, and all correctly. Cost of the five (`cost-state.modelCallCostUSD`): **US$ 0.002948**.
 
-**Q33.** The calls **do not appear** in the conversation's `.jsonl`: 0 lines with the marker, 0 lines with `usage`. They are in `<session>/subagents/model-calls/calls.jsonl.record`, in `attachment` lines of type `model_call`, with `source: 'complete'`, the plugin name, `sent.model` and `came.usage`, `requestId` and `stop_reason`. **The request text is not recorded** (0 markers in the file). Conclusion: the reader must read this file to add up the usage of the analyses and show it separately in the meter, and there is no risk of counting twice.
+**Q33.** The calls **do not appear** in the conversation's `.jsonl`: 0 lines with the marker, 0 lines with `usage`. They are in `<session>/subagents/model-calls/calls.jsonl.record`, in `attachment` lines of type `model_call`, with `source: 'complete'`, the plugin name, `sent.model` and `came.usage`, `requestId` and `stop_reason`. **The request text is not recorded** (0 markers in the file). **Update, 2026-12-16 (structure only):** in newer records the answer may hang under one to three `user`/`assistant` lines, whose own `parentUuid` leads to the send (31 of 74 answers in one week). The reader climbs the `parentUuid` chain to the send; without it, the model came out `unknown` and the cost was not calculated. Conclusion: the reader must read this file to add up the usage of the analyses and show it separately in the meter, and there is no risk of counting twice.
 
 ## 9. What is left, and depends on the owner
 

@@ -4,6 +4,8 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+- Fix: calls Claude Code makes outside the conversation (such as summarizing a long one) lost their model in newer records, where the answer hangs under lines in between. The model came out as `unknown` and the cost was not calculated. ClaudIn now follows the chain up to the request.
+- When a record does not say the model, the notice says so plainly, instead of listing `unknown` as a model and asking to update.
 - The report takes ClaudIn's look: an orange accent close to Claude's, and the name drawn as Claud**In**✦ at the top. Charts stay blue, so they never read as a rating.
 - A new README, with a logo, pictures of the report and big-number cards, all from made-up example data.
 

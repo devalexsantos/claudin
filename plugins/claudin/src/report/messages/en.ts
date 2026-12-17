@@ -439,6 +439,7 @@ export const EN: Record<MessageId, string> = {
   'state.fewCalls': 'Too little use to give a rating. See the 30-day period.',
   'state.syncIncomplete': 'Still reading your history; the numbers may go up.',
   'state.unreadFiles': '{count} files or lines could not be read. Update ClaudIn.',
+  'state.unknownModel': 'Cost not calculated: for some calls, the history does not say which model was used. Tokens and percentages are unaffected.',
   'state.unpriced': 'Cost not calculated: these models are not in this version’s table ({models}). Update ClaudIn.',
   'state.unknownFormat': 'Claude changed how it stores conversations; this version of ClaudIn cannot read it yet.',
   'state.noInsights': 'Claude has not made its own report yet. To make it, type /insights in a conversation; this uses a little of your plan.',

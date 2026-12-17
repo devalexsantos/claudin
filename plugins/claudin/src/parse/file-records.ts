@@ -48,6 +48,8 @@ export interface FileAccumulator {
   secretKeys: Set<string>;
   /** Send of each call from outside the conversation, by the line's uuid: model and origin. Does not go to the cache. */
   sideSent: Map<string, { model: string; source: SideCallSource }>;
+  /** Parent of every other line of a model-calls record, by uuid: the answer may hang under lines in between. */
+  sideParent: Map<string, string>;
 }
 
 export function newAccumulator(meta: FileMeta): FileAccumulator {
@@ -67,6 +69,7 @@ export function newAccumulator(meta: FileMeta): FileAccumulator {
     secrets: [],
     secretKeys: new Set(),
     sideSent: new Map(),
+    sideParent: new Map(),
   };
 }
 
@@ -281,16 +284,33 @@ function sideSourceOf(a: Obj): SideCallSource {
   return a['plugin'] === 'claudin' ? 'claudin' : 'plugin';
 }
 
+/** In newer records an answer may hang under one or more `user`/`assistant` lines: climb to the send (seen 2026-12-16). */
+const MAX_SIDE_HOPS = 16;
+
+function sentOf(acc: FileAccumulator, from: string): { model: string; source: SideCallSource } | undefined {
+  let id: string | undefined = from;
+  for (let i = 0; id !== undefined && i <= MAX_SIDE_HOPS; i += 1) {
+    const s = acc.sideSent.get(id);
+    if (s) return s;
+    id = acc.sideParent.get(id);
+  }
+  return undefined;
+}
+
 /**
  * `model-calls` record (Q33; D35): two `attachment` lines of type `model_call` per call, the send
- * (`sent.model`) and the answer (`came.usage`, `came.requestId`), linked by `parentUuid`. There is no request
- * text; the rest of the line is ignored. The other lines in the file are internal markers, with no tokens.
+ * (`sent.model`) and the answer (`came.usage`, `came.requestId`), linked by `parentUuid`, directly or through
+ * `user`/`assistant` lines in between. There is no request text; the rest of the line is ignored. The other lines
+ * in the file are internal markers, with no tokens: only their `uuid` and `parentUuid` are kept, in memory.
  */
 function addModelCallLine(acc: FileAccumulator, o: Obj): void {
-  if (o['type'] !== 'attachment') return;
-  const a = o['attachment'];
-  if (!isObj(a) || a['type'] !== 'model_call') return;
   const uuid = o['uuid'];
+  const a = o['attachment'];
+  if (o['type'] !== 'attachment' || !isObj(a) || a['type'] !== 'model_call') {
+    const up = o['parentUuid'];
+    if (typeof uuid === 'string' && typeof up === 'string') acc.sideParent.set(uuid, up);
+    return;
+  }
   const sent = a['sent'];
   if (isObj(sent) && typeof uuid === 'string') {
     const model = typeof sent['model'] === 'string' ? sent['model'] : 'unknown';
@@ -306,7 +326,7 @@ function addModelCallLine(acc: FileAccumulator, o: Obj): void {
   const cwd = o['cwd'];
   if (typeof cwd === 'string' && cwd.length > 0) inc(acc.cwdCounts, cwd);
   const parent = o['parentUuid'];
-  const s = typeof parent === 'string' ? acc.sideSent.get(parent) : undefined;
+  const s = typeof parent === 'string' ? sentOf(acc, parent) : undefined;
   const { tokens, splitKnown } = normalizeUsage(usage);
   if (!splitKnown) acc.cacheSplitUnknown = true;
   const speedRaw = usage['speed'];

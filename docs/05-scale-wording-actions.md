@@ -540,6 +540,7 @@ All with a friendly screen; none breaks the report.
 | Incomplete reading (`syncIncomplete`) | band at the top: "ainda lendo seu histórico; os números podem subir" / "Still reading your history; the numbers may go up." |
 | Unread files or invalid lines above 1% | notice with the count and "atualize o ClaudIn" / "Update ClaudIn." |
 | Unpriced models | cost "não calculado" / "not calculated", the list of models and "atualize o ClaudIn" / "Update ClaudIn." |
+| Calls whose record does not say the model (`unknown`), when cost is not calculated | cost "não calculado" / "not calculated", that the history does not say the model, and that tokens and percentages do not change. No "update": it would not help, and `unknown` never appears as a model name |
 | History format not recognized | "o Claude mudou a forma de guardar as conversas; esta versão do ClaudIn ainda não lê" / "Claude changed how it stores conversations; this version of ClaudIn cannot read it yet." |
 | No `/insights` data | the "What Claude says" section explains how to generate it |
 | No plan limit | the block disappears and the item goes into "not checked" |

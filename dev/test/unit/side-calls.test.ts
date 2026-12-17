@@ -22,6 +22,31 @@ describe('reading model-calls', () => {
   });
 });
 
+describe('reading model-calls, newer records with lines in between', () => {
+  // Shape seen on 2026-12-16 (structure only): the answer hangs under `user`/`assistant` lines, and the send is one
+  // to three steps above. Made-up text.
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const u = { input_tokens: 1_000, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  const sent = (id: string, model: string) => ({ type: 'attachment', uuid: id, parentUuid: null, timestamp: iso(NOW), attachment: { type: 'model_call', source: 'complete', sent: { model, max_tokens: 10, turns: [] } } });
+  const line = (type: string, id: string, up: string) => ({ type, uuid: id, parentUuid: up, timestamp: iso(NOW), message: { role: type, content: 'TEXTO-QUE-NAO-PODE-SAIR' } });
+  const came = (id: string, up: string, req: string) => ({ type: 'attachment', uuid: id, parentUuid: up, timestamp: iso(NOW + 1000), attachment: { type: 'model_call', source: 'complete', came: { requestId: req, usage: u } } });
+  const text = [
+    sent('s1', 'claude-haiku-5-5'), line('user', 'u1', 's1'), came('c1', 'u1', 'req_a'),
+    sent('s2', 'claude-opus-5-5'), line('user', 'u2', 's2'), line('user', 'u3', 'u2'), line('assistant', 'a1', 'u3'), came('c2', 'a1', 'req_b'),
+    came('c3', 'nowhere', 'req_c'),
+  ].map((l) => JSON.stringify(l)).join('\n') + '\n';
+
+  test('the model is found by climbing to the send; an answer with no send stays unknown', () => {
+    const r = recordsFromText({ sessionId: 's', isSubagentFile: true, isModelCallsFile: true }, text);
+    expect(r.calls.map((c) => [c.callId, c.model])).toEqual([
+      ['model-call:req_a', 'claude-haiku-5-5'],
+      ['model-call:req_b', 'claude-opus-5-5'],
+      ['model-call:req_c', 'unknown'],
+    ]);
+    expect(JSON.stringify(r)).not.toContain('TEXTO-QUE-NAO-PODE-SAIR');
+  });
+});
+
 describe('end to end, on the single history', async () => {
   const base = fixtureHome('single');
   const withSide = fixtureHome('single');

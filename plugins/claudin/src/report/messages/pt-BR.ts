@@ -438,6 +438,7 @@ export const PT_BR = {
   'state.fewCalls': 'Pouco uso para dar nota. Veja o período de 30 dias.',
   'state.syncIncomplete': 'Ainda lendo seu histórico; os números podem subir.',
   'state.unreadFiles': '{count} arquivos ou linhas não foram lidos. Atualize o ClaudIn.',
+  'state.unknownModel': 'Custo não calculado: em parte das chamadas, o histórico não diz qual modelo foi usado. Tokens e porcentagens não mudam.',
   'state.unpriced': 'Custo não calculado: estes modelos não estão na tabela desta versão ({models}). Atualize o ClaudIn.',
   'state.unknownFormat': 'O Claude mudou a forma de guardar as conversas; esta versão do ClaudIn ainda não lê.',
   'state.noInsights': 'O Claude ainda não gerou o relatório dele. Para gerar, digite /insights numa conversa; isso usa um pouco do seu plano.',
