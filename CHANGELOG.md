@@ -18,6 +18,7 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 - Kind of work now shows every kind with some usage, one bar each. Before, it showed only the 4 largest, so the shares did not add up to 100%.
 - Every point of every chart now shows its value: hover anywhere over a line or bar chart (or tap on a phone) and the nearest day lights up with its value; on the keyboard, the arrows move along the points. Before, only the last and highest points had a number.
 - Risky requests say "once" instead of "1 times", and when the same kind shows up in two projects each line says which project.
+- README: a diagram of how ClaudIn works, with and without the AI, and new pictures: where the usage went with usage by subject, pace, requests you had to repeat and risky requests. All from made-up example data.
 
 ## 1.0.1 (2026-12-16)
 

@@ -49,7 +49,21 @@ ClaudIn reads that history on your computer and gives it back in plain words, fo
   <img src="assets/actions-en.png" width="100%" alt="The Actions page. Action 1, One conversation per task. Risk: low. Estimated savings: at least 32% of usage. What we found: usage in conversations with more than 150 thousand tokens of context, 48%; conversations open for several days, 3; largest context, 290K tokens. Why it matters, what to do with /clear, /resume and /compact, how to undo it and how to know it worked.">
 </p>
 
+<p align="center">
+  <img src="assets/where-topics-en.png" width="100%" alt="Where it went: 48.2% of usage on long conversations, 9.6% storing again after a pause, 7.3% on helper agents and 34.9% on the rest. Below, written by AI, usage by subject: sign-in page 65%, monthly report 20%, invoices 9%, settings 7%. Made-up example data.">
+</p>
+
+Where your usage went, split by what the program can measure, and, with the AI insights, by subject. Hover any chart to see the value of each day.
+
 Every action says what was found, why it matters, what to do, the risk, how to undo it, and **how much it saves, as a share of your usage**. The one that saves the most goes to the top of the report. No dollars in the headline: the question is always "how much does this save?".
+
+## Your pace
+
+<p align="center">
+  <img src="assets/pace-en.png" width="100%" alt="Your usage rhythm: 6 work days in 7 days, about 1 conversation a day, with a square per day. Below, work time: 134 minutes of work with the AI, split into AI thinking 46 min, commands running 46 min and you 40 min. Made-up example data.">
+</p>
+
+How your days with Claude went: which days you worked, how the time split between the AI thinking, commands running and you, how long you waited, and what got delivered.
 
 ## Did it work?
 
@@ -68,7 +82,7 @@ Started one of the actions? Type `/claudin done 1`. The report marks that day wi
   <img src="assets/ai-week-en.png" width="100%" alt="A block marked written by AI: The week in a few lines. A week spent on the sign-in page. Six work days, most of them on the sign-in page and the monthly report; two conversations stayed open for several days and carried most of the week’s usage. Below, how many tokens the analyses used, and the command that turns this kind of analysis off.">
 </p>
 
-Turn on the AI analyses and your own Claude adds short notes to the report: how the week went, which subjects took your usage, requests you had to repeat, rules you keep typing, and how you could ask so the AI doesn't have to guess.
+Say yes to the AI insights and your own Claude adds short notes to the report: how the week went, which subjects took your usage, requests you had to repeat, rules you keep typing, and how you could ask so the AI doesn't have to guess.
 
 <p align="center">
   <img src="assets/requests-en.png" width="100%" alt="The Your requests page, written by AI. How you ask: 2.1% of your requests did not say what, where or how to check. How you asked: make it look better. A way to ask: say what to change, on which screen, and how to check it worked. Below, rules you keep repeating: always answer in English, said in 3 conversations, with a copy button.">
@@ -82,12 +96,22 @@ Turn on the AI analyses and your own Claude adds short notes to the report: how 
   <img src="assets/claude-says-en.png" width="100%" alt="The What Claude says page: 19 conversations read by Claude, how they ended (9 got everything done, 6 most of it, 3 part of it, 1 did not), and what Claude says, in plain words.">
 </p>
 
+<p align="center">
+  <img src="assets/repeated-en.png" width="100%" alt="Written by AI: requests you had to repeat. Move on to the next step, asked 5 times in the same conversation; fix the sign-in button, 4 times; make the message gray, not blue, 3 times; and more. Showing 5 of 6, with a see all button. The AI notes up to 3 repeated requests per conversation; to note more, change it in /claudin config. Made-up example data.">
+</p>
+
+Nothing the AI found is hidden: each block shows the first few, says how many there are, and has a "see all" button.
+
 Every AI note wears a "written by AI" tag, has its own off switch, and never gets to decide a number or a rating. Claude's own `/insights`, if you have run it, shows up translated to plain words.
 
 ## Safety, in plain words
 
 <p align="center">
   <img src="assets/safety-en.png" width="100%" alt="The Safety page, rated red: 1 conversation with every confirmation turned off; 7 rules allow whole programs without asking. Six actions, from Stop turning off every confirmation to Review the extensions. Below, what the AI can do without asking: 50% of conversations in no-ask mode, 7 rules that allow whole programs, 5 guards that ask for confirmation.">
+</p>
+
+<p align="center">
+  <img src="assets/risky-en.png" width="100%" alt="Written by AI: risky requests. 2 times: asking to delete; once: asking to publish without checking; once: asking not to be asked. Made-up example data.">
 </p>
 
 What the AI can do without asking you, what it did that is hard to undo, and keys that showed up where they shouldn't. ClaudIn shows the type, the file and the line of a likely key, **never its value**. It never says something is safe: it shows signs, and what to do about them.
@@ -97,15 +121,19 @@ What the AI can do without asking you, what it did that is hard to undo, and key
 Type `/claudin` and the short version shows up right there, while the full report opens in your browser:
 
 <p align="center">
-  <img src="assets/terminal-en.png" width="100%" alt="A terminal after typing /claudin global: 12/08 to 12/14, all projects on this computer. Token use GREEN, Pace GREEN, Safety RED. Do first: Confirm before changing a server. Last 7 days and last 30 days: 80 requests to the AI, 3.4M tokens. To turn on the AI analyses: /claudin ai on. Report: ~/.claudin/report.html.">
+  <img src="assets/terminal-en.png" width="100%" alt="A terminal after typing /claudin global: 12/08 to 12/14, all projects on this computer. Token use GREEN, Pace GREEN, Safety RED. Do first: Confirm before changing a server. Last 7 days and last 30 days: 80 requests to the AI, 3.4M tokens. For AI insights without the question: /claudin ai on. Report: ~/.claudin/report.html.">
 </p>
 
 ## How it works
 
+<p align="center">
+  <img src="assets/how-it-works-en.png" width="100%" alt="How ClaudIn works. Your history in, a report out, nothing goes through us. You type /claudin; ClaudIn, on your computer, reads Claude’s own files without changing them and counts tokens, pace and safety with a program. AI insights only with your yes: ClaudIn asks first, with the days and an estimate in tokens; you answer Yes, No, Always or Never; with a yes it trims what you typed, removing keys and e-mails, and your own Claude reads those excerpts on your plan; ClaudIn checks every answer, and the AI never writes a number. With a no, the report comes without AI notes. ClaudIn writes the report on your computer and you open it in your browser. The plugin makes no network calls; the only request that leaves is the one your own Claude makes, after your yes.">
+</p>
+
 1. **It reads.** Claude Code's history and settings under `~/.claude/`, on your computer. It never changes them.
 2. **A program counts.** Tokens, share of usage, share of your plan's limit, conversations, risky settings. **No number comes from an AI.**
 3. **It writes the report** in `~/.claudin/` and opens it in your browser. No server, no account, no network.
-4. **Optionally, your own Claude comments.** With your permission, the AI analyses add short notes on what you asked for and how the week went, marked "written by AI". The report works without them.
+4. **Optionally, your own Claude comments.** ClaudIn asks first, with the days it will read and an estimate in tokens. With your yes, the AI insights add short notes on what you asked for and how the week went, marked "written by AI". The report works without them.
 
 ## Install
 
