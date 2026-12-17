@@ -262,6 +262,23 @@ describe('AI blocks', () => {
     expect(o.problems).toEqual([]);
     await o.close();
   }, 20_000);
+  test('D39: kind of work shows every kind with usage, and the shares add up to 100%', async () => {
+    const parts = [40, 20, 12, 10, 8, 6, 4, 0];
+    const file = writeReport(dir, 'full', (b) => {
+      for (const a of b.ai.analyses) {
+        if (a.id !== 'i3') continue;
+        a.state = 'ready';
+        a.items = parts.map((pct, k) => ({ code: null, label: `tipo inventado ${k}`, detail: null, values: { pct, usd: 1, sessions: 1 }, returned: false }));
+      }
+    });
+    const o = await open(file, 'spend');
+    await o.page.waitForFunction(() => document.querySelector('#ai-i3') !== null);
+    const text = await o.page.locator('#ai-i3').innerText();
+    for (let k = 0; k < 7; k += 1) expect(text).toContain(`tipo inventado ${k}`);
+    expect(text).not.toContain('tipo inventado 7');
+    expect(o.problems).toEqual([]);
+    await o.close();
+  }, 20_000);
   test('plan limit: the session and the week as they are now, when they were read, and no history line', async () => {
     const o = await open(writeReport(dir, 'full'), 'spend');
     await o.page.waitForFunction(() => document.querySelector('#spend-plan') !== null);

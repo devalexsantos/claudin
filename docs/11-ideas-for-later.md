@@ -108,3 +108,7 @@ A mentor follows the progress of several clients; a lead, that of a team. Withou
 - Submit the plugin to Anthropic's plugin directory (goes through review). Decided in A0 (2026-12-16): no submission for now; distribution is through the project's own repository (`docs/15-open-source.md`).
 - ~~Free version as an entry point~~: dropped by the owner on 2026-12-14, when the product was paid only. Superseded on 2026-12-16: ClaudIn as a whole became free and open source (`docs/15-open-source.md`).
 - An MCP server or a skill as installation alternatives for those who cannot use mods. They cost context in every conversation and one AI turn per use; only if a distribution channel requires it.
+
+## 16. More than one subject per conversation
+
+Today the AI gives each conversation one subject and one kind of work, and the whole conversation's usage goes to it. A conversation that moved from the login to the reports counts only for the main one. Idea (2026-12-17): ask for up to 2 or 3 subjects per conversation and split the usage between them. Open points: the split must come from the program, never from a number the AI writes (for example, by which requests mention each subject); the label instruction changes, so `labelVersion` goes up and every conversation is read again; and the excerpt still shows only part of a long conversation.

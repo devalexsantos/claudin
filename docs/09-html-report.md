@@ -105,7 +105,7 @@ Blocks: header with the period, work days and the source sentence; three cards (
 | Plan limit | A4, as Claude reported it when the report was made: "Current session (5 hours)" and "Current week", each with how much is used and when it resets; the week also with the pace projection. Below, "Read on 17/12, 14h32."; in a one-project report, also "It applies to your whole account, not just this project." For someone on a plan, it is the first block of the section, in any project. No history (2026-12-17): the limit is only known on the days a report ran, so a line between them drew a curve that did not happen | two progress bars, the week's with the projection mark |
 | Where it went | A1 | one bar split into four slices, with the values written |
 | Cost by subject | I2 (AI block) | horizontal bars: the subject name comes from the AI, the value comes from the program |
-| What kind of work the spend went to | I3 (AI block) | one bar split by kind |
+| What kind of work the spend went to | I3 (AI block) | one horizontal bar per kind with any usage, all of them (D39: the split bar had 4 colors and showed only the 4 largest) |
 | New work and rereading | N3 | one bar split in three |
 | Most expensive conversations | N2 | three cards side by side |
 | Starting weight | N15, G5 | large number and trend |

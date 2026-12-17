@@ -8,7 +8,7 @@ import type { ReportBundle } from '../data';
 import type { AiAnalysis, AiAnalysisId, AiItem } from '../../../plugins/claudin/src/ai/types';
 import { AiBlock, aiNote } from './ai';
 import { CopyButton } from './basics';
-import { HBars, SplitBar } from '../charts/charts';
+import { HBars } from '../charts/charts';
 
 export interface AiCtx { b: ReportBundle; periodId: string }
 
@@ -128,12 +128,15 @@ function TopicBars({ a }: { a: AiAnalysis }) {
   );
 }
 
-/** I3: one bar split by work type (catalog labels). */
+/**
+ * I3: one bar per work type, every type with some usage (D39): the split bar has 4 colors and showed only the 4
+ * largest, so the shares did not add up to 100%.
+ */
 export function WorkTypes(p: { c: AiCtx }) {
   const T = useTexts();
   return (
     <Shell c={p.c} id="i3" title="ai.i3.title">
-      {(a) => <SplitBar title={T.M['ai.i3.title']} head={[T.M['ui.table.name'], T.M['ui.table.share']]} parts={a.items.slice(0, 4).map((i) => ({ label: i.label, value: Number(i.values['pct']) || 0, shown: `${T.pct(Number(i.values['pct']) || 0)}` }))} />}
+      {(a) => <HBars title={T.M['ai.i3.title']} head={[T.M['ui.table.name'], T.M['ui.table.share']]} points={a.items.filter((i) => Number(i.values['pct']) > 0).map((i) => ({ label: i.label, value: Number(i.values['pct']) || 0, shown: T.pct(Number(i.values['pct']) || 0) }))} />}
     </Shell>
   );
 }

@@ -15,6 +15,7 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 - AI insights no longer hide findings (decision D39). Each block shows the first few, then "Showing 5 of 23." with a "see all" button; printing shows all of them. Repeated requests come most repeated first; half-done work, most recent first.
 - New setting in `/claudin config`: detail per conversation. The AI notes up to 3 repeated requests and 3 rules per conversation by default; choose 5 or 10 to note more. It uses more tokens, the question shows the estimate first, and the next run reads the period again with the new limit. The blocks of repeated requests and rules say the limit and where to change it.
 - The plan limit block shows the current 5-hour session and the current week as two bars, each with when it resets, and the time the limit was read. It shows in any project, since the limit is the account's. The line charts of the limit on past days are gone: the limit is only known on the days a report ran, so the line drew a curve that did not happen.
+- Kind of work now shows every kind with some usage, one bar each. Before, it showed only the 4 largest, so the shares did not add up to 100%.
 
 ## 1.0.1 (2026-12-16)
 
