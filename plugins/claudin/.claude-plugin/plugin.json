@@ -1,7 +1,7 @@
 {
   "name": "claudin",
   "displayName": "ClaudIn",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A report on your work with Claude Code, built on your own machine: how many tokens you can save, how your work is going and what risks it runs. In English and Brazilian Portuguese.",
   "author": {
     "name": "Alex Santos",

@@ -209,6 +209,10 @@ One milestone per conversation, as before. S, M and L indicate the size.
 - A clean `claude plugin validate`, version 1.0.0, `CHANGELOG.md` and a local `v1.0.0` tag.
 - An installation rehearsal from a clean clone, as an outside person would do it.
 
+### Every change that reaches people bumps the version
+
+Claude Code reinstalls a plugin only when `version` changes: `/plugin marketplace update` refreshes the catalog copy, but the installed copy stays on the old commit while the number is the same (seen 2026-12-16: fixes pushed as 1.0.0 never reached the installed plugin). So every push meant for people raises the version in `dev/package.json` and `report-ui/package.json` (the build syncs `plugin.json` and `version.ts`) and gives `CHANGELOG.md` a heading with that number. A fix is a patch (1.0.1), something new a minor (1.1.0).
+
 ### A8 · Publishing (owner only)
 1. Create the public repository on GitHub and push the history.
 2. Test on a clean machine or profile: `claude plugin marketplace add <owner>/<repo>` and then `claude plugin install claudin@claudin`.
