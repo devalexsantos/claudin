@@ -7,11 +7,9 @@ import type { ReportBundle } from './data';
 import { periodOf } from './data';
 import { parseRoute, routeHash, SECTIONS } from './route';
 import type { Route, SectionId } from './route';
+import { BRAND, LoadingPage } from './components/ai';
 import { Icon } from './components/Icon';
 
-/** The product name is not translated: CLAUD from Claude, IN from insights, drawn as in the README's logo. */
-const BRAND = ['Claud', 'In'] as const;
-import { AiPausedBar, useAutoReload } from './components/ai';
 import { Home } from './sections/Home';
 import { Actions } from './sections/Actions';
 import { Glossary } from './sections/Glossary';
@@ -42,8 +40,6 @@ export function App({ b }: { b: ReportBundle }) {
   const [route, setRoute] = useState<Route>(read);
   const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
   const printing = usePrinting();
-  const running = b.ai.state === 'running' && b.ai.consent === 'granted' && !b.anonymous;
-  const ai = { running, ...useAutoReload(running) };
 
   useEffect(() => {
     const on = () => setRoute(read());
@@ -66,6 +62,9 @@ export function App({ b }: { b: ReportBundle }) {
   const projectList = period?.projects ?? [];
   const chosen = route.project ? projectList.find((x) => x.id === route.project) ?? null : null;
   const ratings = chosen ? chosen.ratings : period?.ratings ?? null;
+
+  // D38: while the AI reads, the page is only the progress; the plugin writes the report in its place at the end.
+  if (b.ai.progress && !b.anonymous) return <TextsContext.Provider value={T}><LoadingPage b={b} /></TextsContext.Provider>;
 
   return (
     <TextsContext.Provider value={T}>
@@ -102,27 +101,26 @@ export function App({ b }: { b: ReportBundle }) {
           ))}
         </nav>
         <main id="main" tabIndex={-1}>
-          {ai.running && ai.paused && !ai.stalled && !printing ? <AiPausedBar /> : null}
           {!period ? <div class="section"><h1>{T.M['ui.home.title']}</h1>{readingStates(b).map((h) => <Banner key={h.id} kind="warn">{T.headline(h)}</Banner>)}<p class="empty">{T.M['state.noConversations']}</p></div>
             : printing
-              ? SECTIONS.filter((s) => s !== 'glossary').map((s) => <Section key={`print-${s}`} b={b} period={period} route={{ ...route, section: s, anchor: null }} ai={ai} />)
-              : <Section key={`${route.section}-${route.period}-${route.project}`} b={b} period={period} route={route} ai={ai} />}
+              ? SECTIONS.filter((s) => s !== 'glossary').map((s) => <Section key={`print-${s}`} b={b} period={period} route={{ ...route, section: s, anchor: null }} />)
+              : <Section key={`${route.section}-${route.period}-${route.project}`} b={b} period={period} route={route} />}
         </main>
       </div>
     </TextsContext.Provider>
   );
 }
 
-function Section(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+function Section(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   switch (p.route.section) {
-    case 'home': return <Home b={p.b} period={p.period} route={p.route} ai={p.ai} />;
-    case 'spend': return <Spend b={p.b} period={p.period} route={p.route} ai={p.ai} />;
-    case 'performance': return <Performance b={p.b} period={p.period} route={p.route} ai={p.ai} />;
-    case 'safety': return <Safety b={p.b} period={p.period} route={p.route} ai={p.ai} />;
-    case 'asks': return <Asks b={p.b} period={p.period} ai={p.ai} />;
-    case 'evolution': return <Evolution b={p.b} route={p.route} ai={p.ai} />;
+    case 'home': return <Home b={p.b} period={p.period} route={p.route} />;
+    case 'spend': return <Spend b={p.b} period={p.period} route={p.route} />;
+    case 'performance': return <Performance b={p.b} period={p.period} route={p.route} />;
+    case 'safety': return <Safety b={p.b} period={p.period} route={p.route} />;
+    case 'asks': return <Asks b={p.b} period={p.period} />;
+    case 'evolution': return <Evolution b={p.b} route={p.route} />;
     case 'actions': return <Actions b={p.b} period={p.period} anchor={p.route.anchor} />;
-    case 'claude': return <ClaudeSays b={p.b} ai={p.ai} />;
+    case 'claude': return <ClaudeSays b={p.b} />;
     case 'glossary': return <Glossary />;
     default: return <About b={p.b} period={p.period} />;
   }

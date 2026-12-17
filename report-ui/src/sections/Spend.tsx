@@ -16,7 +16,7 @@ import { formatWhen } from '../../../plugins/claudin/src/util/format';
 
 const PARTS = ['dawn', 'morning', 'afternoon', 'evening'] as const;
 
-export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   const T = useTexts();
   const { b, period } = p;
   const plan = b.billing?.kind === 'plan';
@@ -24,7 +24,7 @@ export function Spend(p: { b: ReportBundle; period: PeriodReport; route: Route; 
   const L = insightLines(T.M, period);
   const tok = (n: number | null) => (n === null ? T.M['ui.notComputed'] : T.tokens(n));
   const totals = spendTotals(period);
-  const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };
+  const c: AiCtx = { b, periodId: period.id };
   const today = localDay(b, b.generatedAt);
 
   const total = (

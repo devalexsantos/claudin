@@ -5,11 +5,15 @@ import { isLocale } from './locale';
 import type { AiAnalysisId, AiTier } from '../ai/types';
 import { isAiAnalysisId } from '../ai/types';
 
+/**
+ * Whether to run the AI analyses (D38): ask before each run (with the estimate), always, or never.
+ * Replaces the one-time consent: 'granted' became 'always', 'declined' became 'never', no answer became 'ask'.
+ */
+export type AiChoice = 'ask' | 'always' | 'never';
+
 export interface AiSettings {
-  consent: 'granted' | 'declined' | null;
+  choice: AiChoice;
   decidedAt: string | null;
-  /** Times the consent panel opened with no answer (at most 3; after that "not now" applies). */
-  askedTimes: number;
   tier: AiTier;
   disabled: AiAnalysisId[];
   maxCallsPerRun: number;
@@ -17,19 +21,18 @@ export interface AiSettings {
   monthlyWarnUsd: number;
 }
 
-export const MAX_CONSENT_ASKS = 3;
-
 export function defaultAiSettings(): AiSettings {
-  return { consent: null, decidedAt: null, askedTimes: 0, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+  return { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
 }
 
 function parseAi(raw: unknown): AiSettings {
   const out = defaultAiSettings();
   if (!raw || typeof raw !== 'object') return out;
   const r = raw as Record<string, unknown>;
-  if (r['consent'] === 'granted' || r['consent'] === 'declined') out.consent = r['consent'];
+  if (r['choice'] === 'ask' || r['choice'] === 'always' || r['choice'] === 'never') out.choice = r['choice'];
+  else if (r['consent'] === 'granted') out.choice = 'always';
+  else if (r['consent'] === 'declined') out.choice = 'never';
   if (typeof r['decidedAt'] === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z(?![\s\S])/.test(r['decidedAt'])) out.decidedAt = r['decidedAt'];
-  if (typeof r['askedTimes'] === 'number' && Number.isInteger(r['askedTimes']) && r['askedTimes'] >= 0) out.askedTimes = Math.min(r['askedTimes'], MAX_CONSENT_ASKS);
   if (r['tier'] === 'fast' || r['tier'] === 'balanced') out.tier = r['tier'];
   if (Array.isArray(r['disabled'])) out.disabled = [...new Set(r['disabled'].filter(isAiAnalysisId))];
   if (typeof r['maxCallsPerRun'] === 'number' && Number.isInteger(r['maxCallsPerRun']) && r['maxCallsPerRun'] >= 0 && r['maxCallsPerRun'] <= 100) out.maxCallsPerRun = r['maxCallsPerRun'];

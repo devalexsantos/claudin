@@ -3,6 +3,7 @@
 // Some states (analyses in progress, incomplete reading, new format) are the real bundle with one field swapped.
 //
 //   npx tsx scripts/gen-ui-fixtures.ts
+import { emptyAiBundle } from '../../plugins/claudin/src/ai/types';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +38,9 @@ async function bundleOf(fixture: string, o: { ai?: 'granted' | 'declined' | null
 export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
   const full = await bundleOf('ai-prompts', { ai: 'granted', plan: true, side: true });
   const usage = await bundleOf('ai-prompts', { ai: 'granted', side: true });
-  const running: ReportBundle = { ...full, ai: { ...full.ai, state: 'running', analyses: full.ai.analyses.map((a) => (a.id === 'i1' ? { ...a, state: 'pending', headline: null, body: null } : a)) } };
+  // D38: the loading page (the plugin writes it while the AI reads) and the report after "No, this time".
+  const loading: ReportBundle = { ...full, ai: { ...emptyAiBundle('granted', 'fast', 'running'), window: { from: '2026-11-15', to: '2026-12-14' }, progress: { done: 3, total: 10, updatedAt: '2026-12-14T15:00:00.000Z' } } };
+  const skipped: ReportBundle = { ...full, ai: emptyAiBundle('not-asked', 'fast', 'skipped') };
   const syncing: ReportBundle = { ...full, diagnostics: { ...full.diagnostics, syncIncomplete: true } };
   // Special states (docs/05, section 8) that depend only on reading: derived from the full bundle.
   const reading: ReportBundle = {
@@ -72,7 +75,8 @@ export async function uiFixtures(): Promise<Record<string, ReportBundle>> {
     'long-history': await bundleOf('ninety-days', { plan: true }),
     projects: await bundleOf('projects', { plan: true }),
     anonymous: await bundleOf('ai-prompts', { ai: 'granted', plan: true, extra: { args: 'anon' } }),
-    'ai-running': running,
+    'ai-loading': loading,
+    'ai-skipped': skipped,
     'ai-off': await bundleOf('ai-prompts', { ai: 'declined', plan: true }),
     'ai-blocked': await bundleOf('ai-prompts', { ai: 'granted', plan: true, extra: { model: createFakeModel({ fail: 'blocked' }) } }),
   };

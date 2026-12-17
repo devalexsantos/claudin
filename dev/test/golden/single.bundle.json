@@ -8,6 +8,7 @@
       "labeled": 0,
       "pending": 0
     },
+    "progress": null,
     "state": "off",
     "tier": "fast",
     "topicTrend": [],
@@ -24,7 +25,8 @@
         "inputTokens": 0,
         "outputTokens": 0
       }
-    }
+    },
+    "window": null
   },
   "anonymous": false,
   "billing": {

@@ -3,5 +3,5 @@ Uso de tokens SEM NOTA · Ritmo SEM NOTA · Segurança AMARELO
 Faça primeiro: Confirmar antes de publicar e de apagar
 Últimos 7 dias: 5 pedidos à IA · 191 mil tokens
 Últimos 30 dias: 5 pedidos à IA · 191 mil tokens
-Para ligar as análises com IA: /claudin ai on
+Para ter insights com IA sem pergunta: /claudin ai on
 Relatório: ~/.claudin/report.html

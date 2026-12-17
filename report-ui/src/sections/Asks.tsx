@@ -5,10 +5,10 @@ import { Banner, EmptyState, Paste } from '../components/basics';
 import type { AiCtx } from '../components/ai-blocks';
 import { analysisOf, HowToAsk, Rules } from '../components/ai-blocks';
 
-export function Asks(p: { b: ReportBundle; period: PeriodReport; ai: { running: boolean; stalled: boolean } }) {
+export function Asks(p: { b: ReportBundle; period: PeriodReport }) {
   const T = useTexts();
   const { b } = p;
-  const c: AiCtx = { b, periodId: p.period.id, running: p.ai.running, stalled: p.ai.stalled };
+  const c: AiCtx = { b, periodId: p.period.id };
   const on = !b.anonymous && b.ai.consent === 'granted';
   const ready = (id: 'i7' | 'i8') => analysisOf(b, id, p.period.id)?.state === 'ready';
   return (
@@ -21,7 +21,7 @@ export function Asks(p: { b: ReportBundle; period: PeriodReport; ai: { running: 
           <Banner>{T.M['ui.asks.banner']}</Banner>
           <HowToAsk c={c} />
           <Rules c={c} />
-          {!p.ai.running && !ready('i7') && !ready('i8') ? <EmptyState>{T.M['ui.asks.none']}</EmptyState> : null}
+          {!ready('i7') && !ready('i8') ? <EmptyState>{T.M['ui.asks.none']}</EmptyState> : null}
         </>
       )}
     </div>

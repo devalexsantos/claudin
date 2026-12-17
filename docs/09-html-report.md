@@ -199,13 +199,15 @@ All content that comes from `12-ai-analyses.md` appears inside a single componen
 - **Never on a rating card.** No AI block shows GREEN, YELLOW or RED.
 - **Finding menu.** Each item that can be hidden has "do not show again", which copies `/claudin hide <code>`. Each block has "turn off this kind of analysis", which copies `/claudin ai off <I…>`. After copying: "copied; paste it into Claude".
 - **Came back.** A finding that had been hidden and reappeared carries the tag "happened again".
-- **Analyzing.** When the report was generated before the analyses finished (`ai.state` equal to `running`), each AI block appears as a skeleton with "Analyzing with your Claude…", and the page reloads itself every 5 seconds, for up to 3 minutes. After that, it shows "The analyses have not finished yet. Reload the page in a little while." The automatic reload runs only while the person has not used the page: the first scroll, tap, key or change of section stops it for good, and a bar at the top says the AI is still writing, with an "update the page" button. Reloading under someone who is reading made the page blink, jump to the top and close what was open. When the analyses finish, the toast in Claude Code asks to update the page.
+- **Reading (D38).** The report never shows half-written AI blocks. While the AI reads, `report.html` is a separate loading page (`LoadingPage`, when `ai.progress` is set): the brand, the orange spinner, "Reading 8 of 10 conversations…" (then "Writing the insights…"), and below it, smaller, "Do not close Claude Code meanwhile. You can keep using it as usual.", plus the days read. The plugin rewrites it after each batch; the page reloads itself every 4 seconds with no total time limit. It compares the time of the plugin's last write (`ai.progress.updatedAt`) with the computer's clock: after 2 minutes with no new write it shows "The reading stopped. Claude Code may have been closed. Run /claudin again: it picks up where it stopped." and stops reloading. At the end the plugin writes the full report in its place. Until version 1.0.1 the report itself showed "analyzing" skeletons and reloaded; that is gone (`12-ai-analyses.md`, section 3.1.5).
+- **Said no (D38).** After "No, this time" each AI block keeps its title and badge and shows only "AI insights not generated this time, by your choice."; under "Never", "AI insights turned off. To turn them on: /claudin config.". The "turn off this kind" row is left out.
+- **Days read.** Each AI block with a finding ends with "The AI read the conversations from 15/11 to 14/12." (`ai.window`), so a one-year report never suggests the AI read the whole year.
 - **No finding, no block.** An analysis with state `no-finding`, `off` or `not-enough-data` takes up no space.
 - **Period.** Blocks that are sums of labels follow the period chosen in the bar. The week in a few lines, the unfinished items, the repeated rules and the translation have their own period, written in the block (`12-ai-analyses.md`, section 6).
-- **Overall state.** Off, partial, no limit left, blocked or failed: a single band, at the top of the first section that would have an AI block, with the sentence from `05`, section 3.3.
+- **Overall state.** Partial, no limit left, blocked or failed: a single band, at the top of the first section that would have an AI block, with the sentence from `05`, section 3.3. "No, this time" and "Never" have no band: each block carries the note.
 - **Usage.** Below The week in a few lines, a discreet line with `ai.usage` (for someone on a plan, `ai.usage.plan`, in tokens).
 
-The reload uses `location.reload()`, which rereads the file from disk and makes no network request. Since writing the file is not atomic, the template ends with the marker `<!--CLAUDIN_END-->`: a short script in the `<head>` checks, after loading, whether the marker exists; if it does not, the file was read halfway and the page reloads in 1 second.
+The loading page's reload uses `location.reload()`, which rereads the file from disk and makes no network request. Since writing the file is not atomic, the template ends with the marker `<!--CLAUDIN_END-->`: a short script in the `<head>` checks, after loading, whether the marker exists; if it does not, the file was read halfway and the page reloads in 1 second.
 
 **Seen in milestone M0** (Q35, `observed-format/mod.md`, section 7). What worked: the guard script in the `<head>` schedules `location.reload()` for 1 s; the main script runs on `DOMContentLoaded` (not earlier: a script at the end of the body runs before the reader reaches the marker), checks that `document.lastChild` is the `CLAUDIN_END` comment and only then cancels the guard. It recovered cuts at 50%, 85% and 99.9%, with 0 network requests and 0 policy violations. **A cut before the guard script (15%) stays stuck.** That is why the guard script comes as early as possible in the `<head>`, and the atomic swap through `$.fs.rename` (owner's decision, `06`, section 6) removes the case. Without it, the "refresh" button stays in the AI blocks.
 
@@ -354,8 +356,9 @@ Rules: the interface **does not compute metrics**; it sums daily logs for Over t
 | `long-history.json` | 400 days |
 | `anonymous.json` | anonymous mode |
 | `unknown-format.json` | models without a price and unrecognized lines |
-| `ai-running.json` | analyses in progress: "analyzing" blocks and reload |
-| `ai-off.json` | no consent |
+| `ai-loading.json` | the loading page while the AI reads (D38) |
+| `ai-skipped.json` | "No, this time": each AI block with the note (D38) |
+| `ai-off.json` | "Never": each AI block with the note |
 | `ai-partial.json` | part of the conversations read; a finding that came back; month usage above the warning |
 | `ai-blocked.json` | model refused by the organization |
 
@@ -405,7 +408,8 @@ Print stylesheet: menu and selectors disappear; the sections come out in sequenc
 | Printing | screenshot of the printed version of `full.json` |
 | Size | template within the limit |
 | AI blocks | all text coming from `ai` is inside an `AiBlock` with the badge; no `AiBlock` contains a rating; an analysis without a finding takes up no space |
-| Analyzing | with `ai-running.json`, the blocks show the skeleton and the reload is scheduled; with `full.json`, no reload is scheduled |
+| Loading page | with `ai-loading.json` and a fresh write time, the spinner, the progress and the note, and the page reloads; with a write time 3 minutes old, "the reading stopped" and no reload; no network, under the page policy |
+| Said no | with `ai-skipped.json` and `ai-off.json`, every AI block shows only its note |
 | Half-written file | without the end marker, the page schedules the reload |
 | Hide and turn off | the buttons copy exactly the command with the item's code |
 | Anonymous | `anonymous.json` has no AI text on screen |

@@ -71,11 +71,12 @@ import { VERSION } from '../version';
 import { emptyAiBundle } from '../ai/types';
 import { sessionFacts } from '../ai/facts';
 import type { AnalysisInput } from './analyze';
-import { isAnalysisRunning, prepareAnalyses, runAnalysesInline, startAnalysesInSteps } from './analyze';
+import type { Opener } from './analyze';
+import { isAnalysisRunning, planIsHigh, prepareAnalyses, questionFor, runAnalysesInline, skipReading, startReading, writeReport } from './analyze';
+import { aiWindowOf } from '../ai/labels';
+import { windowUsd } from '../ai/estimate';
 import { aiCommand, hideCommand } from './ai-commands';
-import { openConsent } from './panel';
-import { MAX_CONSENT_ASKS } from '../model/settings';
-import { saveSettings } from '../io/settings-file';
+import { openQuestion } from './panel';
 
 /** Options for the Node substitute and the tests. The real mod passes none. */
 export interface DevOptions {
@@ -133,6 +134,8 @@ interface RunState {
   interactive: boolean;
   /** The AI analyses run within the command: `claude -p` and the Node substitute. */
   inlineAi: boolean;
+  /** `/claudin period …` (or a custom period in dev): the AI question always shows (D38). */
+  customPeriod: boolean;
 }
 
 /** Read in progress in this load of the mod. Goes back to null when the mod reloads. */
@@ -207,7 +210,7 @@ export async function generateFull($: Host, input: GenerateInput): Promise<Gener
     if (files.length === 0) return { text: prefix + M['summary.empty'], bundle: null };
     const platform = await detectPlatform($);
     const job = await startSync($, paths, files, minMtime, dev.chunkSize);
-    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true, interactive: input.isInteractive, inlineAi: !input.isInteractive || dev.runAll === true };
+    const state: RunState = { job, periods, offsetAt, now, platform, dev, scope, locale, settings, anon: cmd.kind === 'report' && cmd.anon === true, interactive: input.isInteractive, inlineAi: !input.isInteractive || dev.runAll === true, customPeriod: periods.some((p) => p.id === 'custom') };
 
     if (dev.runAll) {
       await syncStep($, job, Number.POSITIVE_INFINITY);
@@ -512,48 +515,77 @@ async function finishReport($: Host, state: RunState): Promise<GenerateResult> {
     const openedAnon = (state.dev.open ?? state.settings.openReport) ? await openReport($, state.platform, anonPath) : false;
     return { text: reportSummary(anon, openedAnon, displayPath(anonPath, job.paths.home)), bundle: anon };
   }
-  // AI analyses (M8): the report with the numbers is written and opened first.
+  // AI analyses (D38): asked before, with the estimate; the page opens on the answer.
   const M = messagesFor(state.locale);
   const reportPath = reportFile(job.paths, state.scope, 'report.html');
   const lastPath = reportFile(job.paths, state.scope, 'last.json');
-  const aiInput = analysisInputOf(state, records, bundle, projectsRead, reportPath, lastPath);
+  const custom = state.periods.find((p) => p.id === 'custom');
+  const aiWindow = aiWindowOf(state.now, custom ? custom.window : null);
+  const aiInput = analysisInputOf(state, records, bundle, projectsRead, reportPath, lastPath, aiWindow ?? { from: state.now, to: state.now });
   const settings = state.settings;
-  const askedOut = settings.ai.consent === null && settings.ai.askedTimes >= MAX_CONSENT_ASKS;
-  const prepared = await prepareAnalyses($, aiInput);
-  bundle.ai = askedOut ? emptyAiBundle('declined', settings.ai.tier) : prepared.ai;
-  checkOutput(bundle);
-  await writeAtomic($, job.paths.dataDir, reportPath, reportHtml(bundle));
-  await writeJsonAtomic($, job.paths.dataDir, lastPath, bundle);
-  const shouldOpen = state.dev.open ?? state.settings.openReport;
-  const opened = shouldOpen ? await openReport($, state.platform, reportPath) : false;
-  const extra: string[] = [];
-  let final = bundle;
-  if (prepared.job) {
-    if (state.inlineAi) {
-      const ai = await runAnalysesInline($, prepared.job);
-      final = { ...bundle, ai };
-      extra.push(fill(M['summary.aiDone'], { state: M[`ai.state.${ai.state}`] }));
-    } else {
-      startAnalysesInSteps($, prepared.job);
-      await $.ui.status(M['ai.running']);
-      extra.push(M['summary.aiRunning']);
-    }
-  } else if (bundle.ai.state === 'limit') {
-    extra.push(fill(M['summary.aiDone'], { state: M['ai.state.limit'] }));
-  } else if (settings.ai.consent === null && !askedOut) {
-    // First time: the question comes after the report, in a panel; without a panel, the line on how to turn it on.
-    let asked = false;
-    if (!state.inlineAi && state.interactive) {
-      await saveSettings($, job.paths, { ...settings, ai: { ...settings.ai, askedTimes: settings.ai.askedTimes + 1 } });
-      asked = await openConsent($, job.paths, state.locale, aiInput);
-    }
-    extra.push(asked ? M['summary.aiQuestion'] : M['summary.aiHowTo']);
+  const choice = settings.ai.choice;
+  const opener: Opener = { platform: state.platform, open: state.dev.open ?? settings.openReport };
+  const path = displayPath(reportPath, job.paths.home);
+  if (choice === 'never') {
+    const opened = await skipReading($, aiInput, opener, 'off');
+    const off = { ...bundle, ai: emptyAiBundle('declined', settings.ai.tier) };
+    return { text: reportSummary(off, opened, path), bundle: off };
   }
-  return { text: reportSummary(final, opened, displayPath(reportPath, job.paths.home), extra), bundle: final };
+  if (!aiWindow) {
+    bundle.ai = emptyAiBundle('not-asked', settings.ai.tier);
+    const opened = await writeReport($, aiInput, bundle, opener);
+    return { text: reportSummary(bundle, opened, path, [M['summary.aiTooOld']]), bundle };
+  }
+  if (planIsHigh(aiInput)) {
+    // Above the plan cap: no question; what was already stored, with no call (docs/12, section 3.1.6).
+    bundle.ai = (await prepareAnalyses($, aiInput)).ai;
+    const opened = await writeReport($, aiInput, bundle, opener);
+    return { text: reportSummary(bundle, opened, path, [fill(M['summary.aiDone'], { state: M['ai.state.limit'] })]), bundle };
+  }
+  if (state.inlineAi || !state.interactive) {
+    // No panel (claude -p, schedule): "always" reads inside the command, with the per-run limits; otherwise no AI.
+    if (choice !== 'always') {
+      bundle.ai = emptyAiBundle('not-asked', settings.ai.tier);
+      const opened = await writeReport($, aiInput, bundle, opener);
+      return { text: reportSummary(bundle, opened, path, [M['summary.aiHowTo']]), bundle };
+    }
+    const prepared = await prepareAnalyses($, aiInput);
+    bundle.ai = prepared.ai;
+    const opened = await writeReport($, aiInput, bundle, opener);
+    if (!prepared.job) return { text: reportSummary(bundle, opened, path), bundle };
+    const ai = await runAnalysesInline($, prepared.job);
+    const final = { ...bundle, ai };
+    return { text: reportSummary(final, opened, path, [fill(M['summary.aiDone'], { state: M[`ai.state.${ai.state}`] })]), bundle: final };
+  }
+  // The numbers are stored first (done and hide read last.json); the page opens on the answer.
+  bundle.ai = emptyAiBundle('not-asked', settings.ai.tier);
+  await writeReport($, aiInput, bundle, { ...opener, open: false });
+  const question = await questionFor($, aiInput, planWeekUsdOf(days, bundle, state));
+  if (choice === 'always' && !state.customPeriod) {
+    const opened = await startReading($, aiInput, opener, question.estimate);
+    return { text: reportSummary(bundle, opened, path, [M['summary.aiRunning']]), bundle };
+  }
+  if (await openQuestion($, job.paths, state.locale, { input: aiInput, opener, question })) {
+    return { text: reportSummary(bundle, false, path, [M['summary.aiQuestion']]), bundle };
+  }
+  // The panel could not be drawn: "always" reads as if it had been answered; "ask" gives the report as it is.
+  if (choice === 'always') {
+    const opened = await startReading($, aiInput, opener, question.estimate);
+    return { text: reportSummary(bundle, opened, path, [M['summary.aiRunning']]), bundle };
+  }
+  const opened = opener.open ? await openReport($, state.platform, reportPath) : false;
+  return { text: reportSummary(bundle, opened, path, [M['summary.aiHowTo']]), bundle };
+}
+
+/** List-price equivalent spent since the week window of the plan started, from the daily record (all projects). */
+function planWeekUsdOf(days: readonly DayRecord[], bundle: ReportBundle, state: RunState): number | null {
+  const week = weekWindow(bundle.claudeOwn?.planLimits ?? null);
+  if (!week?.resetsAt) return null;
+  return windowUsd(days, localDayOf(Date.parse(week.resetsAt) - 7 * 86_400_000, state.offsetAt));
 }
 
 /** What the analyses use from what the report already read: conversations in scope, files and periods. */
-function analysisInputOf(state: RunState, records: FileRecords[], bundle: ReportBundle, read: ProjectsRead, reportPath: string, lastPath: string): AnalysisInput {
+function analysisInputOf(state: RunState, records: FileRecords[], bundle: ReportBundle, read: ProjectsRead, reportPath: string, lastPath: string, window: { from: number; to: number }): AnalysisInput {
   const dayOf = (at: number) => localDayOf(at, state.offsetAt);
   const widest = { from: Math.min(...state.periods.map((p) => p.window.from)), to: Math.max(...state.periods.map((p) => p.window.to)) };
   const sessions = sessionsIn(assemble(records), widest, state.dev.excludeSession ?? null, dayOf).filter((s) => inScope(s.projectPath, state.scope));
@@ -578,6 +610,7 @@ function analysisInputOf(state: RunState, records: FileRecords[], bundle: Report
     bundle,
     reportPath,
     lastPath,
+    window,
   };
 }
 

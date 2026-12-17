@@ -317,7 +317,7 @@ Watch out for the `/usage` trap: each line of "what weighs most" says what share
 | Q32 | How much one call weighs on the plan limit: read `$.session.usage()` before and after five calls with invented text. | meter and notice to the user |
 | Q33 | Do the calls the mod makes to the model appear in the conversation history (`.jsonl` file)? | avoid counting the usage twice |
 | Q34 | A pane opened by a command: does it appear in a narrow terminal, in the app and in VS Code? Do buttons respond to keys and clicks? Does a text field accept a paste? Does what is typed in the field stay out of the conversation file (test with invented text and search for it)? | consent, settings (the license key pane was removed when ClaudIn went free and open source) |
-| Q35 | Can a page opened from disk reload itself under the report's isolation policy? | "analyzing" blocks |
+| Q35 | Can a page opened from disk reload itself under the report's isolation policy? | the loading page (D38); until 1.0.1, the "analyzing" blocks |
 | Q36 | With `/config language=portuguese`, does `/insights` start writing in Portuguese? A two-minute test, done by the owner. | if so, translation (I10) is only needed for old texts |
 
 ---

@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing';
 import { AI_SMALL, FIXTURE_NOW, SINGLE } from './fixtures/single';
 import { SINGLE_PARITY } from './fixtures/single-parity';
+import type { On } from 'claude-code';
 import { HOME, fakeDisk } from './helpers';
 
 // The M1 to M3 tests check the all-projects view; the per-project scope tests pass args ''.
@@ -253,11 +254,43 @@ test('/claudin config in the app: each setting is a button, the hint talks about
   expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ openReport: false });
 });
 
-// M8: AI analyses. The model is the test's own fake (on('model.complete')).
+// M8 and D38: AI analyses. The model is the test's own fake (on('model.complete')).
+// `aiSettings` writes the old format (consent), so these tests also cover the migration to `choice`.
 const aiSettings = (consent: string | null, askedTimes = 0) => JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: false, defaultScope: 'project', defaultPeriod: '7d', ai: { consent, askedTimes } });
+const aiChoice = (choice: 'ask' | 'always' | 'never') => JSON.stringify({ schemaVersion: 1, language: 'pt-BR', openReport: false, defaultScope: 'project', defaultPeriod: '7d', ai: { choice } });
 const LABEL_ANSWER = JSON.stringify([{ n: 1, assunto: 'tela inicial', tipo: 'novo', repetidos: [], correcoes: 0, vagos: 0, regras: [], pendente: null, arriscados: [], exemplo: null }]);
+/** One label for each conversation of the batch (`CONVERSA n`), so batches of any size are answered. */
+const labelsFor = (prompt: unknown) => {
+  const text = JSON.stringify(prompt ?? '');
+  const ns = [...text.matchAll(/CONVERSA (\d+)/g)].map((m) => Number(m[1]));
+  return JSON.stringify((ns.length > 0 ? ns : [1]).map((n) => ({ n, assunto: 'tela inicial', tipo: 'novo', repetidos: [], correcoes: 0, vagos: 0, regras: [], pendente: null, arriscados: [], exemplo: null })));
+};
+/** AI_SMALL ten times, each with its own conversation id and hour: two label batches. */
+const AI_TEN: Record<string, string> = Object.fromEntries(Array.from({ length: 10 }, (_, i) => Object.entries(AI_SMALL).map(([k, v]) => [k.replace('sess-ai-mod', `sess-ai-mod${i}`), v.split('sess-ai-mod').join(`sess-ai-mod${i}`).split('msg-ai-mod-').join(`msg-ai-mod${i}-`).split('2026-12-12T12:').join(`2026-12-12T${10 + i}:`)])).flat());
+const LOADING = '"progress":{"done":';
+/** Every version report.html had, in order. */
+const reportPages = (disk: { history: [string, string][] }) => disk.history.filter(([p]) => p === `${HOME}/.claudin/report.html`).map(([, t]) => t);
 
-test('no consent, in claude -p: no model call and the summary says how to turn it on', async ($, on) => {
+/** Fake model, panel and toasts for the interactive tests; returns what each one saw. */
+function aiStage(on: On, usage = { input_tokens: 1000, output_tokens: 100 }) {
+  const seen = { opened: [] as string[], toasts: [] as string[], requests: [] as { model: string; system: string }[] };
+  on('model.complete', ($2, e) => {
+    const req = e as { model: string; system?: string; prompt?: unknown };
+    seen.requests.push({ model: req.model, system: req.system ?? '' });
+    const text = (req.system ?? '').startsWith('Você classifica') ? labelsFor(req.prompt) : '{"grupos":[]}';
+    return { value: { isAnswered: true, text, usage, model: 'claude-haiku-5-5' } } as never;
+  });
+  on('ui.open', ($2, e) => { seen.opened.push((e as { id: string }).id); return { value: { isPlaced: true } } as never; });
+  on('ui.close', () => ({ value: undefined }) as never);
+  on('ui.toast', ($2, e) => { seen.toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
+  on('ui.status', () => ({ value: undefined }) as never);
+  on('ui.log', () => ({ value: undefined }) as never);
+  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
+  on('command.register', () => ({ value: undefined }) as never);
+  return seen;
+}
+
+test('no answer stored, in claude -p: no model call and the summary says how to turn it on', async ($, on) => {
   mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
@@ -267,78 +300,146 @@ test('no consent, in claude -p: no model call and the summary says how to turn i
   on('command.register', () => ({ value: undefined }) as never);
   await $.session.start(start(false));
   const r = await $.command.run(run());
-  for (const args of ['', 'config', 'help', 'anon', 'hide H1', 'ai off I4']) await $.command.run(run(args));
+  for (const args of ['', 'global period 2026-09-01 2026-12-15', 'config', 'help', 'anon', 'hide H1', 'ai off I4']) await $.command.run(run(args));
   expect(calls).toBe(0);
-  expect(r.text).toContain('Para ligar as análises com IA: /claudin ai on');
+  expect(r.text).toContain('Para ter insights com IA sem pergunta: /claudin ai on');
 });
 
-test('interactive, no consent: the report comes out and the panel asks; "yes" saves and runs the analyses in steps', async ($, on) => {
+test('ask: the panel asks with the estimate; "Yes, this time" shows the loading page, reads in steps and writes the report', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings(null) });
-  const opened: string[] = [];
-  const toasts: string[] = [];
-  const requests: { model: string; system: string }[] = [];
-  on('model.complete', ($2, e) => {
-    const req = e as { model: string; system?: string };
-    requests.push({ model: req.model, system: req.system ?? '' });
-    const text = (req.system ?? '').startsWith('Você classifica') ? LABEL_ANSWER : '{"grupos":[]}';
-    return { value: { isAnswered: true, text, usage: { input_tokens: 1000, output_tokens: 100 }, model: 'claude-haiku-5-5' } } as never;
-  });
-  on('ui.open', ($2, e) => { opened.push((e as { id: string }).id); return { value: { isPlaced: true } } as never; });
-  on('ui.close', () => ({ value: undefined }) as never);
-  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
-  on('ui.status', () => ({ value: undefined }) as never);
-  on('ui.log', () => ({ value: undefined }) as never);
-  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
-  on('command.register', () => ({ value: undefined }) as never);
+  const seen = aiStage(on);
   await $.session.start(start(true));
   const r = await $.command.run(run());
   expect(r.text).toContain('Últimos 7 dias: 8 pedidos à IA');
   expect(r.text).toContain('Tenho uma pergunta para você no painel que abriu.');
-  expect(opened).toEqual(['claudin-panel']);
-  expect(requests).toEqual([]);
-  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ ai: { consent: null, askedTimes: 1 } });
-  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
-  await $.ui.select({ plugin: 'claudin', key: 'consent', value: 'yes' });
-  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ ai: { consent: 'granted' } });
-  expect(toasts).toContain('ClaudIn: análises com IA ligadas. Começando agora.');
-  await clock.advance(10);
-  await clock.advance(10);
-  await clock.advance(10);
-  await clock.advance(10);
-  expect(requests.length).toBeGreaterThan(0);
-  expect(new Set(requests.map((q) => q.model))).toEqual(new Set(['haiku']));
-  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { consent: string; state: string } };
-  expect(last.ai).toMatchObject({ consent: 'granted', state: 'ready' });
-  expect(toasts).toContain('ClaudIn: as análises com IA terminaram. Atualize a página do relatório para ver.');
+  expect(seen.opened).toEqual(['claudin-panel']);
+  expect(seen.requests).toEqual([]);
+  expect(disk.writes.get(`${HOME}/.claudin/report.html`) ?? '').not.toContain(LOADING);
+  const ui = await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  const drawn = JSON.stringify(await ui.drawn());
+  for (const line of ['Quer insights detalhados escritos pela IA?', 'Ela analisa seus últimos pedidos, sem exibir nem gravar respostas, arquivos ou senhas e te dá insights de melhoria.', 'Período: últimos 30 dias (', 'Gasto estimado: cerca de', 'A primeira leitura é a mais longa', 'Sim, desta vez', 'Não, desta vez', 'Sempre sim', 'Nunca']) expect(drawn).toContain(line);
+  expect(drawn).not.toMatch(/US\$|\$\d/);
+  await $.ui.select({ plugin: 'claudin', key: 'question', value: 'yes' });
+  for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  // "this time" changes nothing stored: the old consent became "ask".
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{"ai":{"choice":"ask"}}')).toMatchObject({ ai: { choice: 'ask' } });
+  // The loading page came first, with the progress, and was rewritten after each batch.
+  const pages = reportPages(disk);
+  expect(pages.filter((t) => t.includes(LOADING)).length).toBeGreaterThan(1);
+  expect(pages.at(-1)).not.toContain(LOADING);
+  expect(seen.requests.length).toBeGreaterThan(0);
+  expect(new Set(seen.requests.map((q) => q.model))).toEqual(new Set(['haiku']));
+  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { consent: string; state: string; window: unknown } };
+  expect(last.ai).toMatchObject({ consent: 'granted', state: 'ready', window: { from: expect.any(String), to: expect.any(String) } });
+  expect(disk.writes.get(`${HOME}/.claudin/report.html`) ?? '').not.toContain(LOADING);
+  expect(seen.toasts).toContain('ClaudIn: os insights com IA estão prontos no relatório.');
 });
 
-test('failure at the end of the analyses: the report goes from "analyzing" to "did not work", with the reason in errors.log', async ($, on) => {
+test('ask: "No, this time" writes the report with no call and changes nothing stored', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiChoice('ask') });
+  const seen = aiStage(on);
+  await $.session.start(start(true));
+  await $.command.run(run());
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'question', value: 'no' });
+  await clock.advance(10);
+  expect(seen.requests).toEqual([]);
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}')).toMatchObject({ ai: { state: 'skipped' } });
+  expect(disk.writes.has(`${HOME}/.claudin/settings.json`)).toBe(false);
+});
+
+test('ask: "Never" is stored, writes the report turned off and does not ask again', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiChoice('ask') });
+  const seen = aiStage(on);
+  await $.session.start(start(true));
+  await $.command.run(run());
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'question', value: 'never' });
+  await clock.advance(10);
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/settings.json`) ?? '{}')).toMatchObject({ ai: { choice: 'never' } });
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}')).toMatchObject({ ai: { consent: 'declined', state: 'off' } });
+  expect(seen.toasts).toContain('ClaudIn: guardado. Não pergunto mais. Para ligar de novo: /claudin config.');
+  await $.command.run(run());
+  await $.command.run(run('global period 2026-09-01 2026-12-15'));
+  expect(seen.opened).toEqual(['claudin-panel']);
+  expect(seen.requests).toEqual([]);
+});
+
+test('always: plain /claudin does not ask and reads; /claudin period always asks, naming the days read', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted') });
+  const seen = aiStage(on);
+  await $.session.start(start(true));
+  const r = await $.command.run(run());
+  expect(seen.opened).toEqual([]);
+  expect(r.text).toContain('A IA está lendo suas conversas.');
+  for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  expect(reportPages(disk).some((t) => t.includes(LOADING))).toBe(true);
+  expect(seen.requests.length).toBeGreaterThan(0);
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}')).toMatchObject({ ai: { state: 'ready' } });
+  await $.command.run(run('global period 2025-12-01 2026-12-15'));
+  for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  expect(seen.opened).toEqual(['claudin-panel']);
+  const ui = await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  // A year asked for: only its last 90 days are read, and the question says which days.
+  expect(JSON.stringify(await ui.drawn())).toMatch(/Período: \d{2}\/\d{2} a \d{2}\/\d{2}, os últimos 90 dias do período que você escolheu/);
+});
+
+test('the ceiling from the estimate stops the reading and leaves the rest for the next run', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_TEN }, { settings: aiChoice('ask') });
+  // Each reply spends far more than the estimate: the first batch already passes the ceiling.
+  const seen = aiStage(on, { input_tokens: 5_000_000, output_tokens: 5_000_000 });
+  await $.session.start(start(true));
+  await $.command.run(run());
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'question', value: 'yes' });
+  for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  expect(seen.requests.length).toBe(1);
+  const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { state: string; coverage: { labeled: number; pending: number } } };
+  expect(last.ai?.state).toBe('partial');
+  expect(last.ai?.coverage).toEqual({ labeled: 8, pending: 2 });
+});
+
+test('with the estimate: the same reading without the ceiling reads every batch', async ($, on) => {
+  const clock = mock.clock(on, { now: FIXTURE_NOW });
+  mock.env(on, { HOME });
+  const disk = fakeDisk(on, { ...SINGLE, ...AI_TEN }, { settings: aiChoice('ask') });
+  const seen = aiStage(on);
+  await $.session.start(start(true));
+  await $.command.run(run());
+  await $.ui.mount({ plugin: 'claudin', surface: 'terminal', component: 'Pane', props: {} as never, requestId: 'claudin-panel' });
+  await $.ui.select({ plugin: 'claudin', key: 'question', value: 'yes' });
+  for (let i = 0; i < 12; i += 1) await clock.advance(10);
+  expect(seen.requests.filter((q) => q.system.startsWith('Você classifica')).length).toBe(2);
+  expect(JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}')).toMatchObject({ ai: { state: 'ready', coverage: { labeled: 10, pending: 0 } } });
+  // Rewritten after each batch: 2 of 10 left after the first, then the writing.
+  const progress = reportPages(disk).flatMap((t) => [...t.matchAll(/"progress":\{"done":(\d+),"total":(\d+)/g)].map((m) => `${m[1]}/${m[2]}`));
+  expect(progress.filter((x, i) => x !== progress[i - 1])).toEqual(['0/10', '8/10', '10/10']);
+});
+
+test('failure at the end of the analyses: the loading page becomes "did not work", with the reason in errors.log', async ($, on) => {
   const clock = mock.clock(on, { now: FIXTURE_NOW });
   mock.env(on, { HOME });
   const disk = fakeDisk(on, { ...SINGLE, ...AI_SMALL }, { settings: aiSettings('granted'), denyWrite: /\/ai\/topic-days\// });
-  const toasts: string[] = [];
-  on('model.complete', ($2, e) => {
-    const req = e as { system?: string };
-    const text = (req.system ?? '').startsWith('Você classifica') ? LABEL_ANSWER : '{"grupos":[]}';
-    return { value: { isAnswered: true, text, usage: { input_tokens: 1000, output_tokens: 100 }, model: 'claude-haiku-5-5' } } as never;
-  });
-  on('ui.toast', ($2, e) => { toasts.push(String((e as { text?: string }).text ?? e)); return { value: undefined } as never; });
-  on('ui.open', () => ({ value: { isPlaced: true } }) as never);
-  on('ui.status', () => ({ value: undefined }) as never);
-  on('ui.log', () => ({ value: undefined }) as never);
-  on('session.start', ($2, e) => ({ cwd: e.cwd }) as never);
-  on('command.register', () => ({ value: undefined }) as never);
+  const seen = aiStage(on);
   await $.session.start(start(true));
   await $.command.run(run());
-  const running = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { state: string } };
-  expect(running.ai?.state).toBe('running');
   for (let i = 0; i < 8; i += 1) await clock.advance(10);
+  expect(reportPages(disk).some((t) => t.includes(LOADING))).toBe(true);
   const last = JSON.parse(disk.writes.get(`${HOME}/.claudin/last.json`) ?? '{}') as { ai?: { state: string; analyses: unknown[] } };
   expect(last.ai?.state).toBe('failed');
   expect(last.ai?.analyses).toEqual([]);
-  expect(toasts).toContain('ClaudIn: não deu para analisar com a IA desta vez.');
+  expect(disk.writes.get(`${HOME}/.claudin/report.html`) ?? '').not.toContain(LOADING);
+  expect(seen.toasts).toContain('ClaudIn: não deu para analisar com a IA desta vez.');
   const errors = disk.writes.get(`${HOME}/.claudin/errors.log`) ?? '';
   expect(errors).toMatch(/CL-AI step \w+/);
   expect(errors).not.toContain('tela inicial');

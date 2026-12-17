@@ -9,6 +9,8 @@ export interface FakeDisk {
   reads: string[];
   calls: string[];
   removed: string[];
+  /** Every text a file had, in order (atomic writes count when renamed into place). */
+  history: [string, string][];
 }
 
 const enc = new TextEncoder();
@@ -22,7 +24,7 @@ export const PT_SETTINGS = JSON.stringify({ schemaVersion: 1, language: 'pt-BR',
  * settings: content of ~/.claudin/settings.json; default, Portuguese already chosen; null, no file.
  */
 export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOverride?: Record<string, number>; denyRead?: boolean; settings?: string | null; denyWrite?: RegExp } = {}): FakeDisk {
-  const disk: FakeDisk = { writes: new Map(), reads: [], calls: [], removed: [] };
+  const disk: FakeDisk = { writes: new Map(), reads: [], calls: [], removed: [], history: [] };
   const abs = new Map<string, string>();
   for (const [rel, text] of Object.entries(files)) abs.set(`${HOME}/${rel}`, text);
   const settings = opts.settings === undefined ? PT_SETTINGS : opts.settings;
@@ -56,6 +58,7 @@ export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOver
   on('fs.write', ($, e) => {
     if (opts.denyWrite?.test(e.path)) return { deny: 'gravação recusada no teste' } as never;
     disk.writes.set(e.path, e.text);
+    disk.history.push([e.path, e.text]);
     return { value: undefined } as never;
   });
   on('fs.rename', ($, e) => {
@@ -63,6 +66,7 @@ export function fakeDisk(on: On, files: Record<string, string>, opts: { sizeOver
     if (text === undefined) return { deny: 'não existe' } as never;
     disk.writes.delete(e.from);
     disk.writes.set(e.to, text);
+    disk.history.push([e.to, text]);
     return { value: undefined } as never;
   });
   on('fs.remove', ($, e) => {

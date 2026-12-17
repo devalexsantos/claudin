@@ -16,7 +16,7 @@ import { actionTitle } from '../../../plugins/claudin/src/report/text';
 
 const RANGES: EvolutionRange[] = ['3m', '6m', 'all'];
 
-export function Evolution(p: { b: ReportBundle; route: Route; ai: { running: boolean; stalled: boolean } }) {
+export function Evolution(p: { b: ReportBundle; route: Route }) {
   const T = useTexts();
   const { b } = p;
   const [range, setRange] = useState<EvolutionRange>('3m');
@@ -64,7 +64,7 @@ export function Evolution(p: { b: ReportBundle; route: Route; ai: { running: boo
       </Block>
 
       {showTopics ? (
-        <AiBlock id="evo-topics" title={T.M['ui.evo.topics.title']} analysis="i2" running={false} stalled={false}>
+        <AiBlock id="evo-topics" title={T.M['ui.evo.topics.title']} analysis="i2">
           <StackRows title={T.M['ui.evo.topics.title']} head={[T.M['ui.table.topic'], T.M['ui.table.share']]}
             names={[...s.topics.names, T.M['ui.other']]}
             rows={s.topics.months.map((m) => ({ label: m.month, parts: m.parts.map((x) => ({ value: x.pct, shown: T.pct(x.pct) })) }))} />

@@ -160,7 +160,7 @@ What **may** appear, by design: project folder name (outside anonymous mode), na
 
 `privacy/output-guard.ts` is the last barrier before any output: it walks the `ReportBundle` and fails if it finds text shaped like a known secret, text too long in a field that should be short, or a line break in a name field. It has its own test with tampered bundles.
 
-Size: name field up to 120 characters; text up to 600; the text of an AI analysis (`body`) up to 900, the same limit the answer check accepts (`TEXT_LIMITS.week`). The two limits must move together: with 600 here and 900 there, the long Week reading dropped the end of the analyses (15/12/2026). In the AI bundle, the barrier runs piece by piece (`guardAiBundle`): the analysis that does not pass leaves on its own and `errors.log` gets only its code and the reason. A failure at the end of the analyses in a conversation rewrites the report with the "did not work" state, so the page does not stay on "analyzing".
+Size: name field up to 120 characters; text up to 600; the text of an AI analysis (`body`) up to 900, the same limit the answer check accepts (`TEXT_LIMITS.week`). The two limits must move together: with 600 here and 900 there, the long Week reading dropped the end of the analyses (15/12/2026). In the AI bundle, the barrier runs piece by piece (`guardAiBundle`): the analysis that does not pass leaves on its own and `errors.log` gets only its code and the reason. A failure at the end of the analyses in a conversation rewrites the report with the "did not work" state, so the page does not stay on the loading page.
 
 ### 5.3 Network
 
@@ -298,8 +298,8 @@ The acceptance result file stays outside the repository if it has a project name
 | VS Code extension | command appears and runs |
 | Linux | `claude plugin test` and one run of `/claudin` |
 | `claude -p "/claudin"` | prints the summary and writes the report; with the AI analyses off, spends no tokens |
-| Panels, on each surface | the consent panel opens after the report, responds to key and click; the settings panel flips and writes |
-| Report reload | with the analyses running, the open page shows "analyzing" and moves on its own to the result |
+| Panels, on each surface | the AI question (D38) opens with the estimate, responds to key and click; the settings panel flips and writes |
+| Loading page | after "Yes", the open page shows the progress and moves on its own to the report; closing Claude Code midway shows "the reading stopped" after 2 minutes |
 
 Cases that break on Brazilian machines and need an explicit test:
 

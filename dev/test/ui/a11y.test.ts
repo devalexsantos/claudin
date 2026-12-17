@@ -47,3 +47,26 @@ describe('automated accessibility, no serious error', () => {
     }, 90_000);
   }
 });
+
+describe('D38 loading page, no serious error', () => {
+  for (const name of ['ai-loading', 'ai-skipped']) {
+    test(name, async () => {
+      const file = writeReport(dir, name);
+      const found: string[] = [];
+      for (const scheme of ['light', 'dark'] as const) {
+        const ctx = await browser.newContext({ offline: true, bypassCSP: true, colorScheme: scheme, viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(`file://${file}`);
+        await page.waitForSelector('main h1');
+        await page.addScriptTag({ content: AXE });
+        const v = await page.evaluate(async () => {
+          const r = await (window as unknown as { axe: { run: (c: unknown, o: unknown) => Promise<{ violations: Violation[] }> } }).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+          return r.violations.map((x) => ({ id: x.id, impact: x.impact, help: x.help, nodes: x.nodes.slice(0, 3).map((n) => ({ target: n.target })) }));
+        }) as Violation[];
+        for (const x of v) if (x.impact === 'serious' || x.impact === 'critical') found.push(`${scheme} ${x.id}: ${x.help} ${JSON.stringify(x.nodes.map((n) => n.target))}`);
+        await ctx.close();
+      }
+      expect(found).toEqual([]);
+    }, 60_000);
+  }
+});

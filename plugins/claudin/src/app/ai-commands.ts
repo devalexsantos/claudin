@@ -25,9 +25,9 @@ export async function aiCommand($: Host, paths: ProductPaths, settings: Settings
     const name = M[`ai.name.${analysis}`];
     return action === 'on' ? fill(M['ai.reply.typeOn'], { name }) : fill(M['ai.reply.typeOff'], { name, id: analysis.toUpperCase() });
   }
-  // Typing `/claudin ai on` counts as consent (docs/12, section 3).
-  const consent = action === 'on' ? 'granted' : 'declined';
-  await saveSettings($, paths, { ...settings, ai: { ...settings.ai, consent, decidedAt: new Date(now).toISOString() } });
+  // `/claudin ai on` is "Always yes"; `off` is "Never" (D38).
+  const choice = action === 'on' ? 'always' : 'never';
+  await saveSettings($, paths, { ...settings, ai: { ...settings.ai, choice, decidedAt: new Date(now).toISOString() } });
   return action === 'on' ? M['ai.reply.on'] : M['ai.reply.off'];
 }
 
@@ -53,7 +53,7 @@ function isBundle(v: unknown): v is ReportBundle {
  */
 export async function deleteAi($: Host, paths: ProductPaths, settings: Settings, M: Messages, now: number): Promise<string> {
   const count = await deleteAiWritings($, paths);
-  await saveSettings($, paths, { ...settings, ai: { ...settings.ai, consent: 'declined', decidedAt: new Date(now).toISOString() } });
+  await saveSettings($, paths, { ...settings, ai: { ...settings.ai, choice: 'never', decidedAt: new Date(now).toISOString() } });
   for (const f of await lastFiles($, paths)) {
     const raw = await readJson($, f);
     if (!isBundle(raw)) continue;

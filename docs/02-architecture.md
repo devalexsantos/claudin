@@ -456,11 +456,11 @@ Parity test (`dev/test/parity/`): the same small synthetic history generates the
 13. `io/open-report.ts` opens the file in the browser (`open` on macOS, `cmd /c start "" <file>` on Windows, `xdg-open` on Linux).
 14. The hook returns the summary from `report/summary.ts`.
 
-After the report with the numbers has opened (`12-ai-analyses.md`):
+After the numbers are stored (`12-ai-analyses.md`, section 3.1, decision D38):
 
-15. If the user has not yet answered about the AI and the session is interactive, `app/panes.ts` opens the consent pane.
-16. With consent, `app/analyze.ts` runs in scheduled steps: `ai/excerpts.ts` takes the excerpts of what the user typed, `ai/redact.ts` cleans them, `io/model.ts` asks the model, `ai/validate.ts` checks, and the labels are written. Then `ai/catalog.ts` builds the analyses for the period.
-17. The report is rewritten with the `ai` field filled in. The page, which was showing "analyzing", reloads by itself.
+15. Under "ask" (and always for `/claudin period …`, except under "never"), `app/panel.ts` opens the question with the program's estimate (`ai/estimate.ts`) and the days read (`ai/labels.ts`, `aiWindowOf`). The page opens on the answer.
+16. With a "yes", `app/analyze.ts` writes the loading page to `report.html` and runs in scheduled steps: `ai/excerpts.ts` takes the excerpts of what the user typed, `ai/redact.ts` cleans them, `io/model.ts` asks the model, `ai/validate.ts` checks, and the labels are written; the loading page is rewritten after each batch. Then `ai/catalog.ts` builds the analyses for the period.
+17. The full report takes the loading page's place, which picks it up on its next reload.
 18. (Removed: periodic license revalidation.)
 
 ## 9. Commands

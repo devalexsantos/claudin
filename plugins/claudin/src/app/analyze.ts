@@ -21,6 +21,11 @@ import { dataFile } from '../io/paths';
 import { askModel } from '../io/model';
 import { readTypedPrompts } from '../io/typed-prompts';
 import { readInsightsTexts } from '../io/insights-texts';
+import { readPlanLimitsNow } from '../io/claude-own';
+import { openReport } from '../io/open-report';
+import type { Platform } from '../io/platform';
+import type { AiEstimate } from '../ai/estimate';
+import { estimateAnalyses, planShare } from '../ai/estimate';
 import {
   loadHidden, loadLabels, loadResult, loadTopicDays, loadTopics, loadTranslations, loadUsage,
   saveLabels, saveResult, saveTopicDays, saveTopics, saveTranslations, saveUsage,
@@ -28,7 +33,7 @@ import {
 import type { AiBundle, AiState, AiUsage, ConversationLabel, ModelAnswer, ModelRequest } from '../ai/types';
 import { emptyAiBundle, emptyUsage, replyCap } from '../ai/types';
 import type { SessionFacts } from '../ai/labels';
-import { labelQueue, needsLabel } from '../ai/labels';
+import { LABEL_TTL_DAYS, labelQueue, needsLabel } from '../ai/labels';
 import { projectLetters } from '../ai/facts';
 import type { Excerpt } from '../ai/excerpts';
 import { EXCERPT_LIMITS, excerptChars, excerptOf, projectLetter } from '../ai/excerpts';
@@ -42,7 +47,7 @@ import { addCall, monthUsage } from '../ai/usage';
 import type { TopicDays } from '../ai/topic-days';
 import { topicTrend, updateTopicDays } from '../ai/topic-days';
 import type { Budget } from '../ai/budget';
-import { canCall, newBudget, planTooHigh } from '../ai/budget';
+import { canCall, estimateBudget, newBudget, planTooHigh } from '../ai/budget';
 import type { CatalogPeriod, RuleGroup, Translation, WeekResult } from '../ai/catalog';
 import { assignCodes, buildAnalyses } from '../ai/catalog';
 import type { WeekInput } from '../ai/week-input';
@@ -72,6 +77,8 @@ export interface AnalysisInput {
   bundle: ReportBundle;
   reportPath: string;
   lastPath: string;
+  /** The instants the AI reads conversations from (D38): the last 30 days, or the last 90 days of a custom period. */
+  window: { from: number; to: number };
 }
 
 type Task = 'labels-first' | 'week' | 'rules' | 'translate' | 'labels-rest';
@@ -103,6 +110,10 @@ interface AnalysisJob extends AnalysisInput {
   invalidValues: number;
   /** Conversations that gave no excerpt in this run (no recognizable typed request). */
   unlabelable: Set<string>;
+  /** After a "yes" (D38): `report.html` is the loading page until the end, rewritten after each step. */
+  loading: boolean;
+  /** Conversations in the queue when the run started: the loading page counts against it. */
+  total: number;
 }
 
 /** Analysis in steps in this load of the mod. Gone if the mod reloads; progress is already in files. */
@@ -110,10 +121,6 @@ let analysis: AnalysisJob | null = null;
 
 export function isAnalysisRunning(): boolean {
   return analysis !== null;
-}
-
-function consentOf(s: Settings): AiBundle['consent'] {
-  return s.ai.consent === 'granted' ? 'granted' : s.ai.consent === 'declined' ? 'declined' : 'not-asked';
 }
 
 function redactLabels(M: Messages): RedactLabels {
@@ -136,19 +143,20 @@ export async function loadStores($: Host, paths: ProductPaths): Promise<Stores> 
 }
 
 /**
- * Prepares the analyses. Without consent: empty bundle and nothing else. Plan limit high: what was already
- * stored, with no call. Otherwise returns the work to do (or none, when everything was already stored).
+ * Prepares the analyses the person said yes to (or "always"). Plan limit high: what was already stored, with no
+ * call. Otherwise returns the work to do (or none, when everything was already stored). `budget`: the ceiling from
+ * the estimate after a "yes" (D38); without it, the per-run limits of D18. `loading`: the loading page is shown.
  */
-export async function prepareAnalyses($: Host, input: AnalysisInput): Promise<{ ai: AiBundle; job: AnalysisJob | null }> {
+export async function prepareAnalyses($: Host, input: AnalysisInput, opts: { budget?: Budget; loading?: boolean } = {}): Promise<{ ai: AiBundle; job: AnalysisJob | null }> {
   const s = input.settings.ai;
-  if (s.consent !== 'granted') return { ai: emptyAiBundle(consentOf(input.settings), s.tier), job: null };
   const stores = await loadStores($, input.paths);
+  const queue = labelQueue(input.facts, stores.labels, input.now, input.window);
   const job: AnalysisJob = {
     ...input,
     stores,
-    queue: labelQueue(input.facts, stores.labels, input.now),
+    queue,
     tasks: [],
-    budget: newBudget(s.maxCallsPerRun, input.now),
+    budget: opts.budget ?? newBudget(s.maxCallsPerRun, input.now),
     run: emptyUsage(),
     ok: 0,
     failed: 0,
@@ -160,6 +168,8 @@ export async function prepareAnalyses($: Host, input: AnalysisInput): Promise<{ 
     insightsTexts: undefined,
     invalidValues: 0,
     unlabelable: new Set(),
+    loading: opts.loading === true,
+    total: queue.first.length + queue.rest.length,
   };
   const limits = (input.bundle.claudeOwn?.planLimits?.windows ?? []).map((w) => ({ kind: w.id, percentUsed: w.usedPct }));
   if (planTooHigh(limits, s.skipAbovePlanUsagePct)) {
@@ -192,22 +202,102 @@ export async function fromStoredOnly($: Host, job: AnalysisJob): Promise<void> {
   }
 }
 
-/** Waiting for the answer from the consent panel (gone if the mod reloads: the question comes back later). */
-let awaitingConsent: AnalysisInput | null = null;
+/** Who sees the page: the report opens in the browser only when the settings say so. */
+export interface Opener { platform: Platform; open: boolean }
 
-export function setAwaitingConsent(input: AnalysisInput | null): void {
-  awaitingConsent = input;
+/** What the question shows (D38): the program's estimate, the days read and, on a plan, a rough share of the week. */
+export interface Question {
+  estimate: AiEstimate;
+  window: { from: string; to: string };
+  /** Days in the window: 30 for plain /claudin, up to 90 for a custom period. */
+  days: number;
+  /** `/claudin period …`: the question names the dates. */
+  custom: boolean;
+  /** The window is the end of a longer custom period. */
+  cut: boolean;
+  share: { low: number; high: number } | null;
 }
 
-/** "Yes" in the panel: reads the settings again (with the consent saved) and starts in steps. */
-export async function startAfterConsent($: Host, settings: Settings): Promise<void> {
-  const input = awaitingConsent;
-  awaitingConsent = null;
-  if (!input || analysis) return;
-  const prepared = await prepareAnalyses($, { ...input, settings });
-  if (!prepared.job) return;
+/** Waiting for the answer in the panel (gone if the mod reloads: the next /claudin asks again). */
+let pendingQuestion: { input: AnalysisInput; opener: Opener; question: Question } | null = null;
+
+/** Plan limit above the cap (85% by default) right now, from what the report read. */
+export function planIsHigh(input: AnalysisInput): boolean {
+  const limits = (input.bundle.claudeOwn?.planLimits?.windows ?? []).map((w) => ({ kind: w.id, percentUsed: w.usedPct }));
+  return planTooHigh(limits, input.settings.ai.skipAbovePlanUsagePct);
+}
+
+/**
+ * The estimate for the question (D38; docs/12, section 3.1.3). Output from past runs (ai/usage.json) when there
+ * are enough of them; the share of the week only for people on a plan, with the week limit read now.
+ */
+export async function questionFor($: Host, input: AnalysisInput, planWeekUsd: number | null): Promise<Question> {
+  const stores = await loadStores($, input.paths);
+  const q = labelQueue(input.facts, stores.labels, input.now, input.window);
+  const past = pastOutput(stores.usage, input.dayOf(input.now));
+  const estimate = estimateAnalyses({ queue: [...q.first, ...q.rest], locale: input.locale, tier: input.settings.ai.tier, disabled: input.settings.ai.disabled, past });
+  const week = input.bundle.billing?.kind === 'plan' ? weekWindow(input.bundle.claudeOwn?.planLimits ?? null) : null;
+  const share = week && planWeekUsd !== null ? planShare(estimate.costUsd, planWeekUsd, week.usedPct) : null;
+  const days = Math.round((input.window.to - input.window.from) / 86_400_000);
+  const custom = input.periods.find((p) => p.id === 'custom');
+  return { estimate, window: windowDays(input.window, input.dayOf), days, custom: custom !== undefined, cut: custom !== undefined && custom.from < input.window.from, share };
+}
+
+/** Tokens sent and written by the runs of the last 30 days; null with fewer than 4 calls. */
+function pastOutput(usage: UsageFile, today: string): { calls: number; input: number; output: number } | null {
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 30 * 86_400_000).toISOString().slice(0, 10);
+  let calls = 0;
+  let input = 0;
+  let output = 0;
+  for (const [day, d] of Object.entries(usage.days)) if (day >= since) { calls += d.calls; input += d.input + d.cacheRead + d.cacheWrite; output += d.output; }
+  return calls >= 4 ? { calls, input, output } : null;
+}
+
+/** The panel is open: keeps what the answer needs. */
+export function setPendingQuestion(p: { input: AnalysisInput; opener: Opener; question: Question } | null): void {
+  pendingQuestion = p;
+}
+
+/** The answer from the panel. "Yes" (this time or always) reads; "No" (this time or never) writes the report. */
+export async function answerQuestion($: Host, yes: boolean, why: 'skipped' | 'off'): Promise<void> {
+  const p = pendingQuestion;
+  pendingQuestion = null;
+  if (!p || analysis) return;
+  if (yes) await startReading($, p.input, p.opener, p.question.estimate);
+  else await skipReading($, p.input, p.opener, why);
+}
+
+/**
+ * A reading the person said yes to (D38): the loading page goes to report.html and opens; the analyses run in
+ * steps, rewriting it after each batch; at the end the full report takes its place. The ceiling is the estimate
+ * plus a margin; with no estimate (no question was shown), the per-run limits of D18.
+ */
+export async function startReading($: Host, input: AnalysisInput, opener: Opener, estimate: AiEstimate | null): Promise<boolean> {
+  const budget = estimate ? estimateBudget(estimate, input.now) : undefined;
+  const prepared = await prepareAnalyses($, input, budget ? { budget, loading: true } : { loading: true });
+  const job = prepared.job;
+  // Plan limit high: what was already stored, with no call.
+  if (!job) return writeReport($, input, { ...input.bundle, ai: prepared.ai }, opener);
+  await writeLoading($, job);
+  const opened = opener.open ? await openReport($, opener.platform, input.reportPath) : false;
   await $.ui.status(messagesFor(input.locale)['ai.running']);
-  startAnalysesInSteps($, prepared.job);
+  startAnalysesInSteps($, job);
+  return opened;
+}
+
+/** "No, this time" or "Never": the report with the numbers; each AI block says why it is empty. */
+export async function skipReading($: Host, input: AnalysisInput, opener: Opener, why: 'skipped' | 'off'): Promise<boolean> {
+  const tier = input.settings.ai.tier;
+  const ai = why === 'skipped' ? emptyAiBundle('not-asked', tier, 'skipped') : emptyAiBundle('declined', tier, 'off');
+  return writeReport($, input, { ...input.bundle, ai }, opener);
+}
+
+/** Writes report.html and last.json with the bundle as it is, and opens the report if the settings say so. */
+export async function writeReport($: Host, input: AnalysisInput, bundle: ReportBundle, opener: Opener): Promise<boolean> {
+  checkOutput(bundle);
+  await writeAtomic($, input.paths.dataDir, input.reportPath, reportHtml(bundle));
+  await writeJsonAtomic($, input.paths.dataDir, input.lastPath, bundle);
+  return opener.open ? openReport($, opener.platform, input.reportPath) : false;
 }
 
 /** `claude -p` and the Node substitute: everything within the command. */
@@ -227,8 +317,18 @@ export async function analysisStep($: Host): Promise<void> {
   if (!job) return;
   const M = messagesFor(job.locale);
   try {
+    if (job.tasks.length > 0 && !job.blocked && job.loading) {
+      // D38: the 85% rule between batches too. Above it, what was read stays and the rest waits for the next run.
+      const limits = await readPlanLimitsNow($, await $.clock.now());
+      if (planTooHigh((limits?.windows ?? []).map((w) => ({ kind: w.id, percentUsed: w.usedPct })), job.settings.ai.skipAbovePlanUsagePct)) {
+        job.skipped = true;
+        job.tasks = [];
+        await logAi($, job, 'plan-limit');
+      }
+    }
     if (job.tasks.length > 0 && !job.blocked) {
       await runTask($, job);
+      if (job.loading) await writeLoading($, job);
       $.clock.after(0, () => analysisStep($));
       return;
     }
@@ -295,7 +395,7 @@ export async function runTask($: Host, job: AnalysisJob): Promise<void> {
 /** One model call, with cap, meter and the organization block. */
 export async function callModel($: Host, job: AnalysisJob, req: ModelRequest): Promise<ModelAnswer | null> {
   const now = await $.clock.now();
-  if (!canCall(job.budget, now)) {
+  if (!canCall(job.budget, now, job.run.inputTokens + job.run.outputTokens)) {
     job.skipped = true;
     job.tasks = [];
     return null;
@@ -575,16 +675,35 @@ function translationsShown(job: AnalysisJob): Translation[] | null {
   return out;
 }
 
+/** Conversations of the window: labeled, and still to read (D38: the window the person saw in the question). */
 function coverageOf(job: AnalysisJob): { labeled: number; pending: number } {
-  const since = job.now - 30 * 86_400_000;
+  const kept = job.now - LABEL_TTL_DAYS * 86_400_000;
   let labeled = 0;
   let pending = 0;
   for (const f of job.facts) {
-    if (f.lastAt < since || f.prompts < 2 || job.unlabelable.has(f.sessionId)) continue;
+    if (f.lastAt < job.window.from || f.startedAt >= job.window.to || f.startedAt <= kept) continue;
+    if (f.prompts < 2 || job.unlabelable.has(f.sessionId)) continue;
     if (needsLabel(f, job.stores.labels.get(f.sessionId), job.now)) pending += 1;
     else labeled += 1;
   }
   return { labeled, pending };
+}
+
+/** Local days of the window, for the report and the question. */
+export function windowDays(window: { from: number; to: number }, dayOf: (at: number) => string): { from: string; to: string } {
+  return { from: dayOf(window.from), to: dayOf(Math.max(window.from, window.to - 1)) };
+}
+
+/** The loading page (D38): the numbers stay out of sight; only the progress of the reading and its time. */
+export async function writeLoading($: Host, job: AnalysisJob): Promise<void> {
+  const left = job.queue.first.length + job.queue.rest.length;
+  const now = await $.clock.now();
+  const ai: AiBundle = {
+    ...emptyAiBundle('granted', job.settings.ai.tier, 'running'),
+    window: windowDays(job.window, job.dayOf),
+    progress: { done: Math.max(0, job.total - left), total: job.total, updatedAt: new Date(now).toISOString() },
+  };
+  await writeAtomic($, job.paths.dataDir, job.reportPath, reportHtml({ ...job.bundle, ai }));
 }
 
 export function buildAiBundle(job: AnalysisJob, state: AiState): AiBundle {
@@ -621,6 +740,8 @@ export function buildAiBundle(job: AnalysisJob, state: AiState): AiBundle {
     topicTrend: off.has('i2') ? [] : topicTrend(job.stores.topicDays, scopeProject),
     codes,
     usage: { thisRun: { ...job.run }, thisMonth: monthUsage(job.stores.usage, monthOf(job.dayOf(job.now))) },
+    window: windowDays(job.window, job.dayOf),
+    progress: null,
   };
 }
 

@@ -65,12 +65,22 @@ describe('suggested language and settings', () => {
     expect(parseSettings(null)).toEqual(defaultSettings());
     expect(parseSettings('lixo')).toEqual(defaultSettings());
     expect(parseSettings({ language: 'fr', openReport: 'sim', defaultScope: 'tudo', defaultPeriod: '90d' })).toEqual(defaultSettings());
-    // M8: the `ai` block (docs/12, section 9), with the defaults from decision D18.
-    const ai = { consent: null, decidedAt: null, askedTimes: 0, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
+    // M8 and D38: the `ai` block (docs/12, section 9), with the defaults from decisions D18 and D38.
+    const ai = { choice: 'ask', decidedAt: null, tier: 'fast', disabled: [], maxCallsPerRun: 12, skipAbovePlanUsagePct: 85, monthlyWarnUsd: 1 };
     expect(parseSettings({ language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', extra: 1 })).toEqual({ schemaVersion: 1, language: 'en', openReport: false, defaultScope: 'global', defaultPeriod: '30d', ai });
     expect(defaultSettings()).toEqual({ schemaVersion: 1, language: null, openReport: true, defaultScope: 'project', defaultPeriod: '7d', ai });
-    expect(parseSettings({ ai: { consent: 'sim', tier: 'opus', disabled: ['i1', 'i99', 'i1'], askedTimes: 9, maxCallsPerRun: -1, decidedAt: 'ontem' } }).ai).toEqual({ ...ai, disabled: ['i1'], askedTimes: 3 });
-    expect(parseSettings({ ai: { consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' } }).ai).toEqual({ ...ai, consent: 'granted', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' });
+    expect(parseSettings({ ai: { choice: 'sim', consent: 'sim', tier: 'opus', disabled: ['i1', 'i99', 'i1'], askedTimes: 9, maxCallsPerRun: -1, decidedAt: 'ontem' } }).ai).toEqual({ ...ai, disabled: ['i1'] });
+    expect(parseSettings({ ai: { choice: 'always', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' } }).ai).toEqual({ ...ai, choice: 'always', tier: 'balanced', decidedAt: '2026-12-14T10:00:00.000Z' });
+  });
+
+  test('D38: the old consent becomes the choice, keeping what each person chose', () => {
+    expect(parseSettings({ ai: { consent: 'granted', askedTimes: 1 } }).ai.choice).toBe('always');
+    expect(parseSettings({ ai: { consent: 'declined' } }).ai.choice).toBe('never');
+    expect(parseSettings({ ai: { consent: null, askedTimes: 3 } }).ai.choice).toBe('ask');
+    expect(parseSettings({ ai: {} }).ai.choice).toBe('ask');
+    // Once saved in the new format, the choice wins over a leftover consent.
+    expect(parseSettings({ ai: { choice: 'never', consent: 'granted' } }).ai.choice).toBe('never');
+    expect(parseSettings({ ai: { consent: 'granted' } }).ai).not.toHaveProperty('consent');
   });
 
   test('effective language: the chosen one; before choosing, the suggestion', () => {

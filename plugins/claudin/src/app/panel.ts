@@ -14,8 +14,10 @@ import { messagesFor } from '../report/messages/index';
 import { fill } from '../util/format';
 import { afterSetup } from './generate';
 import type { GenerateInput } from './generate';
-import type { AnalysisInput } from './analyze';
-import { setAwaitingConsent, startAfterConsent } from './analyze';
+import type { AnalysisInput, Opener, Question } from './analyze';
+import { answerQuestion, setPendingQuestion } from './analyze';
+import type { AiChoice } from '../model/settings';
+import { formatShortDay } from '../util/format';
 import { deleteAi, showHiddenAgain } from './ai-commands';
 import { loadHidden, loadUsage } from '../io/ai-files';
 import { monthUsage } from '../ai/usage';
@@ -27,10 +29,15 @@ import { billingOf } from '../metrics/billing';
 
 export const PANEL_ID = 'claudin-panel';
 
+/** How each stored choice reads in the settings (D38). */
+const CHOICE_LABEL = { ask: 'config.aiAsk', always: 'config.aiAlways', never: 'config.aiNever' } as const;
+
 type ConfigView = 'list' | 'language' | 'openReport' | 'defaultScope' | 'defaultPeriod' | 'ai' | 'aiTier' | 'aiTypes' | 'aiDelete';
 
 interface PanelState {
-  mode: 'setup' | 'config' | 'consent';
+  mode: 'setup' | 'config' | 'question';
+  /** Question mode: what the panel shows (D38). */
+  question: Question | null;
   view: ConfigView;
   paths: ProductPaths;
   settings: Settings;
@@ -74,7 +81,7 @@ async function openPanel($: Host, title: string, rows: number): Promise<boolean>
 
 /** First interactive run: asks for the language, with the suggestion selected. */
 export async function openSetup($: Host, paths: ProductPaths, settings: Settings, suggested: Locale, pending: GenerateInput): Promise<boolean> {
-  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
+  panel = { mode: 'setup', view: 'language', paths, settings, suggested, pending, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false }, question: null };
   const ok = await openPanel($, messagesFor(suggested)['setup.title'], 8);
   if (!ok) panel = null;
   else if (panel.pending) panel.pending = { ...panel.pending, isInteractive: true, mayAsk: false };
@@ -87,31 +94,51 @@ export async function openConfig($: Host, paths: ProductPaths, settings: Setting
   const usage = monthUsage(await loadUsage($, paths), new Date(now).toISOString().slice(0, 7));
   // D34: without reading the limit here, the way of paying comes from the last limit stored in the daily record.
   const plan = billingOf(null, await loadDays($, paths), new Date(now).toISOString().slice(0, 10)).kind === 'plan';
-  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, tokens: usage.inputTokens + usage.outputTokens, calls: usage.calls, plan } };
+  panel = { mode: 'config', view: 'list', paths, settings, suggested, pending: null, hiddenCount, month: { usd: usage.costUsd, tokens: usage.inputTokens + usage.outputTokens, calls: usage.calls, plan }, question: null };
   const ok = await openPanel($, messagesFor(effectiveLocale(settings, suggested))['config.title'], 16);
   if (!ok) panel = null;
   return ok;
 }
 
-/** After the report, the first time: may I use your Claude? (docs/12, section 3). */
-export async function openConsent($: Host, paths: ProductPaths, locale: Locale, input: AnalysisInput): Promise<boolean> {
-  panel = { mode: 'consent', view: 'list', paths, settings: input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false } };
-  setAwaitingConsent(input);
-  const ok = await openPanel($, messagesFor(locale)['consent.title'], 12);
-  if (!ok) { panel = null; setAwaitingConsent(null); }
+/** Before the AI analyses (D38; docs/12, section 3.1): the question with the estimate. */
+export async function openQuestion($: Host, paths: ProductPaths, locale: Locale, p: { input: AnalysisInput; opener: Opener; question: Question }): Promise<boolean> {
+  // A question left unanswered (panel closed with Esc) gives way to this one, with the new numbers.
+  if (panel?.mode === 'question') await close($);
+  panel = { mode: 'question', view: 'list', paths, settings: p.input.settings, suggested: locale, pending: null, hiddenCount: 0, month: { usd: 0, tokens: 0, calls: 0, plan: false }, question: p.question };
+  setPendingQuestion(p);
+  const ok = await openPanel($, messagesFor(locale)['question.title'], 14);
+  if (!ok) { panel = null; setPendingQuestion(null); }
   return ok;
 }
 
-/** Answer from the consent panel. "Yes" starts the analyses; "Not now" does not ask again. */
-async function answerConsent($: Host, p: PanelState, yes: boolean): Promise<void> {
-  const now = await $.clock.now();
-  const next: Settings = { ...p.settings, ai: { ...p.settings.ai, consent: yes ? 'granted' : 'declined', decidedAt: new Date(now).toISOString() } };
-  await store($, p, next);
+/** The answer: "Always yes" and "Never" are stored; "this time" changes nothing stored. */
+async function answer($: Host, p: PanelState, v: string): Promise<void> {
   const M = messagesFor(p.suggested);
+  const stored: AiChoice | null = v === 'always' ? 'always' : v === 'never' ? 'never' : null;
+  if (stored) {
+    const now = await $.clock.now();
+    await store($, p, { ...p.settings, ai: { ...p.settings.ai, choice: stored, decidedAt: new Date(now).toISOString() } });
+  }
   await close($);
-  await $.ui.toast(yes ? M['consent.saidYes'] : M['consent.saidNo']);
-  if (yes) $.clock.after(0, () => startAfterConsent($, next));
-  else setAwaitingConsent(null);
+  if (stored) await $.ui.toast(stored === 'always' ? M['question.savedAlways'] : M['question.savedNever']);
+  const yes = v === 'yes' || v === 'always';
+  $.clock.after(0, () => answerQuestion($, yes, v === 'never' ? 'off' : 'skipped'));
+}
+
+/** The lines of the question, in the person's language: only numbers and dates from the program. */
+export function questionLines(M: ReturnType<typeof messagesFor>, locale: Locale, q: Question): string[] {
+  const count = formatInt(q.estimate.conversations, locale);
+  const from = formatShortDay(q.window.from, locale);
+  const to = formatShortDay(q.window.to, locale);
+  const period = q.cut ? fill(M['question.periodCut'], { from, to, days: q.days, count })
+    : !q.custom ? fill(M['question.period30'], { count })
+      : fill(M['question.periodCustom'], { from, to, count });
+  // "about 80K to 120K tokens": the unit only once, after the second number.
+  const tokens = { low: formatTokens(q.estimate.tokens.low, locale).replace(/(?: de)? tokens(?![\s\S])/, ''), high: formatTokens(q.estimate.tokens.high, locale) };
+  const lines = [M['question.ask'], M['question.what'], period, fill(q.estimate.conversations === 0 ? M['question.estimateNothingNew'] : M['question.estimate'], tokens)];
+  if (q.share) lines.push(q.share.high <= 1 ? M['question.shareSmall'] : fill(M['question.share'], { low: q.share.low, high: q.share.high }));
+  if (q.estimate.conversations > 0) lines.push(M['question.firstLong']);
+  return lines;
 }
 
 /** The current values, on one line, in the person's language (answer to /claudin config without a panel). */
@@ -169,18 +196,19 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       ? h(Select, { key, options, value, autoFocus: true, onSelect })
       : h(Box, { flexDirection: 'column', key },
           ...options.map((o) => h(Button, { key: `${key}-${o.value}`, label: o.value === value ? `✓ ${o.label}` : o.label, onPress: () => onSelect(o.value) })));
-  const hint = (id: 'consent.hint' | 'setup.hint' | 'config.intro') => M[isTerminal ? id : (`${id}.click` as const)];
+  const hint = (id: 'question.hint' | 'setup.hint' | 'config.intro') => M[isTerminal ? id : (`${id}.click` as const)];
 
-  if (p.mode === 'consent') {
+  if (p.mode === 'question' && p.question) {
+    const options = [
+      { value: 'yes', label: M['question.yes'] },
+      { value: 'no', label: M['question.no'] },
+      { value: 'always', label: M['question.always'] },
+      { value: 'never', label: M['question.never'] },
+    ];
     return (h(Box, { flexDirection: 'column' },
-      h(Text, null, M['consent.question']),
-      h(Text, null, M['consent.point1']),
-      h(Text, null, M['consent.point2']),
-      h(Text, null, M['consent.point3']),
-      pick('consent', [{ value: 'yes', label: M['consent.yes'] }, { value: 'no', label: M['consent.no'] }], 'yes', (v: string) => {
-        void answerConsent($, p, v === 'yes');
-      }),
-      h(Text, { dimColor: true }, hint('consent.hint')),
+      ...questionLines(M, locale, p.question).map((line, i) => h(Text, { key: `q${i}` }, line)),
+      pick('question', options, 'yes', (v: string) => { void answer($, p, v); }),
+      h(Text, { dimColor: true }, hint('question.hint')),
     )) as RenderElement;
   }
 
@@ -207,7 +235,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       { value: 'openReport', label: fill(M['config.openReport'], { value: s.openReport ? M['config.yes'] : M['config.no'] }) },
       { value: 'defaultScope', label: fill(M['config.defaultScope'], { value: s.defaultScope === 'project' ? M['config.scopeProject'] : M['config.scopeGlobal'] }) },
       { value: 'defaultPeriod', label: fill(M['config.defaultPeriod'], { value: s.defaultPeriod === '7d' ? M['config.period7'] : M['config.period30'] }) },
-      { value: 'ai', label: fill(M['config.ai'], { value: s.ai.consent === 'granted' ? M['config.aiOn'] : M['config.aiOff'] }) },
+      { value: 'ai', label: fill(M['config.ai'], { value: M[CHOICE_LABEL[s.ai.choice]] }) },
       { value: 'aiTier', label: fill(M['config.aiTier'], { value: s.ai.tier === 'balanced' ? M['config.tierBalanced'] : M['config.tierFast'] }) },
       { value: 'aiTypes', label: M['config.aiTypes'] },
       { value: 'aiShowHidden', label: fill(M['config.aiShowHidden'], { count: p.hiddenCount }) },
@@ -223,8 +251,9 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
     const month = fill(M['config.aiMonth'], { tokens: formatTokens(p.month.tokens, locale), calls: formatInt(p.month.calls, locale) });
     body = h(Box, { flexDirection: 'column' }, body, h(Text, { dimColor: true }, month));
   } else if (p.view === 'ai') {
-    body = pick('ai', [{ value: 'on', label: M['config.aiOn'] }, { value: 'off', label: M['config.aiOff'] }, back], s.ai.consent === 'granted' ? 'on' : 'off', (v: string) => {
-      if (v === 'on' || v === 'off') save({ ...s, ai: { ...s.ai, consent: v === 'on' ? 'granted' : 'declined', decidedAt: new Date().toISOString() } }); else goBack();
+    const choices = (['ask', 'always', 'never'] as const).map((c) => ({ value: c, label: M[CHOICE_LABEL[c]] }));
+    body = pick('ai', [...choices, back], s.ai.choice, (v: string) => {
+      if (v === 'ask' || v === 'always' || v === 'never') save({ ...s, ai: { ...s.ai, choice: v, decidedAt: new Date().toISOString() } }); else goBack();
     });
   } else if (p.view === 'aiTier') {
     body = pick('aiTier', [{ value: 'fast', label: M['config.tierFast'] }, { value: 'balanced', label: M['config.tierBalanced'] }, back], s.ai.tier, (v: string) => {
@@ -244,7 +273,7 @@ export function renderPanel($: EngineInterface, e: { surface?: unknown; viewport
       pick('aiDelete', [{ value: 'yes', label: M['config.aiDeleteYes'] }, back], 'back', (v: string) => {
         if (v !== 'yes') { goBack(); return; }
         void $.clock.now().then((now) => deleteAi($, p.paths, s, M, now)).then(async (text) => {
-          p.settings = { ...s, ai: { ...s.ai, consent: 'declined' } };
+          p.settings = { ...s, ai: { ...s.ai, choice: 'never' } };
           p.view = 'list';
           await $.ui.toast(text);
           $.ui.invalidate('ui.render');

@@ -63,7 +63,11 @@ export type ModelAnswer =
 
 export interface AiUsage { calls: number; inputTokens: number; outputTokens: number; costUsd: number | null }
 
-export type AiState = 'off' | 'running' | 'ready' | 'partial' | 'limit' | 'blocked' | 'failed';
+/** `skipped`: the person said "No, this time" (D38); `off`: "Never", or no answer yet. */
+export type AiState = 'off' | 'skipped' | 'running' | 'ready' | 'partial' | 'limit' | 'blocked' | 'failed';
+
+/** Progress of a reading the person said yes to (D38): the loading page shows it and watches `updatedAt`. */
+export interface AiProgress { done: number; total: number; updatedAt: string }
 
 export interface AiItem {
   /** "H3"; null when the item cannot be hidden. */
@@ -99,6 +103,10 @@ export interface AiBundle {
   topicTrend: { month: string; projectId: string | null; topic: string; costUsd: number }[];
   codes: Record<string, string>;
   usage: { thisRun: AiUsage; thisMonth: AiUsage };
+  /** The days the AI read conversations from (D38), local days `YYYY-MM-DD`; null with no reading. */
+  window: { from: string; to: string } | null;
+  /** Only on the loading page, while a reading runs; null in the report. */
+  progress: AiProgress | null;
 }
 
 export function emptyUsage(): AiUsage {
@@ -107,5 +115,5 @@ export function emptyUsage(): AiUsage {
 
 /** AI bundle with nothing written by the AI (no consent, turned off, anonymous, deleted). */
 export function emptyAiBundle(consent: AiBundle['consent'], tier: AiTier, state: AiState = 'off'): AiBundle {
-  return { consent, state, tier, coverage: { labeled: 0, pending: 0 }, analyses: [], topicTrend: [], codes: {}, usage: { thisRun: emptyUsage(), thisMonth: emptyUsage() } };
+  return { consent, state, tier, coverage: { labeled: 0, pending: 0 }, analyses: [], topicTrend: [], codes: {}, usage: { thisRun: emptyUsage(), thisMonth: emptyUsage() }, window: null, progress: null };
 }

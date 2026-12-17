@@ -4,8 +4,13 @@ All notable changes to ClaudIn. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+- The AI insights now ask before each run (decision D38). `/claudin` shows, in a panel, the period the AI will read, how many conversations, and an estimate in tokens computed by the program (and, on a plan, about how much of the weekly limit). Answers: Yes, this time; No, this time; Always yes; Never. `/claudin period …` always asks, unless the answer is Never. Change it any time in `/claudin config`. The old one-time consent carries over: yes becomes Always yes, no becomes Never.
+- After a yes, the page that opens is a loading page: an orange spinner, "Reading 8 of 10 conversations…", and a note not to close Claude Code. It moves on its own to the full report. If nothing changes for 2 minutes, it says the reading stopped and how to pick it up. The report no longer shows half-written AI blocks or reloads itself.
+- After a yes, the reading is limited by the estimate plus 50%, not by 12 calls and 90 seconds, so the first reading can finish in one go. The plan limit rule (85%) is checked between batches too.
+- The AI reads the last 30 days, or up to the last 90 days of a custom period, and each AI block says which days it read.
+- After No, this time or Never, each AI block says why it is empty.
 - Fix: the AI analyses could come back empty. Some models think even when not asked, and the thinking used up the whole reply (3,098 tokens against a cap of 1,050), so the conversations were never labeled. Calls now ask for low effort and leave room for thinking.
-- When the AI cannot label a batch of conversations, `errors.log` now says why, as a code with a count and no content. Before, the failure left no trace An API error keeps its HTTP status (`api-error 529`), apart from an empty reply.
+- When the AI cannot label a batch of conversations, `errors.log` now says why, as a code with a count and no content. Before, the failure left no trace. An API error keeps its HTTP status (`api-error 529`), apart from an empty reply.
 - The notice about conversations still unread is plainer: "The AI could not read 3 of 3 conversations yet. It tries again the next time you run /claudin."
 
 ## 1.0.1 (2026-12-16)

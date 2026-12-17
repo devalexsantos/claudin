@@ -14,7 +14,7 @@ Facts marked **[doc]** were checked on 14/12/2026 in the [mods API](https://code
 
 1. **The AI labels and writes; the program counts.** No number in the report comes from the model. The AI names the subject of each conversation, marks what was repeated and writes explanations. Adding, dividing, comparing and rating are the program's job.
 2. **The report works without AI.** Without consent, with the model blocked by the organization, with no limit left or with the call failing, the ratings, numbers and actions appear just the same.
-3. **One consent click, once.** After that, everything runs by itself. The user never writes a request for the AI.
+3. **A clear question, with the estimate.** Before each analysis (or once, with "Always yes"), the person sees how much it will use and which days it will read (D38). The user never writes a request for the AI.
 4. **Usage stays in view.** Each run shows how much of the user's Claude it used, and the month's total.
 5. **Send little.** Only what the user typed in the conversations goes to the model, plus the numbers the program computed and, for the translation, the texts that Claude's `/insights` has already written. **Never**: AI answers, tool output, file content, terminal commands, configuration. Anything that looks like a password is removed first.
 6. **Everything the AI writes is marked as AI**, can be hidden and can be turned off.
@@ -63,39 +63,15 @@ Model tiers:
 
 The strongest model is never used: it would spend the user's plan for no need.
 
-## 3. Consent
+## 3. Asking before the analyses (D38)
 
-On the first interactive run of `/claudin`, **after** the report with the numbers has already opened, the plugin opens a small panel inside Claude:
+Until version 1.0.1, a panel asked once ("May I use your Claude…?") and the answer stood for every run after it. Decision D38 replaced it: the plugin asks **before each analysis**, with the program's estimate of how much it will use and the period it will read, and the person can answer for this time only or for good. Sections 3.1 to 3.1.7 describe it as built. The old `ai.consent` in `settings.json` is read once and becomes the new `ai.choice` (3.1.2).
 
-```text
-ClaudIn · AI analyses
+`/claudin ai on` is "Always yes" and `/claudin ai off` is "Never"; both are stored at once. `/claudin ai delete` deletes everything the AI wrote **and sets "Never"** (section 9); to come back, `/claudin ai on` or `/claudin config`.
 
-May I use your Claude to analyze what you wrote in your conversations?
+### 3.1 Asking before each analysis, with an estimate (D38)
 
-• I use a little of your plan in each report. I show how much it used.
-• I read only what you typed and the report numbers. I do not read code,
-  AI answers or files. Anything that looks like a password is removed first.
-• Nothing goes through us. It goes from your computer to Claude, through your account.
-
-[ Y: Yes, go ahead ]     [ N: Not now ]
-
-You can change this any time with /claudin config.
-```
-
-How it is done **[doc]**: `$.ui.open({ id: 'claudin-consent', title: 'ClaudIn', focus: true, closeOnEscape: true, holdToasts: true })`; the `ui.render` hook, filtered by `{ component: 'Pane' }`, checks `e.requestId`, gets the elements with `$.ui.resolve(e)` and returns a tree with `Text` and two `Button` with `hotkey`. A panel opened by a user command appears at any terminal width. Only `Box`, `Text` and `Button`, which exist in the terminal, in the app and in VS Code.
-
-| Answer | What happens |
-| :- | :- |
-| Yes | writes `ai.consent = 'granted'` to `settings.json`, closes the panel and starts the analyses. Never asks again |
-| Not now | writes `'declined'`. The report shows a discreet card: "AI analyses off. To turn them on: /claudin ai on". Does not ask again |
-| Closed without answering | nothing is written; asks again on the next run, at most three times; after that, "not now" applies |
-| Panel did not fit or non-interactive run | does not ask. The summary carries the line "To turn on the AI analyses: /claudin ai on" |
-
-`/claudin ai on`, typed by the user, counts as consent. `/claudin ai off` turns it off at once and keeps what has already been written. `/claudin ai delete` deletes everything the AI wrote **and turns it off** (section 9); to come back, `/claudin ai on`.
-
-### 3.1 Planned: asking before each analysis, with an estimate (D38)
-
-**Status: planned, not built.** When it is built, this section replaces the panel and the table above, and section 7 changes as described in 3.1.6.
+**Status: built (version 1.0.2).** Code: `app/panel.ts` (the question), `app/analyze.ts` (`questionFor`, `startReading`, `skipReading`, the loading page), `ai/estimate.ts`, `ai/labels.ts` (`aiWindowOf`), `ai/budget.ts` (`estimateBudget`), `report-ui/src/components/ai.tsx` (`LoadingPage`, the block notes).
 
 #### 3.1.1 The question
 
@@ -109,7 +85,7 @@ It analyzes your latest requests, without showing or storing answers,
 files or passwords, and gives you insights to improve.
 Period: last 30 days (60 conversations).
 
-Estimated usage: about 80 to 120 thousand tokens
+Estimated usage: about 80K to 120K tokens.
 (about 1 to 2% of your weekly limit).
 The first reading is the longest; after that, only new conversations.
 
@@ -126,14 +102,16 @@ Ela analisa seus últimos pedidos, sem exibir nem gravar respostas,
 arquivos ou senhas e te dá insights de melhoria.
 Período: últimos 30 dias (60 conversas).
 
-Gasto estimado: cerca de 80 a 120 mil tokens
+Gasto estimado: cerca de 80 mil a 120 mil tokens.
 (cerca de 1 a 2% do seu limite semanal).
 A primeira leitura é a mais longa; depois, só as conversas novas.
 
 [ Sim, desta vez ]  [ Não, desta vez ]  [ Sempre sim ]  [ Nunca ]
 ```
 
-When nothing is left to read (every conversation in the period already labeled), the estimate line says so and the week reading is the only cost.
+When nothing is left to read (every conversation in the period already labeled), the estimate line says so ("The conversations of this period were already read. Estimated usage, for the summary only: …") and the first-reading line is left out. With a custom period the period line names the dates: "Period: 18/09 to 17/12 (60 conversations)", or, when the period was longer than 90 days, "Period: 18/09 to 17/12, the last 90 days of the period you chose (60 conversations)". When the share of the plan is under 1%, the line says "(less than 1% of your weekly limit)".
+
+In the app and the extension each answer is a button (the same rule as the other panels). A new `/claudin` while the question is still open (closed with Esc, for example) closes it and asks again with fresh numbers.
 
 #### 3.1.2 When it asks
 
@@ -145,7 +123,11 @@ When nothing is left to read (every conversation in the period already labeled),
 | `/claudin period …` | ask or always yes | **always asks**, with the estimate for that period |
 | `/claudin period …` | never | does not ask; report without AI |
 | any, with no panel (`claude -p`, schedule) | always yes | reads, inside the command |
-| any, with no panel | ask or never | report without AI; the summary says how to turn it on |
+| any, with no panel | ask | report without AI; the summary says how to turn it on |
+| any, with no panel | never | report with the AI turned off; the summary does not insist |
+| any, the panel could not be drawn | always yes | reads, as if it had been answered |
+| any, the panel could not be drawn | ask | report without AI; the summary says how to turn it on |
+| any, plan above 85% | ask or always yes | does not ask; what was already stored, with no call; the summary says the limit is near the end |
 
 `settings.json` keeps `ai.choice: 'ask' | 'always' | 'never'` in place of `ai.consent`. Migration: `consent: 'granted'` becomes `'always'`, `'declined'` becomes `'never'`, `null` becomes `'ask'`. The settings panel (`/claudin config`) offers the three values. `/claudin ai on` sets `'always'`, `/claudin ai off` sets `'never'`. "Yes, this time" and "No, this time" change nothing stored.
 
@@ -155,8 +137,11 @@ Computed by the program, never by the AI (rule 4 of section 1):
 
 - **Conversations:** the label queue for the period (section 5.1), the count shown in the question.
 - **Input:** the size of each excerpt (section 4.2) and of the instructions, turned into tokens by a fixed ratio of characters per token, plus the week reading, the rules and the translation.
-- **Output:** the reply cap per conversation and per analysis, plus the thinking room; shown as a range from what past runs actually spent (`ai/usage.json`), falling back to a fixed spread with no history.
-- **Share of the plan:** only for people on a plan, and only as a rounded range with "about". It comes from the tokens measured in the current window against the share of the limit Claude Code reports for it. It is a rough figure: the limit does not weigh every model and every cached token the same, so the text never shows a single exact number.
+- **Ratio:** 3.5 characters per token (`CHARS_PER_TOKEN`), rounded to the thousand.
+- **Calls:** the label batches exactly as the label step makes them (8 conversations or 30 thousand characters), plus one call each for the week reading, the rules and the translation (pt-BR only) that are turned on.
+- **Range with no history:** high end with every excerpt whole, full replies and a quarter of the thinking room per call; low end with short requests (15% of the excerpt cap) and half the replies.
+- **Range with history:** with at least 4 calls in the last 30 days of `ai/usage.json`, input and output per call come from what those calls actually sent and wrote (0.6 to 1.6 times the average), never above the high end with no history.
+- **Share of the plan:** only for people on a plan, with the week limit read now, and only as a rounded range with "about". The list-price equivalent of the estimate is set against the list-price equivalent spent since the week window started (daily record, all projects) divided by the share of the limit Claude Code reports. Price weighs models and cached tokens roughly the way the limit does; it is still a rough figure, so the text never shows a single exact number, and with the window under 5% used there is no line.
 - Never in dollars (D36).
 
 #### 3.1.4 The period read
@@ -181,25 +166,25 @@ How it is done:
 - After each batch the plugin rewrites the loading page (atomic replace, as today) with the progress and the time of that write.
 - The loading page reloads itself every few seconds. It has **no total time limit**; it compares the time of the last write with the computer's clock, with no network, and after 2 minutes without a new write it shows the "reading stopped" message and stops reloading.
 - When the reading ends, the plugin writes the full report in place of the loading page; the next reload shows it, and the toast says it is ready.
-- The current "analyzing" blocks inside the report and their reload (`09-html-report.md`, section 4.11) go away: the report never shows half-written AI blocks.
+- The "analyzing" blocks inside the report and their reload (`09-html-report.md`, section 4.11) are gone: the report never shows half-written AI blocks.
+- The loading page shows only the brand, the orange spinner (still under "reduce motion", without turning), the progress ("Reading 8 of 10 conversations…", then "Writing the insights…"), the smaller note and the days read. `last.json` keeps the numbers while it is on screen, so `done` and `hide` work.
+- With "No, this time" and "Never", each AI block keeps its title and badge and shows only the note; the "turn off this type" row is left out.
 
 #### 3.1.6 Limits (extends D18)
 
-- With "Yes" and the estimate on screen, the 12 calls and the 90 seconds per run do not apply. The ceiling is the estimate plus a margin (to be set when built, for example +50%), so the run never spends much more than what the person saw.
-- The 85% plan rule stays: checked before asking (above it, no question, the report says why) and between batches.
+- With "Yes" and the estimate on screen, the 12 calls and the 90 seconds per run do not apply. The ceiling is the estimate plus 50% (`ESTIMATE_MARGIN`): tokens up to 1.5 times the high end, calls up to 1.5 times the estimate plus 2 (room for a retry). Reaching it stops the reading; the report says the rest comes in the next runs. "Always yes" in a session with a panel uses the same ceiling, from the same estimate, without showing the question.
+- The 85% plan rule stays: checked before asking (above it, no question, the report says why) and between batches (the limit is read again with `$.session.usage()`; above it, the reading stops and `errors.log` gets `CL-AI plan-limit`).
 - With no panel and "always yes", the current per-run limits stay (12 calls, 90 seconds); the queue continues on the next run.
 - Each batch is stored as soon as it is ready (section 9): closing Claude Code loses only the batch in flight.
 
-#### 3.1.7 Tests to add
+#### 3.1.7 Tests
 
-- The question is not shown under "always" or "never" for plain `/claudin`; it is always shown for `/claudin period …` except under "never".
-- With no panel, "ask" gives a report without AI and never calls the fake model.
-- Migration of `consent` to `choice` keeps what each person chose.
-- The estimate is a range from the program; its input part matches, within a tolerance, the characters actually sent to the fake model.
-- The question and the AI blocks name the period read; a one-year custom period reads only its last 90 days.
-- The loading page: progress shown; full report after the last batch; "reading stopped" after 2 minutes without a write (clock moved in the test), and no reload after that; no network, under the page policy.
-- The ceiling stops the reading and leaves the rest pending.
-- Every new sentence exists in English and Brazilian Portuguese, with the same keys.
+- `dev/test/unit/ai-estimate.test.ts`: the input part of the estimate against what the label step really sends (long, short and medium requests), the calls, the range with and without history, the share of the plan, the period read (30 days, the last 90 days of a year, nothing older than 90 days), the queue inside the window, the ceiling and the D18 limits.
+- `dev/test/unit/locale-settings.test.ts`: the migration of `consent` to `choice` keeps what each person chose.
+- `dev/test/ai/flow.test.ts`: with no panel, "ask" never calls the model and the summary says how to turn it on; "never" writes the report turned off.
+- `plugins/claudin/tests/register.test.ts`: the question and its lines (no dollars); "Yes, this time" (loading page rewritten after each batch, then the report, settings untouched); "No, this time"; "Never" (stored, not asked again, not even for a period); "always" (no question for plain `/claudin`, always for `/claudin period …`, naming the last 90 days of a year); the ceiling stops the reading and leaves the rest pending; the same reading without the ceiling reads every batch; a failure turns the loading page into "did not work".
+- `dev/test/ui/report-ui.test.ts` and `a11y.test.ts`: the loading page (spinner, progress, note, reload, no network, under the page policy); "the reading stopped" after 2 minutes with no write, with no reload after it; the notes in every AI block after "No, this time" and "Never"; no serious accessibility error.
+- Every new sentence exists in English and Brazilian Portuguese, with the same keys (the catalog test).
 
 ## 4. What goes to the model
 
@@ -449,24 +434,25 @@ Each stage 2 result is stored under the key `hash(input + instructions version +
 
 ## 7. Budget and order of execution
 
-1. The report with the numbers is generated and **opens first**.
-2. If there is consent, the analyses run right after, in scheduled steps (`$.clock.after`), without holding the session. In `claude -p`, they run inside the command itself.
-3. While they run, the report shows the blocks as "analyzing" and reloads itself (`09-html-report.md`, section 4.11). When they finish, the plugin rewrites the report and notifies with `$.ui.toast`.
+1. The numbers are computed and stored first (`last.json`).
+2. The question (section 3.1) decides whether the analyses run. With "Yes", they run in scheduled steps (`$.clock.after`), without holding the session; the page that opens is the loading page, rewritten after each batch. In `claude -p`, with "Always yes", they run inside the command itself.
+3. When they finish, the plugin writes the full report in place of the loading page and notifies with `$.ui.toast`.
 
 | Limit per run | Default | Where it changes |
 | :- | :- | :- |
-| Calls to the model | 12 | `settings.json` |
-| Total time of the analyses | 90 seconds | fixed |
+| Calls to the model, with no question shown (`claude -p`) | 12 | `settings.json` |
+| Total time of the analyses, with no question shown | 90 seconds | fixed |
+| After a "Yes" with the estimate (D38) | the estimate plus 50%, in tokens and calls; no time limit | fixed |
 | Plan usage above which the AI does not run | 85% of the session or the week | `settings.json` |
 | Monthly usage warning | US$ 1.00 in equivalent cost (for someone on a plan, the warning speaks in tokens; the limit inside is still in equivalent cost) | `settings.json` |
 
 The three values that change are defaults from decision D18.
 
 - **Plan limit near the end.** Before starting, the plugin reads the limit (`$.session.usage()`, if the probe confirmed its shape). Above 85%, the analyses do not run and the report says: "Your limit is almost used up, so I did not use the AI this time."
-- **First time.** Labels the conversations of the last 7 days up to the call limit. The rest of the month comes in the following runs. The report says how many conversations have been read and how many are left.
+- **First time.** Labels the conversations of the period read (section 3.1.4), the last 7 days first, up to the ceiling. Whatever is left comes in the following runs. The report says how many conversations have been read and how many are left.
 - **Stopped halfway.** What has been labeled stays stored. The next run continues.
 
-Order within the budget: labels for the last 7 days; I1; I8; I10; labels for the rest of the month.
+Order within the budget: labels for the last 7 days of the period read; I1; I8; I10; labels for the rest of the period.
 
 ### 7.1 Meter
 
@@ -550,7 +536,7 @@ Commands, all with a copy button in the report:
 
 ```text
 ~/.claudin/
-├── settings.json               consent, quality, kinds turned off, limits
+├── settings.json               ask/always/never, quality, kinds turned off, limits
 └── ai/
     ├── labels/AAAA-MM.json     conversation labels, grouped by the conversation's month (90 days)
     ├── topic-days/AAAA-MM.json cost per day, per project and per subject, for Over time (400 days)
@@ -565,9 +551,8 @@ Commands, all with a copy button in the report:
 export interface Settings {
   schemaVersion: 1;
   ai: {
-    consent: 'granted' | 'declined' | null;
+    choice: 'ask' | 'always' | 'never';   // D38; read from the old `consent` once
     decidedAt: string | null;
-    askedTimes: number;
     tier: 'fast' | 'balanced';
     disabled: AiAnalysisId[];
     maxCallsPerRun: number;          // 12
@@ -594,17 +579,19 @@ Removed when ClaudIn went free and open source; see `docs/15-open-source.md`. Al
 export type AiAnalysisId = 'i1' | 'i2' | 'i3' | 'i4' | 'i5' | 'i6' | 'i7' | 'i8' | 'i9' | 'i10';
 
 export interface AiBundle {
+  /** `granted` when the analyses ran; `declined` under "Never"; `not-asked` otherwise. */
   consent: 'granted' | 'declined' | 'not-asked';
   /**
-   * off      no consent, or turned off
-   * running  still analyzing; the report reloads itself
+   * off      not asked, or "Never" (consent `declined`)
+   * skipped  "No, this time" (D38)
+   * running  only on the loading page, while the AI reads (D38)
    * ready    everything ready
    * partial  the budget ran out; continues on the next run
    * limit    plan limit near the end; did not run
    * blocked  the organization does not allow using the model
    * failed   the calls failed
    */
-  state: 'off' | 'running' | 'ready' | 'partial' | 'limit' | 'blocked' | 'failed';
+  state: 'off' | 'skipped' | 'running' | 'ready' | 'partial' | 'limit' | 'blocked' | 'failed';
   tier: 'fast' | 'balanced';
   coverage: { labeled: number; pending: number };
   analyses: AiAnalysis[];
@@ -613,6 +600,10 @@ export interface AiBundle {
   /** Short code of each finding in this run → stable key. */
   codes: Record<string, string>;
   usage: { thisRun: AiUsage; thisMonth: AiUsage };
+  /** The days the AI read conversations from (D38), local `YYYY-MM-DD`; null with no reading. */
+  window: { from: string; to: string } | null;
+  /** Only on the loading page: conversations read, the total, and the time of the plugin's last write. */
+  progress: { done: number; total: number; updatedAt: string } | null;
 }
 
 export interface AiUsage { calls: number; inputTokens: number; outputTokens: number; costUsd: number | null; }

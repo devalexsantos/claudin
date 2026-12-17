@@ -17,11 +17,11 @@ const GROUPS = [
   ['satisfaction', 'own.satisfaction', 'ui.claude.satisfaction'],
 ] as const;
 
-export function ClaudeSays(p: { b: ReportBundle; ai: { running: boolean; stalled: boolean } }) {
+export function ClaudeSays(p: { b: ReportBundle }) {
   const T = useTexts();
   const { b } = p;
   const own = b.claudeOwn?.insights ?? null;
-  const c: AiCtx = { b, periodId: b.defaultPeriod, running: p.ai.running, stalled: p.ai.stalled };
+  const c: AiCtx = { b, periodId: b.defaultPeriod };
   return (
     <div class="section enter">
       <header class="section-head"><h1>{T.M['ui.claude.title']}</h1></header>

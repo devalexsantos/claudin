@@ -49,11 +49,10 @@ function Sheet({ theme }: { theme: 'light' | 'dark' }) {
         <Block title="Em que a IA gastou" lead="Barras horizontais ordenadas">
           <HBars title="Em que a IA gastou" head={['Atividade', '%']} points={[{ label: 'editar arquivos', value: 41, shown: '41%' }, { label: 'ler arquivos', value: 27, shown: '27%' }, { label: 'rodar testes', value: 18, shown: '18%' }, { label: 'procurar', value: 9, shown: '9%' }]} />
         </Block>
-        <AiBlock id={`ref-ai-${theme}`} title="Leitura da semana" period="últimos 7 dias" analysis="i1" running={false} stalled={false} footer={<p class="ai-usage">As análises desta vez usaram cerca de 3 mil tokens do seu Claude.</p>}>
+        <AiBlock id={`ref-ai-${theme}`} title="Leitura da semana" period="últimos 7 dias" analysis="i1" footer={<p class="ai-usage">As análises desta vez usaram cerca de 3 mil tokens do seu Claude.</p>}>
           <p class="ai-highlight">Texto escrito pela IA fica sempre neste bloco roxo, com o selo.</p>
           <p class="ai-text">Exemplo inventado: você trabalhou 6 dias e usou 62% do limite da semana. A maior parte foi em duas conversas longas sobre a tela de cadastro.</p>
         </AiBlock>
-        <AiBlock id={`ref-ai-run-${theme}`} title="Leitura da semana, analisando" period="últimos 7 dias" analysis="i1" running stalled={false} />
         <div class="action-list">{pr.actions.slice(0, 2).map((a, i) => <ActionCard key={a.id} action={a} open={i === 0} />)}</div>
         <Paste text="/claudin config" />
       </div>

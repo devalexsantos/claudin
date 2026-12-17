@@ -8,7 +8,7 @@ import type { Route } from '../route';
 import { routeHash } from '../route';
 import { Banner, Block } from '../components/basics';
 import { ActionCard, RatingCard, comparisonText } from '../components/cards';
-import { AiBlock, aiStateLine } from '../components/ai';
+import { AiBlock, aiNote, aiStateLine } from '../components/ai';
 import { CountUp } from '../components/CountUp';
 import { Progress, Spark } from '../charts/charts';
 import type { Point } from '../charts/charts';
@@ -18,7 +18,7 @@ import { formatWhen } from '../../../plugins/claudin/src/util/format';
 import { actionTitle } from '../../../plugins/claudin/src/report/text';
 import { readingStates } from '../../../plugins/claudin/src/report/states';
 
-export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   const T = useTexts();
   const { b, period } = p;
   const project = p.route.project ? period.projects.find((x) => x.id === p.route.project) ?? null : null;
@@ -51,7 +51,7 @@ export function Home(p: { b: ReportBundle; period: PeriodReport; route: Route; a
       {project ? <p class="muted small">{T.M['ui.project.generalNote']}</p> : null}
 
       {aiLine ? <Banner>{T.t(aiLine, { done: b.ai.coverage.labeled, pending: b.ai.coverage.pending, total: b.ai.coverage.labeled + b.ai.coverage.pending })}</Banner> : null}
-      <WeekReading b={b} ai={p.ai} />
+      <WeekReading b={b} />
 
       <Block id="do-first" title={T.M['ui.home.doFirst']} lead={first.length > 0 ? T.M['ui.home.doFirstLead'] : T.M['ui.actions.none']}
         aside={first.length > 0 ? <a href={routeHash({ ...p.route, section: 'actions', anchor: null }, b.defaultPeriod)}>{T.M['ui.home.allActions']}</a> : null}>
@@ -133,18 +133,20 @@ function SpendExtras(p: { b: ReportBundle; period: PeriodReport; plan: boolean }
   );
 }
 
-/** Week reading (I1): AI block, only with consent; skeleton while the analyses run. */
-function WeekReading(p: { b: ReportBundle; ai: { running: boolean; stalled: boolean } }) {
+/** Week reading (I1): AI block with the reading, or the note saying why it is empty (D38). */
+function WeekReading(p: { b: ReportBundle }) {
   const T = useTexts();
   const { b } = p;
-  if (b.anonymous || b.ai.consent !== 'granted') return null;
+  if (b.anonymous) return null;
+  const note = aiNote(b);
+  if (note) return <AiBlock id="week" title={T.M['ai.i1.title']} analysis="i1" note={note} />;
+  if (b.ai.consent !== 'granted') return null;
   const i1 = b.ai.analyses.find((a) => a.id === 'i1');
-  const running = p.ai.running && (!i1 || i1.state === 'pending');
-  if (!running && (!i1 || i1.state !== 'ready')) return null;
+  if (!i1 || i1.state !== 'ready') return null;
   const u = b.ai.usage;
   const usage = T.t('ai.usage', { tokens: u.thisRun.inputTokens + u.thisRun.outputTokens, monthTokens: u.thisMonth.inputTokens + u.thisMonth.outputTokens });
   return (
-    <AiBlock id="week" title={T.M['ai.i1.title']} period={T.M['ai.period.7d']} analysis="i1" running={running} stalled={p.ai.stalled}
+    <AiBlock id="week" title={T.M['ai.i1.title']} period={T.M['ai.period.7d']} analysis="i1"
       footer={usage ? <p class="ai-usage">{usage}</p> : null}>
       {i1?.headline ? <p class="ai-highlight">{i1.headline}</p> : null}
       {i1?.body ? <p class="ai-text">{i1.body}</p> : null}

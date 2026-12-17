@@ -26,14 +26,35 @@ export function needsLabel(s: SessionFacts, label: ConversationLabel | undefined
   return s.prompts - label.promptsSeen >= RELABEL_MIN_NEW_PROMPTS && now - label.labeledAt >= RELABEL_MIN_AGE_MS;
 }
 
+/** Longest stretch the AI reads (D38): labels are kept 90 days, so older conversations would be read for nothing. */
+export const AI_WINDOW_MAX_DAYS = LABEL_TTL_DAYS;
+
 /**
- * Label queue: first the conversations of the last 7 days, from the most to the least expensive; then the rest
- * of the month. Tie: the most recent first, then the id (same order in every run).
+ * The instants the AI reads conversations from (D38). Plain `/claudin`: the last 30 days. A custom period: its last
+ * 90 days, and never older than 90 days before now. Null when nothing of the period can be read.
  */
-export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number): { first: SessionFacts[]; rest: SessionFacts[] } {
-  const week = now - 7 * 86_400_000;
-  const month = now - 30 * 86_400_000;
-  const todo = sessions.filter((s) => s.lastAt >= month && needsLabel(s, labels.get(s.sessionId), now));
+export function aiWindowOf(now: number, custom: { from: number; to: number } | null): { from: number; to: number } | null {
+  const oldest = now - AI_WINDOW_MAX_DAYS * 86_400_000;
+  if (!custom) return { from: now - 30 * 86_400_000, to: now };
+  const to = Math.min(custom.to, now);
+  const from = Math.max(custom.from, to - AI_WINDOW_MAX_DAYS * 86_400_000, oldest);
+  return from < to ? { from, to } : null;
+}
+
+/** Conversations of the window that still need a label (the queue, in no order). */
+export function toLabel(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number }): SessionFacts[] {
+  // A label is dropped 90 days after the conversation started (io/ai-files.ts): an older start would be read for nothing.
+  const kept = now - LABEL_TTL_DAYS * 86_400_000;
+  return sessions.filter((s) => s.lastAt >= window.from && s.startedAt < window.to && s.startedAt > kept && needsLabel(s, labels.get(s.sessionId), now));
+}
+
+/**
+ * Label queue: first the conversations of the last 7 days of the window, from the most to the least expensive; then
+ * the rest of the window. Tie: the most recent first, then the id (same order in every run).
+ */
+export function labelQueue(sessions: readonly SessionFacts[], labels: ReadonlyMap<string, ConversationLabel>, now: number, window: { from: number; to: number } = { from: now - 30 * 86_400_000, to: now }): { first: SessionFacts[]; rest: SessionFacts[] } {
+  const week = window.to - 7 * 86_400_000;
+  const todo = toLabel(sessions, labels, now, window);
   const cost = (s: SessionFacts) => s.costByPeriod['30d'] ?? 0;
   const order = (a: SessionFacts, b: SessionFacts) => cost(b) - cost(a) || b.lastAt - a.lastAt || a.sessionId.localeCompare(b.sessionId);
   return {

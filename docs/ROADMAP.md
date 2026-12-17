@@ -20,7 +20,7 @@ ClaudIn was first planned as a paid product with a lifetime license. It is now f
 | A6 · Open-source structure | Done |
 | A7 · Manifest and 1.0.0 | Done |
 | A8 · Publish | To do (maintainer) |
-| B1 · Ask before the AI analyses, with an estimate (D38) | Planned |
+| B1 · Ask before the AI analyses, with an estimate (D38) | Built, not released (2026-12-17) |
 
 ## Build milestones (M0 to M13)
 
@@ -105,7 +105,7 @@ Full plan: [docs/15-open-source.md](15-open-source.md).
 | A6 · Open-source project structure | Done (2026-12-16); the plugin-folder LICENSE, `SUPPORT.md`, demo mode and size limits were directory requirements and are not needed | `LICENSE` (root and plugin folder), `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `CODE_OF_CONDUCT.md`, issue and PR templates, `SUPPORT.md`, continuous integration running `npm run check`. A demo mode with built-in sample data and the plugin-folder size checks are optional now that there is no directory submission. |
 | A7 · Manifest and 1.0.0 | Done (2026-12-16): `claude plugin validate --strict` and the release check pass; rehearsal from a clean clone passed. Only warning: no plugin icon (optional) | `plugin.json` and `marketplace.json` in English with author, homepage, repository, license and keywords; clean `claude plugin validate`; version 1.0.0, changelog and a local `v1.0.0` tag; install rehearsal from a clean clone. |
 | A8 · Publish (owner only) | To do | Create the public GitHub repository and push; test `claude plugin marketplace add devalexsantos/claudin` and `claude plugin install claudin@claudin` on a clean profile; optional announcement. |
-| B1 · Ask before the AI analyses (D38) | Planned (2026-12-17) | The question with the period and the estimate (Yes this time / No this time / Always yes / Never), `/claudin period …` always asks, the loading page with no total time limit and a 2-minute limit without progress, a custom period read up to its last 90 days. Plan: [docs/12](12-ai-analyses.md), section 3.1. |
+| B1 · Ask before the AI analyses (D38) | Built (2026-12-17), waiting for the maintainer's local test before 1.0.2 | The question with the period and the estimate (Yes this time / No this time / Always yes / Never), `/claudin period …` always asks, the loading page with no total time limit and a 2-minute limit without progress, a custom period read up to its last 90 days. Plan: [docs/12](12-ai-analyses.md), section 3.1. |
 
 A pilot with people who do not write code can run at any point from A2 on. The question is now "would you use it and recommend it?".
 

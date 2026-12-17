@@ -3,5 +3,5 @@ Uso de tokens VERDE · Ritmo VERDE · Segurança VERMELHO
 Faça primeiro: Confirmar antes de mexer em servidor
 Últimos 7 dias: 80 pedidos à IA · 3,4 milhões de tokens
 Últimos 30 dias: 80 pedidos à IA · 3,4 milhões de tokens
-Para ligar as análises com IA: /claudin ai on
+Para ter insights com IA sem pergunta: /claudin ai on
 Relatório: ~/.claudin/report.html

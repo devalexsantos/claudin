@@ -1201,7 +1201,9 @@
     "outputTokens": 0,
     "costUsd": 0
    }
-  }
+  },
+  "window": null,
+  "progress": null
  },
  "diagnostics": {
   "filesRead": 1,

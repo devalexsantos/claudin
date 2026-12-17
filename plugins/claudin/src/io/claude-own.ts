@@ -1,7 +1,7 @@
 // What Claude itself already computes (docs/03, section 2). Read-only on ~/.claude; never runs /insights
 // nor calls the AI. Only numbers and closed-list labels leave here (the rest stays in parse/).
 import type { Host } from '../host/types';
-import type { ClaudeOwnData, ClaudeStatsDay } from '../model/claude-own';
+import type { ClaudeOwnData, ClaudeStatsDay, PlanLimits } from '../model/claude-own';
 import { planLimitsOf } from '../metrics/plan-limits';
 import { parseStatsCache } from '../parse/claude-stats';
 import { addFacet, emptyInsightsAcc, facetSessionId, insightsOf, latestReportDate } from '../parse/insights-data';
@@ -26,6 +26,15 @@ async function names($: Host, dir: string): Promise<string[]> {
     return (await $.fs.list(dir)).filter((e) => e.kind === 'file').map((e) => e.name);
   } catch {
     return [];
+  }
+}
+
+/** The plan limit right now, to check it again between batches (D38). Null when Claude Code does not say. */
+export async function readPlanLimitsNow($: Host, now: number): Promise<PlanLimits | null> {
+  try {
+    return planLimitsOf((await $.session.usage()).rateLimits ?? [], now);
+  } catch {
+    return null;
   }
 }
 

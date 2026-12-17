@@ -10,14 +10,14 @@ import { NotThat, Repeated, Unfinished } from '../components/ai-blocks';
 import { Line, PillarSummary, projectOf, Scoped, SectionHead } from './common';
 import { insightLines } from '../../../plugins/claudin/src/report/insight-lines';
 
-export function Performance(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+export function Performance(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   const T = useTexts();
   const { b, period } = p;
   const project = projectOf(period, p.route);
   const L = insightLines(T.M, period);
   const m = period.performance;
   const i = period.insights;
-  const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };
+  const c: AiCtx = { b, periodId: period.id };
   const git = project ? project.git : null;
   const deliveries = git ? git.deliveries : m.deliveries;
   const reworkPct = git ? git.reworkPct : m.reworkPct;

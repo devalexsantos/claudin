@@ -40,7 +40,8 @@ beforeAll(async () => { browser = await chromium.launch({ executablePath: chromi
 afterAll(async () => { await browser?.close(); });
 
 describe('each state renders without error, without network and without violating the policy', () => {
-  for (const name of fixtures) {
+  // The loading page (D38) has no sections: its own tests below cover it, under the same policy.
+  for (const name of fixtures.filter((f) => f !== 'ai-loading')) {
     test(name, async () => {
       const file = writeReport(dir, name);
       for (const scheme of ['light', 'dark'] as const) {
@@ -185,27 +186,56 @@ describe('AI blocks', () => {
     }
     await o.close();
   });
-  test('analyzing: skeleton and scheduled reload; ready: no reload', async () => {
-    const run = await open(writeReport(dir, 'ai-running'));
-    expect(await run.page.locator('[data-ai="true"] .skeleton').count()).toBe(1);
-    await run.page.waitForFunction(() => location.hash.includes('r=1'), null, { timeout: 8000 });
-    await run.close();
-    const ready = await open(writeReport(dir, 'full'));
-    await ready.page.waitForTimeout(5600);
-    expect(await ready.page.evaluate(() => location.hash)).not.toContain('r=');
-    await ready.close();
+  test('D38 loading page: the spinner and the progress, reloading by itself while the plugin writes', async () => {
+    const b = load('ai-loading');
+    b.ai.progress = { done: 3, total: 10, updatedAt: new Date().toISOString() };
+    const file = join(dir, 'loading.html');
+    writeFileSync(file, reportHtml(b));
+    const o = await open(file);
+    let loads = 0;
+    o.page.on('load', () => { loads += 1; });
+    expect(await o.page.locator('.spinner').count()).toBe(1);
+    const text = await o.page.locator('main').innerText();
+    expect(text).toContain('Lendo 3 de 10 conversas…');
+    expect(text).toContain('Não feche o Claude Code enquanto isso. Você pode continuar usando normalmente.');
+    expect(text).toContain('A IA leu as conversas de 15/11 a 14/12.');
+    expect(await o.page.locator('nav, [data-ai="true"]').count()).toBe(0);
+    await o.page.waitForTimeout(5000);
+    expect(loads).toBeGreaterThan(0);
+    expect(o.problems).toEqual([]);
+    await o.close();
   }, 20_000);
-  test('analyzing: once the person uses the page, no more reloads, and an "update" button', async () => {
-    const run = await open(writeReport(dir, 'ai-running'));
-    expect(await run.page.locator('.ai-paused').count()).toBe(0);
-    await run.page.mouse.wheel(0, 400);
-    await run.page.waitForSelector('.ai-paused', { timeout: 2000 });
-    await run.page.waitForTimeout(5600);
-    expect(await run.page.evaluate(() => location.hash)).not.toContain('r=');
-    expect(await run.page.locator('.ai-paused button').count()).toBe(1);
-    expect(run.problems).toEqual([]);
-    await run.close();
+  test('D38 loading page: 2 minutes with no new write, "the reading stopped" and no more reloads', async () => {
+    const b = load('ai-loading');
+    b.ai.progress = { done: 3, total: 10, updatedAt: new Date(Date.now() - 3 * 60_000).toISOString() };
+    const file = join(dir, 'stopped.html');
+    writeFileSync(file, reportHtml(b));
+    const o = await open(file);
+    let loads = 0;
+    o.page.on('load', () => { loads += 1; });
+    expect(await o.page.locator('main').innerText()).toContain('A leitura parou. Talvez o Claude Code tenha sido fechado. Rode /claudin de novo: ela continua de onde parou.');
+    expect(await o.page.locator('.spinner').count()).toBe(0);
+    await o.page.waitForTimeout(5000);
+    expect(loads).toBe(0);
+    expect(o.problems).toEqual([]);
+    await o.close();
   }, 20_000);
+  test('D38 "No, this time" and "Never": each AI block says why it is empty, with no AI text and no copy row', async () => {
+    for (const [name, note] of [['ai-skipped', 'Insights com IA não gerados desta vez, por sua escolha.'], ['ai-off', 'Insights com IA desligados. Para ligar: /claudin config.']] as const) {
+      const o = await open(writeReport(dir, name));
+      for (const hash of ['home', 'spend', 'performance', 'asks', 'claude']) {
+        await o.page.evaluate((h) => { location.hash = h; }, hash);
+        await o.page.waitForFunction((h) => location.hash === `#${h}`, hash);
+        const blocks = await o.page.locator('[data-ai="true"]').all();
+        for (const blk of blocks) {
+          expect(await blk.innerText(), `${name} #${hash}`).toContain(note);
+          expect(await blk.locator('.copy-row').count()).toBe(0);
+        }
+      }
+      expect(await o.page.locator('main').innerText()).not.toContain('RESPOSTA-SEMANA-MENTIRA');
+      await o.close();
+    }
+  });
   test('off, blocked and anonymous: no AI text', async () => {
     for (const name of ['ai-off', 'ai-blocked', 'anonymous']) {
       const o = await open(writeReport(dir, name));
@@ -328,16 +358,14 @@ describe('M10 sections', () => {
     await o.close();
   });
 
-  test('shareable version and AI off: no AI block in the sections; Your requests explains how to turn it on', async () => {
-    for (const name of ['anonymous', 'ai-off']) {
-      const o = await open(writeReport(dir, name));
-      for (const hash of ['spend', 'performance', 'safety', 'asks', 'evolution', 'claude']) {
-        await o.page.evaluate((h) => { location.hash = h; }, hash);
-        await o.page.waitForFunction((h) => location.hash === `#${h}`, hash);
-        expect(await o.page.locator('[data-ai="true"]').count(), `${name} #${hash}`).toBe(0);
-      }
-      await o.close();
+  test('shareable version: no AI block in the sections; Your requests explains how to turn it on', async () => {
+    const o = await open(writeReport(dir, 'anonymous'));
+    for (const hash of ['spend', 'performance', 'safety', 'asks', 'evolution', 'claude']) {
+      await o.page.evaluate((h) => { location.hash = h; }, hash);
+      await o.page.waitForFunction((h) => location.hash === `#${h}`, hash);
+      expect(await o.page.locator('[data-ai="true"]').count(), `anonymous #${hash}`).toBe(0);
     }
+    await o.close();
     const off = await open(writeReport(dir, 'ai-off'), 'asks');
     expect(await off.page.locator('main .paste').innerText()).toBe('/claudin ai on');
     await off.close();

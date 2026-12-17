@@ -3,5 +3,5 @@ Uso de tokens SEM NOTA · Ritmo SEM NOTA · Segurança VERMELHO
 Faça primeiro: Parar de desligar todas as confirmações
 Últimos 7 dias: 16 pedidos à IA · 331 mil tokens
 Últimos 30 dias: 16 pedidos à IA · 331 mil tokens
-Para ligar as análises com IA: /claudin ai on
+Para ter insights com IA sem pergunta: /claudin ai on
 Relatório: ~/.claudin/report.html

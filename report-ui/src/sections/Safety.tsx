@@ -12,14 +12,14 @@ import { Line, PillarSummary, projectOf, Scoped, SectionHead } from './common';
 import type { Project } from './common';
 import { insightLines } from '../../../plugins/claudin/src/report/insight-lines';
 
-export function Safety(p: { b: ReportBundle; period: PeriodReport; route: Route; ai: { running: boolean; stalled: boolean } }) {
+export function Safety(p: { b: ReportBundle; period: PeriodReport; route: Route }) {
   const T = useTexts();
   const { b, period } = p;
   const project = projectOf(period, p.route);
   const L = insightLines(T.M, period);
   const s = period.safety;
   const i = period.insights;
-  const c: AiCtx = { b, periodId: period.id, running: p.ai.running, stalled: p.ai.stalled };
+  const c: AiCtx = { b, periodId: period.id };
   const hi = i.highImpact.byKind.filter((k) => k.count > 0);
   const sf = i.sensitiveFiles.byKind.filter((k) => k.edits > 0);
   const ext = s.thirdPartyExtensions.names;

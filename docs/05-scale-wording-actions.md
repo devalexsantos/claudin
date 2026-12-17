@@ -243,7 +243,7 @@ On-screen names of the closed-list values (catalog keys `ai.work.*` and `ai.risk
 | kind of work | `new` → coisa nova / something new · `fix` → correção / fix · `visual` → ajuste de aparência / look and feel · `question` → dúvida / question · `setup` → configuração / setup · `data` → dados / data · `publish` → publicação / publishing · `other` → outros / other |
 | risky request | `publish-unchecked` → pedir para publicar sem conferir / asking to publish without checking · `delete` → pedir para apagar / asking to delete · `paste-secret` → colar senha na conversa / pasting a password into the conversation · `skip-confirmation` → pedir para não perguntar / asking it not to ask |
 
-The text of the consent panel and of the settings panel is in `12-ai-analyses.md`, sections 3 and 8.2, and also lives in the catalog.
+The text of the AI question (D38) and of the settings panel is in `12-ai-analyses.md`, sections 3.1.1 and 8.2, and also lives in the catalog.
 
 ## 4. What appears in the conversation
 

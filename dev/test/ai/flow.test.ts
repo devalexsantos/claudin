@@ -28,10 +28,18 @@ describe('without consent, no call in any command', () => {
       expect(last.ai.analyses).toEqual([]);
     });
   }
-  test('three unanswered prompts count as "not now"', async () => {
-    const home = aiHome(null, { askedTimes: 3 });
+  test('D38: with no panel, "ask" gives the report without AI, never calls the model and says how to turn it on', async () => {
+    const home = aiHome(null);
+    const m = fake();
+    const r = await runAi(home, m);
+    expect(m.calls).toEqual([]);
+    expect(r.bundle?.ai).toMatchObject({ consent: 'not-asked', state: 'off', analyses: [] });
+    expect(r.text).toContain('Para ter insights com IA sem pergunta: /claudin ai on');
+  });
+  test('D38: "never" writes the report with the AI turned off, and the summary does not insist', async () => {
+    const home = aiHome('declined');
     const r = await runAi(home, fake());
-    expect(r.bundle?.ai.consent).toBe('declined');
+    expect(r.bundle?.ai).toMatchObject({ consent: 'declined', state: 'off' });
     expect(r.text).not.toContain('/claudin ai on');
   });
 });
@@ -287,8 +295,8 @@ describe('turn off and delete', () => {
   test('/claudin ai off I4 and ai on I4 change only that type', async () => {
     const home = aiHome();
     expect((await runAi(home, fake(), { args: 'ai off I4' })).text).toBe('Análise desligada: Pedidos repetidos. Para ligar de novo: /claudin ai on I4');
-    const s = JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { disabled: string[]; consent: string } };
-    expect(s.ai).toMatchObject({ disabled: ['i4'], consent: 'granted' });
+    const s = JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { disabled: string[]; choice: string } };
+    expect(s.ai).toMatchObject({ disabled: ['i4'], choice: 'always' });
     await runAi(home, fake(), { args: 'ai on I4' });
     expect((JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { disabled: string[] } }).ai.disabled).toEqual([]);
   });
@@ -316,7 +324,7 @@ describe('turn off and delete', () => {
       const t = readFileSync(join(home, '.claudin', f), 'utf8');
       for (const x of ['RESPOSTA-SEMANA-MENTIRA', 'arrumar o botão de entrar', 'tela de relatórios', 'Em português:']) expect(t.includes(x) ? `${f}: ${x}` : null).toBeNull();
     }
-    expect((JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { consent: string } }).ai.consent).toBe('declined');
+    expect((JSON.parse(readFileSync(join(home, '.claudin', 'settings.json'), 'utf8')) as { ai: { choice: string } }).ai.choice).toBe('never');
     for (const [f, t] of before) expect(readFileSync(f as string, 'utf8')).toBe(t);
     const m = fake();
     await runAi(home, m);

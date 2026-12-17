@@ -5,11 +5,11 @@ import { useTexts } from '../context';
 import type { MessageId } from '../i18n';
 import type { ReportBundle } from '../data';
 import type { AiAnalysis, AiAnalysisId, AiItem } from '../../../plugins/claudin/src/ai/types';
-import { AiBlock } from './ai';
+import { AiBlock, aiNote } from './ai';
 import { CopyButton } from './basics';
 import { HBars, SplitBar } from '../charts/charts';
 
-export interface AiCtx { b: ReportBundle; periodId: string; running: boolean; stalled: boolean }
+export interface AiCtx { b: ReportBundle; periodId: string }
 
 /** Period of each analysis (docs/12, section 6): label totals follow the bar; the others have their own period. */
 const OWN_PERIOD: Partial<Record<AiAnalysisId, AiAnalysis['period']>> = { i1: '7d', i6: '14d', i8: '30d', i10: null };
@@ -19,15 +19,21 @@ export function analysisOf(b: ReportBundle, id: AiAnalysisId, periodId: string):
   return b.ai.analyses.find((a) => a.id === id && (own || a.period === periodId)) ?? null;
 }
 
-/** Block only with consent, outside anonymous mode; skeleton while running; nothing without a finding. */
-function useAi(c: AiCtx, id: AiAnalysisId): { a: AiAnalysis | null; running: boolean } | null {
+/**
+ * Block only outside anonymous mode: with a finding, or with the note saying why it is empty ("No, this time",
+ * "Never"; D38).
+ */
+function useAi(c: AiCtx, id: AiAnalysisId): { a: AiAnalysis | null; note: MessageId | null } | null {
   const { b } = c;
-  if (b.anonymous || b.ai.consent !== 'granted') return null;
+  if (b.anonymous) return null;
+  const note = aiNote(b);
+  if (note) return { a: null, note };
+  if (b.ai.consent !== 'granted') return null;
   const a = analysisOf(b, id, c.periodId);
-  const running = c.running && (!a || a.state === 'pending');
-  if (!running && (!a || a.state !== 'ready' || (a.items.length === 0 && !a.body))) return null;
-  return { a, running };
+  if (!a || a.state !== 'ready' || (a.items.length === 0 && !a.body)) return null;
+  return { a, note: null };
 }
+
 
 function periodName(T: ReturnType<typeof useTexts>, a: AiAnalysis | null): string | null {
   return a?.period ? T.M[`ai.period.${a.period}` as MessageId] ?? null : null;
@@ -51,7 +57,7 @@ function Shell(p: { c: AiCtx; id: AiAnalysisId; title: MessageId; children: (a: 
   const s = useAi(p.c, p.id);
   if (!s) return null;
   return (
-    <AiBlock id={`ai-${p.id}`} title={T.M[p.title]} period={periodName(T, s.a)} analysis={p.id} running={s.running} stalled={p.c.stalled}>
+    <AiBlock id={`ai-${p.id}`} title={T.M[p.title]} period={periodName(T, s.a)} analysis={p.id} note={s.note} window={p.c.b.ai.window}>
       {s.a ? p.children(s.a) : null}
     </AiBlock>
   );

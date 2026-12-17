@@ -1,7 +1,7 @@
 // AI analysis blocks (docs/09, section 4.11). All text that came from `bundle.ai` appears only inside AiBlock,
 // with the badge. A number inside the block comes from the program. No AiBlock shows a rating.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { Icon } from './Icon';
 import { CopyButton } from './basics';
 import { useTexts } from '../context';
@@ -18,7 +18,7 @@ export function AiBadge() {
   );
 }
 
-export function AiBlock(p: { id: string; title: string; period?: string | null; analysis: string; running: boolean; stalled: boolean; children?: ComponentChildren; footer?: ComponentChildren }) {
+export function AiBlock(p: { id: string; title: string; period?: string | null; analysis: string; note?: MessageId | null; window?: { from: string; to: string } | null; children?: ComponentChildren; footer?: ComponentChildren }) {
   const T = useTexts();
   const off = `/claudin ai off ${p.analysis.toUpperCase()}`;
   return (
@@ -27,71 +27,64 @@ export function AiBlock(p: { id: string; title: string; period?: string | null; 
         <h2 id={`${p.id}-t`}>{p.title}{p.period ? <span class="muted small"> · {p.period}</span> : null}</h2>
         <AiBadge />
       </div>
-      {p.running ? (
-        p.stalled ? <p class="muted">{T.M['ui.ai.stalled']}</p> : <div aria-busy="true"><p class="muted">{T.M['ai.running']}</p><div class="skeleton" aria-hidden="true"><span /><span /><span /></div></div>
-      ) : p.children}
-      {p.footer}
-      <div class="copy-row"><span class="muted small">{T.M['ai.type-off']}</span><CopyButton text={off} label={off} /></div>
+      {p.note ? <p class="muted">{T.M[p.note]}</p> : p.children}
+      {p.note ? null : p.footer}
+      {!p.note && p.window ? <p class="muted small">{T.t('ai.windowRead', { from: T.shortDay(p.window.from), to: T.shortDay(p.window.to) })}</p> : null}
+      {p.note ? null : <div class="copy-row"><span class="muted small">{T.M['ai.type-off']}</span><CopyButton text={off} label={off} /></div>}
     </section>
   );
 }
 
-/** Overall state of the analyses: a single banner (docs/09, section 4.11). Nothing when ready, in progress or not asked. */
+/** Why an AI block is empty (D38): "No, this time" or "Never". Null when the analyses ran or were not asked. */
+export function aiNote(b: ReportBundle): MessageId | null {
+  if (b.anonymous) return null;
+  if (b.ai.state === 'skipped') return 'ai.note.skipped';
+  return b.ai.consent === 'declined' ? 'ai.note.off' : null;
+}
+
+/** Overall state of the analyses: a single banner (docs/09, section 4.11). Nothing when ready, skipped, off or not asked. */
 export function aiStateLine(b: ReportBundle): MessageId | null {
   const s = b.ai.state;
-  if (b.anonymous) return null;
-  if (b.ai.consent !== 'granted') return b.ai.consent === 'declined' ? 'ai.off' : null;
-  return s === 'off' ? 'ai.off' : s === 'limit' ? 'ai.limit' : s === 'blocked' ? 'ai.blocked' : s === 'failed' ? 'ai.failed' : s === 'partial' ? 'ai.partial' : null;
+  if (b.anonymous || b.ai.consent !== 'granted') return null;
+  return s === 'limit' ? 'ai.limit' : s === 'blocked' ? 'ai.blocked' : s === 'failed' ? 'ai.failed' : s === 'partial' ? 'ai.partial' : null;
 }
 
-const RELOAD_EVERY_MS = 5000;
-const MAX_RELOADS = 36;
-/** What counts as the person using the page. `scroll` is left out: the page itself scrolls on mount. */
-const USE_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown', 'hashchange'] as const;
+/** The loading page reloads itself to show the progress the plugin writes after each batch. */
+const LOADING_RELOAD_MS = 4000;
+/** Two minutes with no new write: the reading stopped (Claude Code was probably closed). */
+export const LOADING_STALL_MS = 120_000;
 
 /**
- * Reload only when `ai.state` is `running` (docs/09, section 4.11): every 5 s, for up to 3 minutes, and only while
- * the person has not used the page. The first scroll, tap, key or change of section stops it for good (`paused`):
- * the page offers "update now" instead, so it never blinks under someone who is reading.
+ * The page while the AI reads (D38; docs/12, section 3.1.5). No total time limit: it compares the time of the
+ * plugin's last write with the computer's clock, with no network, and stops reloading after 2 minutes without one.
  */
-export function useAutoReload(running: boolean): { stalled: boolean; paused: boolean } {
-  const n = reloadCount();
-  const [stalled] = useState(running && n >= MAX_RELOADS);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (!running || paused || n >= MAX_RELOADS) return;
-    let leaving = false;
-    const stop = () => { if (!leaving) setPaused(true); };
-    for (const e of USE_EVENTS) addEventListener(e, stop, { passive: true });
-    const id = window.setTimeout(() => {
-      leaving = true;
-      const [path = '', query = ''] = location.hash.replace(/^#/, '').split('?');
-      const q = new URLSearchParams(query);
-      q.set('r', String(n + 1));
-      location.hash = `${path}?${q.toString()}`;
-      location.reload();
-    }, RELOAD_EVERY_MS);
-    return () => {
-      clearTimeout(id);
-      for (const e of USE_EVENTS) removeEventListener(e, stop);
-    };
-  }, [running, paused, n]);
-  return { stalled, paused };
-}
-
-/** Shown once the automatic reload stopped because the person is using the page. */
-export function AiPausedBar() {
+export function LoadingPage({ b }: { b: ReportBundle }) {
   const T = useTexts();
+  const p = b.ai.progress;
+  const stopped = p !== null && Date.now() - Date.parse(p.updatedAt) > LOADING_STALL_MS;
+  useEffect(() => {
+    if (!p || stopped) return;
+    const id = window.setTimeout(() => location.reload(), LOADING_RELOAD_MS);
+    return () => clearTimeout(id);
+  }, [stopped]);
+  if (!p) return null;
+  const status = p.done < p.total ? T.t('ui.loading.reading', { done: p.done, total: p.total }) : T.M['ui.loading.writing'];
+  const w = b.ai.window;
   return (
-    <div class="banner ai-paused" data-kind="info" role="status">
-      <Icon name="spark" />
-      <div>{T.M['ui.ai.paused']} <button type="button" class="link-btn" onClick={() => location.reload()}>{T.M['ui.ai.reloadNow']}</button></div>
-    </div>
+    <main class="loading" id="main" aria-busy={!stopped}>
+      <div class="brand"><span class="brand-word">{BRAND[0]}<span class="brand-in">{BRAND[1]}</span><span class="brand-spark" aria-hidden="true">✦</span></span></div>
+      {stopped ? null : <div class="spinner" aria-hidden="true" />}
+      <h1>{T.M['ui.loading.title']}</h1>
+      {stopped
+        ? <p role="status">{T.M['ui.loading.stopped']}</p>
+        : <>
+            <p role="status">{status}</p>
+            <p class="muted small">{T.M['ui.loading.keepOpen']}</p>
+          </>}
+      {w ? <p class="muted small">{T.t('ai.windowRead', { from: T.shortDay(w.from), to: T.shortDay(w.to) })}</p> : null}
+    </main>
   );
 }
 
-function reloadCount(): number {
-  const q = new URLSearchParams(location.hash.split('?')[1] ?? '');
-  const n = Number(q.get('r'));
-  return Number.isInteger(n) && n > 0 ? n : 0;
-}
+/** The product name in two parts: "Claud" and the orange "In" (the screen-text test allows only the whole name). */
+export const BRAND = ['Claud', 'In'] as const;
