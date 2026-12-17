@@ -17,28 +17,17 @@ const ORANGE = { light: '#c9613a', dark: '#e8875f' };
 /** Corner radius of every picture, in CSS pixels. */
 const RADIUS = 22;
 
-/** The wordmark: CLAUD from Claude, IN from insights. */
+/** The wordmark, as the report's header draws it: Claud from Claude, In (orange) from insights, and the sparkle. */
 function logoHtml(dark: boolean): string {
   const ink = dark ? '#ecebe7' : '#1c1b19';
-  const muted = dark ? '#8b877f' : '#8f8a80';
   const accent = dark ? ORANGE.dark : ORANGE.light;
   return `<!doctype html><meta charset="utf-8"><style>
   html, body { margin: 0; background: transparent; }
-  .logo { display: inline-flex; align-items: flex-start; padding: 28px 36px 24px; font-family: ${FONT}; }
-  .part { display: flex; flex-direction: column; align-items: stretch; }
-  .big { font-size: 132px; line-height: .9; font-weight: 800; letter-spacing: -.035em; color: ${ink}; padding: 0 2px; }
-  .in .big { color: ${accent}; position: relative; padding-right: 30px; }
-  .spark { position: absolute; right: 0; top: -6px; font-size: 34px; color: ${accent}; }
-  .brace { height: 14px; margin: 14px 8px 0; border: 3px solid ${muted}; border-top: 0; border-radius: 0 0 10px 10px; }
-  .in .brace { border-color: ${accent}; margin-right: 34px; }
-  .label { margin-top: 10px; text-align: center; font: 500 26px/1 ${MONO}; color: ${ink}; letter-spacing: .02em; }
-  .in .label { padding-right: 26px; }
-  .ghost { color: ${muted}; }
-  .label b { color: ${accent}; font-weight: 800; }
-  </style><div class="logo">
-    <div class="part"><span class="big">CLAUD</span><span class="brace"></span><span class="label">claud<span class="ghost">e</span></span></div>
-    <div class="part in"><span class="big">IN<span class="spark">✦</span></span><span class="brace"></span><span class="label"><b>in</b><span class="ghost">sights</span></span></div>
-  </div>`;
+  .logo { display: inline-block; padding: 14px 24px 0; font-family: ${FONT}; font-size: 150px; line-height: 1;
+    font-weight: 800; letter-spacing: -.02em; color: ${ink}; }
+  .in, .spark { color: ${accent}; }
+  .spark { font-size: .62em; vertical-align: super; margin-left: 1px; }
+  </style><div class="logo">Claud<span class="in">In</span><span class="spark">✦</span></div>`;
 }
 
 async function logo(browser: Browser, dir: string, dark: boolean): Promise<void> {

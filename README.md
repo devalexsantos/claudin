@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-    <img src="assets/logo.png" width="460" alt="ClaudIn: CLAUD from Claude, IN from insights">
+    <img src="assets/logo.png" width="420" alt="ClaudIn: Claud from Claude, In from insights">
   </picture>
 </p>
 
